@@ -17,7 +17,4 @@ services:
         value: America/Sao_Paulo
       - key: DONO
         sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_CHAVE
-        sync: false
+      # Para guardar o progresso, coloque no painel do Render: SUPABASE_URL e SUPABASE_CHAVE (veja servidor/cofre.js)
