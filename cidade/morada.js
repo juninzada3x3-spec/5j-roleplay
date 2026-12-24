@@ -62,7 +62,7 @@ var MORADA = (() => {
       const n = TEXCASA.NOMES.length, S = A.celular ? 256 : 512, buf = new Uint8Array(S * S * 4 * n); for (let i = 0; i < n; i++) { TEXCASA.camada(TEXCASA.NOMES[i], S, buf, i * S * S * 4); await folga(); }
       const t = new T3.DataArrayTexture(buf, S, S, n); t.format = T3.RGBAFormat; t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = A.celular ? 2 : 8; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = q => { q.image.data = null; }; uI.tC.value = t;
       const a = new T3.CanvasTexture(ARTECASA.pintar(A.celular ? .5 : 1)); a.colorSpace = T3.SRGBColorSpace; a.anisotropy = 8; uI.tArte.value = a; await folga(); tv = ARTECASA.televisao(); tv.quadro(3); const v = new T3.CanvasTexture(tv.cv); v.colorSpace = T3.SRGBColorSpace; v.generateMipmaps = false; v.minFilter = T3.LinearFilter; uI.tTV.value = v;
-      if (typeof LUZCASA === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'luz.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      if (typeof LUZCASA === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'cidade/luz.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     })().catch(e => { prontoT = null; throw e; });
   }
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), luzes = new Map();
@@ -174,5 +174,5 @@ var MORADA = (() => {
     if (!window.SEM_LACO) setTimeout(() => preparar(false).catch(() => { }), 6000);
   }
   const hud = () => D ? [NOME[D.h.planta], (D.o.salas[Math.max(0, atual)]?.n || '') + '\n' + D.h.onde] : null;
-  return { cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
+  return { cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, get alvo() { return alvoAcao; }, matriz: () => uI.uInv.value, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
 })();
