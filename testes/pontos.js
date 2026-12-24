@@ -1,0 +1,4 @@
+const dir = __dirname + '/../cidade/'; for (const [k, f] of [['DADOS', 'dados'], ['TERRENO', 'terreno']]) global[k] = require(dir + f + '.js'); require('../jogo/pontos.js'); for (const [k, f] of [['MALHA', 'malha'], ['FISICA', 'fisica'], ['PECAS', 'pecas'], ['MANSOES', 'mansoes'], ['FAVELA', 'favela'], ['CASAS', 'casas'], ['CIDADE', 'cidade']]) global[k] = require(dir + f + '.js');
+for (const g of [TERRENO.construir(), MALHA.tracarTudo(), CIDADE.erguer()]) for (const _ of g);
+for (const p of DADOS.pontos) if (p.k == 'jogo') console.log(p.pos ? 'ok ' : 'SEM', p.t.padEnd(14), p.n.padEnd(28), p.pos ? p.pos.map(v => +v.toFixed(1)).join(' ') + '  dist ' + Math.hypot(p.pos[0] - p.x, p.pos[2] - p.z).toFixed(0) : '');
+console.log('casas', CASAS.lista.length); if (process.argv[2]) require('fs').writeFileSync(process.argv[2], JSON.stringify(DADOS.pontos));
