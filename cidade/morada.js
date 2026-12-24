@@ -11,7 +11,7 @@ var MORADA = (() => {
     const m = new T3.MeshLambertMaterial(); m.fog = false; m.defines = mapa ? { MAPA: 1 } : {}; m.shadowSide = T3.DoubleSide;
     m.onBeforeCompile = s => { Object.assign(s.uniforms, A.uni, uI);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-        attribute vec2 aU;attribute vec4 aC;attribute vec4 aG;varying vec2 vU;varying vec3 vC;varying vec3 vGm;flat varying float vCam;varying vec3 vW;varying vec3 vNW;
+        attribute vec2 aU;attribute vec4 aC;attribute vec4 aG;varying vec2 vU;varying vec3 vC;varying vec3 vGm;varying float vCam;varying vec3 vW;varying vec3 vNW;
         #ifdef MAPA
         attribute vec2 aM;varying vec2 vM;
         #else
@@ -24,7 +24,7 @@ var MORADA = (() => {
         vL=aL;
         #endif`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec2 vU;varying vec3 vC;varying vec3 vGm;flat varying float vCam;varying vec3 vW;varying vec3 vNW;precision highp sampler2DArray;uniform sampler2DArray tC;uniform sampler2D tArte;uniform sampler2D tTV;uniform sampler2D tLL;uniform sampler2D tLD;uniform sampler2D tEsp;uniform sampler2D tMir;uniform sampler2D tM;uniform vec4 uPl;uniform vec4 uEsp;uniform vec4 uCorte;uniform vec2 uPx;uniform float uPasse;uniform float uAceso;uniform float uEscL;uniform float uEscD;uniform float uSol;uniform vec3 uDia;uniform vec3 uLamp;uniform float uBrilhoBau;
+        varying vec2 vU;varying vec3 vC;varying vec3 vGm;varying float vCam;varying vec3 vW;varying vec3 vNW;precision highp sampler2DArray;uniform sampler2DArray tC;uniform sampler2D tArte;uniform sampler2D tTV;uniform sampler2D tLL;uniform sampler2D tLD;uniform sampler2D tEsp;uniform sampler2D tMir;uniform sampler2D tM;uniform vec4 uPl;uniform vec4 uEsp;uniform vec4 uCorte;uniform vec2 uPx;uniform float uPasse;uniform float uAceso;uniform float uEscL;uniform float uEscD;uniform float uSol;uniform vec3 uDia;uniform vec3 uLamp;uniform float uBrilhoBau;
         #ifdef MAPA
         varying vec2 vM;
         #else
