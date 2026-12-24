@@ -32,5 +32,7 @@ var SALTO = (() => {
     e.dyn = { q: [R * .10, H, 0], inc: tb(u.I, k), rola: R * .75, vira: -R * .25, pes: [[E[0], H + E[1], E[2]], [D[0], H + D[1], D[2]]], rot: r, joelho: .16, cab: 0 };
     const [a, b] = { pula: [.10, .66], monta: [.10, .72], escala: [.13, .86], passa: [.13, .93] }[u.tipo], mao = (l, sx, ate) => { if (k < a || k > ate) return null; const X = sx / esc, c = min(1, max(0, (k - a) / .11)), Z = (u.w + min(u.g * .5, .09) - .24 * (1 - c) - s) / esc, Y = (u.h + .045 + .16 * sin(c * Math.PI) - .10 * (1 - c) - y) / esc; return { p: V(X, Y, Z), dir: [-sx * .5, .06, 1], palma: [0, -1, .05], grip: .10 }; };
     e.maos = u.tipo == 'pula' ? { D: mao('D', -.24, b), E: mao('E', .26, .44) } : u.tipo == 'passa' ? { D: mao('D', -.24, b), E: mao('E', .26, .74) } : { D: mao('D', -.24, b), E: mao('E', .24, b) }; if (!e.maos.D && !e.maos.E) e.maos = null; }
-  return { procura, pose };
+  // o que vai para os outros jogadores verem o mesmo pulo
+  const TIPOS = ['pula', 'monta', 'escala', 'passa']; let ids = 1; const n2 = v => +v.toFixed(2), manda = u => (u.id = u.id || (ids = ids % 99999 + 1), [u.id, TIPOS.indexOf(u.tipo), ...u.a.map(n2), +u.yaw.toFixed(3), n2(u.w), n2(u.h), n2(u.g), n2(u.fim), n2(u.y1), n2(u.d)]), recebe = q => ({ id: q[0], tipo: TIPOS[q[1]] || 'monta', a: [q[2], q[3], q[4]], yaw: q[5], x: sin(q[5]), z: cos(q[5]), w: q[6], h: q[7], g: q[8], fim: q[9], y1: q[10], d: max(.3, q[11] || 1), t: 0 });
+  return { procura, pose, manda, recebe };
 })();

@@ -1,0 +1,9 @@
+{
+  "name": "5j-roleplay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "5J Roleplay: jogo de vida na cidade, no navegador",
+  "main": "servidor/servidor.js",
+  "scripts": { "start": "node servidor/servidor.js", "test": "node testes/regras.js && node testes/rede.js" },
+  "engines": { "node": ">=18" }
+}
