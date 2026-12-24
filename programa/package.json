@@ -1,0 +1,22 @@
+{
+  "name": "5j-roleplay-programa",
+  "productName": "5J Roleplay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "5J Roleplay",
+  "author": "5J",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "monta": "electron-builder --win nsis --x64 --publish never" },
+  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "br.cincoj.roleplay",
+    "productName": "5J Roleplay",
+    "directories": { "output": "saida" },
+    "files": ["main.js", "preload.js", "servidor.json", "icone.ico"],
+    "extraResources": [{ "from": "../", "to": "jogo", "filter": ["index.html", "versao.json", "cidade/*", "jogo/*"] }],
+    "electronLanguages": ["pt-BR", "en-US"],
+    "compression": "maximum",
+    "win": { "target": "nsis", "icon": "icone.ico" },
+    "nsis": { "artifactName": "Instalar 5J Roleplay.exe", "oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "createStartMenuShortcut": true, "shortcutName": "5J Roleplay", "runAfterFinish": true, "deleteAppDataOnUninstall": false, "language": "1046" }
+  }
+}

@@ -1,0 +1,48 @@
+# Monta o instalador do Windows a cada mudança no programa, ou quando for pedido, e testa se o jogo abre.
+name: Instalador
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['programa/**', '.github/workflows/instalador.yml']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node ferramentas/versao.js --confere
+      - run: npm install --no-audit --no-fund
+        working-directory: programa
+      - run: npm run monta
+        working-directory: programa
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Instala e abre o jogo de verdade
+        shell: pwsh
+        run: |
+          $i = Get-ChildItem "programa/saida/*.exe" | Select-Object -First 1
+          Start-Process $i.FullName -ArgumentList '/S' -Wait
+          $e = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter '5J Roleplay.exe' | Select-Object -First 1
+          Write-Host "Instalado em $($e.FullName)"
+          New-Item -ItemType Directory -Force teste | Out-Null
+          $p = Start-Process $e.FullName -ArgumentList '--teste', "--saida=$((Resolve-Path teste).Path)" -PassThru
+          if (-not $p.WaitForExit(480000)) { $p.Kill(); throw 'O jogo não abriu a tempo' }
+          Get-Content teste/programa.json
+          if ($p.ExitCode -ne 0) { throw "O jogo fechou com erro $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: teste, path: teste }
+      - uses: actions/upload-artifact@v4
+        with: { name: instalador, path: programa/saida/*.exe, compression-level: 0 }
+      - name: Guarda na página de versões
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          v=$(node -p "require('./versao.json').nome")
+          cp programa/saida/*.exe "Instalar-5J-Roleplay.exe"
+          gh release delete "v$v" --yes --cleanup-tag || true
+          gh release create "v$v" "Instalar-5J-Roleplay.exe" --title "5J Roleplay $v" --notes "Baixe, abra e jogue. As atualizações chegam sozinhas."

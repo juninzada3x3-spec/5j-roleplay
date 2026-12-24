@@ -1,0 +1,3 @@
+// O que o jogo pode pedir ao programa.
+const { contextBridge, ipcRenderer: i } = require('electron'), d = i.sendSync('dados'); let cheia = false; const ve = () => i.invoke('cheia').then(v => cheia = v).catch(() => { }); ve(); addEventListener('resize', ve);
+contextBridge.exposeInMainWorld('APP5J', { versao: d.versao, servidor: d.servidor, semVsync: d.semVsync, cheia: () => cheia, telaCheia: async on => { await i.invoke('telaCheia', !!on); cheia = !!on; }, fecha: () => i.invoke('fecha'), reinicia: () => i.invoke('reinicia'), mudaVsync: on => i.invoke('semVsync', !!on), mudaServidor: u => i.invoke('servidor', String(u || '')), aoAtualizar: f => i.on('nova', (e, n) => f(String(n))) });

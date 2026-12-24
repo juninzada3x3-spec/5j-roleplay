@@ -1,2 +1,5 @@
 servidor/dados/
 node_modules/
+programa/saida/
+programa/package-lock.json
+teste/

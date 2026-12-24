@@ -1,0 +1,23 @@
+# Servidor do 5J Roleplay no Render. A cada envio para o GitHub ele atualiza sozinho.
+services:
+  - type: web
+    name: 5j-roleplay
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: "node --version"
+    startCommand: node servidor/inicio.js
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: DONO
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_CHAVE
+        sync: false
