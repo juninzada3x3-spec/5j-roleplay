@@ -1,7 +1,7 @@
 // Teclas que o jogador pode trocar. O jogo inteiro pensa nas teclas originais; aqui a tecla apertada vira a original.
 var TECLAS = (() => {
   const L = [
-    ['Andar', [['KeyW', 'Para a frente'], ['KeyS', 'Para trás'], ['KeyA', 'Para a esquerda'], ['KeyD', 'Para a direita'], ['ShiftLeft', 'Correr'], ['AltLeft', 'Andar devagar'], ['Space', 'Pular, subir em muro'], ['KeyC', 'Agachar']]],
+    ['Andar', [['KeyW', 'Para a frente'], ['KeyS', 'Para trás'], ['KeyA', 'Para a esquerda'], ['KeyD', 'Para a direita'], ['ShiftLeft', 'Correr'], ['AltLeft', 'Andar devagar'], ['Space', 'Pular, subir em muro; mirando, rolar'], ['KeyC', 'Agachar; com Correr, corre agachado']]],
     ['Ações', [['KeyE', 'Interagir'], ['KeyF', 'Entrar e sair do veículo'], ['KeyU', 'Trancar veículo ou casa'], ['KeyI', 'Mochila'], ['KeyP', 'Celular'], ['KeyM', 'Mapa'], ['KeyG', 'Gestos; no carro, liga o motor'], ['KeyX', 'Mãos para cima; no carro, seta direita']]],
     ['Armas', [['Mouse0', 'Atirar, usar o que está na mão'], ['Mouse2', 'Mirar'], ['Tab', 'Roda de armas (segure e mexa o mouse)'], ['KeyR', 'Recarregar; no carro, sirene'], ['Digit1', 'Guardar a arma'], ['Digit2', 'Primeira arma'], ['Digit3', 'Segunda arma'], ['Digit4', 'Terceira arma'], ['Digit5', 'Quarta arma'], ['KeyH', 'Usar bandagem; no carro, buzina']]],
     ['Veículo', [['KeyL', 'Farol'], ['KeyZ', 'Seta esquerda'], ['KeyB', 'Pisca-alerta'], ['KeyQ', 'Helicóptero para a esquerda']]],
