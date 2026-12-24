@@ -9,10 +9,17 @@ const novaFisica = (altura, { degrau = .55, raio = .32 } = {}) => {
   const casa = (x, y, z, ry, hx, hy, hz) => { const c = Math.cos(ry), s = Math.sin(ry); return caixa(x, y, z, [c, 0, s, 0, 1, 0, -s, 0, c], hx, hy, hz); };
   // faixa de piso entre dois pontos: meia largura m, calçada elevada depois de c
   function faixa(ax, ay, az, bx, by, bz, m, c = 99, alto = .15) { const k = { ax, ay, az, bx, by, bz, m, c, alto }; faixas.push(k); for (let i = Math.floor((Math.min(ax, bx) - m) / CP); i <= Math.floor((Math.max(ax, bx) + m) / CP); i++) for (let j = Math.floor((Math.min(az, bz) - m) / CP); j <= Math.floor((Math.max(az, bz) + m) / CP); j++) { const q = chave(i, j); let a = pisos.get(q); if (!a) pisos.set(q, a = []); a.push(k); } }
-  const perto = (x, z) => grade.get(chave(Math.floor(x / CEL), Math.floor(z / CEL))) || VAZIO;
+  const visto = new Set(), cru = (x, z) => grade.get(chave(Math.floor(x / CEL), Math.floor(z / CEL))) || VAZIO;
+  const perto = (x, z) => { const q = chave(Math.floor(x / CEL), Math.floor(z / CEL)); if (eu.abrir && !visto.has(q)) { visto.add(q); eu.abrir(x, z); } return grade.get(q) || VAZIO; };
+  // tira as caixas de um bloco que ficou longe
+  function fecha(id, x, z, L) { for (let i = Math.floor(x / CEL) - 3; i <= Math.floor((x + L) / CEL) + 3; i++) for (let j = Math.floor(z / CEL) - 3; j <= Math.floor((z + L) / CEL) + 3; j++) { const q = chave(i, j), a = grade.get(q); visto.delete(q); if (a) { const b = a.filter(k => k.auto != id); b.length ? grade.set(q, b) : grade.delete(q); } } }
+  // chão desenhado: triângulos quase deitados, em grade de 4 m
+  const CT = 4; let TR = new Float32Array(9 * 8192), nT = 0; const gt = new Map();
+  function tri(...v) { if ((nT + 1) * 9 > TR.length) { const b = new Float32Array(TR.length * 2); b.set(TR); TR = b; } TR.set(v, nT * 9); for (let i = Math.floor(Math.min(v[0], v[3], v[6]) / CT); i <= Math.floor(Math.max(v[0], v[3], v[6]) / CT); i++) for (let j = Math.floor(Math.min(v[2], v[5], v[8]) / CT); j <= Math.floor(Math.max(v[2], v[5], v[8]) / CT); j++) { const q = chave(i, j); let a = gt.get(q); if (!a) gt.set(q, a = []); a.push(nT); } nT++; }
+  function chaoT(x, z, y) { const l = gt.get(chave(Math.floor(x / CT), Math.floor(z / CT))); let m = -1e9; if (l) for (const n of l) { const o = n * 9, ax = TR[o], az = TR[o + 2], ux = TR[o + 3] - ax, uz = TR[o + 5] - az, vx = TR[o + 6] - ax, vz = TR[o + 8] - az, px = x - ax, pz = z - az, D = ux * vz - uz * vx, s = (px * vz - pz * vx) / D, t = (ux * pz - uz * px) / D; if (s < -.002 || t < -.002 || s + t > 1.002) continue; const h = TR[o + 1] + (TR[o + 4] - TR[o + 1]) * s + (TR[o + 7] - TR[o + 1]) * t; if (h <= y && h > m) m = h; } return m; }
   function via(x, z, y, topo = false) { let m = -1e9, pt = -1e9; const l = pisos.get(chave(Math.floor(x / CP), Math.floor(z / CP))); if (l) for (const k of l) { const dx = k.bx - k.ax, dz = k.bz - k.az, L = dx * dx + dz * dz || 1e-6; let t = ((x - k.ax) * dx + (z - k.az) * dz) / L; if (t < 0 || t > 1) { const q = t < 0 ? 0 : 1, e = Math.hypot(x - k.ax - dx * q, z - k.az - dz * q); if (e > k.m || Math.abs(t - q) * Math.sqrt(L) > k.m * .62) continue; const h = q ? k.by : k.ay; if (h <= y && h > pt) pt = h; continue; } /* ponta: só tapa o vão da curva, onde nenhuma faixa cobre */ const d = Math.abs((x - k.ax) * dz - (z - k.az) * dx) / Math.sqrt(L); if (d > k.m) continue; const h = k.ay + (k.by - k.ay) * t + (d > k.c ? k.alto : 0); if (h <= y && h > m) m = h; } return pt > m + 2 ? pt : m; }
   function piso(x, y, z) {
-    let m = Math.max(altura(x, z), via(x, z, y));
+    perto(x, z); const vi = via(x, z, y), tr = chaoT(x, z, y); let m = Math.max(altura(x, z), tr > vi - .4 ? tr : vi);
     for (const k of perto(x, z)) { if (k.y0 > y || k.y1 < m) continue; const r = k.r, dx = x - k.x, dy = y - k.y, dz = z - k.z; let a = -1e9, b = 1e9, n = 0;
       for (let e = 0; e < 3; e++) { const o = r[e] * dx + r[3 + e] * dy + r[6 + e] * dz, d = -r[3 + e], h = e ? e > 1 ? k.hz : k.hy : k.hx; if (Math.abs(d) < 1e-6) { if (Math.abs(o) > h) { a = 1e9; break; } continue; } let t1 = (-h - o) / d, t2 = (h - o) / d; if (t1 > t2) { const q = t1; t1 = t2; t2 = q; } if (t1 > a) { a = t1; n = Math.abs(d); } if (t2 < b) b = t2; }
       if (a > b || a < 0 || n < .6) continue; const h = y - a; if (h > m) m = h; }
@@ -34,8 +41,8 @@ const novaFisica = (altura, { degrau = .55, raio = .32 } = {}) => {
     if (!j.chao) { j.vy -= 20 * dt; j.p[1] += j.vy * dt; const g = piso(j.p[0], Math.max(j.p[1], j.p[1] - j.vy * dt) + DEGRAU, j.p[2]); if (j.vy <= 0 && j.p[1] <= g) { j.p[1] = g; j.vy = 0; j.chao = true; } }
     const t = altura(j.p[0], j.p[2]); if (j.p[1] < t) { j.p[1] = t; j.vy = 0; j.chao = true; } if (j.p[1] < -1.2) j.p[1] = -1.2;
   }
-  const limpa = () => { grade.clear(); pisos.clear(); lista.length = faixas.length = 0; };
-  return { caixa, casa, faixa, via, piso, mover, lista, faixas, perto, limpa };
+  const limpa = () => { grade.clear(); pisos.clear(); gt.clear(); nT = 0; visto.clear(); lista.length = faixas.length = 0; };
+  const eu = { caixa, casa, faixa, via, piso, mover, lista, faixas, perto, limpa, cru, fecha, tri, chaoT, abrir: null }; return eu;
 };
 const FISICA = novaFisica((x, z) => TERRENO.altura(x, z));
 if (typeof module !== 'undefined') module.exports = Object.assign(FISICA, { nova: novaFisica });
