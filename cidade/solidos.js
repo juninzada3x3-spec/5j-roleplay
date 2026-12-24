@@ -39,7 +39,7 @@ const SOLIDOS = (() => {
     const k = FISICA.caixa(x, y, z, [ux / U, vx / V, wx / W, uy / U, vy / V, wy / W, uz / U, vz / V, wz / W], U, V, W); k.auto = id; FISICA.lista.pop(); }
   function abrir(x, z) { for (let i = floor((x - 14) / BL); i <= floor((x + 14) / BL); i++) for (let j = floor((z - 14) / BL); j <= floor((z + 14) / BL); j++) { const k = ck(i, j), b = blocos.get(k); if (!b || b.v) continue; b.v = 1; ordem.push(k); for (const c of b.e) poe(c, null, k + 1);
     for (const [n, m] of b.p) { if (typeof n == 'number') { if (!coberto(m[3], m[7] + 1.1, m[11], .15)) { const q = FISICA.casa(m[3], m[7] + 1.5, m[11], 0, n * m[0] || n, 1.5, n * m[0] || n); q.auto = k + 1; FISICA.lista.pop(); } continue; } const t = peca(n); for (const c of t.cx) poe(c, m, k + 1); if (!b.t) for (let q = 0; q < t.ch.length; q += 9) { const p = []; for (let e = 0; e < 9; e += 3) { const X = t.ch[q + e], Y = t.ch[q + e + 1], Z = t.ch[q + e + 2]; p.push(m[0] * X + m[1] * Y + m[2] * Z + m[3], m[4] * X + m[5] * Y + m[6] * Z + m[7], m[8] * X + m[9] * Y + m[10] * Z + m[11]); } FISICA.tri(...p); } } b.t = 1;
-    if (ordem.length > 260) { const q = ordem.shift(); FISICA.fecha(q + 1, (q / 512 | 0) * BL, (q % 512) * BL, BL); blocos.get(q).v = 0; } } }
+    if (ordem.length > 110) { const q = ordem.shift(); FISICA.fecha(q + 1, (q / 512 | 0) * BL, (q % 512) * BL, BL); blocos.get(q).v = 0; } } }
   return { montar, ligar, ler, abrir, coberto, conta: () => ({ caixas: nCx, chao: nCh, pecas: nPecas, abertos: ordem.length }) };
 })();
 if (typeof module !== 'undefined') module.exports = SOLIDOS;
