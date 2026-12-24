@@ -1,0 +1,3 @@
+var CATALOGO = { veiculos: {} };
+{ const F = FROTA, G = MODELOS, C = CATALOGO.veiculos; for (const k in F.C) C[k] = { faz: () => G.carro(F.C[k]) }; C.taxi = { faz: () => G.carro(F.taxi) }; C.onibus = { faz: F.onibus }; for (const t of ['bau', 'lixo', 'guincho', 'bomb']) C['caminhao_' + t] = { faz: () => F.caminhao(t) }; for (const [n, b, f, i] of [['pm_suv', 'jacaranda', 'pm', 1], ['pc_sedan', 'aurora', 'pc', 2], ['prf_suv', 'jacaranda', 'prf', 3], ['bope_picape', 'bravo', 'bope', 4], ['samu', 'combate', 'samu', 5]]) C[n] = { faz: () => G.carro(F.serv(b, f, i)) };
+for(const k in FROTA2.MO)C['moto_'+k]={faz:()=>FROTA2.moto(k)};for(const k in FROTA2.BARCOS)C[k]={faz:FROTA2.BARCOS[k]};for(const k in FROTA2.HE)C['heli_'+k]={faz:()=>FROTA2.heli(k,{faixa:1,txt:8})};}
