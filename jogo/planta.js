@@ -7,7 +7,7 @@ var PLANTA = (() => {
     posto: () => [['bomba', -5.6, 4.6], ['bomba', 5.6, 4.6], ['bomba', -5.6, .4], ['bomba', 5.6, .4], ['loja', 2.4, -6.2, { loja: 'posto' }], ['emprego', 6.5, -4.4, { emprego: 'frentista' }]],
     concessionaria: p => [['concessionaria', p.w * .28, -p.d * .22 + .5, { vende: p.vende }], ['saida', -p.w * .30, p.d / 2 - 3.2, { ry: Math.PI / 2 }]],
     garagem: p => [['garagem', p.w / 2 - 3.4, 3.4], ...[-3, -2, -1, 0, 1].map(i => ['vaga', i * 3.4 - 0, -4.6, { ry: 0 }])],
-    oficina: p => [['oficina', -7.6, 1.2, { box: 1 }], ['oficina', 0, 1.2, { box: 2 }], ['oficina', 7.6, 1.2, { box: 3 }], ['emprego', 11.2, 3.4, { emprego: 'mecanico' }]],
+    oficina: p => [['oficina', -7.6, 1.2, { box: 1 }], ['oficina', 0, 1.2, { box: 2 }], ['oficina', 7.6, 1.2, { box: 3 }], ['emprego', 11.2, 3.4, { emprego: 'mecanico' }], ['vaga', 6.4, p.d / 2 - 2.7, { ry: Math.PI / 2 }]],
     delegacia: p => [['delegacia', 0, -2.6, { farda: p.farda }], ['cela', -p.w / 2 + 3.2, -p.d / 2 + 4.0], ['viaturas', p.w / 2 - 5.2, 1.6, { farda: p.farda }], ['vaga', p.w / 2 - 4.4, p.d / 2 - 4.6, { ry: 0 }], ['vaga', p.w / 2 - 8.0, p.d / 2 - 4.6, { ry: 0 }]],
     hospital: p => [['hospital', 0, 2.2], ['leito', -11, -7, { ry: 0 }], ['leito', -7.5, -7, { ry: 0 }], ['leito', 7.5, -7, { ry: 0 }], ['leito', 11, -7, { ry: 0 }], ['viaturas', p.w / 2 - 3, 6.2, { farda: 'samu' }], ['vaga', p.w / 2 - 4.4, p.d / 2 - 3.6, { ry: 0 }], ['vaga', p.w / 2 - 8.2, p.d / 2 - 3.6, { ry: 0 }]],
     bombeiros: p => [['emprego', -4, -2.6, { emprego: 'bombeiro' }], ['viaturas', 3, 4.6, { farda: 'bomb' }], ['vaga', 7.6, p.d / 2 - 5.4, { ry: 0 }], ['vaga', 11.8, p.d / 2 - 5.4, { ry: 0 }]],
