@@ -32,6 +32,7 @@ jobs:
           $p = Start-Process $e.FullName -ArgumentList '--teste', "--saida=$((Resolve-Path teste).Path)" -PassThru
           if (-not $p.WaitForExit(480000)) { $p.Kill(); throw 'O jogo não abriu a tempo' }
           Get-Content teste/programa.json
+          if ((Get-Content teste/programa.json -Raw) -notmatch 'conectou') { Write-Host '::warning::O servidor online não respondeu no teste' }
           if ($p.ExitCode -ne 0) { throw "O jogo fechou com erro $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
         if: always()

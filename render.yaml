@@ -10,6 +10,12 @@ services:
     startCommand: node servidor/inicio.js
     healthCheckPath: /saude
     autoDeploy: true
+    buildFilter:
+      ignoredPaths:
+        - programa/**
+        - .github/**
+        - testes/**
+        - ferramentas/**
     envVars:
       - key: NODE_VERSION
         value: 22
