@@ -13,7 +13,7 @@ var PLANTA = (() => {
     bombeiros: p => [['emprego', -4, -2.6, { emprego: 'bombeiro' }], ['viaturas', 3, 4.6, { farda: 'bomb' }], ['vaga', 7.6, p.d / 2 - 5.4, { ry: 0 }], ['vaga', 11.8, p.d / 2 - 5.4, { ry: 0 }]],
     empresa: p => [['emprego', -p.w * .22, -1.6, { emprego: p.emprego }], ['vaga', p.w * .22, p.d / 2 - 6.4, { ry: 0 }], ['vaga', p.w * .38, p.d / 2 - 6.4, { ry: 0 }]],
     aeroclube: p => [['hangar', -15, -4.5], ['emprego', -12, -4.5, { emprego: 'piloto' }], ['heliponto', 9, 5, { ry: 0 }], ['heliponto', 9, -10, { ry: 0 }]],
-    lavajato: () => [['desmanche', 0, -1.0]], fabrica: p => [['fabrica', 0, -2.4, { fab: p.fab }], ['bau', -5.6, -4.6, { bau: 'fab_' + p.fab }]],
+    lavajato: () => [['desmanche', 0, -1.0], ['loja', -3.0, 2.0, { loja: 'clandestino' }]], fabrica: p => [['fabrica', 0, -2.4, { fab: p.fab }], ['bau', -5.6, -4.6, { bau: 'fab_' + p.fab }]],
     marina: p => [['marina', 0, 0], ['emprego', 3.2, 0, { emprego: 'barqueiro' }], ['emprego', -3.2, 0, { emprego: 'pescador' }], ...p.vagas.map(v => ['ancora', v[0], v[1], { ry: v[2] }])],
   };
   function pontos(lista) { const r = []; lista.forEach((p, n) => { if (p.k != 'jogo' || !p.pos || !T[p.t]) return; const [x, y, z, g] = p.pos, c = Math.cos(g), s = Math.sin(g), k = {}; for (const [t, a, b, o = {}] of T[p.t](p)) { k[t] = (k[t] || 0) + 1; r.push({ ...o, id: n + ':' + t + k[t], n, lugar: p.n, k: p.t, t, x: x + a * c + b * s, y: y + .12, z: z - a * s + b * c, ry: g + (o.ry ?? 0) }); } }); return r; }

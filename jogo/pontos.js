@@ -11,7 +11,7 @@
   for (const [n, x, z] of [['Arsenal da Serra', 3000, 3270], ['Arsenal Leste', 4090, 3500]]) add('armas', n, x, z, 15, 14);
   for (const [n, x, z] of [['Banco da Serra, Centro', 3260, 3180], ['Banco da Serra, Orla', 3900, 4260], ['Banco da Serra, Vila', 2100, 3560]]) add('banco', n, x, z, 20, 18);
   add('concessionaria', 'Serra Veículos', 3540, 3260, 36, 28, { vende: 'carro' }); add('concessionaria', 'Imperial Motors', 4060, 4640, 32, 26, { vende: 'luxo' }); add('concessionaria', 'Duas Rodas', 2360, 3420, 24, 22, { vende: 'moto' });
-  for (const [n, x, z] of [['Roupas da Matriz', 3190, 3300], ['Roupas da Orla', 3840, 4300]]) add('roupas', n, x, z, 15, 14);
+  for (const [n, x, z] of [['Roupas da Matriz', 3190, 3300], ['Marola Surf', 3840, 4300], ['Quebrada Street', 1900, 3690], ['5J Store', 3560, 2080], ['Leste Outlet', 4900, 3040]]) add('roupas', n, x, z, 15, 14);
   add('barbearia', 'Barbearia do Jun', 3420, 3160, 12, 13); add('imobiliaria', 'Imobiliária Rio da Serra', 3100, 3240, 14, 14);
   for (const [n, x, z] of [['Garagem Centro', 3390, 3360], ['Garagem Orla', 3920, 4460], ['Garagem Vila Operária', 1890, 3560], ['Garagem Vale', 3080, 2400], ['Garagem Leste', 4080, 2900], ['Garagem Península', 1840, 4480]]) add('garagem', n, x, z, 26, 20);
   // empregos
@@ -19,4 +19,6 @@
   // clandestinos: três nas comunidades e um afastado
   for (const [n, x, z] of [['Lava Jato Alvorada', 2240, 2330], ['Lava Jato Vila Esperança', 4420, 2560], ['Lava Jato Pescadores', 1640, 4300], ['Lava Jato da Mata', 1180, 2200]]) add('lavajato', n, x, z, 18, 16, { oculto: 1 });
   for (const [n, x, z, f] of [['Galpão 7', 2860, 1440, 'armas'], ['Galpão 12', 3780, 5150, 'municao'], ['Galpão 3', 4400, 1500, 'drogas']]) add('fabrica', n, x, z, 20, 18, { fab: f, oculto: 1, longe: 1 });
+  // marina na Praia do Farol: píer que entra no mar (−z do lote aponta para a água)
+  P.push({ k: 'jogo', t: 'marina', n: 'Marina do Farol', x: 3660, z: 4680, w: 20, d: 20, fixo: 1, pos: [3660, 1.05, 4680, Math.PI / 2], comp: 80, vagas: [[7.4, -44, Math.PI / 2], [-7.4, -44, -Math.PI / 2], [7.4, -56, Math.PI / 2], [-7.4, -56, -Math.PI / 2], [9.5, -69, Math.PI / 2], [-9.5, -69, -Math.PI / 2]] });
 }
