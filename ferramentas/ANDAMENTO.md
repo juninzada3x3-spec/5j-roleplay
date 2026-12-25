@@ -76,3 +76,12 @@ Carregamento 26,5 / 26,9 / 25,5 s; memória do jogo 239+479 / 234+372 / 226+408 
 - Estresse da movimentação: 62 estranhezas em 9.000 trocas para 24 em 12.000. Achado e resolvido: dava para subir andando em barranco quase em pé; corpo pulava até 70 cm ao raspar em quina.
 - Serviços 91 de 91; clicador 732 cliques, 0 erros; chegada 316 de 326 pontos (os outros 10 são celas trancadas e âncoras no mar); persistência 8 de 8; voz de ponta a ponta com microfone de mentira.
 - Som do lugar (ambiente.js): mar, vento, chuva, trovão, cidade, carro que passa, pássaro, gaivota, cachorro e grilo. Antes não existia.
+
+## PEDIDOS DE 25/12 (11:46 a 11:53), nesta ordem de entrega
+1. [ ] Personagem: "mais opções para alterar o rosto... abrir mais o olho, fechar mais o olho, subir a sobrancelha, descer a sobrancelha, lábios mais grossos, lábios mais finos, nariz maior, nariz menor. Não é para trocar o rosto, é só para deixar isso editável"; "cabelos novos, cores de cabelo, quero vermelho, rosa, um tanto de cor. Olhos também"; tudo na criação do personagem.
+2. [ ] "lockpick usada também nos carros que ficam rodando pela cidade".
+3. [ ] "mais opções de roupas... Tem pouca roupa demais. Pode adicionar mais um bocado".
+4. [ ] Pronto-socorro "maior" e "mais bonito", "a parte de dentro" perfeita; "Mesma coisa do corpo de bombeiros"; "A PRF também... Todas as polícias, hospitais"; "na interna e na externa". "Da frente da PRF... uns cones, algumas barricadas e troca a PRF de lugar, que a PRF tá na frente de uma favela... Bota a PRF num lugar mais isolado... entre o Vale Imperial e essa enseada real".
+5. [ ] Veículos: "mais super esportivos", SUV gigante, SUV quadrada de luxo, SUV de 7 lugares, "alguns carros normais mesmo, sedãzinho", SUVs compactas, motos (aventureira grande, 1000 esportiva, 160, nakeds 900 e 700), "Mais opções de barcos e jet ski e um super iate, um iate gigante, para a pessoa poder fazer festa". Desenho e nome próprios: sem copiar modelo nem marca real (já avisei o usuário).
+6. [ ] Ilhas: "adiciona mansões em cada uma delas. Mansão mesmo, coisa exagerada, de luxo. Pra ilha poder ser comprada e vendida."
+Depois: relatório final da revisão geral (seção 14 do documento dele), instalador novo.
