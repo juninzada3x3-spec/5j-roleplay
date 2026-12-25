@@ -157,6 +157,21 @@ const FAVELA = (() => {
     for (const x of [w * .1, w * .44]) bx(x, yt + .08, zc, .06, 1.9, .06, K.madeira, [150, 110, 80]); for (let i = 0; i < 5; i++) { const x = w * .1 + (i + .6) * w * .34 / 5.4; bx(x, yt + 1.0, zc, .42, .8, .02, K.tecido, ['#e8e4da', '#2f5fa8', '#c8202a', '#e0b23a', '#3f7f5a'][i], { topo: null }); } bx(w * .27, yt + 1.86, zc, w * .34, .02, .02, K.liso, '#d9d4c6'); tubo([[w * .3, yt, zb + .8, .03], [w * .3, yt + 2.2, zb + .8, .02]], 5, K.liso, '#c9ccce'); for (let i = 0; i < 5; i++) bx(w * .3, yt + 1.6 + i * .13, zb + .8, .9 - i * .12, .02, .02, K.liso, '#c9ccce'); }
 
 
+  // ==================== FRENTE DE TERRENO PLANO EM LADEIRA ====================
+  // Usado no mirante e na quadra. m: { x, z, ry, y, e, s, q }, com +z virado para a rua
+  function beira(C, m, W) { const { x, z, ry, y, e, s, q } = m, cs = Math.cos(ry), sn = Math.sin(ry);
+    // chão da rua ao longo da frente, no espaço do terraço: [para o lado, para a rua, altura]
+    const rua = []; for (let t = s - W / 2 - 3; t <= s + W / 2 + 3; t += .8) { const g = C.corte(e, t), b = q * (e.m + e.k - .06), X = g.x + g.nx * b, Z = g.z + g.nz * b, dx = X - x, dz = Z - z; rua.push({ u: dx * cs - dz * sn, v: dx * sn + dz * cs, h: g.y + .15 - y, X, Z, g }); } if (rua[0].u > rua.at(-1).u) rua.reverse();
+    const daRua = u => { let i = 1; while (i < rua.length - 1 && rua[i].u < u) i++; const a = rua[i - 1], b = rua[i], t = lim((u - a.u) / (b.u - a.u || 1), 0, 1); return { h: mis(a.h, b.h, t), v: mis(a.v, b.v, t) }; };
+    return { rua, daRua }; }
+  // muro que segura a rua onde ela é mais alta e vira parapeito onde ela é mais baixa, com a entrada livre no meio
+  function muroFrente(C, c, lg, y, ry, W, D, ENT, kp, daRua, para, canto) {
+      for (let u = -W / 2 + .8; u < W / 2; u += 1.6) { const a = u - .8, b = u + .8; if (b > -ENT && a < ENT) continue; const h0 = daRua(a).h, h1 = daRua(b).h, ba = Math.min(0, h0, h1) - 1.2, to = Math.max(0, h0, h1) + para; bx(u, ba, D / 2 - .12, 1.61, to - ba, .24, K.reb, kp, { t: 255, topo: K.laje, e: 2.75 }); PECAS.col(u, ba, D / 2 - .12, 1.61, to - ba, .24); if (Math.max(h0, h1) < -.7) { const [X, Z] = lg(u, D / 2); c.muros.push({ x: X, z: Z, g: ry, y0: y + Math.max(h0, h1) + .1, y1: y + .85, l: 1.6, campo: 1 }); } }
+      for (const l of [-1, 1]) { let u = l * ENT; const k = daRua(u), g = Math.max(.3, k.v - D / 2), ba = Math.min(0, k.h) - 1.2, to = Math.max(0, k.h) + canto; u = l * (ENT + .22); bx(u, ba, D / 2 + g / 2 - .1, .44, to - ba, g + .3, K.reb, kp, { t: 255, topo: K.laje, e: 2.75 }); PECAS.col(u, ba, D / 2 + g / 2 - .1, .44, to - ba, g + .3); } }
+  // chão entre a calçada da ladeira e o terreno: rampa curta na entrada, calçada mais larga no resto
+  function chaoFrente(C, lg, y, W, D, ENT, rua) {
+    PECAS.zerar(); for (let i = 1; i < rua.length; i++) { const a = rua[i - 1], b = rua[i]; if (b.u < -W / 2 - .3 || a.u > W / 2 + .3) continue; const pe = r => { const u = lim(r.u, -W / 2, W / 2), [X, Z] = lg(u, D / 2 + .02); return [X, y + (Math.abs(u) < ENT + .3 ? 0 : r.h), Z]; }, A = [a.X, y + a.h, a.Z], B = [b.X, y + b.h, b.Z], E = pe(b), F = pe(a); Q(A, B, E, F, K.calcada, BR, [0, 0, .33, 1]); FISICA.faixa((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, (E[0] + F[0]) / 2, (E[1] + F[1]) / 2 + .01, (E[2] + F[2]) / 2, .5);
+      for (let k = 0; k < 3; k++) for (let v = D / 2 - .2; v < mis(a.v, b.v, k / 3) + .2; v += .4) { const [X, Z] = lg(mis(a.u, b.u, k / 3), v), o = (Z | 0) * L + (X | 0); if (!C.OC[o]) C.OC[o] = 4; const j = Math.round(Z / PG) * N + Math.round(X / PG); if (C.OC[o] == 4 && v < a.v - .3) H[j] = Math.min(H[j], y + Math.min(0, a.h) - .45); } } }
   // ==================== MIRANTE ====================
   // Terraço de festa na parte alta de cada favela (não no topo), do lado da ladeira que cai para a cidade, com a loja de roupas em cima dele.
   // quanto de cidade e de mar se vê de um ponto: raios em leque, só conta o chão que nada esconde
@@ -168,9 +183,7 @@ const FAVELA = (() => {
   function mirante(C, f) {
     const p = DADOS.pontos.find(q => q.t == 'mirante' && q.morro == f.nome), lj = DADOS.pontos.find(q => q.t == 'roupas' && q.morro == f.nome); if (!p) return; const W = p.w, D = p.d, m = achaMirante(C, f, W, D); if (!m) { (C.relato.semMirante = C.relato.semMirante || []).push(f.nome); return; }
     const { x, z, ry, y, e, s, q, c } = m, cs = Math.cos(ry), sn = Math.sin(ry), lg = (a, b) => [x + a * cs + b * sn, z - a * sn + b * cs], ENT = 4.3, kp = PECAS.cor(p.cor[0]);
-    // chão da rua ao longo da frente, no espaço do terraço: [para o lado, para a rua, altura]
-    const rua = []; for (let t = s - W / 2 - 3; t <= s + W / 2 + 3; t += .8) { const g = C.corte(e, t), b = q * (e.m + e.k - .06), X = g.x + g.nx * b, Z = g.z + g.nz * b, dx = X - x, dz = Z - z; rua.push({ u: dx * cs - dz * sn, v: dx * sn + dz * cs, h: g.y + .15 - y, X, Z, g }); } if (rua[0].u > rua.at(-1).u) rua.reverse();
-    const daRua = u => { let i = 1; while (i < rua.length - 1 && rua[i].u < u) i++; const a = rua[i - 1], b = rua[i], t = lim((u - a.u) / (b.u - a.u || 1), 0, 1); return { h: mis(a.h, b.h, t), v: mis(a.v, b.v, t) }; };
+    const { rua, daRua } = beira(C, m, W);
     const esp = daRua(W / 2).h >= daRua(-W / 2).h ? 1 : -1; // a loja fica na ponta de cima da ladeira
     // barranco: desce para não furar o piso nem a beirada; nunca sobe
     const R = Math.hypot(W, D) / 2 + 6; for (let j = Math.floor((z - R) / PG); j <= (z + R) / PG; j++) for (let i = Math.floor((x - R) / PG); i <= (x + R) / PG; i++) { const X = i * PG - x, Z = j * PG - z, a = X * cs - Z * sn, b = X * sn + Z * cs, k = Math.max(Math.abs(a) - W / 2, Math.abs(b) - D / 2); if (k > 4.2 || C.OC[Math.min(L - 1, j * PG) * L + i * PG] == 1) continue; const o = j * N + i, r0 = b > D / 2 - 1 ? Math.min(0, daRua(a).h) : 0; H[o] = Math.min(H[o], y + r0 - (k < 1.4 ? .7 : .1 - (k - 1.4) * .9)); }
@@ -181,14 +194,12 @@ const FAVELA = (() => {
       // painel com o nome da comunidade, para quem olha lá de baixo
       bx(0, -6.2, -D / 2 + .75, W - .6, 5.1, .3, K.reb, kp, { t: 255, topo: K.laje, fundo: true, e: 2.75 }); PECAS.col(0, -6.2, -D / 2 + .75, W - .6, 5.1, .3); for (const v of [-6.3, -1.28]) bx(0, v, -D / 2 + .57, W - .6, .14, .12, K.neon, p.cor[1], { fundo: true });
       // muro da frente: segura a rua onde ela é mais alta e vira parapeito onde ela é mais baixa
-      for (let u = -W / 2 + .8; u < W / 2; u += 1.6) { const a = u - .8, b = u + .8; if (b > -ENT && a < ENT) continue; const h0 = daRua(a).h, h1 = daRua(b).h, ba = Math.min(0, h0, h1) - 1.2, to = Math.max(0, h0, h1) + .95; bx(u, ba, D / 2 - .12, 1.61, to - ba, .24, K.reb, kp, { t: 255, topo: K.laje, e: 2.75 }); PECAS.col(u, ba, D / 2 - .12, 1.61, to - ba, .24); if (Math.max(h0, h1) < -.7) { const [X, Z] = lg(u, D / 2); c.muros.push({ x: X, z: Z, g: ry, y0: y + Math.max(h0, h1) + .1, y1: y + .85, l: 1.6, campo: 1 }); } }
-      for (const l of [-1, 1]) { let u = l * ENT; const k = daRua(u), g = Math.max(.3, k.v - D / 2), ba = Math.min(0, k.h) - 1.2, to = Math.max(0, k.h) + .62; u = l * (ENT + .22); bx(u, ba, D / 2 + g / 2 - .1, .44, to - ba, g + .3, K.reb, kp, { t: 255, topo: K.laje, e: 2.75 }); PECAS.col(u, ba, D / 2 + g / 2 - .1, .44, to - ba, g + .3); }
+      muroFrente(C, c, lg, y, ry, W, D, ENT, kp, daRua, .95, .62);
       // pórtico com o nome virado para a rua
       for (const l of [-1, 1]) { bx(l * (ENT + .3), 0, D / 2 - .45, .5, 4.7, .5, K.liso, p.cor[1]); PECAS.col(l * (ENT + .3), 0, D / 2 - .45, .5, 4.7, .5); } bx(0, 3.75, D / 2 - .45, ENT * 2 + .1, .95, .34, K.liso, '#17181b', { fundo: true }); bx(0, 4.72, D / 2 - .45, ENT * 2 + 1.1, .08, .5, K.neon, p.cor[1], { fundo: true }); bx(0, 3.68, D / 2 - .45, ENT * 2 + .1, .06, .36, K.neon, p.cor[1], { fundo: true }); });
     { const nm = p.n.toUpperCase(), h = Math.min(.62, (ENT * 2 - .8) / nm.length / .66), A = lg(0, D / 2 - .27), B = lg(0, D / 2 - .63); C.placa(nm, A[0], y + 4.22, A[1], ry, h, '#ffffff', null, 1); C.placa('VOLTE SEMPRE', B[0], y + 4.22, B[1], ry + PI, .5, '#ffffff', null, 1); const F = lg(0, -D / 2 + .57); C.placa(p.letras, F[0], y - 3.72, F[1], ry + PI, Math.min(3.1, 34 / p.letras.length / .74), '#ffffff', null, 1); }
     // chão entre a calçada da ladeira e a frente: rampa curta na entrada, calçada mais larga no resto
-    PECAS.zerar(); C.cel(x, z); for (let i = 1; i < rua.length; i++) { const a = rua[i - 1], b = rua[i]; if (b.u < -W / 2 - .3 || a.u > W / 2 + .3) continue; const pe = r => { const u = lim(r.u, -W / 2, W / 2), [X, Z] = lg(u, D / 2 + .02); return [X, y + (Math.abs(u) < ENT + .3 ? 0 : r.h), Z]; }, A = [a.X, y + a.h, a.Z], B = [b.X, y + b.h, b.Z], E = pe(b), F = pe(a); Q(A, B, E, F, K.calcada, BR, [0, 0, .33, 1]); FISICA.faixa((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, (E[0] + F[0]) / 2, (E[1] + F[1]) / 2 + .01, (E[2] + F[2]) / 2, .5);
-      for (let k = 0; k < 3; k++) for (let v = D / 2 - .2; v < mis(a.v, b.v, k / 3) + .2; v += .4) { const [X, Z] = lg(mis(a.u, b.u, k / 3), v), o = (Z | 0) * L + (X | 0); if (!C.OC[o]) C.OC[o] = 4; const j = Math.round(Z / PG) * N + Math.round(X / PG); if (C.OC[o] == 4 && v < a.v - .3) H[j] = Math.min(H[j], y + Math.min(0, a.h) - .45); } }
+    C.cel(x, z); chaoFrente(C, lg, y, W, D, ENT, rua);
     p.pos = [x, y - .1, z, ry]; p.x = +x.toFixed(1); p.z = +z.toFixed(1); p.esp = esp; f.mir = { x, y, z, ry, W, D, V: m.V, R: m.R }; C.frentes.push({ x, z, ry, w: ENT * 2 + 5, a: D / 2 - 1, b: D / 2 + 7.4 });
     if (p.est == 1) for (const [a, b, h] of [[5.7, 4.6, 1.25], [-18.9, 8.9, 1.1]]) { const [X, Z] = lg(a * esp, b); C.cel(x, z); em(X, y, Z, ry, () => { tubo([[0, 0, 0, 1.15], [0, .46, 0, 1.2], [0, .46, 0, 1.02], [0, .34, 0, 1.0]], 22, K.laje, CIM); tubo([[0, .30, 0, 1.05], [0, .36, 0, 1.05]], 22, K.barro, BR, { tampa: true }); PECAS.col(0, 0, 0, 1.9, .5, 1.9); PECAS.col(0, 0, 0, .4, 4, .4); }); C.inst('arv3_0', X, y + .3, Z, a, h, [1.5, .98, .10]); }
     if (lj) { const [a, b] = lg(esp * (W / 2 - lj.d / 2), D / 2 - lj.w / 2 - .4), g = ry - esp * PI / 2; lj.pos = [a, y - .08, b, g]; lj.x = +a.toFixed(1); lj.z = +b.toFixed(1); C.cel(a, b); em(a, y - .08, b, g, () => { bx(0, -.2, 0, lj.w, .3, lj.d, K.calcada, [196, 194, 190], { e: 2.4 }); PECAS.col(0, -.2, 0, lj.w, .3, lj.d); sobrado(lj.w, lj.d, lj); }); }
@@ -196,6 +207,6 @@ const FAVELA = (() => {
 
   // traços de uma palavra, para letreiro de tubo: x corre de letra em letra, y de 0 a 6
   const tracos = t => { let X = 0; const s = []; for (const c of t) { const a = ACENTO[c]; for (const p of [...(LT[a ? a[0] : c] || []), ...(a ? [a[1]] : [])]) s.push(p.map(([u, v]) => [X + u, v])); X += larg(c) + 1.5; } return { s, w: X - 1.5 }; };
-  return { PIXO, COR, GRAFITE, slots, pintar, achaCampo, campinho, pichar, marco, bandeirinhas, sobrado, mirante, tetoVista, tracos };
+  return { PIXO, COR, GRAFITE, slots, pintar, achaCampo, campinho, pichar, marco, bandeirinhas, sobrado, mirante, tetoVista, tracos, beira, muroFrente, chaoFrente };
 })();
 if (typeof module !== 'undefined') module.exports = FAVELA;

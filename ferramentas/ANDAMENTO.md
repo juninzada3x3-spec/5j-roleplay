@@ -185,3 +185,15 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 5. Instalador novo com opções de vídeo, DirectX/OpenGL, memória e placa (#76/#78).
 6. Relatório final da revisão geral (#69).
 7. Zerar o jogo, só depois de tudo, avisando antes (#80).
+
+### Pedidos novos (25/12, 19:29 e 19:31)
+- Máscara: "não tem opção de tirar" e "a boca do personagem tá saindo pra fora da máscara". Conferir as outras roupas também. FAZENDO junto com o mirante (1.20.0).
+- Casas abertas (#86): "algumas casas no centro, na favela, elas têm uma porta aberta, mas sem mobília dentro mesmo, para as pessoas conseguirem entrar, caso precisar esconder alguma coisa"; na favela, "algumas casas estejam com a parede quebrada para conseguir sair em outras … como se fossem umas rotas mesmo, para quando estiver trocando contra a polícia, ou fac contra fac". Fazer logo depois da 1.20.0, antes dos prédios públicos.
+- Baú (19:31): quem entra só para ver a casa à venda estava usando o baú. Tirar o acesso. FAZENDO na 1.20.0.
+- Quadras das comunidades (19:32): "algumas quadras estão com a entrada no fundo, onde é um barranco … preciso que a entrada fique pela rua". FAZENDO na 1.20.0.
+- Fábricas (#87, 19:33): "fábricas de droga, de arma, dessas coisas. Cada [facção] vai ter a sua … você está distribuindo aí o que cada uma vai produzir e vender … as fábricas tem que ser dentro das facções"; e "uma ou duas [facções] nas mansões … nas partes nobres … de arma ou munição". Fazer junto com as casas abertas (#86).
+- Ordem combinada às 19:34: 1.20.0 (mirante, máscara, baú, quadras) → casas abertas com rotas + fábricas nas facções + 2 facções na parte nobre → prédios públicos e PRF → ilhas → otimização → instalador → relatório → zerar.
+- Carros (19:34): tirar os carros de enfeite da garagem das casas que estão à venda. FAZENDO na 1.20.0.
+- Blindagem (#88, 19:35): oficina com nível 1, 2 e 3, "valor meio alto"; "no VIP a pessoa consegue só ir lá e blindar também". Logo depois da 1.20.0.
+- Iate (19:43): "tá faltando luzes"; "conserta minha visão nas cadeiras, que a visão tá indo lá pra longe. Conserta também … na hidro aqui em cima … revisa tudo". FAZENDO na 1.20.0.
+- Iate (19:46): "tentei colocar o helicóptero lá no heliporto e não foi … tá passando direto". Fazer o helicóptero pousar e acompanhar o iate. FAZENDO na 1.20.0.
