@@ -11,6 +11,8 @@ const destinos = []; for (let t = 0; t < 9000 && destinos.length < 110; t++) { c
 const boias = []; for (let t = 0; t < 9000 && boias.length < 16; t++) { const x = 1900 + r() * 1700, z = 3700 + r() * 1400; if (costa(x, z) < -70 && altura(x, z) < -4 && !boias.some(b => Math.hypot(b[0] - x, b[1] - z) < 160)) boias.push([r1(x), r1(z)]); }
 const V = CIDADE.viario.pier, pesca = []; for (let i = 0; i < 6; i++) pesca.push([r1(V.x1 + 2 + (i % 3) * 4), V.y, r1(V.z + (i < 3 ? 2.2 : -2.2))]);
 const pousos = CIDADE.viario.campos.map(q => [r1(q.x), r1(q.y), r1(q.z)]), pr = DADOS.praca.pos.map(r2), bases = DADOS.favelas.map((f, i) => { const m = f.dono, q = (f.morros.find(c => c.campo) || m).campo || m; return { n: f.nome, x: r1(q.x), y: r1(altura(q.x, q.z)), z: r1(q.z), cx: r1(f.x), cz: r1(f.z), r: r1(f.r) }; });
-const o = { pontos: jogo, casas, vagasRua, paradas, lixo, chamados, destinos, boias, pesca, pousos, bases, praca: pr, spawn: [3663, 4, 4500] };
+// número que muda junto com o mapa: o servidor usa para levar casa, baú e carro guardados para o lugar novo
+const mapa = [...JSON.stringify([casas, bases])].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+const o = { mapa, pontos: jogo, casas, vagasRua, paradas, lixo, chamados, destinos, boias, pesca, pousos, bases, praca: pr, spawn: [3663, 4, 4500] };
 require('fs').writeFileSync(R + 'jogo/lugares.js', '// Gerado por ferramentas/lugares.js\nvar LUGARES5J = ' + JSON.stringify(o) + ';\nif (typeof module !== \'undefined\') module.exports = LUGARES5J;\n');
 for (const k in o) console.log(k, Array.isArray(o[k]) ? o[k].length : ''); console.log(bases.map(b => b.n + ' ' + b.x + ' ' + b.z).join(' | '), JSON.stringify(V));

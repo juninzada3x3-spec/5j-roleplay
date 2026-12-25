@@ -14,17 +14,18 @@ const DADOS = {
   serras: [[1800, 1190, 570, 390], [1330, 1390, 460, 300], [2150, 980, 420, 250], [3020, 1080, 540, 420], [3560, 1000, 470, 340], [3950, 1370, 520, 300], [4380, 1480, 380, 190], [950, 1780, 360, 210], [960, 2690, 260, 120], [3230, 1330, 330, 210], [1560, 1120, 420, 260], [900, 3560, 210, 60], [4960, 3560, 200, 50], [4560, 3930, 250, 90], [3730, 5190, 130, 26], [1950, 4980, 190, 40]],
   // comunidades: centro do morro, raio, altura, destaque = vista de comparação
   // grupo: morros vizinhos com o mesmo grupo formam uma favela só, com casas também no vão entre eles
+  // o jeito de cada uma: marco = construção no alto do morro, pin = parte das casas com reboco pintado (o resto é tijolo e chapisco), cores = tintas mais usadas, festa = bandeirinhas nas ruas
   comunidades: [
-    { nome: 'Morro da Alvorada', grupo: 'Complexo da Alvorada', x: 2240, z: 2080, r: 330, h: 165, tom: 0, destaque: 1 },
-    { nome: 'Alto do Ipê', x: 3620, z: 1760, r: 335, h: 185, tom: 1 },
-    { nome: 'Morro do Cruzeiro', x: 3640, z: 2520, r: 310, h: 150, tom: 2, destaque: 1 },
-    { nome: 'Vila Esperança', x: 4500, z: 2330, r: 345, h: 180, tom: 3 },
-    { nome: 'Pedra Lisa', x: 4480, z: 3300, r: 300, h: 135, tom: 4 },
-    { nome: 'Morro da Vigia', x: 4430, z: 4430, r: 300, h: 140, tom: 5, destaque: 1 },
-    { nome: 'Santa Rita', grupo: 'Complexo Santa Rita', x: 1850, z: 3130, r: 310, h: 145, tom: 6 },
-    { nome: 'Morro do Rio', grupo: 'Complexo Santa Rita', x: 1170, z: 3110, r: 290, h: 140, tom: 7 },
-    { nome: 'Vila dos Pescadores', x: 1430, z: 4340, r: 320, h: 135, tom: 8, destaque: 1 },
-    { nome: 'Céu Aberto', grupo: 'Complexo da Alvorada', x: 1700, z: 1960, r: 325, h: 185, tom: 9 },
+    { nome: 'Morro da Alvorada', grupo: 'Complexo da Alvorada', x: 2232, z: 2096, r: 278, h: 140, tom: 0, marco: 'caixa', pin: 0.3, festa: 1, cores: ['#d9a05a', '#c96a45', '#e6cf9c', '#d98f5c', '#b8694a', '#ead9b4'], destaque: 1 },
+    { nome: 'Alto do Ipê', x: 3600, z: 1742, r: 280, h: 155, tom: 1, marco: 'ipe', pin: 0.62, festa: 0, cores: ['#e8b93a', '#d9a02e', '#8fae5c', '#f0d98a', '#6f9a58', '#e9e2c4'] },
+    { nome: 'Morro do Cruzeiro', x: 3652, z: 2596, r: 260, h: 126, tom: 2, marco: 'cruzeiro', pin: 0.5, festa: 0, cores: ['#f0ece0', '#dfe6ea', '#4f7fae', '#e9dcc3', '#b9c7d6', '#f4f1e8'], destaque: 1 },
+    { nome: 'Vila Esperança', x: 4506, z: 2215, r: 290, h: 152, tom: 3, marco: 'capela', pin: 0.95, festa: 1, cores: ['#e05a8a', '#2fa7a0', '#f0b72e', '#e8743a', '#5a8fd0', '#8a5fc0', '#7fbf4f'] },
+    { nome: 'Pedra Lisa', x: 4496, z: 3240, r: 252, h: 114, tom: 4, marco: 'pedra', pin: 0.14, festa: 0, cores: ['#b8b4aa', '#a3724e', '#c9c2b2', '#8f8a80'] },
+    { nome: 'Morro da Vigia', x: 4404, z: 4440, r: 252, h: 118, tom: 5, marco: 'torre', pin: 0.42, festa: 0, cores: ['#c4472f', '#d9723a', '#8f2f26', '#e6b48a', '#e9dcc3'], destaque: 1 },
+    { nome: 'Santa Rita', grupo: 'Complexo Santa Rita', x: 1800, z: 3096, r: 262, h: 123, tom: 6, marco: 'igreja', pin: 0.7, festa: 1, cores: ['#e0a7b4', '#c9b2d9', '#f0e2c8', '#e9c9a8', '#d98fa0', '#f4f0e6'] },
+    { nome: 'Morro do Rio', grupo: 'Complexo Santa Rita', x: 1246, z: 3076, r: 246, h: 119, tom: 7, marco: 'reservatorio', pin: 0.5, festa: 0, cores: ['#4f9a8a', '#6fae9c', '#3f7f8f', '#cfe0d4', '#8fb8a0'] },
+    { nome: 'Vila dos Pescadores', x: 1470, z: 4340, r: 268, h: 114, tom: 8, marco: 'barco', pin: 0.82, festa: 0, cores: ['#2f9aa8', '#f4f1e8', '#e8846a', '#2f5a8a', '#7fc3c9', '#f0d9a0'], destaque: 1 },
+    { nome: 'Céu Aberto', grupo: 'Complexo da Alvorada', x: 1752, z: 2042, r: 272, h: 155, tom: 9, marco: 'laje', pin: 0.36, festa: 1, cores: ['#7fb2d9', '#e6ecf0', '#5f8fc0', '#d9cbb0', '#a9c4d9'] },
   ],
   // vias principais. t: av (avenida), rua, estrada. camada 1 = elevada
   vias: [
@@ -70,7 +71,7 @@ const DADOS = {
     { n: 'Baixada', x: 2080, z: 2560, a: 330, b: 110, g: .16, u: 94, v: 70, k: 'casas' },
     { n: 'Alto Leste', x: 4350, z: 2790, a: 330, b: 110, g: 0, u: 96, v: 70, k: 'casas' },
     { n: 'Laranjal', x: 4330, z: 3790, a: 250, b: 220, g: .05, u: 92, v: 72, k: 'casas' },
-    { n: 'Contraforte', x: 3560, z: 2130, a: 700, b: 130, g: 0, u: 104, v: 72, k: 'casas' },
+    { n: 'Contraforte', x: 3560, z: 2062, a: 700, b: 62, g: 0, u: 104, v: 72, k: 'casas' },
   ],
   // praça central: x, z, ângulo, largura e fundo; ocupa uma quadra inteira ao lado do cruzamento das avenidas
   praca: { n: 'Praça da Matriz', x: 3263.7, z: 3265.3, g: .1, w: 88, d: 60 },
@@ -94,7 +95,7 @@ const DADOS = {
   ],
   porto: { x0: 2390, x1: 2720, z0: 3640, z1: 3800, y: 3.1 },
   farol: [3712, 5168],
-  mirantes: [{ n: 'Mirante da Serra', x: 2700, z: 1400 }, { n: 'Mirante do Cruzeiro', x: 3640, z: 2520 }, { n: 'Mirante da Ponta', x: 3800, z: 5215 }, { n: 'Mirante Oeste', x: 1400, z: 1800 }],
+  mirantes: [{ n: 'Mirante da Serra', x: 2700, z: 1400 }, { n: 'Mirante do Cruzeiro', x: 3652, z: 2596 }, { n: 'Mirante da Ponta', x: 3800, z: 5215 }, { n: 'Mirante Oeste', x: 1400, z: 1800 }],
   // orla da Praia do Farol: reta de (x,z) norte até sul, na borda do mar
   orla: { z0: 3990, z1: 4870, viaduto: 4305, pier: 4440 },
   sol: { azimute: 262, altura: 17 }, // graus; azimute medido do norte para leste

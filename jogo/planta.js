@@ -6,7 +6,7 @@ var PLANTA = (() => {
   const BOA = { X: 10.5, Z0: -11.8, Z1: 8.7, H: 6.6, pista: [0, -.8, 4.6, 4], assentos: [[6.95, -3, Math.PI / 2, .74], [6.95, .8, Math.PI / 2, .74], [6.95, 4.2, Math.PI / 2, .74], [-9.35, -4.6, Math.PI / 2, .46], [-9.35, -.6, Math.PI / 2, .46], [-9.35, 3.4, Math.PI / 2, .46]] };
   const T = {
     mercadinho: () => [['loja', 3.6, 1.2, { loja: 'mercadinho' }]], farmacia: () => [['loja', 0, -1.5, { loja: 'farmacia' }]], armas: () => [['loja', 0, -1.6, { loja: 'armas' }]],
-    roupas: () => [['roupas', 2.6, -2.6]], barbearia: () => [['barbearia', 0, -1.0]], imobiliaria: () => [['imobiliaria', 1.2, -1.9]], empregos: () => [['agencia', 0, -1.9]],
+    roupas: p => [p.morro ? ['roupas', 1.9, -2.1] : ['roupas', 2.6, -2.6]], barbearia: p => [p.morro ? ['barbearia', -.1, -.9] : ['barbearia', 0, -1.0]], imobiliaria: () => [['imobiliaria', 1.2, -1.9]], empregos: () => [['agencia', 0, -1.9]],
     banco: () => [['banco', -1, -1.9], ['banco', 4.6, -1.9], ['caixaE', -5.2, 5.1], ['caixaE', -3.6, 5.1]],
     posto: () => [['bomba', -5.6, 4.6], ['bomba', 5.6, 4.6], ['bomba', -5.6, .4], ['bomba', 5.6, .4], ['loja', 2.4, -6.2, { loja: 'posto' }], ['emprego', 6.5, -4.4, { emprego: 'frentista' }]],
     concessionaria: p => [['concessionaria', p.w * .28, -p.d * .22 + .5, { vende: p.vende }], ['saida', -p.w * .30, p.d / 2 - 3.2, { ry: Math.PI / 2 }]],
