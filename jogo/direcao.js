@@ -52,7 +52,7 @@ var DIRECAO = (() => {
     v.ax = apr(ax0, FX_, 16, dt); v.ay = apr(v.ay || 0, FY, 18, dt); v.slip = lim(max(som / .26, min(1, patina * 1.6)) + (hand && abs(v.v) > 4 ? .35 : 0), 0, 1);
   }
   // moto: primeiro deita, depois faz a curva. w: rapidez para deitar; emp: tendência de empinar na arrancada
-  const M = { base: { vira: .58, g: 1.92, w: 10.5, z: .90, emp: 0, troca: .10 }, moto_popular: { w: 11, g: 1.90 }, moto_trilha: { w: 10.5, vira: .64, emp: .10 }, moto_esportiva: { w: 12, g: 1.98, vira: .52, emp: .30, troca: .055 }, moto_alta: { w: 12.5, z: 1.0, g: 1.86, emp: .10 }, moto_policial: { w: 10, emp: .08 } };
+  const M = { base: { vira: .58, g: 1.92, w: 10.5, z: .90, emp: 0, troca: .10 }, moto_popular: { w: 11, g: 1.90 }, moto_trilha: { w: 10.5, vira: .64, emp: .10 }, moto_esportiva: { w: 12, g: 1.98, vira: .52, emp: .30, troca: .055 }, moto_alta: { w: 12.5, z: 1.0, g: 1.86, emp: .10 }, moto_policial: { w: 10, emp: .08 }, moto_carioca: { w: 11.5, vira: .60, g: 1.94 }, moto_noturna7: { w: 12, emp: .22, troca: .08 }, moto_noturna9: { w: 12.2, emp: .38, troca: .06, g: 1.95 }, moto_centauro: { w: 12.6, g: 2.0, vira: .50, emp: .32, troca: .045 }, moto_sertao: { w: 11.9, vira: .64, emp: .16, g: 1.90 } };
   const jeitoM = K => K.jeito_ || (K.jeito_ = { ...M.base, ...M[K.id], ...K.dir });
   function moto(v, c, dt, A) {
     const Q = jeitoM(A.K), L = A.ent, est = volante(v, c.est, dt, 0), s = v.v, ab = abs(s), ayM = A.ade * Q.g, hand = c.mao && A.chao ? 1 : 0; v.tomb = v.tomb || 0; v.wt = v.wt || 0;

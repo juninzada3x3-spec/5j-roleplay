@@ -143,3 +143,8 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - Postura `baixo` para carro esportivo (a cabeça passava do teto, inclusive no Relâmpago). Câmera acompanha a derrapagem e a aceleração. Som próprio de V8, V12, elétrico.
 - Concessionária com categorias, ordem de preço e tempo de 0 a 100.
 - Preview: `ferramentas/veiculos.html`.
+
+## 1.17.0 (motos novas e VIP)
+- 5 motos em `frota3.js` (`FROTA3.moto`): Carioca 160 S, Noturna 700, Noturna 900, Centauro 1000RR e Sertão 1100. Ids `moto_carioca`, `moto_noturna7`, `moto_noturna9`, `moto_centauro`, `moto_sertao`.
+- VIP na conta (`E.contas[u].vip = { ate, de, por }`, `ate: 0` = para sempre; administrador e dono já têm). Ações `vipLed`, `vipCarro`, `admin c:'vip'` (d em dias, 0 para sempre, -1 tira). Tabelas `MODS_VIP` e `LED_VIP` no catálogo. O visual do carro fica em `v.vip` e só é enviado se o dono ainda for VIP.
+- Painel do jogador: `jogo/vip.js` (F10 ou /vip). Painel da equipe: aba VIP e botões na ficha da pessoa.
