@@ -148,3 +148,7 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - 5 motos em `frota3.js` (`FROTA3.moto`): Carioca 160 S, Noturna 700, Noturna 900, Centauro 1000RR e Sertão 1100. Ids `moto_carioca`, `moto_noturna7`, `moto_noturna9`, `moto_centauro`, `moto_sertao`.
 - VIP na conta (`E.contas[u].vip = { ate, de, por }`, `ate: 0` = para sempre; administrador e dono já têm). Ações `vipLed`, `vipCarro`, `admin c:'vip'` (d em dias, 0 para sempre, -1 tira). Tabelas `MODS_VIP` e `LED_VIP` no catálogo. O visual do carro fica em `v.vip` e só é enviado se o dono ainda for VIP.
 - Painel do jogador: `jogo/vip.js` (F10 ou /vip). Painel da equipe: aba VIP e botões na ficha da pessoa.
+
+## 1.17.1 (direção refeita a pedido, 17:01)
+- Reclamação: "o carro tá indo reto" e "o espaço tá dando drift, quero que pare o carro". Medido: com W apertado na esquina a 80 km/h o carro abria de 55 a 352 m, porque continuava acelerando; espaço com W levava mais de 200 m para parar.
+- Agora: curva fechada com W em 14 a 16 m (carro) e 19 a 22 m (moto); o carro perde velocidade sozinho só quando a tecla fica apertada; espaço é freio forte (18 m a 100 km/h) e reto; nenhuma derrapagem. Não voltar com drift sem ele pedir.

@@ -1,6 +1,6 @@
 {
- "n": 1798228513115,
- "nome": "1.17.0",
+ "n": 1798229187031,
+ "nome": "1.17.1",
  "arquivos": {
   "index.html": "a47ab07ac273077c69d0f4d827a56e6747ecc9f27ec0b003f14ec4b0e97b8a15",
   "cidade/app.js": "db360885acc8999c8f359530c243d7e6dd8b75101b72d3ab7e2c77407cd1256f",
@@ -46,7 +46,7 @@
   "jogo/corpo.js": "4d58ec31029db8553ee8b4a35c5b3343337351e6af078da3c66b614afb113b55",
   "jogo/corpos.js": "13b953d08054397ce03d3bf51fa486b788235551f19f5dc881dcea0175a07940",
   "jogo/desenhos.js": "cc626f0756801ee2499fc81c66365b139fd04bd101ee261d00e73f44b535cf10",
-  "jogo/direcao.js": "f2f8ae21315620597723e027c46d043e234521f60fa6affc3c3ff1f330ec41ac",
+  "jogo/direcao.js": "6e945092d503e651628463b8f76f8116617052fcbc460e1569fe863d07cc114d",
   "jogo/editor.js": "5e523452fb3e7dbee3d18fea1912358155d1e7b810e67be2341383822c35cfd6",
   "jogo/escolha.js": "c0af36c45c4895bc67b9f42a742a1b682e6a0d6543381ea88f8e0e248db246cb",
   "jogo/estampas.js": "7a7c84b59776ad6c24ab60a3e048d5e0f15cccbd6de8b5467a64c4b9ce707af6",
