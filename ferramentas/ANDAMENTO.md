@@ -60,3 +60,19 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 | 50 | 2.604,8 | 288,1 | 9,603 | 1,062 | 11,0% | 8,7% |
 | 100 | 10.756,0 | 1.057,8 | 39,651 | 3,899 | 31,6% | 18,9% |
 Erro de posição igual ao de antes (perto 0,07 a 0,09 m no meio). Ninguém caiu. As cópias do mundo passaram de todos a cada 6 s para rodízio de 90 s.
+
+## Etapa 10, segunda parte (1.10.0)
+Custo de cada quadro no processador, no mesmo lugar e na mesma máquina (2 núcleos, sem placa de vídeo), medido com ferramentas/testes/custo.js:
+| lugar | ordens de desenho 1.3.0 / 1.8.0 / 1.10.0 | preparo do desenho em ms |
+|---|---|---|
+| Centro | 666 / 55 / 50 | 9,2 / 2,9 / 4,5 |
+| Praia | 1.063 / 105 / 53 | 6,7 / 2,2 / 2,1 |
+| Morro da Alvorada | 872 / 33 / 35 | 9,5 / 2,2 / 2,4 |
+| Pedra Lisa | 667 / 38 / 41 | 11,5 / 4,4 / 2,7 |
+| Do alto | 1.050 / 50 / 59 | 10,5 / 3,2 / 2,6 |
+Carregamento 26,5 / 26,9 / 25,5 s; memória do jogo 239+479 / 234+372 / 226+408 MB. Três voltas pelo mapa, 24 veículos, 8 casas e 10 jogadores entrando e saindo: a memória não cresce.
+- O navegador de teste entrava num laço de 41 mil movimentos de mouse por segundo quando o jogo prendia o mouse (só sem tela de verdade). ferramentas/pag.py agora finge o mouse preso.
+- Viagens dirigidas com as teclas (dirige.js): 48 viagens, 100+ km, todos os 10 marcos das favelas alcançados de carro. Achado e resolvido: carro preso entre dois carros do trânsito (agora eles cedem), barricada apertada (meio metro de folga a mais), linha do GPS com gancho na esquina (444 ganchos em 253 rotas para 0).
+- Estresse da movimentação: 62 estranhezas em 9.000 trocas para 24 em 12.000. Achado e resolvido: dava para subir andando em barranco quase em pé; corpo pulava até 70 cm ao raspar em quina.
+- Serviços 91 de 91; clicador 732 cliques, 0 erros; chegada 316 de 326 pontos (os outros 10 são celas trancadas e âncoras no mar); persistência 8 de 8; voz de ponta a ponta com microfone de mentira.
+- Som do lugar (ambiente.js): mar, vento, chuva, trovão, cidade, carro que passa, pássaro, gaivota, cachorro e grilo. Antes não existia.
