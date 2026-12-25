@@ -18,6 +18,25 @@ with sync_playwright() as p:
                 cd=pg.context.new_cdp_session(pg);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':200});cd.send('Profiler.start');v=pg.evaluate(q['js']);pr=cd.send('Profiler.stop')['profile'];cd.detach();no={n['id']:n for n in pr['nodes']};se={}
                 for i,dt in zip(pr['samples'],pr['timeDeltas']): c=no[i]['callFrame'];k=(c['functionName'] or '?')+' '+c['url'].split('/')[-1][:14]+':'+str(c['lineNumber']+1)+':'+str(c['columnNumber']);se[k]=se.get(k,0)+dt
                 tot=sum(se.values());v=[v,round(tot/1000),[f'{k} {x/tot*100:.1f}%' for k,x in sorted(se.items(),key=lambda z:-z[1])[:int(q['perfil'])]]]
+            elif q.get('lentos'): # travadas: o código devolve {marco, trava:[[início,fim]]}; aqui sai quais funções gastaram o tempo de cada uma
+                cd=pg.context.new_cdp_session(pg);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':250});cd.send('Profiler.start');v=pg.evaluate("async()=>{function MARCO5J(){const t=performance.now();while(performance.now()-t<40);return t}const marco=MARCO5J();const r=await ("+q['js']+");return {...r,marco}}");pr=cd.send('Profiler.stop')['profile'];cd.detach();no={n['id']:n for n in pr['nodes']};pai={f:n['id'] for n in pr['nodes'] for f in n.get('children',[])}
+                nm=lambda i:(no[i]['callFrame']['functionName'] or '?')+' '+no[i]['callFrame']['url'].split('/')[-1][:14]+':'+str(no[i]['callFrame']['lineNumber']+1)+':'+str(no[i]['callFrame']['columnNumber'])
+                T=[];t=pr['startTime']
+                for dt in pr['timeDeltas']: t+=dt;T.append(t)
+                k0=next(i for i,x in enumerate(pr['samples']) if 'MARCO5J' in nm(x));des=T[k0]/1000-v['marco'];sai=[]
+                import bisect
+                Tm=[x/1000-des for x in T]
+                for a0,b0 in sorted(v['trava'],key=lambda x:x[0]-x[1])[:int(q['lentos'])]:
+                    se={};ra={};i0=bisect.bisect_left(Tm,a0);i1=bisect.bisect_right(Tm,b0)
+                    for i in range(i0,i1):
+                        x=pr['samples'][i];d=pr['timeDeltas'][i]/1000;se[nm(x)]=se.get(nm(x),0)+d;y=x;vis=set()
+                        while y in pai:
+                            n=nm(y)
+                            if n not in vis and no[y]['callFrame']['url']: vis.add(n);ra[n]=ra.get(n,0)+d
+                            y=pai[y]
+                    tp=lambda D,m:[f'{k} {x:.0f}' for k,x in sorted(D.items(),key=lambda z:-z[1])[:m]]
+                    sai.append([round(a0-v['marco']),round(b0-a0),tp(se,5),tp(ra,9)])
+                v=[{k:x for k,x in v.items() if k!='trava'},len(v['trava']),sai]
             elif q.get('aloc'): # quem está criando lixo de memória: amostra de alocação por função
                 cd=pg.context.new_cdp_session(pg);cd.send('HeapProfiler.enable');cd.send('HeapProfiler.startSampling',{'samplingInterval':131072,'includeObjectsCollectedByMajorGC':True,'includeObjectsCollectedByMinorGC':True});v=pg.evaluate(q['js']);pr=cd.send('HeapProfiler.stopSampling')['profile'];cd.detach();se={}
                 def anda(n):

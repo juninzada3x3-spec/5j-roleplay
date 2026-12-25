@@ -86,6 +86,15 @@ Carregamento 26,5 / 26,9 / 25,5 s; memória do jogo 239+479 / 234+372 / 226+408 
 6. [ ] Ilhas: "adiciona mansões em cada uma delas. Mansão mesmo, coisa exagerada, de luxo. Pra ilha poder ser comprada e vendida."
 7. [ ] (13:03) "deixa a opção dos gráficos, resolução e essas coisas lá no próprio instalador, porque ele já vem muito alto e o PC demora muito para iniciar". Página no instalador + tela antes de carregar para quem já instalou + padrão mais leve. FAZER LOGO DEPOIS DAS ROUPAS.
 8. [ ] (13:03) "dar uma otimizada aí nesse jogo... Confere aí tudo, otimiza o servidor aí, otimiza os mapas, tudo."
+   PRIORIDADE (13:09): "Priorize a otimização agora". Foto da medição no PC do pai dele (Ryzen 7 5700, RX 7600, 32 GB; 800x600, desempenho extremo): FPS 530 a 1.383, mas mínimo 9 a 26 e 1% low 47 a 64 em Favela de cima e Serra (Proc. 9,0 e 13,9 ms). Ou seja: ENGASGO (processador, memória, compilação), não placa. Não usar o PC dele como base.
+   Medido uma vez no Windows (D3D11): montar a cidade ~16 s de JS num Ryzen 7 5700, 2,9 s compilando 21 shaders, memória JS 1,48 GB.
+   CAUSA ACHADA (13:50, no Windows com DirectX, navegador do Claude no PC dele, com permissao): o "FPS livre" enche a fila da placa e tudo para por 100 a 500 ms.
+   Mesmo voo pela Serra: livre 29 vaos acima de 20 ms (pior 495); teto 240 FPS: 0 (pior 20); 3 quadros na fila no maximo (cerca de sincronia): 460 FPS, 0 (pior 13). Favela de cima: livre 11 vaos (pior 324), teto 240: 0 (pior 16).
+   Tambem: 37 programas de desenho levam ~7,2 s para compilar um por um (em paralelo cabe em ~1,5 s); carga da cidade 16,5 s num Ryzen 7 5700; criar personagem trava 84 ms.
+   PLANO 1.13.0: limitador de fila + teto automatico, compilar em paralelo, aquecer personagens, carga mais rapida, comando /fps.
+9. [ ] (13:10) "opção de eu poder escolher se eu quero usar OpenGL ou DirectX, quanto GB RAM eu quero dedicar para o jogo, se eu quero usar a placa dedicada ou não, essas opções assim também". No programa (main.js), no instalador e no ESC.
+10. [ ] (13:13) Comando /fps na barra: mais leve que o Desempenho extremo; um nivel que tira tudo (luz, sombra, animacao, particulas, transito); /fps off volta.
+11. Motor: ele pediu para sair da web (13:31); expliquei e ele aceitou seguir assim (13:35). Se quiser depois: teste pequeno em Godot para comparar.
 Depois: relatório final da revisão geral (seção 14 do documento dele), instalador novo.
 
 ## 1.11.0 (personagem e lockpick)
