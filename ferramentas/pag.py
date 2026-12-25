@@ -11,6 +11,7 @@ with sync_playwright() as p:
         time.sleep(.05);q=json.load(open(f));os.remove(f)
         if q=='fim':break
         try:
+            if q.get('tam'): W,H=(int(v) for v in q['tam'].split('x'));pg.set_viewport_size({'width':W,'height':H});pg.wait_for_timeout(250)
             if q.get('perfil'):
                 cd=pg.context.new_cdp_session(pg);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':200});cd.send('Profiler.start');v=pg.evaluate(q['js']);pr=cd.send('Profiler.stop')['profile'];cd.detach();no={n['id']:n for n in pr['nodes']};se={}
                 for i,dt in zip(pr['samples'],pr['timeDeltas']): c=no[i]['callFrame'];k=(c['functionName'] or '?')+' '+c['url'].split('/')[-1][:14]+':'+str(c['lineNumber']+1)+':'+str(c['columnNumber']);se[k]=se.get(k,0)+dt
