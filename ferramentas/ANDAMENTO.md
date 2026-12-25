@@ -116,3 +116,13 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - /fps 1, 2, 3, off (VIDEO.LEVE): VID.semL (cor lisa), VID.parado (sem animacao), VID.limpo (sem fio, moita, enfeite).
 - jogo/escolha.js: primeira vez escolhe graficos e resolucao antes de carregar (sugere pela placa e nucleos); le APP5J.escolha quando o instalador novo existir.
 - Carga no PC dele: 16,6 s para 15,3 s. PROXIMO: guardar a cidade pronta no computador para abrir rapido.
+
+## 1.14.0 (25/12, tarde): a cidade montada fica guardada no computador
+- cidade/guarda.js (GUARDA): depois de montar, guarda tudo no IndexedDB (94 MB, comprimido por um ajudante fora da tela). Chave = conteúdo dos arquivos que montam a cidade (lista FONTES); mudou um, monta e guarda de novo. Cópia estragada: joga fora e recarrega montando (testado estragando de propósito).
+- Cada parte da cidade tem guarda()/volta(). Funções zona/naFrente (comunidade) e entrada.P são refeitas a partir de números (c.borda, c.vizi, entrada.de). Conferido: estado inteiro igual caminho por caminho; fotos de 8 vistas idênticas ponto a ponto; soma de 4000 pisos igual à da 1.13.0.
+- cidade/pintura.js: mascaras() e planta() saíram de app.js porque são guardadas junto.
+- Montagem 30% mais rápida com o MESMO resultado (26 impressões digitais iguais às da 1.13.0): lotear/naRua por quadrados, cruzamentos sem lista gigante, costa e perto com caixa em volta, Balde sem cópias.
+- SOLIDOS e FISICA em tabelas (CX, PN, PM; ini/ent do chão). Memória depois de abrir: 689 -> 353 MB. Vazamentos: funções criadas dentro de quem monta a malha seguravam as tabelas (PILHA.solta agora mora fora).
+- Tempos na máquina de teste (2 núcleos, sem placa): 1.13.0 26 s; 1.14.0 primeira vez 20 a 24 s, da segunda em diante 6 a 7 s.
+- Testes: serviços 91/91 na cidade guardada, portas 814/814, degrau 105/0, cidade "Tudo certo", programa (Electron no Linux) guardou e abriu guardada.
+- ferramentas/pag.py: PERFIL=pasta mantém o que foi guardado entre aberturas.

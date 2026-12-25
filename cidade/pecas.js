@@ -9,8 +9,8 @@ const PECAS = (() => {
   // ---------- balde de vértices compactos ----------
   class Balde {
     constructor(q = 512) { this.nv = 0; this.ni = 0; this.P = new Float32Array(q * 12); this.N = new Int8Array(q * 16); this.U = new Float32Array(q * 8); this.C = new Uint8Array(q * 16); this.I = new Uint32Array(q * 6); this.G = new Uint8Array(q * 4); }
-    cresce(v, i) { const f = (k, m) => { const a = this[k], n = a.length / m; if (n >= (k == 'I' ? this.ni + i : this.nv + v)) return; const b = new a.constructor(a.length * 2); b.set(a); this[k] = b; }; f('P', 3); f('N', 4); f('U', 2); f('C', 4); f('G', 1); f('I', 1); }
-    v(p, n, u, v, c, t, g) { const i = this.nv++; this.P.set(p, i * 3); this.N[i * 4] = n[0] * 127; this.N[i * 4 + 1] = n[1] * 127; this.N[i * 4 + 2] = n[2] * 127; this.U[i * 2] = u; this.U[i * 2 + 1] = v; this.C[i * 4] = c[0]; this.C[i * 4 + 1] = c[1]; this.C[i * 4 + 2] = c[2]; this.C[i * 4 + 3] = t; this.G[i] = g; return i; }
+    cresce(v, i) { if (this.nv + v <= this.G.length && this.ni + i <= this.I.length) return; const f = (k, m) => { const a = this[k], n = a.length / m; if (n >= (k == 'I' ? this.ni + i : this.nv + v)) return; const b = new a.constructor(a.length * 2); b.set(a); this[k] = b; }; f('P', 3); f('N', 4); f('U', 2); f('C', 4); f('G', 1); f('I', 1); }
+    v(p, n, u, v, c, t, g) { const i = this.nv++, P = this.P, j = i * 3; P[j] = p[0]; P[j + 1] = p[1]; P[j + 2] = p[2]; this.N[i * 4] = n[0] * 127; this.N[i * 4 + 1] = n[1] * 127; this.N[i * 4 + 2] = n[2] * 127; this.U[i * 2] = u; this.U[i * 2 + 1] = v; this.C[i * 4] = c[0]; this.C[i * 4 + 1] = c[1]; this.C[i * 4 + 2] = c[2]; this.C[i * 4 + 3] = t; this.G[i] = g; return i; }
     fim() { return { P: this.P.slice(0, this.nv * 3), N: this.N.slice(0, this.nv * 4), U: this.U.slice(0, this.nv * 2), C: this.C.slice(0, this.nv * 4), G: this.G.slice(0, this.nv), I: this.I.slice(0, this.ni) }; }
   }
   let B = null; const usar = b => { B = b; return b; }, atual = () => B;
@@ -22,7 +22,7 @@ const PECAS = (() => {
   const zerar = () => { M = ID; };
   // quadrilátero: a, b embaixo (da esquerda para a direita visto de fora), c, d em cima
   function Q(a, b, c, d, g, k = BR, uv = [0, 0, 1, 1], t = 0, sombra = 1, dois = false) {
-    const A = pt(...a), D = pt(...b), E = pt(...c), F = pt(...d), ux = D[0] - A[0], uy = D[1] - A[1], uz = D[2] - A[2], wx = F[0] - A[0], wy = F[1] - A[1], wz = F[2] - A[2]; let n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx]; let L = Math.hypot(...n); if (L < 1e-7) { const ex = E[0] - A[0], ey = E[1] - A[1], ez = E[2] - A[2]; n = [uy * ez - uz * ey, uz * ex - ux * ez, ux * ey - uy * ex]; L = Math.hypot(...n) || 1; } n = n.map(v => v / L); if (typeof k == 'string') k = cor(k); const s = sombra == 1 ? k : k.map(v => v * sombra);
+    const A = pt(a[0], a[1], a[2]), D = pt(b[0], b[1], b[2]), E = pt(c[0], c[1], c[2]), F = pt(d[0], d[1], d[2]), ux = D[0] - A[0], uy = D[1] - A[1], uz = D[2] - A[2], wx = F[0] - A[0], wy = F[1] - A[1], wz = F[2] - A[2]; let n = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx]; let L = Math.hypot(...n); if (L < 1e-7) { const ex = E[0] - A[0], ey = E[1] - A[1], ez = E[2] - A[2]; n = [uy * ez - uz * ey, uz * ex - ux * ez, ux * ey - uy * ex]; L = Math.hypot(...n) || 1; } n = n.map(v => v / L); if (typeof k == 'string') k = cor(k); const s = sombra == 1 ? k : k.map(v => v * sombra);
     B.cresce(8, 12); const i = B.v(A, n, uv[0], uv[1], s, t, g); B.v(D, n, uv[2], uv[1], s, t, g); B.v(E, n, uv[2], uv[3], k, t, g); B.v(F, n, uv[0], uv[3], k, t, g); const I = B.I; I[B.ni++] = i; I[B.ni++] = i + 1; I[B.ni++] = i + 2; I[B.ni++] = i; I[B.ni++] = i + 2; I[B.ni++] = i + 3;
     if (dois) { I[B.ni++] = i; I[B.ni++] = i + 2; I[B.ni++] = i + 1; I[B.ni++] = i; I[B.ni++] = i + 3; I[B.ni++] = i + 2; } }
   const col = (x, y, z, w, h, d) => { const p = pt(x, y + h / 2, z); FISICA.caixa(p[0], p[1], p[2], M.slice(0, 9), w / 2, h / 2, d / 2); };

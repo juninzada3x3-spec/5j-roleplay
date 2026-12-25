@@ -60,6 +60,7 @@ const MANSOES = (() => {
       // coreto
       em(-w * .3, 0, -d * .02, 0, () => { cil(0, 0, 0, 3.4, .8, K.pedra, PEDRA, { n: 8 }); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 2 * PI; bx(Math.cos(a) * 2.9, .8, Math.sin(a) * 2.9, .16, 3, .16, K.liso, '#2f6f5a'); } tubo([[0, 3.8, 0, 3.7], [0, 5.2, 0, 1.6], [0, 6, 0, .1]], 8, K.telha, '#8fb0a0'); }); });
     const loc = (a, b) => [p.x + a * Math.cos(p.g) + b * Math.sin(p.g), p.z - a * Math.sin(p.g) + b * Math.cos(p.g)]; for (const [a, b] of [[-.31, .28], [.31, .28], [-.31, -.28]]) for (const [u, v] of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, 0]]) { const t = loc(a * p.w + u, b * p.d + v); C.inst('arv2_' + ((u + v + 20) % 3 | 0), t[0], y + .35, t[1], u, 1.05 + (v & 1) * .1); } for (let i = 0; i < 8; i++) { const g = i / 8 * 6.283, t = loc(Math.sin(g) * 9.4, p.d * .1 + Math.cos(g) * 9.4); C.inst('banco', t[0], y, t[1], g + PI + p.g); } for (const [a, b] of [[-.46, .46], [.46, .46], [-.46, -.46], [-.1, .46], [.1, .46], [-.46, .1], [.46, .1], [-.24, .22], [.24, .22], [-.24, -.16], [.13, -.02], [-.02, .24], [.3, -.3]]) { const t = loc(a * p.w, b * p.d); C.inst('luzPier', t[0], y, t[1]); } for (const [a, b] of [[-.16, .42], [.16, .42], [-.16, -.1], [.02, -.42]]) { const t = loc(a * p.w, b * p.d); C.inst('coq_1', t[0], y, t[1], a * 9, 1.2); } C.relato.praca = 1; }
-  return { NM, W, D, emitir, lotear, praca, lista, PORTAS };
+  const copia = () => ({ lista }), volta = o => { lista.length = 0; for (const h of o.lista) lista.push(h); };
+  return { guarda: copia, volta, NM, W, D, emitir, lotear, praca, lista, PORTAS };
 })();
 if (typeof module !== 'undefined') module.exports = MANSOES;

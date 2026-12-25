@@ -1,5 +1,5 @@
 // Testes da Rio da Serra. Rode na pasta do projeto com: node testes.js
-const fs = require('fs'), dir = __dirname + '/'; for (const [k, f] of [['DADOS', 'dados'], ['TERRENO', 'terreno'], ['MALHA', 'malha'], ['FISICA', 'fisica'], ['PECAS', 'pecas'], ['MANSOES', 'mansoes'], ['FAVELA', 'favela'], ['CASAS', 'casas'], ['CIDADE', 'cidade']]) global[k] = require(dir + f + '.js');
+const fs = require('fs'), dir = __dirname + '/../cidade/'; for (const [k, f] of [['DADOS', 'dados'], ['TERRENO', 'terreno'], ['MALHA', 'malha'], ['FISICA', 'fisica'], ['PECAS', 'pecas'], ['MANSOES', 'mansoes'], ['FAVELA', 'favela'], ['CASAS', 'casas'], ['CIDADE', 'cidade']]) global[k] = require(dir + f + '.js');
 const t0 = Date.now(); for (const g of [TERRENO.construir(), MALHA.tracarTudo(), CIDADE.erguer()]) for (const _ of g);
 let falhas = 0; const titulo = t => console.log('\n' + t), linha = (ok, t) => { if (!ok) falhas++; console.log((ok ? '  certo   ' : '  FALHOU  ') + t); }, info = t => console.log('          ' + t);
 console.log('RIO DA SERRA, relatório de testes\nCidade montada em ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
