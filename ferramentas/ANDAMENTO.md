@@ -13,7 +13,7 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - [x] 4. Inventário novo: 3 colunas, retrato 3D de cada item (ferramentas/itens), arrastar, dividir, enviar, soltar, transferir, atalhos 1 a 5, estado das armas e conserto, armário, depósito, apreensões, submetralhadora, munição 9 mm e 5,56, carregadores (1.7.0)
 - [x] 5. Rádio: aparelho na tela, faixas reservadas (1 a 17,9), públicas (18 a 99,9) e particulares com senha (100 a 999,9), sons e voz comprimida (1.6.0)
 - [x] 6. Minimapa em cima à esquerda, vida maior, GPS roxo pelas ruas, mapa grande com filtros e busca (1.5.0)
-- [ ] 7. Console F8, comandos e binds
+- [x] 7. Console F8 com 42 comandos (histórico, Tab, busca, exemplos), /bind e /unbind, tela de teclas com aviso de conflito, teclas guardadas na conta (1.8.0)
 - [ ] 8. Favelas menores e separadas, loja de roupa e barbearia em cada uma
 - [ ] 9. Inspeção do mapa
 - [ ] 10. Revisão de tudo, testes 1 a 25, relatório
@@ -34,6 +34,7 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - fps.js: andar, parar, correr e velocidade com diferença 0% de 30 a 360 FPS; pulo 0,02%.
 - tiro.js: 32 de 32 casos certos. video.js: 129 opções, 6 perfis e 40 formatos de tela sem erro.
 - gps.js: 57 caminhos ao acaso percorridos inteiros, 57 chegaram, 0 pontos fora da rua, 0 saltos, 28 de 29 desvios recalcularam (o outro caiu na própria rota). Cálculo 0,8 ms em média. Minimapa 0,095 ms por quadro.
+- node testes/teclas.js 28 (20 mil trocas ao acaso)
 - node testes/regras.js 1250 (60 mil movimentos de itens ao acaso sem duplicar nem sumir), rede.js 49, cofre.js 16, copias.js 33: tudo certo.
 
 ## Medidas de antes (versão 1.3.0)
