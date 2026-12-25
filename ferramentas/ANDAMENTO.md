@@ -14,8 +14,8 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - [x] 5. Rádio: aparelho na tela, faixas reservadas (1 a 17,9), públicas (18 a 99,9) e particulares com senha (100 a 999,9), sons e voz comprimida (1.6.0)
 - [x] 6. Minimapa em cima à esquerda, vida maior, GPS roxo pelas ruas, mapa grande com filtros e busca (1.5.0)
 - [x] 7. Console F8 com 42 comandos (histórico, Tab, busca, exemplos), /bind e /unbind, tela de teclas com aviso de conflito, teclas guardadas na conta (1.8.0)
-- [ ] 8. Favelas menores e separadas, loja de roupa e barbearia em cada uma
-- [ ] 9. Inspeção do mapa
+- [x] 8. Favelas menores e separadas, loja de roupa e barbearia em cada uma (1.9.0)
+- [x] 9. Inspeção do mapa (1.9.0): testes/mapa.js 0 defeitos, trafego.js, invisivel.js, portas.js, coplanar.js (faces que piscavam)
 - [ ] 10. Revisão de tudo, testes 1 a 25, relatório
 
 ## O que entrou na movimentação (1.4.0)
@@ -38,3 +38,25 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - node testes/regras.js 1250 (60 mil movimentos de itens ao acaso sem duplicar nem sumir), rede.js 49, cofre.js 16, copias.js 33: tudo certo.
 
 ## Medidas de antes (versão 1.3.0)
+
+## Etapa 8 e 9 (1.9.0)
+- Favelas: 55.251 casas para 39.946; raio cerca de 16% menor, densidade 2% maior. Distância entre vizinhas: Ipê e Cruzeiro 115 para 316 m, Esperança e Cruzeiro 226 para 385, Pedra Lisa e Esperança 325 para 483, Alvorada e Santa Rita 480 para 521, Vigia e Pedra Lisa 531 para 700, Pescadores e Santa Rita 647 para 757. De 4 a 14 ligações de rua com a cidade em cada morro (antes 1 ladeira com 2 pontas).
+- 16 lojas novas (roupa e barbearia em cada uma das 8 favelas) e 10 marcos no alto dos morros. Quem tinha casa, baú, carro ou item no lugar antigo é levado para o lugar equivalente.
+- Mapa: 6 tipos de defeito para 0 (degraus escondidos na pista de até 1,18 m, casas sem apoio, porta enterrada, objetos repetidos). 120 carros, 6 minutos, 342 km: 0 dentro de parede, 0 no ar, 0 saltos.
+- 1.552 carros parados estavam sem colisão, e carros tirados do mapa deixavam a colisão para trás: resolvido (4.366 de 4.366 com colisão).
+- Faces uma em cima da outra (piscavam): faixa de todas as lojas, piso da varanda de 2 modelos de mansão, pilar do portão, faixa do ônibus, geladeira do mercado, caixa do banco, muro do campinho, cruzamento de vielas.
+- Fio de luz não entra mais nas lojas abertas.
+
+## Defeitos sérios achados na revisão (etapa 10)
+- Pé preso no meio-fio: subir um degrau devagar deixava a pessoa andando a 0,1 m/s até pular (o freio de escada nunca era refeito). testes/degrau.js: 35 de 105 casos presos na 1.8.0, 0 agora.
+- Veículo que sumia no meio da animação da porta (guardado, apreendido, apagado) fazia o jogo dar erro em todos os quadros. Agora a pessoa fica em pé no lugar.
+- Mouse preso com menu aberto quando um menu abria logo depois de outro fechar.
+
+## Rede (testes/carga.js, mesma mistura de gente parada, andando e dirigindo)
+| jogadores | antes KB/s | agora KB/s | antes GB/hora | agora GB/hora | processador antes | agora |
+|---|---|---|---|---|---|---|
+| 10 | 92,6 | 11,0 | 0,341 | 0,040 | 3,6% | 3,0% |
+| 20 | 415,8 | 50,6 | 1,533 | 0,187 | 4,2% | 4,6% |
+| 50 | 2.604,8 | 288,1 | 9,603 | 1,062 | 11,0% | 8,7% |
+| 100 | 10.756,0 | 1.057,8 | 39,651 | 3,899 | 31,6% | 18,9% |
+Erro de posição igual ao de antes (perto 0,07 a 0,09 m no meio). Ninguém caiu. As cópias do mundo passaram de todos a cada 6 s para rodízio de 90 s.
