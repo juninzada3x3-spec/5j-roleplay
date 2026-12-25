@@ -152,3 +152,8 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 ## 1.17.1 (direção refeita a pedido, 17:01)
 - Reclamação: "o carro tá indo reto" e "o espaço tá dando drift, quero que pare o carro". Medido: com W apertado na esquina a 80 km/h o carro abria de 55 a 352 m, porque continuava acelerando; espaço com W levava mais de 200 m para parar.
 - Agora: curva fechada com W em 14 a 16 m (carro) e 19 a 22 m (moto); o carro perde velocidade sozinho só quando a tecla fica apertada; espaço é freio forte (18 m a 100 km/h) e reto; nenhuma derrapagem. Não voltar com drift sem ele pedir.
+
+## 1.17.2 — seta presa na tela do jogo (25/12, pedido das 17:24)
+- `jogo/seta.js`: com dois monitores e tela cheia o mouse fica travado também nos menus e quem aparece é uma seta desenhada pelo jogo (clica, arrasta, rola, escreve, lista de escolha, cor). ESC reservado com `navigator.keyboard.lock` (tela cheia da página dentro do programa), então não solta mais o mouse. Opção em ESC, Mouse e mira: Automática, Presa no jogo, Livre (`localStorage 5j.seta`).
+- Com um monitor só nada muda (seta do Windows nos menus).
+- Teste: programa de verdade em tela virtual com mouse e teclado do sistema (XTest): criar personagem, faixa, nome, cor, mochila (arrastar, dois cliques), mapa, celular, chat, console, painel ADM, lista de resolução, barra de rolar, ESC, perder e recuperar a trava, um e dois monitores.
