@@ -11,7 +11,7 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - [x] 2b. Movimentação (pedido 3): ver "O que entrou na movimentação"
 - [x] 3. Tiros sem atraso
 - [ ] 4. Inventário novo
-- [ ] 5. Rádio: aparelho na tela e sons
+- [x] 5. Rádio: aparelho na tela, faixas reservadas (1 a 17,9), públicas (18 a 99,9) e particulares com senha (100 a 999,9), sons e voz comprimida (1.6.0)
 - [x] 6. Minimapa em cima à esquerda, vida maior, GPS roxo pelas ruas, mapa grande com filtros e busca (1.5.0)
 - [ ] 7. Console F8, comandos e binds
 - [ ] 8. Favelas menores e separadas, loja de roupa e barbearia em cada uma
@@ -34,6 +34,6 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - fps.js: andar, parar, correr e velocidade com diferença 0% de 30 a 360 FPS; pulo 0,02%.
 - tiro.js: 32 de 32 casos certos. video.js: 129 opções, 6 perfis e 40 formatos de tela sem erro.
 - gps.js: 57 caminhos ao acaso percorridos inteiros, 57 chegaram, 0 pontos fora da rua, 0 saltos, 28 de 29 desvios recalcularam (o outro caiu na própria rota). Cálculo 0,8 ms em média. Minimapa 0,095 ms por quadro.
-- node testes/regras.js 1103, rede.js 44, cofre.js 16, copias.js 33: tudo certo.
+- node testes/regras.js 1155, rede.js 49, cofre.js 16, copias.js 33: tudo certo.
 
 ## Medidas de antes (versão 1.3.0)
