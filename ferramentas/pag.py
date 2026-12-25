@@ -11,7 +11,11 @@ with sync_playwright() as p:
         time.sleep(.05);q=json.load(open(f));os.remove(f)
         if q=='fim':break
         try:
-            v=pg.evaluate(q['js'])
+            if q.get('perfil'):
+                cd=pg.context.new_cdp_session(pg);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':200});cd.send('Profiler.start');v=pg.evaluate(q['js']);pr=cd.send('Profiler.stop')['profile'];cd.detach();no={n['id']:n for n in pr['nodes']};se={}
+                for i,dt in zip(pr['samples'],pr['timeDeltas']): c=no[i]['callFrame'];k=(c['functionName'] or '?')+' '+c['url'].split('/')[-1][:14]+':'+str(c['lineNumber']+1)+':'+str(c['columnNumber']);se[k]=se.get(k,0)+dt
+                tot=sum(se.values());v=[v,round(tot/1000),[f'{k} {x/tot*100:.1f}%' for k,x in sorted(se.items(),key=lambda z:-z[1])[:int(q['perfil'])]]]
+            else: v=pg.evaluate(q['js'])
             if q.get('saida') and isinstance(v,str) and v.startswith('data:'): open(q['saida'],'wb').write(base64.b64decode(v.split(',')[1]));v='imagem'
             if q.get('tela'): pg.screenshot(path=q['tela'],timeout=120000)
             json.dump(v,open(D+'/r.json','w'))

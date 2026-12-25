@@ -91,8 +91,8 @@ var MORADA = (() => {
     const [w, d, alt] = o.caixa, y0 = -.7, y1 = alt + .35; A.uni.cxM.value.makeRotationY(h.ry).setPosition(c[0], c[1] + (y0 + y1) / 2, c[2]).invert(); A.uni.cxH.value.set(w / 2 + .20, (y1 - y0) / 2, d / 2 + .20, 1);
     D.esp = o.espelhos || []; D.lustroso = o.pisos.filter(p => p[5] < .30); esconde(h); tampaA = tampaV = 0;
   }
-  function esconde(h) { D.some = []; for (const l of A.lotes) { const eh = l.nome == 'entrada' || (h.tipo == 'mansao' ? l.nome == h.casca : l.nome.startsWith(h.casca)); if (!eh) continue; const [X, Z] = l.nome == 'entrada' ? [h.porta[0], h.porta[2]] : [h.x, h.z]; for (let i = 0; i < l.M.length; i += 16) if (Math.abs(l.M[i + 12] - X) < .06 && Math.abs(l.M[i + 14] - Z) < .06) { D.some.push([l, i, l.M.slice(i, i + 16)]); l.M.fill(0, i, i + 11); l.sinal = []; break; } } }
-  function desmonta() { if (!D) return; for (const [l, i, v] of D.some) { l.M.set(v, i); l.sinal = []; } for (const m of D.malhas) { A.cena.remove(m); m.geometry.dispose(); } A.uni.cxH.value.w = 0; fis.limpa(); D = null; atual = -1; uI.uEsp.value.set(0, 1, 0, -999); }
+  function esconde(h) { D.some = []; for (const l of A.lotes) { const eh = l.nome == 'entrada' || (h.tipo == 'mansao' ? l.nome == h.casca : l.nome.startsWith(h.casca)); if (!eh) continue; const [X, Z] = l.nome == 'entrada' ? [h.porta[0], h.porta[2]] : [h.x, h.z]; for (let i = 0; i < l.M.length; i += 16) if (Math.abs(l.M[i + 12] - X) < .06 && Math.abs(l.M[i + 14] - Z) < .06) { D.some.push([l, i, l.M.slice(i, i + 16)]); l.M.fill(0, i, i + 11); l.muda(i / 16); break; } } }
+  function desmonta() { if (!D) return; for (const [l, i, v] of D.some) { l.M.set(v, i); l.muda(i / 16); } for (const m of D.malhas) { A.cena.remove(m); m.geometry.dispose(); } A.uni.cxH.value.w = 0; fis.limpa(); D = null; atual = -1; uI.uEsp.value.set(0, 1, 0, -999); }
   // ==================== ENTRAR E SAIR ====================
   const apaga = v => { veu.style.opacity = v ? 1 : 0; veu.style.pointerEvents = v ? 'auto' : 'none'; };
   async function entrar(h) {
