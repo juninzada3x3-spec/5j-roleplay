@@ -12,7 +12,7 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - [x] 3. Tiros sem atraso
 - [ ] 4. Inventário novo
 - [ ] 5. Rádio: aparelho na tela e sons
-- [ ] 6. Minimapa em cima à esquerda, vida maior, GPS roxo pelas ruas
+- [x] 6. Minimapa em cima à esquerda, vida maior, GPS roxo pelas ruas, mapa grande com filtros e busca (1.5.0)
 - [ ] 7. Console F8, comandos e binds
 - [ ] 8. Favelas menores e separadas, loja de roupa e barbearia em cada uma
 - [ ] 9. Inspeção do mapa
@@ -33,6 +33,7 @@ Prioridade: FPS livre > fluidez > pouca demora no mouse > sem travadinha > mundo
 - remoto.js (como os outros veem você, com 2% de perda): erro médio 0,08 a 0,13 m, pose igual em 99,7%, nenhum salto do corpo; parado deslizando caiu de 11,7% para 1,4%.
 - fps.js: andar, parar, correr e velocidade com diferença 0% de 30 a 360 FPS; pulo 0,02%.
 - tiro.js: 32 de 32 casos certos. video.js: 129 opções, 6 perfis e 40 formatos de tela sem erro.
+- gps.js: 57 caminhos ao acaso percorridos inteiros, 57 chegaram, 0 pontos fora da rua, 0 saltos, 28 de 29 desvios recalcularam (o outro caiu na própria rota). Cálculo 0,8 ms em média. Minimapa 0,095 ms por quadro.
 - node testes/regras.js 1103, rede.js 44, cofre.js 16, copias.js 33: tudo certo.
 
 ## Medidas de antes (versão 1.3.0)
