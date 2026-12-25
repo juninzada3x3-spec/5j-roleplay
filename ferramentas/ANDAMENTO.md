@@ -165,3 +165,13 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - Barcos chegam na velocidade da ficha.
 - CPF curto: `p.num` = ordem de entrada na cidade (`numera`, `E.ultNum`), aceito em tudo que pede CPF (`acha`); por dentro segue o código comprido (chave de `E.pers`). O número de cima da cabeça, da mochila, dos comandos e do painel é o mesmo CPF.
 - Testes: regras 1581/0, rede 49/0, cópias 36/0, cofre 16/0, teclas 26/0; iate andado inteiro (31 pontos), 24 lugares, navegação, pulo e outra pessoa a bordo com o barco andando; 10 barcos e jet skis dirigidos; 3 viagens de rua.
+
+## 1.19.0 — pneu furado (25/12, noite)
+Pedido dele (17:18): "coloca também aí para os carros poderem furar o pneu".
+- `jogo/pneus.js` (PNEUS): quatro rodas em bits (1 frente E, 2 frente D, 4 trás E, 8 trás D; moto só 1 e 4). Tiro ou faca na roda, tapete de prego da polícia e, às vezes, batida forte furam. O pneu esvazia em ~1,5 s, a roda abaixa, a carroceria inclina, solta faísca e faz barulho.
+- `jogo/direcao.js`: com furo o carro perde aderência, puxa para o lado e tem teto de velocidade. Dá para segurar reto no volante.
+- Trocar: E perto do veículo → "Trocar o pneu furado" (11 s; mecânico em serviço 5 s). O primeiro usa o estepe do carro, depois precisa do item `pneu` (posto, R$ 480). Oficina e mecânico devolvem tudo novo, com estepe.
+- Tapete de prego: item da polícia (2 ao entrar em serviço), até 3 na rua por policial, some em 10 min, E recolhe.
+- Viatura do BOPE é blindada: pneu não fura.
+- Fotos dos itens `pneu` e `tapete` em `ferramentas/itens/coisas.js` → `jogo/itensImg.js` (59 itens).
+- Testes: regras 1634/0, `testes/pneus.js` 696/0 (todos os carros e motos), direção certa em todos, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0. No jogo: tiro acerta a roda certa, troca com estepe e com pneu da mochila, tapete a 74 km/h fura os quatro e o carro cai para 40 km/h.
