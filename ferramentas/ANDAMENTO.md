@@ -157,3 +157,11 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - `jogo/seta.js`: com dois monitores e tela cheia o mouse fica travado também nos menus e quem aparece é uma seta desenhada pelo jogo (clica, arrasta, rola, escreve, lista de escolha, cor). ESC reservado com `navigator.keyboard.lock` (tela cheia da página dentro do programa), então não solta mais o mouse. Opção em ESC, Mouse e mira: Automática, Presa no jogo, Livre (`localStorage 5j.seta`).
 - Com um monitor só nada muda (seta do Windows nos menus).
 - Teste: programa de verdade em tela virtual com mouse e teclado do sistema (XTest): criar personagem, faixa, nome, cor, mochila (arrastar, dois cliques), mapa, celular, chat, console, painel ADM, lista de resolução, barra de rolar, ESC, perder e recuperar a trava, um e dois monitores.
+
+## 1.18.0 — barcos, jet skis, super iate de festa e CPF curto (25/12)
+- `jogo/barcos.js`: Marola 38, Flecha 46, catamarã, dois jet skis e o super iate Soberano 62 (61 m, 3 andares). O iate tem `M.pisos` (onde dá para andar, com escadas) e `M.muros` (paredes), usados em `pisoVei`/`contato` de `jogador.js`; cada lugar tem `sai` própria; `cat.grande` = veste a 900 m, vaga em `C.ANCORA_G`, só quem tem a chave pilota, `irIate` (lancha da marina leva até ele), guardar de até 320 m.
+- `jogo/festa.js` (IATE): pista que acende na batida, fitas, canhões, 8 convidados, DJ, 2 garçons, música por `MUSICA.barco`, bebida grátis (`iateBar`), luz de quem está a bordo à noite (`ilumina`).
+- Quem está em pé em um barco manda e recebe a posição em relação ao barco (`m.s`, `m.l`, `J.sob`, `J.lo`; `comBarco` no jogo): ninguém fica para trás nem atravessa parede com ele andando.
+- Barcos chegam na velocidade da ficha.
+- CPF curto: `p.num` = ordem de entrada na cidade (`numera`, `E.ultNum`), aceito em tudo que pede CPF (`acha`); por dentro segue o código comprido (chave de `E.pers`). O número de cima da cabeça, da mochila, dos comandos e do painel é o mesmo CPF.
+- Testes: regras 1581/0, rede 49/0, cópias 36/0, cofre 16/0, teclas 26/0; iate andado inteiro (31 pontos), 24 lugares, navegação, pulo e outra pessoa a bordo com o barco andando; 10 barcos e jet skis dirigidos; 3 viagens de rua.
