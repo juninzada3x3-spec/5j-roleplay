@@ -80,13 +80,20 @@ Carregamento 26,5 / 26,9 / 25,5 s; memória do jogo 239+479 / 234+372 / 226+408 
 ## PEDIDOS DE 25/12 (11:46 a 11:53), nesta ordem de entrega
 1. [x] (1.11.0) Personagem: "mais opções para alterar o rosto... abrir mais o olho, fechar mais o olho, subir a sobrancelha, descer a sobrancelha, lábios mais grossos, lábios mais finos, nariz maior, nariz menor. Não é para trocar o rosto, é só para deixar isso editável"; "cabelos novos, cores de cabelo, quero vermelho, rosa, um tanto de cor. Olhos também"; tudo na criação do personagem.
 2. [x] (1.11.0) "lockpick usada também nos carros que ficam rodando pela cidade".
-3. [ ] "mais opções de roupas... Tem pouca roupa demais. Pode adicionar mais um bocado".
+3. [x] (1.12.0) "mais opções de roupas... Tem pouca roupa demais. Pode adicionar mais um bocado".
 4. [ ] Pronto-socorro "maior" e "mais bonito", "a parte de dentro" perfeita; "Mesma coisa do corpo de bombeiros"; "A PRF também... Todas as polícias, hospitais"; "na interna e na externa". "Da frente da PRF... uns cones, algumas barricadas e troca a PRF de lugar, que a PRF tá na frente de uma favela... Bota a PRF num lugar mais isolado... entre o Vale Imperial e essa enseada real".
 5. [ ] Veículos: "mais super esportivos", SUV gigante, SUV quadrada de luxo, SUV de 7 lugares, "alguns carros normais mesmo, sedãzinho", SUVs compactas, motos (aventureira grande, 1000 esportiva, 160, nakeds 900 e 700), "Mais opções de barcos e jet ski e um super iate, um iate gigante, para a pessoa poder fazer festa". Desenho e nome próprios: sem copiar modelo nem marca real (já avisei o usuário).
 6. [ ] Ilhas: "adiciona mansões em cada uma delas. Mansão mesmo, coisa exagerada, de luxo. Pra ilha poder ser comprada e vendida."
+7. [ ] (13:03) "deixa a opção dos gráficos, resolução e essas coisas lá no próprio instalador, porque ele já vem muito alto e o PC demora muito para iniciar". Página no instalador + tela antes de carregar para quem já instalou + padrão mais leve. FAZER LOGO DEPOIS DAS ROUPAS.
+8. [ ] (13:03) "dar uma otimizada aí nesse jogo... Confere aí tudo, otimiza o servidor aí, otimiza os mapas, tudo."
 Depois: relatório final da revisão geral (seção 14 do documento dele), instalador novo.
 
 ## 1.11.0 (personagem e lockpick)
 - Criação do personagem: aba "Principal" com os ajustes do rosto (olho, sobrancelha, boca, nariz e outros), cada um com nome, valor e as duas pontas escritas; 65 cabelos (eram 28), 54 cores de cabelo, 30 de olho, 20 de pele, mais "Escolher outra cor". Quem já tem personagem muda uma vez de graça em ESC > Jogo > "Mudar meu personagem".
 - Lockpick nos carros da rua: o do trânsito para quando alguém com lockpick chega na porta, o motorista sai correndo; o estacionado sai do cenário para todos e volta 30 min depois. Errou: o motorista acelera. Carro largado some em 15 min.
 - Testes: regras 1.474/0, rede 49/0, teclas 26/0, cópias 36/0, serviços 91/91, clicador 785 cliques e 0 erros, trânsito 0 problemas.
+
+## 1.12.0 (roupas)
+- De 190 para 950 itens na loja: 28 modelos novos (acolchoada, colete, corta-vento, camisa aberta, camisa de praia, bomber/couro/jeans, moletom de zíper, oversized, regata de basquete, tricô, sobretudo, alcinha, top, 4 vestidos; baggy, bermuda cargo, bermuda jeans, pantalona, boca de sino, short com térmica, jardineira, agasalho, 3 saias; tênis de mola), 21 estampas de pano, 32 desenhos originais, 10 acabamentos (couro, jeans, cetim, paetê, tricô...), meias, luvas, brincos, fones, pulseiras, 10 formatos de óculos, 8 chapéus, máscaras de LED, respirador, mochilas, pochetes e bolsas.
+- Loja separada por tipo e grupo, com a cor de cada peça e a câmera indo para o lugar certo (cabeça, pé, costas). "Sem ..." é de graça sempre.
+- Conferido: as 950 peças vestidas em folha (0 erros), 114 compras seguidas pela loja (0 erros), regras 1.474/0.
