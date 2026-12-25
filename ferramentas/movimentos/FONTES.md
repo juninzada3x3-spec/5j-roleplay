@@ -21,3 +21,5 @@ python3 ferramentas/movimentos/gera.py      # grava jogo/movimentos.js (precisa 
 ```
 
 Danças: CMU 111_05, 141_12 e 55_02; Quaternius UAL1 Dance_Loop.
+
+Movimentos novos (25/12/2026, gerados por `gera2.py` e somados ao mesmo arquivo), todos da CMU: 105_24 (mancar), 105_26 (andar segurando a barriga), 69_44 (andar de lado, com espelho para o outro lado), 139_02 (trocar o peso parado), 137_28 (mãos na cintura), 111_32 (alongar), 126_10 (nado crawl), 126_03 (nado de peito), 139_16 (levantar de bruços).

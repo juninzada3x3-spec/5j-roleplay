@@ -23,5 +23,5 @@ var MIRA = (() => {
     if (gente) for (const o of ATORES.outros.values()) { if (!o.A || o.A.vei || o.d.caido || !o.A.at.raiz.visible) continue; const c = corpo(o.A, O, D, r.s, folga); if (c && c.s >= de && c.s < r.s) r = { s: c.s, tipo: 'gente', o, sid: o.sid, parte: c.parte, veic: null }; } return r; }
   // disparo: a câmera diz para onde se mira; do ombro até lá confere se não tem nada na frente
   function disparo(cam, e, alc, meu) { const O = cam.position, D = V().set(0, 0, -1).applyEuler(cam.rotation), de = max(0, (e.x - O.x) * D.x + (e.y + 1.3 - O.y) * D.y + (e.z - O.z) * D.z - .15); let r = linha(O, D, alc + de, { de, meu }); const fim = V().copy(O).addScaledVector(D, r.s), S = V().set(e.x, e.y + (e.agach ? .92 : 1.38), e.z), f = fim.clone().sub(S), L = f.length(); r.dir = D; if (L > .5) { f.divideScalar(L); const q = linha(S, f, L - .22, { gente: 0, meu }); if (q.tipo && q.s < L - .45) { r = { ...q, dir: f, sid: null, o: null, parado: 1 }; fim.copy(S).addScaledVector(f, q.s); } } r.fim = fim; r.dist = S.distanceTo(fim); return r; }
-  return { linha, disparo, corpo, veiculo, cano, caixa, PARTES };
+  return { linha, disparo, corpo, veiculo, perfil, cano, caixa, PARTES };
 })();

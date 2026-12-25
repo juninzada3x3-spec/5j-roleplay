@@ -31,18 +31,18 @@ const novaFisica = (altura, { degrau = .55, raio = .32 } = {}) => {
       if (fora >= raio * raio) continue; let v; if (fora > 1e-9) { const d = Math.sqrt(fora), f = (raio - d) / d; v = [(q[0] - c[0]) * f, (q[1] - c[1]) * f, (q[2] - c[2]) * f]; } else { let b = 1e9, e = 0; for (let i = 0; i < 3; i++) { const d = h[i] - Math.abs(q[i]); if (d < b && i != 1) { b = d; e = i; } } v = [0, 0, 0]; v[e] = (b + raio) * (q[e] < 0 ? -1 : 1); }
       p[0] += r[0] * v[0] + r[1] * v[1] + r[2] * v[2]; p[2] += r[6] * v[0] + r[7] * v[1] + r[8] * v[2]; const wy = r[3] * v[0] + r[4] * v[1] + r[5] * v[2]; if (wy < -.001) { p[1] += wy; teto = true; } }
     return teto; }
-  const DEGRAU = degrau, RAIO = raio, lim = TERRENO.lim;
+  const DEGRAU = degrau, RAIO = raio, lim = TERRENO.lim, pisoM = (x, y, z) => { const a = piso(x, y, z); if (!eu.extra) return a; const b = eu.extra(x, y, z); return b > a ? b : a; }; // extra: piso que anda (capô, teto, convés)
   function mover(j, dx, dz, dt) {
     const fr = j.chao ? 1 / (1 + Math.max(0, (j.rampa || 0) - .8) * .7) : 1; dx *= fr; dz *= fr; /* escada íngreme freia o passo */ const L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / .1)), y0 = j.p[1]; dx /= n; dz /= n; const alto = j.agach ? 1.15 : 1.75;
     for (let i = 0; i < n; i++) { const p = j.p, ax = p[0], ay = p[1], az = p[2]; p[0] = lim(p[0] + dx, 4, TERRENO.L - 4); p[2] = lim(p[2] + dz, 4, TERRENO.L - 4);
       for (let q = 0; q < 2; q++) { empurra(p, DEGRAU + RAIO, RAIO); if (alto > 1.3) empurra(p, 1.12, RAIO); if (empurra(p, alto - RAIO, RAIO) && j.vy > 0) j.vy = 0; }
-      if (j.chao) { const g = piso(p[0], p[1] + DEGRAU + .05, p[2]); const t = altura(p[0], p[2]); if (t > p[1] + DEGRAU + .1 && t > ay + .7) { p[0] = ax; p[2] = az; } else if (g < -1.1) { p[0] = ax; p[2] = az; } else if (g > p[1] - .95 || g > p[1] - 2.2 && Math.abs(via(ax, az, ay + .6) - ay) < .05 && Math.abs(via(p[0], p[2], p[1] + .6) - g) < .05) p[1] = g; /* canto de escada: passa de um lance ao outro sem cair */ else j.chao = false; } }
+      if (j.chao) { const g = pisoM(p[0], p[1] + DEGRAU + .05, p[2]); const t = altura(p[0], p[2]); if (t > p[1] + DEGRAU + .1 && t > ay + .7) { p[0] = ax; p[2] = az; } else if (g < -1.1) { p[0] = ax; p[2] = az; } else if (g > p[1] - .95 || g > p[1] - 2.2 && Math.abs(via(ax, az, ay + .6) - ay) < .05 && Math.abs(via(p[0], p[2], p[1] + .6) - g) < .05) p[1] = g; /* canto de escada: passa de um lance ao outro sem cair */ else j.chao = false; } }
     if (L > .001) j.rampa = j.chao ? (j.rampa || 0) * .7 + Math.abs(j.p[1] - y0) / L * .3 : 0;
-    if (!j.chao) { j.vy -= 20 * dt; j.p[1] += j.vy * dt; const g = piso(j.p[0], Math.max(j.p[1], j.p[1] - j.vy * dt) + DEGRAU, j.p[2]); if (j.vy <= 0 && j.p[1] <= g) { j.p[1] = g; j.vy = 0; j.chao = true; } }
+    if (!j.chao) { j.vy -= 20 * dt; j.p[1] += j.vy * dt; const g = pisoM(j.p[0], Math.max(j.p[1], j.p[1] - j.vy * dt) + DEGRAU, j.p[2]); if (j.vy <= 0 && j.p[1] <= g) { j.p[1] = g; j.vy = 0; j.chao = true; } }
     const t = altura(j.p[0], j.p[2]); if (j.p[1] < t) { j.p[1] = t; j.vy = 0; j.chao = true; } if (j.p[1] < -1.2) j.p[1] = -1.2;
   }
   const limpa = () => { grade.clear(); pisos.clear(); gt.clear(); nT = 0; visto.clear(); lista.length = faixas.length = 0; };
-  const eu = { caixa, casa, faixa, via, piso, mover, lista, faixas, perto, limpa, cru, fecha, tri, chaoT, abrir: null }; return eu;
+  const eu = { caixa, casa, faixa, via, piso, mover, empurra, lista, faixas, perto, limpa, cru, fecha, tri, chaoT, abrir: null, extra: null }; return eu;
 };
 const FISICA = novaFisica((x, z) => TERRENO.altura(x, z));
 if (typeof module !== 'undefined') module.exports = Object.assign(FISICA, { nova: novaFisica });
