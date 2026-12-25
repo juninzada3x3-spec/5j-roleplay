@@ -175,3 +175,13 @@ Pedido dele (17:18): "coloca também aí para os carros poderem furar o pneu".
 - Viatura do BOPE é blindada: pneu não fura.
 - Fotos dos itens `pneu` e `tapete` em `ferramentas/itens/coisas.js` → `jogo/itensImg.js` (59 itens).
 - Testes: regras 1634/0, `testes/pneus.js` 696/0 (todos os carros e motos), direção certa em todos, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0. No jogo: tiro acerta a roda certa, troca com estepe e com pneu da mochila, tapete a 74 km/h fura os quatro e o carro cai para 40 km/h.
+
+## Em andamento (25/12, 18:20) — ordem combinada
+Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o limite. Quando voltar, aí você continua onde você parou".
+1. Mirante de festa em cada comunidade, na parte alta (não no topo), com vista da cidade e a loja de roupas do lado (#85). FAZENDO.
+2. Prédios públicos maiores e mais bonitos por dentro e por fora, PRF na estrada da costa entre o Vale Imperial e a Enseada Real, com cones e barricadas (#71).
+3. Ilhas com mansão, que dá para comprar e vender (#75).
+4. Otimização geral (#77).
+5. Instalador novo com opções de vídeo, DirectX/OpenGL, memória e placa (#76/#78).
+6. Relatório final da revisão geral (#69).
+7. Zerar o jogo, só depois de tudo, avisando antes (#80).
