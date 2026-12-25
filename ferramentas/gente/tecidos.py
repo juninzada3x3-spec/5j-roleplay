@@ -20,8 +20,14 @@ def faz(c,s,modo,jeans=None):
     elif s=='f01': j=(U<.77)&(V<.575);out=np.where(j,nor(j,140),1);ao=np.maximum(ao,.75)
     elif s=='f02': j=(U<.75)&(V<.60);out=np.where(j,nor(j,140),1);ao=np.maximum(ao,.75)
     else: ao=np.maximum(ao,.75)
-    b=np.clip(out*ao*.42,0,1)**(1/2.2);o=np.dstack([N[...,0],N[...,1],b]);o=cv2.resize(o.astype(np.float32),(Sz,Sz),interpolation=cv2.INTER_AREA)
+    b=np.clip(out*ao*.42,0,1)**(1/2.2);o=np.dstack([N[...,0],N[...,1],b]).astype(np.float32);o=fora(o,c);o=cv2.resize(o.astype(np.float32),(Sz,Sz),interpolation=cv2.INTER_AREA)
     sv(o,s,82)
+def fora(o,c):
+    """fora do molde da peça repete a cor da beirada, para não aparecer mancha preta de longe"""
+    from proxy import mhclo,tri
+    q=mhclo(f'full/clothes/{c}/{c}.mhclo');h=o.shape[0];m=np.zeros((h,h),np.uint8);p,u,t=tri(q['f'],q['ft']);uv=q['t'][u];P=np.round(np.stack([uv[:,0]*h,(1-uv[:,1])*h],1)*16).astype(np.int32)[t.reshape(-1,3)]
+    for x in P: cv2.fillConvexPoly(m,x,255,cv2.LINE_8,4)
+    m=cv2.erode(m,np.ones((3,3),np.uint8));_,lb=cv2.distanceTransformWithLabels(255-m,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);iy,ix=np.where(m>0);v=np.zeros((lb.max()+1,3),np.float32);v[lb[iy,ix]]=o[iy,ix];return np.where((m>0)[...,None],o,v[lb])
 def sv(o,s,q): cv2.imwrite(f'img/tec_{s}.jpg',np.clip(o[...,::-1]*255,0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,q,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]);print(s,os.path.getsize(f'img/tec_{s}.jpg')>>10,'KB',end=' ')
 for c,s in {'male_casualsuit01':'c01','male_casualsuit02':'c02','male_casualsuit03':'c03','male_casualsuit05':'c05','male_casualsuit06':'c06','male_elegantsuit01':'ter','male_worksuit01':'wor','female_casualsuit01':'f01','female_casualsuit02':'f02','female_elegantsuit01':'fe1','female_sportsuit01':'fsp'}.items(): faz(c,s,'')
 for c,s in {'shoes01':'s01','shoes02':'s02','shoes03':'s03','shoes06':'s06'}.items():
@@ -36,5 +42,5 @@ for c,s in {'shoes01':'s01','shoes02':'s02','shoes03':'s03','shoes06':'s06'}.ite
     if s=='s06': mk=((D[...,0]>.62*D[...,2])&(L>.12)).astype(np.float32);mk=cv2.GaussianBlur(mk,(0,0),1.5);a=(mk<.3)&(D[...,2]>D[...,0]*1.4);L=np.where(mk>.5,L/np.median(L[mk>.8]),L/np.median(L[a]))
     else: a=(L>.004)&(V<.80);L=L/np.median(L[a])
     meia={'s01':(U>.82)&(V>.73),'s02':(U>.77)&(V<.145),'s03':(V>.80)&(U>.23)&(U<.54),'s06':(U>.77)&(V<.145)}[s];L0=(D**2.2).mean(-1);L=np.where(meia,L0/np.median(L0[meia]),L)
-    o=np.dstack([mk,np.zeros_like(L),np.clip(np.clip(L,.05,2.35)*.42,0,1)**(1/2.2)]).astype(np.float32);sv(o if h<=1024 else cv2.resize(o,(1024,1024),interpolation=cv2.INTER_AREA),s,82)
+    o=np.dstack([mk,np.zeros_like(L),np.clip(np.clip(L,.05,2.35)*.42,0,1)**(1/2.2)]).astype(np.float32);o=fora(o,c);sv(o if h<=1024 else cv2.resize(o,(1024,1024),interpolation=cv2.INTER_AREA),s,82)
 print()

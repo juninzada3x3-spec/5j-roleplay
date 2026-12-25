@@ -116,8 +116,11 @@ def tee(g): F=fonte('male_casualsuit06',g) if g=='h' else fonte('female_casualsu
 def camisa(g): F=fonte('male_casualsuit01',g);m=ilhas(F,lambda F,s:F['cor'][s,0].mean()>F['cor'][s,2].mean()*1.15 and F['P'][s,1].mean()>1.0);return filtra(F,m)
 def calcaR(g): F=fonte('male_casualsuit01',g);m=ilhas(F,lambda F,s:not(F['cor'][s,0].mean()>F['cor'][s,2].mean()*1.15 and F['P'][s,1].mean()>1.0));return filtra(F,m)
 def comp(c,g,alto): F=fonte(c,g);ks=np.unique(F['comp']);k=max(ks,key=lambda k:(F['comp']==k).sum()*(1 if (F['P'][F['comp']==k][:,1].mean()>.95)==alto else 0));return filtra(F,F['comp']==k)
-def regata(g): F=tee(g);b,L=braco(g,F['P']);x=np.abs(F['P'][:,0]);y=F['P'][:,1];ys=[q[2][1] for q in d.ESQ[g]['ossos'] if q[0]=='braE'][0];xs=.150 if g=='h' else .128;return corta(F,(xs-x)+ss(ys-.13,ys-.24,y)*.12)
-def curta(F,g,q=.60): b,L=braco(g,F['P']);return corta(F,L*q-b+np.where(np.abs(F['P'][:,0])<.12,1,0))
+def regata(g):
+    F=tee(g);o=[q[2] for q in d.ESQ[g]['ossos'] if q[0]=='braE'][0];x=np.abs(F['P'][:,0]);y=F['P'][:,1];xs=.150 if g=='h' else .122;y0=o[1]-(.150 if g=='h' else .140);F=corta(F,(xs-x)+ss(y0+.045,y0-.035,y)*(.075 if g=='h' else .070));F=corta(F,np.where(y_(F)>y0-.05,1.,1.));return F
+def y_(F): return F['P'][:,1]
+def curta(F,g,q=.60):
+    b,L=braco(g,F['P']);o=d.ESQ[g]['ossos'];s=np.array([q_[2] for q_ in o if q_[0]=='braE'][0]);e=np.array([q_[2] for q_ in o if q_[0]=='antE'][0]);u=(e-s)[:2]/np.linalg.norm((e-s)[:2]);x=np.abs(F['P'][:,0])-s[0];y=F['P'][:,1]-s[1];per=np.abs(x*u[1]-y*u[0]);return corta(F,L*q-b+np.where((np.abs(F['P'][:,0])<.12)|(per>.115),1,0))
 def solta(F,n,g,hem=0,al=0):
     N=normais(F);y=F['P'][:,1];b,L=braco(g,F['P']);k=ss(CY[g]-.17,CY[g]-.34,y);F=move(F,N,n*(.35+.65*k));P=F['P'].copy();ym=P[:,1].min();tr=np.abs(P[:,0])<.24;w=np.where(tr,ss(ym+.34,ym,P[:,1]),0);P[:,1]-=w*hem;F['P']=P;return F
 def capuz(F,g):
@@ -163,7 +166,7 @@ def fonte_tee_h(g): F=fonte('male_casualsuit06',g);k=F['comp'][np.argmax(F['P'][
 def jeans(g): return comp('male_casualsuit06',g,False) if g=='h' else comp('female_casualsuit01',g,False)
 def social(g): return comp('male_elegantsuit01',g,False)
 def alarga_(F,g,n,y0,y1): N=normais(F);N=N.copy();N[:,1]*=.2;return move(F,N,n*ss(y1,y0,F['P'][:,1]))
-def cargo(g): F=fonte('male_worksuit01',g);ks=np.unique(F['comp']);k=[k for k in ks if F['P'][F['comp']==k][:,1].min()<.3][0];F=filtra(F,F['comp']==k);return corta(F,Y[g](1.045)-F['P'][:,1])
+def cargo(g): F=fonte('male_worksuit01',g);ks=np.unique(F['comp']);k=[k for k in ks if F['P'][F['comp']==k][:,1].min()<.3][0];F=filtra(F,F['comp']==k);return corta(F,Y[g](1.072)-F['P'][:,1])
 def tactel(g): F=social(g);F=corta(F,F['P'][:,1]-Y[g](.545));F=lisas(F,2);return alarga_(F,g,.020,Y[g](.56),Y[g](.90))
 def bermuda(g): F=jeans('h') if g=='h' else comp('male_casualsuit06',g,False);F=corta(F,F['P'][:,1]-Y[g](.515));return alarga_(F,g,.014,Y[g](.52),Y[g](.86))
 def short(g):
@@ -180,7 +183,7 @@ def raios(P,N,V,T,alc):
     so='/tmp/raio.so'
     if not os.path.exists(so):
         open('/tmp/raio.c','w').write(r'''#include <math.h>
-void raio(double*P,double*N,int n,double*V,int*T,int nt,double alc,unsigned char*o){for(int i=0;i<n;i++){double*p=P+3*i,*d=N+3*i;o[i]=0;for(int t=0;t<nt&&!o[i];t++){double*a=V+3*T[t*3],*b=V+3*T[t*3+1],*c=V+3*T[t*3+2];if(fabs(a[1]-p[1])>.22)continue;double e1[3],e2[3],h[3],s[3],q[3];for(int k=0;k<3;k++){e1[k]=b[k]-a[k];e2[k]=c[k]-a[k];s[k]=p[k]-d[k]*.012-a[k];}h[0]=d[1]*e2[2]-d[2]*e2[1];h[1]=d[2]*e2[0]-d[0]*e2[2];h[2]=d[0]*e2[1]-d[1]*e2[0];double D=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(fabs(D)<1e-14)continue;D=1/D;double u=D*(s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);if(u<-1e-3||u>1.001)continue;q[0]=s[1]*e1[2]-s[2]*e1[1];q[1]=s[2]*e1[0]-s[0]*e1[2];q[2]=s[0]*e1[1]-s[1]*e1[0];double v=D*(d[0]*q[0]+d[1]*q[1]+d[2]*q[2]);if(v<-1e-3||u+v>1.001)continue;double t_=D*(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2]);if(t_>0&&t_<alc+.012)o[i]=1;}}}''');subprocess.run(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC','-o',so,'/tmp/raio.c','-lm'],check=True)
+void raio(double*P,double*N,int n,double*V,int*T,int nt,double alc,unsigned char*o){for(int i=0;i<n;i++){double*p=P+3*i,*d=N+3*i;o[i]=0;for(int t=0;t<nt&&!o[i];t++){double*a=V+3*T[t*3],*b=V+3*T[t*3+1],*c=V+3*T[t*3+2];if(fabs(a[1]-p[1])>.22)continue;double e1[3],e2[3],h[3],s[3],q[3];for(int k=0;k<3;k++){e1[k]=b[k]-a[k];e2[k]=c[k]-a[k];s[k]=p[k]-d[k]*.020-a[k];}h[0]=d[1]*e2[2]-d[2]*e2[1];h[1]=d[2]*e2[0]-d[0]*e2[2];h[2]=d[0]*e2[1]-d[1]*e2[0];double D=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(fabs(D)<1e-14)continue;D=1/D;double u=D*(s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);if(u<-1e-3||u>1.001)continue;q[0]=s[1]*e1[2]-s[2]*e1[1];q[1]=s[2]*e1[0]-s[0]*e1[2];q[2]=s[0]*e1[1]-s[1]*e1[0];double v=D*(d[0]*q[0]+d[1]*q[1]+d[2]*q[2]);if(v<-1e-3||u+v>1.001)continue;double t_=D*(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2]);if(t_>0&&t_<alc+.020)o[i]=1;}}}''');subprocess.run(['gcc','-O3','-march=native','-ffast-math','-shared','-fPIC','-o',so,'/tmp/raio.c','-lm'],check=True)
     l=ctypes.CDLL(so);dp=ctypes.POINTER(ctypes.c_double);P=np.ascontiguousarray(P,float);N=np.ascontiguousarray(N,float);V=np.ascontiguousarray(V,float);T=np.ascontiguousarray(T,np.int32);o=np.zeros(len(P),np.uint8);l.raio(P.ctypes.data_as(dp),N.ctypes.data_as(dp),len(P),V.ctypes.data_as(dp),T.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),len(T),ctypes.c_double(alc),o.ctypes.data_as(ctypes.POINTER(ctypes.c_ubyte)));return o
 def cobre(F,g,alc=.09,margem=2):
     B,ix,kd,N,T=corpo(g);o=np.zeros(len(B),bool);y=F['P'][:,1];m=(B[ix,1]>y.min()-.02)&(B[ix,1]<y.max()+.02);q=ix[m];o[q]=raios(B[q],N[q],F['P'],F['T'],alc)>0

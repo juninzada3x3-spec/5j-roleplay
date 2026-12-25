@@ -4,7 +4,7 @@ var ATORES = (() => {
   let cena; const outros = new Map(), v3 = new T3.Vector3(), q4 = new T3.Quaternion();
   const DUR_R = 1.0;
   const F = () => MORADA.dentro ? MORADA.fis : FISICA, pisoPe = (x, z, y) => { const h = F().piso(x, y + .55, z); return h < y - .55 || h > y + .6 ? y : h; };
-  async function novo(ap, x, y, z, yaw) { const at = await CORPO.criar(ap), A = { at, S: ANIMA.novo(at), e: { x, y, z, yaw, vx: 0, vz: 0, vy: 0, chao: true, agach: 0, olhaY: 0, olhaP: 0 }, vei: null, as: 0, item: '', mesh: null, d: 0 }; cena.add(at.raiz); return A; }
+  async function novo(ap, x, y, z, yaw, op) { const at = await CORPO.criar(ap, op), A = { at, S: ANIMA.novo(at), e: { x, y, z, yaw, vx: 0, vz: 0, vy: 0, chao: true, agach: 0, olhaY: 0, olhaP: 0 }, vei: null, as: 0, item: '', mesh: null, d: 0 }; cena.add(at.raiz); return A; }
   function solta(A) { if (A.mesh) A.mesh.removeFromParent(); A.at.solta(); }
   // ---------- objetos na mão: Y para os dedos, Z para fora da palma, X para o lado do polegar ----------
   const objs = {}, G = () => MODELOS, OB = {
