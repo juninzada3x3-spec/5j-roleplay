@@ -2,8 +2,10 @@
 import json,time,os,base64,sys
 from playwright.sync_api import sync_playwright
 D=sys.argv[3] if len(sys.argv)>3 else '/tmp/pg';os.makedirs(D,exist_ok=True)
+# mouse preso de mentira: sem tela de verdade, o navegador de teste entra num laço de 40 mil movimentos por segundo quando o jogo prende o mouse (come um processador inteiro e enche a memória)
+TRAVA="(()=>{let e=null;const f=()=>setTimeout(()=>document.dispatchEvent(new Event('pointerlockchange')),0);Object.defineProperty(document,'pointerLockElement',{get:()=>e});Element.prototype.requestPointerLock=function(){e=this;f();return Promise.resolve()};document.exitPointerLock=()=>{if(e){e=null;f()}}})()"
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--max-old-space-size=1100 --expose-gc']);W,H=(int(v) for v in sys.argv[2].split('x'));pg=b.new_page(viewport={'width':W,'height':H});pg.add_init_script(os.environ.get('INIT','0'));log=open(D+'/log','a',buffering=1)
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--max-old-space-size=1100 --expose-gc']);W,H=(int(v) for v in sys.argv[2].split('x'));pg=b.new_page(viewport={'width':W,'height':H});pg.add_init_script(os.environ.get('INIT','0'));pg.add_init_script('0' if os.environ.get('TRAVA') else TRAVA);log=open(D+'/log','a',buffering=1)
     pg.on('console',lambda m:log.write('C '+m.type+' '+m.text[:1500]+'\n') if m.type in('error','warning') and 'GPU stall' not in m.text and 'ERR_FAILED' not in m.text else None);pg.on('pageerror',lambda e:log.write('ERR '+str(e)[:900]+'\n'));pg.route('**fonts.g**',lambda r:r.abort());pg.goto(os.environ.get('BASE','http://localhost:8125/')+sys.argv[1]);log.write('aberta\n')
     while True:
         f=D+'/p.json'
@@ -22,6 +24,12 @@ with sync_playwright() as p:
                     c=n['callFrame'];k=(c['functionName'] or '?')+' '+c['url'].split('/')[-1][:14]+':'+str(c['lineNumber']+1)+':'+str(c['columnNumber']);se[k]=se.get(k,0)+n['selfSize']
                     for f in n['children']: anda(f)
                 anda(pr['head']);tot=sum(se.values());v=[v,round(tot/1048576,2),[f'{k} {x/1048576:.2f} MB' for k,x in sorted(se.items(),key=lambda z:-z[1])[:int(q['aloc'])]]]
+            elif q.get('rastro'): # quem conversa com o processo principal do navegador: conta as mensagens por nome durante alguns segundos
+                cd=b.new_browser_cdp_session();ev=[];fim=[];cd.on('Tracing.dataCollected',lambda m:ev.extend(m['value']));cd.on('Tracing.tracingComplete',lambda m:fim.append(1));cd.send('Tracing.start',{'categories':'toplevel,mojom,ipc,toplevel.flow,__metadata','transferMode':'ReportEvents'});v=pg.evaluate(q['js']);cd.send('Tracing.end')
+                for _ in range(200):
+                    if fim: break
+                    pg.wait_for_timeout(100)
+                cd.detach();json.dump(ev,open(D+'/rastro.json','w'));v=[v,len(ev)]
             elif q.get('mem'):
                 cd=pg.context.new_cdp_session(pg);v0=pg.evaluate(q['js']);cd.send('HeapProfiler.enable');cd.send('HeapProfiler.collectGarbage');cd.send('HeapProfiler.collectGarbage');u=cd.send('Runtime.getHeapUsage');cd.detach();v=[v0,{k:round(x/1048576) for k,x in u.items()}]
             else: v=pg.evaluate(q['js'])
