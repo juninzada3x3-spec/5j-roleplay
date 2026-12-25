@@ -93,7 +93,7 @@ Carregamento 26,5 / 26,9 / 25,5 s; memória do jogo 239+479 / 234+372 / 226+408 
    Tambem: 37 programas de desenho levam ~7,2 s para compilar um por um (em paralelo cabe em ~1,5 s); carga da cidade 16,5 s num Ryzen 7 5700; criar personagem trava 84 ms.
    PLANO 1.13.0: limitador de fila + teto automatico, compilar em paralelo, aquecer personagens, carga mais rapida, comando /fps.
 9. [ ] (13:10) "opção de eu poder escolher se eu quero usar OpenGL ou DirectX, quanto GB RAM eu quero dedicar para o jogo, se eu quero usar a placa dedicada ou não, essas opções assim também". No programa (main.js), no instalador e no ESC.
-10. [ ] (13:13) Comando /fps na barra: mais leve que o Desempenho extremo; um nivel que tira tudo (luz, sombra, animacao, particulas, transito); /fps off volta.
+10. [x] (1.13.0) (13:13) Comando /fps na barra: mais leve que o Desempenho extremo; um nivel que tira tudo (luz, sombra, animacao, particulas, transito); /fps off volta.
 11. Motor: ele pediu para sair da web (13:31); expliquei e ele aceitou seguir assim (13:35). Se quiser depois: teste pequeno em Godot para comparar.
 Depois: relatório final da revisão geral (seção 14 do documento dele), instalador novo.
 
@@ -106,3 +106,13 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - De 190 para 950 itens na loja: 28 modelos novos (acolchoada, colete, corta-vento, camisa aberta, camisa de praia, bomber/couro/jeans, moletom de zíper, oversized, regata de basquete, tricô, sobretudo, alcinha, top, 4 vestidos; baggy, bermuda cargo, bermuda jeans, pantalona, boca de sino, short com térmica, jardineira, agasalho, 3 saias; tênis de mola), 21 estampas de pano, 32 desenhos originais, 10 acabamentos (couro, jeans, cetim, paetê, tricô...), meias, luvas, brincos, fones, pulseiras, 10 formatos de óculos, 8 chapéus, máscaras de LED, respirador, mochilas, pochetes e bolsas.
 - Loja separada por tipo e grupo, com a cor de cada peça e a câmera indo para o lugar certo (cabeça, pé, costas). "Sem ..." é de graça sempre.
 - Conferido: as 950 peças vestidas em folha (0 erros), 114 compras seguidas pela loja (0 erros), regras 1.474/0.
+
+## 1.13.0 (fim das travadinhas, /fps, escolha de graficos) - no ar 25/12 14:27
+- Fila da placa limitada a 3 quadros (cidade/app.js: fila, cheia, marca, denovo) e limite de FPS "Automatico" (144 a 240) no lugar de Livre como padrao. Medido no Windows/DirectX: Serra livre 29 vaos >20 ms (pior 495), com teto 240 ou 3 na fila: 0.
+- cidade/prepara.js + jogo/desenhos.js (gerado por ferramentas/desenhos.py): os 49 programas de desenho compilam em paralelo enquanto a cidade e montada; three.min.js foi mexido para pedir a PREPARA (PREPARA.pega) e para nunca apagar programa (releaseProgram). SE MUDAR QUALQUER SHADER: rodar o jogo com MAISINIT="window.GRAVA5J=[];" (servicos, clicador, /tmp/tour.js), salvar GRAVA5J em json e rodar ferramentas/desenhos.py; conferir PREPARA.R.faltou == 0.
+- Shader do personagem: 14 s para compilar no DirectX (1.12.0), 6,8 s agora (estampa e acabamento numa conta so, leitura de ruido com nivel explicito). Continua grande; roda em segundo plano na tela de carregamento e fica guardado para a proxima vez.
+- Sombra, nuvem, FXAA e outros efeitos usam textureLod: no DirectX os desvios agora sao pulados de verdade.
+- Gente do cenario: esqueleto refeito 60/30/6 vezes por segundo (perto/longe/fora da vista); quem esta fora da vista nao e desenhado; montar pessoa dividido em pedacos.
+- /fps 1, 2, 3, off (VIDEO.LEVE): VID.semL (cor lisa), VID.parado (sem animacao), VID.limpo (sem fio, moita, enfeite).
+- jogo/escolha.js: primeira vez escolhe graficos e resolucao antes de carregar (sugere pela placa e nucleos); le APP5J.escolha quando o instalador novo existir.
+- Carga no PC dele: 16,6 s para 15,3 s. PROXIMO: guardar a cidade pronta no computador para abrir rapido.
