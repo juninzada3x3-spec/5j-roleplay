@@ -136,3 +136,10 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - Computador de 2 núcleos: só a capa parada.
 - Testes: ferramentas/abertura.html (carregador de mentira) no Electron: curto, 38 s com 2 voltas do vídeo, som bloqueado, mudo, sem vídeo, erro e tentar de novo, menos movimento, 9 tamanhos de tela; jogo de verdade do começo ao fim, cidade guardada, placa de vídeo caindo, servidor caindo e voltando.
 - 1.15.1: o vídeo toca direto do arquivo (começa com os primeiros pedaços) em vez de esperar os 10 MB; se esse caminho falhar, lê inteiro e abre como Blob. O servidor passou a responder pedidos por pedaço (Range).
+
+## 1.16.0 (carros novos e direção)
+- `jogo/direcao.js`: cada eixo com o seu pneu, transferência de peso, tração na frente/atrás/quatro rodas, controle contra patinar, freio de mão, contravolante e troca de marcha. Moto deita antes de virar. Teste em `testes/direcao.js` (arrancada, freada, raio, resposta, desvio, freio de mão, ré e motorista só de teclado).
+- 12 carros em `jogo/frota3.js` (Vendaval RS, Cometa V12, Ímpeto Evo, Raio EV, Kitsune GT, Estância XL, Fortaleza V8, Serrano 7, Caiçara T, Nimbo, Vila 1.0 Sedã, Cordial). `modelos.js` ganhou paralama alto (`crista`), cintura (`coca`), lado cavado (`cava`) e `pele(z,a)` para colar peças na lataria; carros antigos ficaram idênticos.
+- Postura `baixo` para carro esportivo (a cabeça passava do teto, inclusive no Relâmpago). Câmera acompanha a derrapagem e a aceleração. Som próprio de V8, V12, elétrico.
+- Concessionária com categorias, ordem de preço e tempo de 0 a 100.
+- Preview: `ferramentas/veiculos.html`.

@@ -70,7 +70,7 @@ var ANIMA = (() => {
   });
   // posturas de corpo inteiro: quadril e pés em relação ao ponto do chão (ou do assento)
   const POSES = {
-    carro: { q: [0, 0, 0], inc: -.22, pes: [[.13, -.17, .62], [-.13, -.17, .62]], rot: [.45, .35], joelho: .16, cab: .18 },
+    carro: { q: [0, 0, 0], inc: -.22, pes: [[.13, -.17, .62], [-.13, -.17, .62]], rot: [.45, .35], joelho: .16, cab: .18 }, baixo: { q: [0, -.02, .02], inc: -.56, pes: [[.13, -.12, .70], [-.13, -.12, .70]], rot: [.42, .33], joelho: .12, cab: .44 }, // baixo: carro esportivo, corpo deitado para a cabeça caber no teto
     alto: { q: [0, 0, 0], inc: -.06, pes: [[.13, -.40, .44], [-.13, -.40, .44]], rot: [.12, .12], joelho: .12, cab: .05 },
     moto: { q: [0, 0, 0], inc: .34, pes: [[.17, -.46, .04], [-.17, -.46, .04]], rot: [-.1, -.1], joelho: .45, cab: -.24 },
     esporte: { q: [0, 0, 0], inc: .72, pes: [[.17, -.40, -.16], [-.17, -.40, -.16]], rot: [-.45, -.45], joelho: .40, cab: -.55 },
