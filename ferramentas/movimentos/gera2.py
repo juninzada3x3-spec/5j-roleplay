@@ -18,7 +18,7 @@ def novos():
     c=solto(cmu('137_28'),2230,2480,13); c['q']=c['q'][:12]; c['p']=c['p'][:12]; C['cintura']=c
     C['alonga']=solto(cmu('111_32'),0,600,30); C['crawl']=nadando(cmu('126_10'),588,828); C['peito']=nadando(cmu('126_03'),1144,1376)
     # levantar de bruços: começa deitado de barriga para baixo e termina em pé, virado para a frente e no centro
-    c=solto(cmu('139_16'),165,392,40); W,P=monta(c['q'],c['p']); h=W[-1,0,:,2]; r=ry(-np.arctan2(h[0],h[2])); c['q'][:,0]=cont(m2q(r@q2m(c['q'][:,0]))); c['p']=(r@c['p'].T).T; c['p'][:,[0,2]]-=c['p'][-1,[0,2]]; C['levantaF']=assenta(c)
+    c=solto(cmu('139_16'),165,452,46); W,P=monta(c['q'],c['p']); h=W[-1,0,:,2]; r=ry(-np.arctan2(h[0],h[2])); c['q'][:,0]=cont(m2q(r@q2m(c['q'][:,0]))); c['p']=(r@c['p'].T).T; c['p'][:,[0,2]]-=c['p'][-1,[0,2]]; C['levantaF']=assenta(c)
     for n,c in C.items():
         if n not in('cintura','alonga'): limpa(c)
     return C

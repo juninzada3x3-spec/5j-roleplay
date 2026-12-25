@@ -8,7 +8,7 @@ var SALTO = (() => {
     const l = hypot(d[0], d[1]) || 1, x = d[0] / l, z = d[1] / l, y = p[1], D = corre ? 1.75 : 1.15; let w = 9; for (const q of [.42, .7, 1.05, 1.5, 2.0]) w = min(w, raio(F, p[0], y + q, p[2], x, 0, z, D + .1, 0, 0)); if (w > D || w < .05) return null;
     const em = (s, a) => F.piso(p[0] + x * s, y + a, p[2] + z * s); let h = -9; for (const o of [.05, .12, .20]) h = max(h, em(w + o, 2.80) - y); if (h < .52 || h > 2.70) return null;
     if (raio(F, p[0], y + h - .12, p[2], x, 0, z, w + .6, 0, 0) > w + .35) return null; // não é parede, é um tampo solto
-    if (raio(F, p[0], y + h + .42, p[2], x, 0, z, w + 1.2, .14, 0) < w + .85 || raio(F, p[0], y + 1.2, p[2], 0, 1, 0, h + .9, .1, 0) < h + .5) return null; // sem espaço em cima
+    if (raio(F, p[0], y + h + .42, p[2], x, 0, z, w + 1.2, .14, 0) < w + (h < 1.35 ? .64 : .85) || raio(F, p[0], y + 1.2, p[2], 0, 1, 0, h + .9, .1, 0) < h + .5) return null; // sem espaço em cima
     let g = 9; for (let t = .10; t < 1.25; t += .08) if (em(w + t, h + .12) < y + h - .32) { g = t; break; }
     let tipo, y1 = y + h, fim; if (g < 1.2) { fim = w + g + .58; y1 = em(fim, h + .1); const base = max(y1, y + h - 1.0) + .9; if (raio(F, p[0] + x * (w + g + .08), base, p[2] + z * (w + g + .08), x, 0, z, .9, .05, 0) < .72) { if (g < .28) return null; g = 9; y1 = y + h; } }
     if (g > 1.2) { tipo = h < 1.35 ? 'monta' : 'escala'; fim = w + .46; } else tipo = h < 1.38 ? 'pula' : 'passa';
