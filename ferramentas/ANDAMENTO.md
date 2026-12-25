@@ -126,3 +126,12 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - Tempos na máquina de teste (2 núcleos, sem placa): 1.13.0 26 s; 1.14.0 primeira vez 20 a 24 s, da segunda em diante 6 a 7 s.
 - Testes: serviços 91/91 na cidade guardada, portas 814/814, degrau 105/0, cidade "Tudo certo", programa (Electron no Linux) guardou e abriu guardada.
 - ferramentas/pag.py: PERFIL=pasta mantém o que foi guardado entre aberturas.
+
+## 1.15.0 (25/12, 16h): tela de carregamento nova (pacote do usuário)
+- jogo/abertura.js (ABERTURA.etapa/fim/erro): um vídeo só com a música dentro, capa.jpg de pôster e reserva, marca em SVG dentro da página, reflexo com a máscara 5J-Roleplay.png, barra e porcentagem vindas de diz() em cidade/app.js. Saiu o fundo azul, a placa, o parágrafo e a barra antiga (index.html).
+- O vídeo se chama jogo/rio-da-serra.mp4.jpg de propósito: o programa já instalado (main.js 1.0.1) só baixa e abre js, png e jpg. O código lê os bytes e abre como video/mp4.
+- Enquadramento só com CSS: --k escolhe o tamanho para caber o carro (x 90) e o personagem (x 1800, pés y 1022); faixas com a capa espelhada e suavizada. --u é a escala da interface.
+- TEMPO em app.js: quanto da barra cada etapa vale (tempo medido), montando do zero e abrindo a cidade guardada.
+- Som: volume da música x som geral; sem escolha, 30%; som geral no zero = mudo; botão guarda 5j.abertura.mudo; navegador que bloqueia som toca mudo e mostra "Ativar som".
+- Computador de 2 núcleos: só a capa parada.
+- Testes: ferramentas/abertura.html (carregador de mentira) no Electron: curto, 38 s com 2 voltas do vídeo, som bloqueado, mudo, sem vídeo, erro e tentar de novo, menos movimento, 9 tamanhos de tela; jogo de verdade do começo ao fim, cidade guardada, placa de vídeo caindo, servidor caindo e voltando.

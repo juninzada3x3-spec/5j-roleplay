@@ -5,21 +5,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--a:#0a3a6b;--a2:#0e4f8f;--am:#ffc629;--b:#ffffff;--e:#08243f;--l:rgba(255,255,255,.26);color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;overflow:hidden;background:var(--e);color:var(--b);font:500 16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;overflow:hidden;background:#1c0f33;color:var(--b);font:500 16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 button{font:700 16px/1.2 Overpass,"Segoe UI",system-ui,sans-serif;color:var(--b);background:rgba(10,58,107,.9);border:1px solid var(--l);border-radius:7px;min-height:44px;padding:9px 14px 7px;cursor:pointer}button:hover{background:var(--a2)}:focus-visible{outline:3px solid var(--am);outline-offset:2px}[hidden]{display:none!important}kbd{font:900 14px Overpass,"Segoe UI",sans-serif;color:var(--am);margin-right:8px}
 #tela{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-modo="abertura">
 <canvas id="tela" tabindex="-1" aria-label="Cidade Rio da Serra em 3D"></canvas>
 <style>
-#abre{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(18px,4.5vw,60px);padding-bottom:calc(clamp(24px,6vh,60px) + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(8,36,63,.9),rgba(8,36,63,.4) 38%,rgba(8,36,63,0) 64%)}body:not([data-pronto]) #abre{background:var(--e)}body:not([data-modo=abertura]) #abre{display:none}
-#placa{background:var(--a);border-radius:18px;padding:7px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#placa div{border:4px solid #fff;border-radius:12px;padding:clamp(12px,2.2vw,24px) clamp(18px,3.4vw,40px) clamp(6px,1.4vw,14px)}#abre h1{margin:0;font-weight:900;font-size:clamp(44px,9.4vw,112px);line-height:.95;letter-spacing:-.02em}
-#abre p{margin:18px 0 20px;max-width:56ch;font-size:18px}#carga{width:min(440px,100%)}#trilho{height:8px;border-radius:4px;background:var(--l);overflow:hidden}#barra{height:100%;width:2%;background:var(--am);transition:width .2s}#fase{margin:8px 0 0!important;font-size:16px!important;min-height:48px}
-#entra{display:none;gap:12px;flex-wrap:wrap}[data-pronto] #entra{display:flex}[data-pronto] #carga{display:none}#entra button{font-size:19px;min-height:56px;padding:13px 26px 10px}#voar{background:var(--am);color:#1d1400;border-color:var(--am)}#voar:hover{background:#ffd65c}
 body.parado *,body.parado *::before,body.parado *::after{animation:none!important;transition:none!important}
 </style>
-<section id="abre"><div id="placa"><div><h1>5J Roleplay</h1></div></div><p>Sua vida na ilha de Rio da Serra: trabalhe, dirija, compre sua casa e escreva sua história.</p>
-<div id="carga"><div id="trilho"><div id="barra"></div></div><p id="fase" role="status">Carregando</p></div><div id="entra"><button id="voar" hidden>Voar</button><button id="andar" hidden>Andar</button></div></section>
+<script src="jogo/abertura.js"></script>
 <style>
 .hud{position:fixed;z-index:2}body[data-modo=abertura] .hud{display:none!important}
 #info{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));pointer-events:none;background:var(--a);border-radius:9px;padding:4px;max-width:min(56vw,420px)}#info>div{border:2px solid #fff;border-radius:6px;padding:8px 14px 5px}#onde{font-weight:900;font-size:24px;line-height:1.08}#coord{font-size:14px;line-height:1.3;white-space:pre-wrap;opacity:.9}
