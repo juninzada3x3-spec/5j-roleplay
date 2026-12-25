@@ -20,5 +20,5 @@ var CAMERA = (() => {
     if (C.tre > .01 && cfg.tremor) { cam.position.x += (Math.random() - .5) * C.tre * .10; cam.position.y += (Math.random() - .5) * C.tre * .10; } C.fov = apr(C.fov, fov, 7, dt); C.roll = apr(C.roll, roll, 8, dt); cam.rotation.set(C.pit, C.yaw, C.roll); C.pronta = 1; C.era = v;
   }
   const mis = (a, b, t) => a + (b - a) * t;
-  return { C, cfg, PADRAO, olhar, atualiza, raio, treme(k) { C.tre = max(C.tre, k); }, troca() { C.modo = (C.modo + 1) % 4; C.pronta = C.pronta; return ['perto', 'média', 'longe', 'primeira pessoa'][C.modo]; }, salva() { try { localStorage.setItem('5j.camera', JSON.stringify(cfg)); } catch { } } };
+  return { C, cfg, PADRAO, olhar, atualiza, raio, treme(k) { C.tre = max(C.tre, k * (globalThis.VIDEO?.V.tremor ?? 1)); }, troca() { C.modo = (C.modo + 1) % 4; C.pronta = C.pronta; return ['perto', 'média', 'longe', 'primeira pessoa'][C.modo]; }, salva() { try { localStorage.setItem('5j.camera', JSON.stringify(cfg)); } catch { } } };
 })();

@@ -15,7 +15,7 @@ var RODA = (() => {
   let el = null, ab = 0, sel = 0, l = [], some = 0, preso = 0, mx = 0, my = 0, tEq = 0;
   const itens = () => { const inv = JOGO.E?.inv || []; return ORD.filter(i => !i || inv.some(q => q.i == i)); };
   function pinta() {
-    if (!el) { el = document.createElement('div'); el.id = 'roda'; document.body.append(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'roda'; document.getElementById('j').append(el); }
     const n = l.length, R = 176, r = 88, g = 2 * PI / n, p = (a, d) => `${(sin(a) * d).toFixed(1)} ${(-cos(a) * d).toFixed(1)}`, i = l[sel], w = C.itens[i]?.arma, b = JOGO.balas?.(i);
     el.innerHTML = `<svg viewBox="-200 -200 400 400"><circle r="${r - 3}" style="fill:rgba(14,17,23,.62);stroke:none"/>${l.map((k, q) => { const a = q * g - g / 2 + .012, z = q * g + g / 2 - .012, big = g > PI ? 1 : 0, m = q * g, on = q == sel; return `<g class="${on ? 'on' : ''}">${n == 1 ? `<circle r="${(R + r) / 2}" fill="none" stroke-width="${R - r}"/>` : `<path class="f" d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 ${big} 1 ${p(z, R)}L${p(z, r)}A${r} ${r} 0 ${big} 0 ${p(a, r)}Z"/>`}<g class="i" transform="translate(${p(m, (R + r) / 2).replace(' ', ',')}) scale(${on ? 1.12 : .98})">${FIG[k]}</g></g>`; }).join('')}</svg><div><b>${i ? TELA.esc(C.itens[i].nome) : 'Mãos livres'}</b><span>${w?.muni ? (b?.fim ? 'Munição sem fim' : `${b?.pente ?? 0} no pente, ${b?.resto ?? 0} na mochila`) : i ? `Dano ${w?.dano ?? 0}` : 'Guardar a arma'}</span></div>`;
     el.className = 'on';
