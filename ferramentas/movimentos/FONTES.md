@@ -19,3 +19,5 @@ Agradecimento pedido pela CMU: "The data used in this project was obtained from 
 bash ferramentas/movimentos/baixa.sh        # baixa as gravações para /tmp/anim
 python3 ferramentas/movimentos/gera.py      # grava jogo/movimentos.js (precisa de numpy e opencv)
 ```
+
+Danças: CMU 111_05, 141_12 e 55_02; Quaternius UAL1 Dance_Loop.

@@ -1,5 +1,9 @@
 // Pontos de interação de cada prédio, no espaço do lote (x para o lado, z para a rua). Servem ao servidor (distância) e ao desenho.
 var PLANTA = (() => {
+  // medidas dos salões, no espaço do lote. o desenho (salas.js) usa os mesmos números
+  const CAS = { X: 18.4, Z0: -14.7, Z1: 6.7, H: 7.4, bancos: [1.6, -2.6, -6.8], maq: [], roletas: [[10, .9], [15, .9]], vinte: [[8.6, -4.7], [12.4, -4.7], [16.2, -4.7]], roda: [13, -14.1], podio: [0, -3.4] };
+  const OCUPADAS = new Set([5, 12, 19, 26, 34, 41, 46]); CAS.bancos.forEach((z, b) => { for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const k = CAS.maq.length; CAS.maq.push({ x: -16.4 + i * .98, z: z + s * 1.22, zm: z + s * .36, s, ry: s > 0 ? Math.PI : 0, m: (b * 2 + (s > 0 ? 0 : 1) + (i >> 2)) % 5, npc: OCUPADAS.has(k) }); } });
+  const BOA = { X: 10.5, Z0: -11.8, Z1: 8.7, H: 6.6, pista: [0, -.8, 4.6, 4], assentos: [[6.95, -3, Math.PI / 2, .74], [6.95, .8, Math.PI / 2, .74], [6.95, 4.2, Math.PI / 2, .74], [-9.35, -4.6, Math.PI / 2, .46], [-9.35, -.6, Math.PI / 2, .46], [-9.35, 3.4, Math.PI / 2, .46]] };
   const T = {
     mercadinho: () => [['loja', 3.6, 1.2, { loja: 'mercadinho' }]], farmacia: () => [['loja', 0, -1.5, { loja: 'farmacia' }]], armas: () => [['loja', 0, -1.6, { loja: 'armas' }]],
     roupas: () => [['roupas', 2.6, -2.6]], barbearia: () => [['barbearia', 0, -1.0]], imobiliaria: () => [['imobiliaria', 1.2, -1.9]], empregos: () => [['agencia', 0, -1.9]],
@@ -14,9 +18,12 @@ var PLANTA = (() => {
     empresa: p => [['emprego', -p.w * .27, -p.d * .17 - .4, { emprego: p.emprego }], ['vaga', p.w * .22, p.d / 2 - 6.4, { ry: 0 }], ['vaga', p.w * .38, p.d / 2 - 6.4, { ry: 0 }]],
     aeroclube: p => [['hangar', -15, -4.5], ['emprego', -12, -4.5, { emprego: 'piloto' }], ['heliponto', 9, 5, { ry: 0 }], ['heliponto', 9, -10, { ry: 0 }]],
     lavajato: () => [['desmanche', 0, -1.0], ['loja', -3.0, 2.0, { loja: 'clandestino' }]], fabrica: p => [['fabrica', 0, -2.4, { fab: p.fab }], ['bau', -5.6, -4.6, { bau: 'fab_' + p.fab }]],
+    // cassino: ilhas de caça-níqueis à esquerda, mesas à direita, bar no fundo, caixa ao lado da porta
+    cassino: () => { const l = []; CAS.maq.forEach((q, i) => q.npc || l.push(['caca', q.x, q.z, { m: q.m, ry: q.ry, maq: i }])); CAS.roletas.forEach(([x, z], i) => l.push(['roleta', x, z, { mesa: i }])); CAS.vinte.forEach(([x, z], i) => l.push(['vinteum', x, z + 1.32, { mesa: i, ry: Math.PI }])); l.push(['roda', CAS.roda[0], CAS.roda[1] + 2.9, { ry: Math.PI }], ['caixaE', -8.2, 5.3], ['loja', -2.6, -10.1, { loja: 'bar' }], ['loja', 2.6, -10.1, { loja: 'bar' }]); return l; },
+    boate: () => [['loja', 6.7, -1, { loja: 'bar' }], ['loja', 6.7, 2.6, { loja: 'bar' }], ...BOA.assentos.map(q => ['assento', q[0], q[1], { ry: q[2], alt: q[3] }])],
     marina: p => [['marina', 0, 0], ['emprego', 3.2, 0, { emprego: 'barqueiro' }], ['emprego', -3.2, 0, { emprego: 'pescador' }], ...p.vagas.map(v => ['ancora', v[0], v[1], { ry: v[2] }])],
   };
-  function pontos(lista) { const r = []; lista.forEach((p, n) => { if (p.k != 'jogo' || !p.pos || !T[p.t]) return; const [x, y, z, g] = p.pos, c = Math.cos(g), s = Math.sin(g), k = {}; for (const [t, a, b, o = {}] of T[p.t](p)) { k[t] = (k[t] || 0) + 1; r.push({ ...o, id: n + ':' + t + k[t], n, lugar: p.n, k: p.t, t, x: x + a * c + b * s, y: y + .12, z: z - a * s + b * c, ry: g + (o.ry ?? 0) }); } }); return r; }
-  return { T, pontos };
+  function pontos(lista) { const r = []; lista.forEach((p, n) => { const tp = p.k == 'jogo' ? p.t : p.k == 'cassino' || p.k == 'boate' ? p.k : ''; if (!p.pos || !T[tp]) return; const [x, y, z, g] = p.pos, c = Math.cos(g), s = Math.sin(g), k = {}; for (const [t, a, b, o = {}] of T[tp](p)) { k[t] = (k[t] || 0) + 1; r.push({ ...o, id: n + ':' + t + k[t], n, lugar: p.n, k: tp, t, x: x + a * c + b * s, y: y + .12, z: z - a * s + b * c, ry: g + (o.ry ?? 0) }); } }); return r; }
+  return { T, pontos, CAS, BOA };
 })();
 if (typeof module !== 'undefined') module.exports = PLANTA;

@@ -98,6 +98,9 @@ def tudo():
         return c
     C['morre']=assenta(bib(1,'Death01',36,.80)); C['jab']=bib(1,'Punch_Jab',24); C['cruzado']=bib(1,'Punch_Cross',24); C['bracos']=bib(2,'Idle_FoldArms_Loop',10,laco=1); C['telefone']=bib(2,'Idle_TalkingPhone_Loop',22,laco=1)
     c=C['levanta']=assenta(bib(2,'LayToIdle',34)); u=np.linspace(0,1,34); c['p'][:,2]+=C['morre']['p'][-1,2]; c['p'][:,2]-=c['p'][-1,2]*u**2; c['p'][:,0]+=C['morre']['p'][-1,0]*(1-u)
+    # danças: laços achados nas gravações, presos na batida da música pelo jogo
+    f=ual(1,'Dance_Loop'); C['danca1']=parado(f,0,len(f[0])-1,N=32,K=12); C['danca2']=parado(cmu('111_05'),264,600,N=64,K=16); C['danca3']=parado(cmu('141_12'),216,416,N=44,K=13); C['danca4']=parado(cmu('55_02'),1672,2120,N=72,K=18)
+    for n in('danca1','danca2','danca3','danca4'): C[n]['ap']=None; C[n]['tras']=0
     for n,c in C.items():
         if n not in('jab','cruzado','bracos','telefone'): limpa(c)
     return C
