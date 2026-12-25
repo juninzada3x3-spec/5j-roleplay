@@ -1,6 +1,6 @@
 // Roda de armas: a rodinha do mouse (ou Tab segurado) abre um círculo no meio da tela com o que está na mochila.
 var RODA = (() => {
-  const { PI, sin, cos, min, max, hypot, atan2, round } = Math, C = CATALOGO, ORD = ['', 'faca', 'taco', 'cassetete', 'spray', 'choque', 'pistola', 'fuzil'];
+  const { PI, sin, cos, min, max, hypot, atan2, round } = Math, C = CATALOGO, ORD = ['', 'faca', 'taco', 'cassetete', 'spray', 'choque', 'pistola', 'submetralhadora', 'fuzil'];
   // desenhos feitos aqui, em 64 x 36, com o centro no meio
   const FIG = {
     '': '<path d="M-15 -3c0-4 5-5 6-1v-5c0-4 6-4 6 0v-1c0-4 6-4 6 0v2c0-3 6-3 6 1v10c0 7-4 11-11 11h-3c-5 0-7-2-10-7z"/><path d="M-3 -4v7M3 -4v7M-9 -2v5" fill="none" stroke="var(--fu)" stroke-width="1.6"/>',
@@ -10,6 +10,7 @@ var RODA = (() => {
     spray: '<rect x="-9" y="-7" width="18" height="24" rx="3"/><path d="M-6 -9h12l-2-6h-8z"/><path d="M8 -15l14-5M8 -12.500h15M8 -10l14 5" stroke="currentColor" stroke-width="2" fill="none"/>',
     choque: '<path d="M-24 -10h38v9h-17l-4 5 3 12h-12l-4-14h-4z"/><path d="M15 -9h7v2.500h-7zM15 -4.500h7V-2h-7z"/><path d="M26 -14l-3 7h5l-3 8" fill="none" stroke="currentColor" stroke-width="2"/>',
     pistola: '<path d="M-26 -10h50c1.500 0 2 1 2 2v7H2l-3 3c-1 5-4 6-10 5l4 10h-13l-6-17c-1-3 0-10 0-10z"/><path d="M-6 0c0 4-1 5-5 5" fill="none" stroke="var(--fu)" stroke-width="1.600"/>',
+    submetralhadora: '<path d="M-34 -6h10v3h-7v13h-4v-13z"/><path d="M-24 -8h34v2h12v2h9v3h-9v3H4l3 14H0l-4-14h-5l-3 11h-8l2-11h-6z"/><path d="M-8 -11h12v2.500h-12z"/>',
     fuzil: '<path d="M-36 -5h12l4-3h30v3h24v2.500h-24v3h-14l3 13h-8l-4-13h-5l-3 8h-6l2-9h-5l-9 6h-4z"/><path d="M-9 -12h14v3h-14z"/>',
   };
   let el = null, ab = 0, sel = 0, l = [], some = 0, preso = 0, mx = 0, my = 0, tEq = 0;

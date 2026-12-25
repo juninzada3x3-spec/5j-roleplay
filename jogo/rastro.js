@@ -1,7 +1,7 @@
 // LED na ponta da arma: um ponto de luz e um rastro rápido que fica para trás quando a pessoa se mexe.
 var RASTRO = (() => {
   const T3 = THREE, { sin, cos, min, max, abs, PI, floor, random } = Math, N = 22, MAX = 14, VIDA = .34;
-  const PONTA = { pistola: [.034, .152, .018], fuzil: [.045, .568, .018], choque: [.035, .118, .018], faca: [.222, 0, .018], taco: [.81, 0, .02], cassetete: [.485, 0, .02], spray: [.072, 0, .024] };
+  const PONTA = { pistola: [.034, .152, .018], fuzil: [.045, .568, .018], submetralhadora: [.045, .378, .018], choque: [.035, .118, .018], faca: [.222, 0, .018], taco: [.81, 0, .02], cassetete: [.485, 0, .02], spray: [.072, 0, .024] };
   const L = new Map(), cor = new T3.Color(), a = new T3.Vector3(), b = new T3.Vector3(), c = new T3.Vector3(), l = new T3.Vector3(); let malha, P, C, U, livres = [], t = 0;
   // por pessoa: N pares de pontos da fita e 4 pontos do brilho
   const VP = N * 2 + 4;
