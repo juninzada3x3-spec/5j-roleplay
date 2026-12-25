@@ -1,6 +1,6 @@
 {
- "n": 1798225118490,
- "nome": "1.15.0",
+ "n": 1798225396490,
+ "nome": "1.15.1",
  "arquivos": {
   "index.html": "322a9e186f744f327e683e3df1a6bd99fba2f8fa5469ebb99ca255e1ca8097d9",
   "cidade/app.js": "db360885acc8999c8f359530c243d7e6dd8b75101b72d3ab7e2c77407cd1256f",
@@ -28,7 +28,7 @@
   "cidade/texturasCasa.js": "66eca7a4bc9f612c704daad8d0ff5d8f642c1291d0ca85a5e6b2b856fe130adc",
   "cidade/three.min.js": "29bdb6d7f1d5b0716da855037be672375c28cca6db29ebb05e182281bfadc282",
   "jogo/5J-Roleplay.png": "f53b1c7a3062517ed6a587c88033926da6011ce96b637a5851b0966e5462e12d",
-  "jogo/abertura.js": "50e95afa825b73d1927d0e7fb22982e0524e5a673d06c89c258a917505c43ba1",
+  "jogo/abertura.js": "fb69900ba50a22c32942004d9c852e652be8581ff1605c9e70a291d9207438fd",
   "jogo/aderecos.js": "04050197914492ef2753877f55cd46d064e256e872c8a00ab475bcfd0203cbe7",
   "jogo/adm.js": "c64080cd6e923b5fbb8fa7cde3948edad0f6ebeef196a619e4aff8c91326dd83",
   "jogo/ambiente.js": "a8d005e06ed85c19a72438a42213ce2de20dd3347bc1112c4fda0bc5ffb835c4",

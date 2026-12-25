@@ -135,3 +135,4 @@ Depois: relatório final da revisão geral (seção 14 do documento dele), insta
 - Som: volume da música x som geral; sem escolha, 30%; som geral no zero = mudo; botão guarda 5j.abertura.mudo; navegador que bloqueia som toca mudo e mostra "Ativar som".
 - Computador de 2 núcleos: só a capa parada.
 - Testes: ferramentas/abertura.html (carregador de mentira) no Electron: curto, 38 s com 2 voltas do vídeo, som bloqueado, mudo, sem vídeo, erro e tentar de novo, menos movimento, 9 tamanhos de tela; jogo de verdade do começo ao fim, cidade guardada, placa de vídeo caindo, servidor caindo e voltando.
+- 1.15.1: o vídeo toca direto do arquivo (começa com os primeiros pedaços) em vez de esperar os 10 MB; se esse caminho falhar, lê inteiro e abre como Blob. O servidor passou a responder pedidos por pedaço (Range).
