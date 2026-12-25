@@ -28,5 +28,13 @@
     ['Morro do Cruzeiro', 'Cruzeiro Estilo', 3384, 2552, 'Navalha do Cruzeiro', 3392, 2676, ['#e6ecf0', '#1f3f78', '#ffffff']], ['Vila Esperança', 'Esperança Modas', 4412, 1934, 'Corte Esperança', 4560, 1922, ['#e05a8a', '#1c7f7a', '#ffe9f2']],
     ['Pedra Lisa', 'Pedra Lisa Kits', 4438, 2974, 'Régua Lisa Barbearia', 4552, 2976, ['#a8a49a', '#1b1c1f', '#7fe0ff']], ['Morro da Vigia', 'Vigia Grife', 4140, 4392, 'Barbearia da Vigia', 4146, 4500, ['#c4472f', '#17181b', '#ffb03a']],
     ['Complexo Santa Rita', 'Santa Rita Fashion', 1548, 3196, 'Salão Santa Rita', 1556, 3010, ['#d9b2d0', '#5a2a6a', '#ffe2f4']], ['Vila dos Pescadores', 'Maré Modas', 1746, 4270, 'Barbearia do Pescador', 1742, 4392, ['#2f9aa8', '#0f3550', '#e9fbff']],
-  ]) { add('roupas', a, x, z, 9.4, 11, { morro, cor }); add('barbearia', b, u, v, 8.2, 10, { morro, cor }); }
+  ]) { add('roupas', a, x, z, 9.4, 11, { morro, cor, fixo: 1, base: -.45 }); add('barbearia', b, u, v, 8.2, 10, { morro, cor }); }
+  // terraço de festa de cada favela, na parte alta e com vista da cidade; a loja de roupas fica em cima dele. O mapa acha sozinho o lugar que mais vê a cidade (favela.js) e põe os dois lá
+  // letras = nome grande para foto, est = jeito do lugar, cor: parede, destaque, segunda cor, madeira
+  for (const [morro, n, letras, est, cor] of [
+    ['Complexo da Alvorada', 'Mirante da Alvorada', 'ALVORADA', 0, ['#e0a04a', '#ff7a1a', '#ffd23a', '#a8713f']], ['Alto do Ipê', 'Mirante do Ipê', 'IPÊ', 1, ['#f0d98a', '#ffc21a', '#2f8f4a', '#8a5a34']],
+    ['Morro do Cruzeiro', 'Mirante do Cruzeiro', 'CRUZEIRO', 2, ['#e9eef2', '#2f7fff', '#ffffff', '#b98a56']], ['Vila Esperança', 'Mirante da Esperança', 'ESPERANÇA', 3, ['#e05a8a', '#ff3f9a', '#22d3c5', '#a8713f']],
+    ['Pedra Lisa', 'Mirante da Pedra Lisa', 'PEDRA LISA', 4, ['#6d6f72', '#27d7ff', '#c9ccce', '#6d472a']], ['Morro da Vigia', 'Mirante da Vigia', 'VIGIA', 5, ['#2a2b2e', '#ff3b24', '#ffb03a', '#6d3f24']],
+    ['Complexo Santa Rita', 'Mirante de Santa Rita', 'SANTA RITA', 6, ['#c9b2d9', '#b14cff', '#ff7ad0', '#8a5a34']], ['Vila dos Pescadores', 'Mirante dos Pescadores', 'PESCADORES', 7, ['#2f9aa8', '#18e0d0', '#f4f1e8', '#8a6a48']],
+  ]) add('mirante', n, 0, 0, 40, 22, { morro, letras, est, cor, fixo: 1 });
 }
