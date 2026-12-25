@@ -48,5 +48,11 @@ var PILHA = (() => {
     longe(x, y, z, q, sombra) { this.sombra = sombra; for (const p of this.p) { p.d = Math.hypot(p.x - x, p.y - y, p.z - z) - p.r; p.on = !p.ate || p.d < p.ate * q; } this.ord.sort((a, b) => a.d - b.d); }
     junta(cam, so) { const v = this.ve; v.zera(); fru.setFromProjectionMatrix(mx.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const F = fru.planes; for (const p of this.ord) { if (!p.on || so && p.d > this.sombra) continue; let k = 0; for (; k < 6; k++) { const n = F[k].normal; if (n.x * p.x + n.y * p.y + n.z * p.z + F[k].constant < -p.r) break; } if (k == 6) v.poe(p.o, p.c, 1); } }
   }
-  return { ligar, Lote, Bloco, noVs, get md() { return !!md; } };
+  // ---------- relevo: cada pedaço escolhe um de quatro níveis de detalhe ----------
+  class Relevo extends Bloco {
+    constructor(peds, idx) { super([]); const nv = peds[0].P.length / 3, ni = idx.reduce((a, l) => a + l.length, 0), P = new Float32Array(peds.length * nv * 3), N = new Int8Array(peds.length * nv * 4), I = new Uint32Array(peds.length * ni); let i = 0; peds.forEach((q, k) => { P.set(q.P, k * nv * 3); N.set(q.N, k * nv * 4); q.P = q.N = null; q.fx = idx.map(l => { const o = i, b = k * nv; for (let e = 0; e < l.length; e++) I[i++] = l[e] + b; return [o, l.length]; }); });
+      const g = this.g = new T3.BufferGeometry(), solta = a => { a.onUpload(function () { this.array = null; }); return a; }; g.setAttribute('position', solta(new T3.BufferAttribute(P, 3))); g.setAttribute('normal', solta(new T3.BufferAttribute(N, 4, true))); g.setIndex(solta(new T3.BufferAttribute(I, 1))); g.setDrawRange(0, 0); g.boundingSphere = new T3.Sphere(new T3.Vector3(), 1e6); this.p = peds; this.ord = peds.slice(); this.ve = new Ordem(peds.length); this.sombra = 1400; }
+    poe() { for (const q of this.p) { const f = q.fx[q.n]; q.o = f[0]; q.c = f[1]; } this.ord.sort((a, b) => a.d - b.d); }
+  }
+  return { ligar, Lote, Bloco, Relevo, noVs, get md() { return !!md; } };
 })();
