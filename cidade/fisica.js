@@ -13,6 +13,8 @@ const novaFisica = (altura, { degrau = .55, raio = .32 } = {}) => {
   const perto = (x, z) => { const q = chave(Math.floor(x / CEL), Math.floor(z / CEL)); if (eu.abrir && !visto.has(q)) { visto.add(q); eu.abrir(x, z); } return grade.get(q) || VAZIO; };
   // tira as caixas de um bloco que ficou longe
   function fecha(id, x, z, L) { for (let i = Math.floor(x / CEL) - 3; i <= Math.floor((x + L) / CEL) + 3; i++) for (let j = Math.floor(z / CEL) - 3; j <= Math.floor((z + L) / CEL) + 3; j++) { const q = chave(i, j), a = grade.get(q); visto.delete(q); if (a) { const b = a.filter(k => k.auto != id); b.length ? grade.set(q, b) : grade.delete(q); } } }
+  // tira de vez as caixas presas a uma coisa que saiu do mapa
+  function tira(dono, x, z) { for (let i = Math.floor(x / CEL) - 2; i <= Math.floor(x / CEL) + 2; i++) for (let j = Math.floor(z / CEL) - 2; j <= Math.floor(z / CEL) + 2; j++) { const q = chave(i, j), a = grade.get(q); if (a && a.some(k => k.dono == dono)) grade.set(q, a.filter(k => k.dono != dono)); } for (let i = lista.length - 1; i >= 0; i--) if (lista[i].dono == dono) lista.splice(i, 1); }
   // chão desenhado: triângulos quase deitados, em grade de 4 m. Um conjunto para o desenho em geral, outro só para o asfalto dos cruzamentos
   const CT = 4; function malhaT() { let TR = new Float32Array(9 * 1024), nT = 0; const gt = new Map(); return {
     poe(...v) { if ((nT + 1) * 9 > TR.length) { const b = new Float32Array(TR.length * 2); b.set(TR); TR = b; } TR.set(v, nT * 9); for (let i = Math.floor(Math.min(v[0], v[3], v[6]) / CT); i <= Math.floor(Math.max(v[0], v[3], v[6]) / CT); i++) for (let j = Math.floor(Math.min(v[2], v[5], v[8]) / CT); j <= Math.floor(Math.max(v[2], v[5], v[8]) / CT); j++) { const q = chave(i, j); let a = gt.get(q); if (!a) gt.set(q, a = []); a.push(nT); } nT++; },
@@ -45,7 +47,7 @@ const novaFisica = (altura, { degrau = .55, raio = .32 } = {}) => {
     const t = altura(j.p[0], j.p[2]); if (j.p[1] < t) { j.p[1] = t; j.vy = 0; j.chao = true; } if (j.p[1] < -1.2) j.p[1] = -1.2;
   }
   const limpa = () => { grade.clear(); pisos.clear(); geral.limpa(); cruza.limpa(); visto.clear(); lista.length = faixas.length = 0; };
-  const eu = { caixa, casa, faixa, via, piso, mover, empurra, lista, faixas, perto, limpa, cru, fecha, tri, chaoT, cruza: cruza.poe, abrir: null, extra: null }; return eu;
+  const eu = { caixa, casa, faixa, via, piso, mover, empurra, lista, faixas, perto, limpa, cru, fecha, tira, tri, chaoT, cruza: cruza.poe, abrir: null, extra: null }; return eu;
 };
 const FISICA = novaFisica((x, z) => TERRENO.altura(x, z));
 if (typeof module !== 'undefined') module.exports = Object.assign(FISICA, { nova: novaFisica });

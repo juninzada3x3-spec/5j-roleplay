@@ -48,7 +48,7 @@ const FAVELA = (() => {
       lados.forEach(({ p, g, nx, nz }, li) => p.forEach((s, i) => { const meio = li == 0 && Math.abs(s.u) < 5, alto = s.h - y; if (meio) return; em(s.u, 0, s.v, g, () => { // +z aponta para fora
         if (alto > 1.1) { // lado do morro: arquibancada no barranco e arrimo atrás
           const n = Math.min(5, Math.ceil(alto / .5)), pr = 3 / n; for (let k = 0; k < n; k++) bx(0, -.2, -3 + pr * (k + .5), s.l + .02, .2 + .42 * (k + 1), pr, K.laje, [212, 207, 198], { e: 2.75 }); const h = Math.max(alto + .7, .42 * n + 1); bx(0, -.3, .15, s.l + .02, h + .3, .5, K.reb, [226, 222, 212], { topo: K.laje, e: 2.75 }); PECAS.col(0, 0, .15, s.l, h, .5); PECAS.col(0, 0, -1.5 + .75, s.l, .21 * n, 3); if (h - .42 * n > 1.5) muros.push([s.u - nx * .11, s.v - nz * .11, g + PI, .42 * n + .15, h - .15, s.l, li, i]); }
-        else { bx(0, -.2, -.1, s.l + .02, 1.2, .2, K.reb, [222, 214, 198], { topo: K.laje, e: 2.75 }); PECAS.col(0, 0, -.1, s.l, 1, .2); if (y + 1 - s.h > 1.6) muros.push([s.u, s.v, g, Math.max(s.h - y + .5, -3), .95, s.l, li, i]); } }); }));
+        else { bx(0, -.2, -.09, s.l + .02, 1.2, .21, K.reb, [222, 214, 198], { topo: K.laje, e: 2.75 }); PECAS.col(0, 0, -.1, s.l, 1, .2); if (y + 1 - s.h > 1.6) muros.push([s.u, s.v, g, Math.max(s.h - y + .5, -3), .95, s.l, li, i]); } }); }));
       // muro grafitado atrás do gol, com o nome da favela
       for (const s of [-1]) { const X = s * (W / 2 + 2.2); bx(X, -.3, 0, .24, 3.5, 11, K.reb, [232, 228, 218], { topo: K.laje, e: 2.75 }); PECAS.col(X, 0, 0, .24, 3.2, 11); }
     });
