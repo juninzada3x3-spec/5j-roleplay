@@ -381,3 +381,14 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 
 ## Pedido 26/12 14:26 (VIP)
 - Oficina: insulfilm até 100% para VIP; mais modificações só do VIP: cor da lanterna, farol personalizado, e outras.
+
+- 26/12 14:29 URGENTE: irmão instalou o jogo; depois do vídeo fica só a vista de cima da cidade (praia), sem o menu Jogar online / sozinho. Consertar.
+- 26/12 14:34 ARRANHA-CÉUS perto das favelas: embaixo tem uma base onde a pessoa aperta e é teleportada para o topo, para invadir de paraquedas. Pontos estratégicos perto de cada comunidade.
+- 26/12 14:43 UM SERVIÇO POR VEZ: quem já tem emprego só entra em outro depois de se demitir.
+- 1.34.1 (urgente, saída de /tmp/rel): menu de entrada sempre aparece (tenta/vigia/socorro em jogo.js), FALHAS em index.html, POST /falha e GET /falhas no servidor (motivo das falhas nos computadores dos outros). Causa exata no PC do irmão NÃO confirmada: não reproduziu aqui; ver /falhas.
+- 26/12 14:48-14:53: perguntou como passar tudo para as contas do pai (GitHub, Render, Supabase) e Unity. Respondido no chat com o passo a passo. DEPOIS disse: "não precisa mexer nisso, só perguntei, mexe no jogo". NÃO mexer em hospedagem nem instalador até ele pedir.
+
+## 1.35.0 (26/12)
+- Oficina: aba VIP; insulfilm até 100% para VIP (C.MODS.vidro.vip); acab, far/farC, lant/lantC, seta, filme, luzi em C.MODS_VIP; uniformes uVip/uFar/uLan/uFil/uInt em visual.js; farC em app.js dá a cor do facho (a "Cor do farol" comum não mudava nada na luz: agora muda).
+- Um serviço por vez: preso1() em nucleo.js, NG.equipes/saiTudo em negocios.js, demiteAntes() em jogo.js. Demitir sai também da equipe de estabelecimento. Dono com outro emprego precisa se demitir para trabalhar no próprio balcão.
+- Provas: regras 3223/0.
