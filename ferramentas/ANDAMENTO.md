@@ -230,7 +230,7 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 ## PEDIDO NOVO de 26/12 00:20 (ferramentas/pedidos/MADRUGADA.txt, 28 seções, testes 01 a 122)
 Palavras dele: "Vai fazendo de acordo com o que você já tá fazendo... do jeito que você acha melhor. Só não reseta o jogo antes de acabar de fazer tudo que os prompts mandam e o que você já esteja fazendo". O pedido novo vale mais quando contradiz o antigo (cofre, rádio por facção, roupa só de membro, NPCs/soldados: tudo isso SAI).
 Ordem combinada com ele (uma versão por etapa, ler a seção no arquivo antes de cada uma):
-1. 1.23.0 Ilhas com mansão (em obra: dados/terreno/pontos prontos; falta planta.js, jogo/ilhas.js, regras, menus, mapa, testes).
+1. 1.23.0 Ilhas com mansão: SOLTA.
 2. Leves: 20.1 sem dica de tecla, 20.2 logo no topo, 21 rádio aberto, 26 armas Tab/roda e números = gestos, 01.1 roupas das facções em toda loja, 09 telefone 123-456, 16 abastecer na bomba, 23 mapa com lista à direita, 08 painel ADM com quantidade.
 3. Economia: 02 minigames, 03 venda por jogador, 04 tira cofre (registrar saldos antes), 05 salário, 06 comissão 10%, 07 baú empilha; + blindagem 1/2/3 e VIP de graça (#88).
 4. Veículos/armas: 12 garagens, 13 pacote inicial, 25 VIP, 17 trânsito, 19 cones PRF, 24 carona atira.
@@ -242,3 +242,9 @@ Ordem combinada com ele (uma versão por etapa, ler a seção no arquivo antes d
 10. 27 otimização (#77), instalador (#76/#78), 28 testes e relatório (#69). POR ÚLTIMO o reset (#80), avisando antes.
 Avisado a ele: marcas reais viram modelos com desenho e nome próprios (inclusive o classificado); teste com vários jogadores aqui é só simulado.
 
+
+## 1.23.0 (ilhas com mansão)
+- 5 ilhas em DADOS.ilhas (Sol 35 mi, Lua 29, Palmeiras 24, Tesouro 19, Namorados 15). `jogo/ilhas.js` desenha casa, piscina de entrar, palco, heliponto e píer; ids de casa 'i0' a 'i4' em lugares.js. Venda para outra pessoa ou para a imobiliária por 70% (vale para toda casa).
+- Conferido no jogo: comprar no píer/porta, porta trancada barra quem não tem chave (parou em 2,46 m; dono entrou), baú, bar, roupas, som e luzes da festa, superiate, lancha e helicóptero guardados na marina/aeroclube e chamados na ilha, piscina com água na altura certa, noite e dia, 5 estilos fotografados. publicos 1366/0, regras 2164/0, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0, degrau 105/0, pneus 732/0, direção certa, cidade certa, portas 0 pontos em sólido, desenhos faltou 0.
+- Bug antigo achado: superfícies que fecham num ponto saíam pretas (corrimão do iate, topo do guarda-sol). `direc` em cidade/moveis.js; 1380 normais zeradas -> 0.
+- Não corrigido: garrafas da adega se encostam (faces sobrepostas até 1,9 m²).

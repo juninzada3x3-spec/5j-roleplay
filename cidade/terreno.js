@@ -22,7 +22,7 @@ const TERRENO = (() => {
   // ilha com casa: k = distância até a beirada do lote, u v = lugar no espaço do lote (v para o mar)
   function ilhaPerto(x, z) { const I = DADOS.ILHA; let b = null; for (const i of DADOS.ilhas) { const dx = x - i.lx, dz = z - i.lz; if (Math.abs(dx) > 260 || Math.abs(dz) > 260) continue; const c = Math.cos(i.g), s = Math.sin(i.g), u = dx * c - dz * s, v = dx * s + dz * c, k = Math.hypot(Math.max(0, Math.abs(u) - I.w / 2), Math.max(0, Math.abs(v) - I.d / 2)); if (!b || k < b.k) b = { i, u, v, k }; } return b; }
   // terreno da ilha: platô reto da casa, descida até a praia, rebaixo da escadaria e fundo cavado em volta do píer. Dentro do lote o chão desce, porque quem faz o piso (e a piscina) é o desenho da casa
-  function daIlha({ i, u, v, k }, h) { const I = DADOS.ILHA, F = I.d / 2, a = Math.abs(u - I.px), t = 1 - sua(5.7, 15, k); h = mis(h, i.y - .14, t); if (Math.abs(u) < I.w / 2 - 4.5 && Math.abs(v) < F - 4.5) return i.y - 2.4;
+  function daIlha({ i, u, v, k }, h) { const I = DADOS.ILHA, F = I.d / 2, a = Math.abs(u - I.px), t = 1 - sua(5.7, 15, k); h = mis(h, i.y - .14, t); if (u > .5 - I.w / 2 && u < I.w / 2 - 4.5 && Math.abs(v) < F - 4.5) return i.y - 2.4;
     if (v > F + 1) { const d = sua(13, 7.2, a); if (d > 0) h = mis(h, Math.min(h, v < F + 16 ? mis(i.y - .7, .55, Math.min(1, Math.max(0, v - F - 5) / 10.4)) : .55), d); }
     const m = v - i.mar; if (m > 6) h = Math.min(h, mis(h, -1.9, sua(6, 16, m) * sua(26, 17, a))); if (m > 40) h = Math.min(h, mis(h, -5.4, sua(40, 56, m) * sua(40, 26, a))); return h; }
   function* construir() {
