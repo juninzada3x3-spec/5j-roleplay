@@ -265,3 +265,12 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - 23: mapa com Serviços / Facções ativas / Facções inativas; ativa = tem membro cargo 4; evento `facs`.
 - 08: ADM, aba Itens, tela de quantidade (minha mochila, CPF, baú de facção), recusa se não couber.
 - Conferido: regras 2273/0, publicos 1366/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0, degrau 105/0, desenhos faltou 0. Não testado: duas pessoas de verdade.
+
+## 1.25.0 (etapa 3, economia e blindagem)
+- 07: itens iguais numa pilha só (`itens.js`: LIM 100/10.000/10.000/1.000), estado por unidade em `d`/`u`, escolher qual tirar, metade, tudo, dividir, Organizar.
+- 02: `jogo/producao.js` (servidor) e `jogo/oficio.js` (tela): 5 desafios (seq, memo, faixa, instante, manter), lotes, reserva por lote em `p.resFab` {m, b, f}. Material sai da mochila e, no que faltar, do baú (de Soldado para cima). 8 lotes jogados no jogo com teclas de verdade em 99 s, passando pelos 5 tipos.
+- 03: balcão da facção com expediente, estoque, preço, proposta e aceite; destino do dinheiro configurável pelo dono (padrão: dono). Sem vendedor não vende.
+- 04: cofre da facção saiu; saldos antigos em `E.cofres`, ADM > Economia paga.
+- 05/06: R$ 1.500 na virada do dia da cidade e 10% por lote; ADM muda os dois; "Meus pagamentos" no QG.
+- #88: blindagem em MODS.blind (60/140/260 mil) e MODS_VIP.blind (grátis, vale enquanto for VIP); tabela `BLIND`. 400 tiros por nível: entram 100%, 52%, 26%, 8%. Tiro na lataria agora estraga o carro (campo `vl`).
+- Conferido: regras 2516/0, publicos 1356/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0. Venda entre duas pessoas só simulada.
