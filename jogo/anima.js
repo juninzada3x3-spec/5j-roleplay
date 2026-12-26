@@ -91,6 +91,7 @@ var ANIMA = (() => {
     banco: { q: [0, .47, -.02], inc: -.06, pes: [[.12, .085, .40], [-.12, .085, .40]], rot: [0, 0], joelho: .10, cab: 0 },
     banqueta: { q: [0, .70, -.02], inc: -.04, pes: [[.13, .34, .26], [-.13, .34, .26]], rot: [0, 0], joelho: .16, cab: 0 },
     danca1: { clip: 'danca1', laco: 1, bt: 2, dur: 1, z: 1 }, danca2: { clip: 'danca2', laco: 1, bt: 6, dur: 2.8, z: 1 }, danca3: { clip: 'danca3', laco: 1, bt: 4, dur: 1.9, z: 1 }, danca4: { clip: 'danca4', laco: 1, bt: 8, dur: 3.7, z: 1 },
+    imerso: { maos: { E: { p: [.27, .17, .22], dir: [-.1, -.1, 1], palma: [0, -1, 0], polo: [1, .1, -.2], grip: .2 }, D: { p: [-.27, .17, .22], dir: [.1, -.1, 1], palma: [0, -1, 0], polo: [-1, .1, -.2], grip: .2 } }, q: [0, .13, -.05], inc: -.30, pes: [[.12, .07, .80], [-.12, .07, .80]], rot: [-.5, -.5], joelho: .10, cab: .22 }, // dentro da banheira e da hidromassagem: perna esticada debaixo da água
     chao: { q: [0, .13, -.05], inc: -.10, pes: [[.16, .085, .42], [-.16, .085, .42]], rot: [0, 0], joelho: .45, cab: 0 },
     ajoelha: { q: [0, .40, -.05], inc: .10, pes: [[.12, .12, -.36], [-.12, .12, -.36]], rot: [1.2, 1.2], joelho: .10, cab: 0, polo: [0, -.4, 1] },
     cano: { q: [0, .92, -.10], inc: .04, pes: [[.07, .30, .12], [-.07, .14, .16]], rot: [.35, .35], joelho: .50, cab: .10 }, // descendo o cano dos bombeiros

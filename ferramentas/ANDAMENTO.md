@@ -321,3 +321,16 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Pintura do shader com reflexo de cidade e verniz mais forte (vale para todos os carros). Vidro mais escuro de fábrica nos dois.
 - Triângulos: picape 78 mil de perto e 8,6 mil de longe; hatch 60 mil / 6,6 mil; moto 58 mil / 7,8 mil. Antes 45 a 60 mil.
 - Falta: passar os outros 40 veículos para esse modo.
+
+## Pedido 26/12 13:29 (PRIORIDADE)
+- "Diminui as favelas bastante... bem, bem, bem... Diminui todas." Tirar muitas casas de TODAS as favelas (mantendo campinho, festa, salão, lojas, bases, mirantes).
+- "adiciona todas as barricadas em todas as entradas, igual eu falei" (MADRUGADA 18.2/18.3).
+
+## 1.31.0 (26/12) mansões funcionando
+- jogo/usos.js: sentar em cadeira, sofá, poltrona, banqueta; deitar em cama, rede, espreguiçadeira; banheira e hidro (pose 'imerso'). Vale nas casas, nas ilhas e nos prédios.
+- Piscinas das ilhas e das mansões nobres (350) com água de verdade, dá para nadar e mergulhar; deck, escada e espreguiçadeira. BUG corrigido: a água das piscinas era pedida antes de existir e nunca aparecia.
+- Testes: regras 3081/0, publicos 1356/0, teclas 32/0, rede 49/0, portas 810/810, 12 modelos de mansão com entrada/saída da piscina, faltou 0.
+- Trânsito: carros andavam até 70 cm dentro do asfalto nas pontas da Avenida da Travessia e em cruzamentos (512 de 120000 medidas); agora as rodas seguem FISICA.via. Modelos refeitos com meshoptimizer (ferramentas/transito.js).
+
+## Pedido 26/12 13:39
+- Quem tem lockpick rouba as lojinhas/loja de variedades do mapa. Durante o roubo: aviso para a polícia com local, marcado no mapa ("roubo em andamento"), para virar ação. Fazer DEPOIS das favelas.

@@ -174,5 +174,5 @@ var MORADA = (() => {
     if (!window.SEM_LACO) setTimeout(() => preparar(false).catch(() => { }), 6000);
   }
   const hud = () => D ? [NOME[D.h.planta], (D.o.salas[Math.max(0, atual)]?.n || '') + '\n' + D.h.onde] : null;
-  return { cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, get alvo() { return alvoAcao; }, matriz: () => uI.uInv.value, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
+  return { atual: () => D, cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, get alvo() { return alvoAcao; }, matriz: () => uI.uInv.value, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
 })();
