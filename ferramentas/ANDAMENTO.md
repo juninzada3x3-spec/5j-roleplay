@@ -427,3 +427,10 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Mansão Imperial e Mansão Dourada: terreno 46x40 (1.840 m2) para 73x62 (4.526 m2); construída 1.096 para 2.460 m2. Alas, garagem, salão de festas, pórtico. `ext` em pontos.js. Dois lotes vizinhos da Imperial saíram.
 - Lava Jatos: longe das casas (mais próxima a 150 m ou mais), pátio 35x34, `dfac` = facção de fábrica, troca em ADM, Estabelecimentos.
 - Migração simulada: 224 donos, 224 ficaram com casa e baú (45 na mesma, 88 na vizinha, 85 na mesma rua ou perto, 6 mais longe, máximo 276 m).
+
+## 1.41.0 (etapa 8, roupas)
+- 28 modelos novos de máscara (palhaço 3 + arlequim, 12 animais, hacker/LED/visor/geométrica/cromada/lisa, 2 caveiras, teatro 2, robô, futurista, hóquei, carnaval) = 58 peças; 9 modelos de chapéu (cartola, palheta, aba larga, chapelão, gorro de pelo, capacete de obra, tiara gato/coelho/chifre) = 27 peças. Catálogo 1.030 -> 1.115.
+- `jogo/mascaras.js` (MASCDURA), regra de choque `ROUPAS.choque`/`ALTA`, aviso com escolha na loja e na mochila.
+- Fotinha de cada peça: `ferramentas/minis/` gera; `jogo/minis.js` + `jogo/mini_*.jpg` (1,3 MB, baixam por categoria). Peça nova sem foto cai na bolinha de cor.
+- Anel de pano na pose sentado no chão: pano agora é desenhado por dentro também (só partes 4, 5 e 16). Mãos no joelho nessa pose.
+- Sem fazer: modelos novos de tronco, pernas, pés e joias nesta etapa (só máscara e chapéu). Primeira pessoa não existe no jogo.
