@@ -1,11 +1,11 @@
 // Regras da mochila e dos baús: lugar de cada item, pilhas, peso, estado das armas e como as coisas passam de um lado para o outro.
 // O servidor e a tela usam estas mesmas contas. Cada entrada é { i: item, q: quantidade, s: lugar, d: estado de 0 a 100 (só o que gasta) }.
 var ITENS = (() => {
-  const C = globalThis.CATALOGO, I = C.itens, { min, max, floor } = Math, PESO = 40, VAGAS = 30, RAPIDAS = 5;
+  const C = globalThis.CATALOGO, I = C.itens, { min, max, floor } = Math, PESO = 40, VAGAS = 30;
   const dura = i => I[i]?.dura || 0, pilha = i => dura(i) ? 1 : I[i]?.max || 1, peso1 = i => I[i]?.peso || 0;
   const pesa = l => l.reduce((s, e) => s + peso1(e.i) * e.q, 0), tem = (l, i) => l.reduce((s, e) => s + (e.i == i ? e.q : 0), 0), em = (l, s) => l.find(e => e.s === s);
-  // ordem em que os lugares são preenchidos: na mochila, arma vai para os atalhos 1 a 5 e o resto para depois deles
-  function* ordem(i, vagas, moc) { if (moc && !I[i]?.arma) { for (let s = RAPIDAS; s < vagas; s++) yield s; for (let s = 0; s < min(RAPIDAS, vagas); s++) yield s; } else for (let s = 0; s < vagas; s++) yield s; }
+  // ordem em que os lugares são preenchidos: o primeiro vazio
+  function* ordem(i, vagas) { for (let s = 0; s < vagas; s++) yield s; }
   const vago = (l, i, vagas, moc) => { const oc = new Set(l.map(e => e.s)); for (const s of ordem(i, vagas, moc)) if (!oc.has(s)) return s; return -1; };
   // quantas unidades ainda entram, olhando pilhas abertas e lugares vazios
   const espaco = (l, i, vagas) => { const p = pilha(i); let n = max(0, vagas - l.filter(e => e.s < vagas).length) * p; if (!dura(i)) for (const e of l) if (e.i == i) n += max(0, p - e.q); return n; };
@@ -37,6 +37,6 @@ var ITENS = (() => {
   // nome que cabe no quadrado
   const CURTO = { municao: 'Balas 9 mm', municao556: 'Balas 5,56', radio: 'Rádio', kit: 'Kit médico', submetralhadora: 'Submetralhad.', carregador9: 'Carreg. 9 mm', carregador556: 'Carreg. 5,56', ferramenta: 'Ferramentas', gasolina: 'Gasolina', desfib: 'Reanimação', colete: 'Colete', choque: 'Choque', taco: 'Taco', vara: 'Vara', spray: 'Spray', porcao: 'Batata frita', drink: 'Drink', quimico: 'Reagente', planta: 'Folha', paodequeijo: 'Pão de queijo', energetico: 'Energético' }, curto = i => CURTO[i] || info(i).nome;
   const tipo = i => { const e = info(i); return e.din ? 'Dinheiro' : e.arma ? 'Arma' : /^municao/.test(i) ? 'Munição' : /^carregador/.test(i) ? 'Acessório de arma' : e.cura ? 'Saúde' : e.sede > (e.fome || 0) || e.folego ? 'Bebida' : e.fome ? 'Comida' : e.trabalho ? 'Trabalho' : ['sardinha', 'tainha', 'robalo', 'dourado'].includes(i) ? 'Peixe' : ['aco', 'polvora', 'quimico', 'planta', 'sucata', 'peca'].includes(i) ? 'Material' : 'Objeto'; };
-  return { PESO, VAGAS, RAPIDAS, pesa, tem, em, dura, pilha, peso1, espaco, cabe, quantos, poe, tira, passa, move, arruma, vago, falta, info, curto, tipo, desc: i => DESC[i] || '', DESC };
+  return { PESO, VAGAS, pesa, tem, em, dura, pilha, peso1, espaco, cabe, quantos, poe, tira, passa, move, arruma, vago, falta, info, curto, tipo, desc: i => DESC[i] || '', DESC };
 })();
 if (typeof module !== 'undefined') module.exports = ITENS;
