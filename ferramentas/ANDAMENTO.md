@@ -227,3 +227,18 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 
 - Conferido antes de soltar: publicos 1056/0 (agora também confere se o carro de enfeite e o tipo de pessoa existem: um nome errado na garagem da mansão parava o jogo de quem chegasse perto), regras 2121/0, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0, degrau 105/0, pneus 732/0, direção certa em todos, portas 810/810, 372 pontos fora de sólido, cidade "Tudo certo", 46 lugares novos visitados no jogo com faltou 0 e nenhum texto registrado depois do carregamento. Roupas das 10 facções fotografadas de frente e de costas; menus Loja, Fábrica, Baú, Cofre, Guarda-roupa e Base abertos no jogo.
 
+## PEDIDO NOVO de 26/12 00:20 (ferramentas/pedidos/MADRUGADA.txt, 28 seções, testes 01 a 122)
+Palavras dele: "Vai fazendo de acordo com o que você já tá fazendo... do jeito que você acha melhor. Só não reseta o jogo antes de acabar de fazer tudo que os prompts mandam e o que você já esteja fazendo". O pedido novo vale mais quando contradiz o antigo (cofre, rádio por facção, roupa só de membro, NPCs/soldados: tudo isso SAI).
+Ordem combinada com ele (uma versão por etapa, ler a seção no arquivo antes de cada uma):
+1. 1.23.0 Ilhas com mansão (em obra: dados/terreno/pontos prontos; falta planta.js, jogo/ilhas.js, regras, menus, mapa, testes).
+2. Leves: 20.1 sem dica de tecla, 20.2 logo no topo, 21 rádio aberto, 26 armas Tab/roda e números = gestos, 01.1 roupas das facções em toda loja, 09 telefone 123-456, 16 abastecer na bomba, 23 mapa com lista à direita, 08 painel ADM com quantidade.
+3. Economia: 02 minigames, 03 venda por jogador, 04 tira cofre (registrar saldos antes), 05 salário, 06 comissão 10%, 07 baú empilha; + blindagem 1/2/3 e VIP de graça (#88).
+4. Veículos/armas: 12 garagens, 13 pacote inicial, 25 VIP, 17 trânsito, 19 cones PRF, 24 carona atira.
+5. 14 empregos/estabelecimentos/sem NPC, 15 Lava Jato, 18.1.
+6. Celular: 10 Fotograma, 11 classificados.
+7. Mapa: 18.2 barricadas, 18.3 portões, 18.4 mansões maiores, 18.5 favelas menores, 18.6 bairros nobres.
+8. 01.2 a 01.4 roupas, máscaras e caimento.
+9. 22 áudio.
+10. 27 otimização (#77), instalador (#76/#78), 28 testes e relatório (#69). POR ÚLTIMO o reset (#80), avisando antes.
+Avisado a ele: marcas reais viram modelos com desenho e nome próprios (inclusive o classificado); teste com vários jogadores aqui é só simulado.
+

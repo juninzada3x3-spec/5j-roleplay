@@ -387,6 +387,8 @@ const CIDADE = (() => {
       if (p.k == 'oficina') { C('seda', w * .1, -d * .16, 0, '#2b4f7f', 1.68); C('suv', w * .33, -d * .16, 0, '#7d8387', .34); C('hatch', -w * .33, -d * .12, PI, '#b3262a'); C('van', w * .12, d * .32, 1.35, '#e8e8e4'); C('hatch', -w * .12, d * .33, .25, '#d9a62e'); }
       const nat = p.k == 'boate' ? 1 : 0; frentes.push({ x: m.x, z: m.z, ry: m.ry, w: w + 3, a: d / 2 - 1, b: d / 2 + (nat ? 7 : 7.4) }); }
     estadio(DADOS.pontos.find(p => p.k == 'estadio')); parque(DADOS.pontos.find(p => p.k == 'parque'), r); porto(r); farol(); miradouros(); relato.pontos.push('Porto', 'Farol', ...DADOS.mirantes.map(m => m.n));
+    // ilhas: o lote da casa e o caminho do píer ficam sem mato
+    for (const i of DADOS.ilhas) { const I = DADOS.ILHA, v = I.d / 2 + I.praia / 2; marca(i.lx, i.lz, i.g, I.w + 9, I.d + 9, 4); marca(i.lx + I.px * Math.cos(i.g) + v * Math.sin(i.g), i.lz - I.px * Math.sin(i.g) + v * Math.cos(i.g), i.g, 13, I.praia + 6, 4); }
   }
   function estadio(p) { let mi = 0, n = 0; ret(p.x, p.z, 0, p.w, p.d, (_, X, Z) => { mi += altura(X, Z); n++; }); const y = Math.max(4.5, mi / n); aplaina(p.x, p.z, 0, p.w + 14, p.d + 14, y); marca(p.x, p.z, 0, p.w + 6, p.d + 6, RESERVA); p.pos = [p.x, y, p.z, 0]; cel(p.x, p.z);
     // esplanada do portão sul até a rua

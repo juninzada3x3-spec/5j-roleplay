@@ -1,0 +1,685 @@
+5J ROLEPLAY | PROMPT COMPLETO PARA O CLAUDE
+Vestuário, máscaras, facções, fabricação, economia, baú, administração, Fotograma, OLX, garagens, pacotes iniciais, empregos, Lava Jatos, abastecimento, trânsito, portões, mansões, PRF, interface, rádio, áudio, mapa, disparos dos caronas, benefícios VIP, controles de armas e animações
+
+Claude, implemente as mudanças abaixo no projeto existente do 5J ROLEPLAY. Comece examinando a estrutura do cliente, do servidor e do banco de dados. Reaproveite os sistemas de personagens, propriedades, veículos, banco, inventário, câmera, galeria, contatos e relógio da cidade. Preserve o progresso dos jogadores e as funções que já estão funcionando. Todos os valores, bens, fotos e contatos pertencem ao universo do jogo.
+
+01. ROUPAS, MÁSCARAS, CHAPÉUS E ACESSÓRIOS
+
+01.1. Roupas e bolsas das facções
+
+Inclua todas as peças das facções no catálogo normal de todas as lojas de roupas, inclusive nas favelas. Agrupe as peças de cada país e identifique os conjuntos apenas pelo nome do país, como Brasil, Turquia e os demais países já cadastrados. Preserve cores, estampas, símbolos e modelos. Retire nomes de facções e restrições de cargo ou organização do catálogo.
+
+Qualquer personagem poderá adquirir e usar camisetas, camisas, calças, bermudas, jaquetas, bonés, máscaras, coletes, bolsas, mochilas e demais acessórios. Mantenha os preços e a forma de aquisição existentes. Permita experimentar, misturar peças de países diferentes e salvar conjuntos. Sincronize o visual com os demais jogadores e restaure a roupa após a reconexão.
+
+O visual permite disfarces, infiltrações, falsas acusações e investigações dentro do RP. Mantenha o vínculo real com a organização separado da roupa. Vestir um conjunto não libera cargos, veículos, benefícios, depósitos, baús, fábricas ou painéis.
+
+01.2. Ampliação do catálogo de todas as lojas
+
+Faça um levantamento das peças atuais por categoria e acrescente novos modelos a todas elas. Dê prioridade à variedade de máscaras e chapéus. Crie peças com formatos, cortes, volumes, texturas e acabamentos diferentes. Conte variações de cor e estampa separadamente dos modelos novos. Inclua opções casuais, esportivas, sociais, urbanas e de luxo que possam ser combinadas entre si e com as roupas das facções.
+
+- Cabeça. Bonés de aba reta e curva, bonés para trás, gorros, boinas, viseiras, chapéus de pescador, de palha, de aba larga, sociais e de estilo country.
+- Tronco. Regatas, camisetas tradicionais e largas, polos, camisas abertas e fechadas, moletons com e sem capuz, jaquetas jeans, de couro e esportivas, corta-ventos, blazers e coletes.
+- Pernas e corpo inteiro. Jeans de cortes variados, calças cargo, sociais e de treino, bermudas, shorts, saias, vestidos, conjuntos e macacões.
+- Pés. Tênis baixos e de cano alto, botas, coturnos, sapatos sociais, sandálias, chinelos e meias.
+- Acessórios. Óculos, brincos, correntes, relógios, pulseiras, luvas, cintos, bandanas, pochetes, bolsas de ombro e transversais, mochilas compactas e grandes.
+
+Disponibilize as novas peças em todas as lojas de roupas, inclusive nas favelas. Mantenha os itens antigos e os identificadores dos conjuntos que os jogadores já salvaram. Organize o catálogo por categoria e estilo, com miniaturas fiéis ao modelo equipado. Permita girar o personagem e aproximar a câmera do rosto, do tronco ou dos pés antes de comprar. Ao cancelar a prova, restaure o visual anterior completo.
+
+01.3. Coleção de máscaras
+
+Crie vários modelos originais em cada grupo. Varie a silhueta, o material, a expressão e a cobertura do rosto. Inclua opções de rosto inteiro, meia máscara e cabeça completa quando fizer sentido.
+
+- Palhaços. Modelos de circo, sorridentes, sinistros e de arlequim, com narizes, sobrancelhas, sorrisos e pinturas diferentes.
+- Animais. Lobo, raposa, tigre, leão, pantera, gorila, urso, coelho, porco, cachorro, gato e coruja. Varie entre aparência realista, estilizada e geométrica, com orelhas, bicos e focinhos próprios.
+- Estilo hacker. Máscaras digitais com olhos e sorrisos em LED, visores escuros, rostos geométricos, versões cromadas e modelos minimalistas em preto ou branco. Controle o brilho para preservar os detalhes durante a noite.
+- Outras opções. Caveiras, máscaras de teatro, robóticas, futuristas, esportivas, de carnaval, balaclavas e bandanas para a parte inferior do rosto.
+
+Permita equipar e retirar a máscara sem perder as demais peças compatíveis. Em primeira pessoa, impeça que a parte interna da máscara, o focinho ou a aba do chapéu obstruam a câmera. Mantenha o modelo externo visível aos demais jogadores e nas selfies.
+
+01.4. Revisão completa do caimento no personagem
+
+Revise as peças novas e as antigas em todos os modelos de corpo disponíveis. Para ajustes de altura, peso, rosto ou proporção, teste valores mínimos, intermediários e máximos suportados. Inspecione de frente, costas, laterais, por cima e em close, na loja e na cidade. Procure pele atravessando tecido, buracos, peças flutuando, deformações ao dobrar articulações, texturas esticadas, cintilação entre camadas e partes do corpo que somem ao trocar de roupa.
+
+Ajuste as malhas e os pesos de deformação ao esqueleto de cada corpo. Confira principalmente pescoço, ombros, axilas, cotovelos, pulsos, cintura, quadril, joelhos e tornozelos. Para máscaras e chapéus, ajuste posição, escala e rotação à cabeça e verifique olhos, nariz, boca, orelhas, barba e cabelos de diferentes volumes. Máscaras rígidas devem acompanhar os movimentos da cabeça sem deformar quando o personagem fala.
+
+Teste combinações entre camadas, especialmente máscara com óculos, chapéu, cabelo e capuz, jaqueta com camiseta, colete com mochila, bolsa com casaco e calça com bota. Use ajustes específicos por peça para acomodar as camadas. Oculte apenas as partes totalmente cobertas e restaure-as ao remover o item. Se duas peças forem fisicamente incompatíveis, avise durante a prova e permita escolher qual manter antes de substituir qualquer uma.
+
+Confira cada peça em repouso e em movimento. Inclua caminhada, corrida, salto de muro, agachamento, giro da cabeça, uso do rádio no ombro, celular, fabricação, abastecimento, desmanche, entrada e saída de carros e condução de motos. Verifique as transições entre animações e a troca de nível de detalhe à distância. Repita os casos com falha depois de corrigir os modelos.
+
+Registre os modelos adicionados por categoria, as combinações testadas e os defeitos corrigidos. Para falhas visuais, apresente comparações antes e depois no mesmo ângulo e pose sempre que possível. Identifique itens ou combinações ainda sem verificação. Carregue prévias sob demanda para evitar travamentos ao percorrer o catálogo.
+
+02. FABRICAÇÃO INTERATIVA
+
+A interação com a bancada abre o menu de fabricação sem exibir dicas de teclas na aproximação. Permita escolher produto e quantidade de lotes. Antes da confirmação, mostre materiais necessários e disponíveis, resultado previsto e comissão estimada. Aplique o fluxo a todas as categorias de produção fictícia do jogo, inclusive armas, munições e demais produtos.
+
+Anime o personagem de acordo com a bancada. Alinhe mãos e braços aos objetos, sincronize movimentos com máquinas e sons, exiba progresso, acertos, erros e tempo restante. Ao terminar ou cancelar, encerre a animação e devolva os controles ao jogador.
+
+Para cada lote, alterne desafios curtos de 5 a 15 segundos conforme a complexidade. Varie entre repetir uma sequência de teclas, memorizar comandos, acertar uma faixa verde, pressionar uma tecla no instante indicado ou manter um marcador dentro de uma área. Use E, F, G, W, A, S, D e espaço, respeitando os atalhos configurados. Evite disparar outras ações durante o desafio. Dê retorno visual e sonoro. Em caso de erro, permita repetir com penalidade de tempo.
+
+Mostre o lote atual e quantos faltam. Valide no servidor o acesso, os materiais e o espaço para o resultado. Reserve os insumos por lote e confirme consumo, entrega e comissão uma única vez na conclusão. Cancelar, sair da bancada ou desconectar encerra o lote pendente e libera a reserva. Preserve os lotes já concluídos. Impeça duplicações ao repetir uma solicitação.
+
+03. VENDAS NAS LOJAS DAS FACÇÕES
+
+Aplique às lojas das facções a regra geral de atendimento por jogadores da seção 14. Preserve balcões, objetos e iluminação. Um jogador autorizado poderá iniciar ou encerrar o expediente, consultar o estoque, escolher produtos e quantidades, informar o preço e enviar uma proposta ao cliente presente.
+
+Mostre ao comprador os itens, quantidades, preços e total, com opções de aceitar ou recusar. Ao aceitar, valide no servidor o vendedor em serviço, o estoque, o saldo e a capacidade do inventário. Conclua a entrega e o pagamento juntos. Preserve o destino de receita existente que for compatível com a retirada do cofre. Se o cofre for o único destino atual, deixe o destino configurável e sinalize essa decisão antes de ativar as vendas em produção. Sem vendedor em serviço, mantenha a loja física acessível e informe que o atendimento está indisponível.
+
+04. RETIRADA DO COFRE
+
+Mantenha apenas o baú para guardar itens da organização. Retire o cofre financeiro, a interface, os marcadores, as operações de depósito e saque e as respectivas opções nos painéis. Antes da migração, registre os saldos por organização para permitir conferência e recuperação. Elimine dependências do cofre nos pagamentos e verifique os dados antes de remover estruturas antigas.
+
+05. SALÁRIO DIÁRIO
+
+Deposite R$ 1.500 na conta bancária de cada integrante ativo e conectado a cada dia fictício da cidade. Use a virada do dia no relógio do jogo. A regra vale para recrutas, membros, supervisores, gerentes, sub-líderes e líderes.
+
+Exiba “Pagamento da organização recebido • + R$ 1.500”. Registre o identificador persistente do personagem e do dia fictício para impedir pagamentos repetidos em reconexões, trocas de organização ou reinícios do servidor.
+
+06. COMISSÃO POR PRODUTIVIDADE
+
+Pague ao responsável por cada lote concluído 10% do valor de referência do lote, além do salário diário. Use a tabela de preços da economia no servidor. O preço negociado pelo vendedor na loja não altera a comissão. Permita ao administrador configurar o percentual.
+
+Um lote avaliado em R$ 10.000 rende R$ 1.000. Cinco lotes desse valor rendem R$ 5.000. Se o jogador concluir três lotes e cancelar os dois restantes, receberá R$ 3.000. Registre no histórico individual a data fictícia, produtos, lotes, salários, comissões e total recebido. Não pague por tentativas incompletas ou canceladas.
+
+07. BAÚ E EMPILHAMENTO
+
+Agrupe itens iguais em um único slot com ícone e contador, como um fuzil com “×35”. Use os seguintes limites iniciais configuráveis por slot.
+
+- 100 armas do mesmo modelo, incluindo fuzis, pistolas, submetralhadoras, espingardas e armas brancas.
+- 10.000 munições do mesmo tipo.
+- 10.000 unidades do mesmo material.
+- 1.000 unidades do mesmo produto.
+
+Ao exceder uma pilha, use o próximo slot disponível, respeitando o peso total. Preserve por unidade a série, os acessórios, a munição carregada, a durabilidade e os demais dados. Permita inspecionar e escolher uma unidade específica quando houver diferenças.
+
+Inclua depósito e retirada em lote, quantidade digitada, metade, tudo, divisão e união de pilhas, arrastar e soltar e organização automática. Sincronize o baú em tempo real. Valide permissões, quantidades, peso e operações simultâneas no servidor.
+
+08. PAINEL ADMINISTRATIVO
+
+Ao selecionar uma arma ou item, mostre imagem, nome, identificador, campo numérico, botões de aumentar e diminuir, confirmar e cancelar. Inclua atalhos para 1, 5, 10, 25, 50 e 100 unidades. Aceite também quantidades inteiras positivas personalizadas.
+
+Permita gerar, por exemplo, dez fuzis em uma única confirmação. Aplique a função a armas, munições, coletes, medicamentos, alimentos, bebidas, ferramentas, materiais e demais itens. Os destinos disponíveis serão o inventário do administrador, outro personagem por ID ou o baú de uma organização.
+
+Valide permissão e capacidade do destino antes de concluir. Preserve o acesso existente da conta Junin com base na identidade autenticada. Registre administrador, destino, item, quantidade, data e resultado.
+
+09. CELULAR E NÚMEROS CURTOS
+
+Adote números exclusivos de seis dígitos no formato 123-456. Mantenha o número de cada personagem após reconexões. Permita copiar o número e salvar contatos. Faça uma migração com mapeamento entre números antigos e novos, preservando contatos, chamadas, conversas, contas e transferências vinculadas ao telefone.
+
+Use o identificador permanente do personagem nas relações internas. Atualize ligações, mensagens, banco, Fotograma, OLX e todos os demais aplicativos que utilizem o telefone.
+
+10. FOTOGRAMA
+
+Adicione o ícone do Fotograma ao celular. Implemente uma rede social interna com identidade visual própria e as seguintes funções.
+
+- Feed atualizado em tempo real, com fotos, legendas, localização opcional, horário, curtidas, comentários e compartilhamentos.
+- Perfil com foto, nome de usuário exclusivo, biografia, seguidores, seguindo, publicações, edição, conta pública ou privada e opções de seguir e deixar de seguir.
+- Stories com fotos, textos, visualizações, respostas e expiração após 24 horas reais.
+- Mensagens diretas com fotos, notificações, confirmação de leitura e bloqueio.
+- Explorar com pesquisa de jogadores, perfis, hashtags e publicações públicas recentes.
+- Câmera do jogo, selfies, galeria e publicação direta.
+
+Respeite privacidade e bloqueios. Salve as publicações no banco e carregue as imagens por demanda. Compartilhe a infraestrutura de câmera e galeria com a OLX. Publicar em um aplicativo não deve publicar automaticamente no outro.
+
+11. OLX — CLASSIFICADOS DA CIDADE
+
+Adicione ao celular um aplicativo chamado OLX com interface própria do 5J ROLEPLAY. Ele funcionará exclusivamente dentro da cidade, entre personagens, com moeda virtual. Mantenha os anúncios separados do serviço externo e das lojas das facções. Qualquer jogador poderá anunciar um bem próprio que o jogo permita transferir.
+
+11.1. Criar um anúncio
+
+Na tela inicial, ofereça Início, Buscar, Anunciar, Favoritos e Meus anúncios. Ao tocar em Anunciar, permita escolher Imóveis, Veículos ou Outros. Liste os bens negociáveis do personagem na categoria selecionada. Inclua casas, apartamentos, carros, motos e outros veículos já disponíveis. Em Outros, mostre somente itens cuja venda entre jogadores já esteja autorizada no projeto.
+
+Vincule o anúncio ao bem selecionado. Ter a chave de uma casa ou dirigir um carro emprestado não torna o jogador proprietário. Valide a titularidade no servidor e permita apenas um anúncio ativo por bem individual.
+
+11.2. Fotografar e publicar
+
+O jogador deve conseguir ir até a própria casa, tirar fotos da fachada, dos cômodos e da garagem e usar essas fotos no mesmo anúncio. Para veículos, permita mostrar exterior, interior e personalizações.
+
+Ofereça “Tirar foto” e “Escolher da galeria”. Ao abrir a câmera, esconda a interface do celular e os elementos do HUD na captura. Ao voltar, restaure o formulário com todos os campos já preenchidos. Permita selecionar várias imagens, ampliar, reordenar, remover e escolher a capa. Preserve as imagens publicadas enquanto o anúncio estiver ativo, mesmo que o jogador apague a cópia pessoal da galeria. Exiba somente as fotos selecionadas pelo anunciante.
+
+Peça título, descrição, preço em R$ do jogo, bairro ou região e indicação de preço negociável. Preencha automaticamente os dados existentes do bem. Para imóveis, mostre tipo, bairro e vagas de garagem, quando disponíveis. Para veículos, mostre modelo, cor, quilometragem e modificações registradas, quando disponíveis. Ofereça uma prévia antes de publicar. Salve rascunhos.
+
+11.3. Encontrar e negociar
+
+Na página inicial, mostre anúncios recentes com foto de capa, título, preço e região. Inclua busca por texto, categoria, faixa de preço, bairro e modelo, além de ordenação por menor preço, maior preço e mais recentes.
+
+Ao abrir um anúncio, exiba galeria ampliável, descrição, dados do bem, vendedor e os botões Favoritar, Enviar mensagem, Ligar e Fazer proposta. Abra a conversa no mensageiro do celular com uma referência ao anúncio. Use o número curto do vendedor para as ligações. Permita mostrar o endereço exato do imóvel e marcar a rota no GPS apenas quando o vendedor habilitar essa opção.
+
+O vendedor poderá receber notificações, aceitar, recusar ou fazer contrapropostas. Em Meus anúncios, permita editar preço, descrição e fotos, pausar, reativar, excluir e consultar anúncios vendidos. Uma alteração de preço deve ficar visível antes da confirmação do comprador.
+
+11.4. Finalizar a venda
+
+O anúncio e a negociação não movimentam dinheiro por conta própria. Ao aceitar uma proposta, abra o fluxo de transferência já existente para o tipo de bem. Use o CPF fictício do personagem quando exigido pelo sistema da cidade. Mostre o bem, o comprador, o vendedor e o valor final aos dois jogadores. Peça a confirmação de ambas as partes.
+
+Confira novamente no servidor a titularidade, a disponibilidade do bem, o saldo, as regras de transferência e o preço aceito. Em uma única operação, debite o comprador, credite o vendedor, transfira a propriedade e encerre o anúncio como vendido. Atualize chaves, permissões, garagem ou inventário conforme o sistema correspondente. Registre a venda no histórico das duas partes.
+
+Se houver duas propostas simultâneas, apenas uma venda poderá ser concluída. Em caso de falha, preserve saldo e propriedade. Se o bem for vendido por outro sistema, retire o anúncio da busca e encerre as propostas pendentes. Ao reconectar, restaure anúncios, fotos, favoritos, propostas e histórico.
+
+12. GARAGENS DAS FACÇÕES E ORGANIZAÇÕES
+
+12.1. Quantidade e localização
+
+Instale pelo menos três pontos de garagem em cada base de facção e em cada sede de organização, incluindo hospital, SAMU, polícia, oficinas e demais organizações cadastradas. Se hospital e SAMU funcionarem em bases distintas, cada base recebe seu próprio conjunto. Mantenha os pontos úteis que já existem e complete os que faltarem.
+
+Distribua os pontos pela área da base para reduzir o deslocamento a pé. Em uma base grande, por exemplo, coloque um ponto da frota perto da saída principal, outro no pátio ou acesso secundário e o ponto pessoal perto do estacionamento. Ajuste a distribuição ao mapa real. Em hospitais, mantenha a entrada da emergência e a passagem das ambulâncias livres.
+
+Em cada base, garanta esta divisão mínima.
+
+- Ponto especial 1 — retirada e devolução exclusivas da frota da organização local.
+- Ponto especial 2 — outro acesso à mesma frota, em uma parte diferente da base.
+- Ponto pessoal — retirada e devolução de veículos particulares do personagem, incluindo os comprados, recebidos como presente da cidade, ganhos no primeiro acesso ou adquiridos de outros jogadores.
+
+Os dois pontos especiais compartilham a disponibilidade dos veículos. Se a viatura sair pelo primeiro, o segundo deve mostrar que ela já está em uso. Permita devolvê-la em qualquer um dos dois pontos da mesma organização. Se for preciso ampliar a cobertura de uma base, acrescente pontos pessoais sem remover os dois especiais.
+
+12.2. Interação discreta
+
+Mostre somente um pequeno ponto rente ao chão, visível de perto. Não construa prédios de garagem nem coloque NPCs, placas, colunas luminosas, círculos grandes ou textos flutuantes permanentes. O pequeno ponto é a única indicação de proximidade. Abra a interface correspondente apenas quando o jogador acionar a interação.
+
+A pé, abra a lista correta com nome, miniatura, placa, estado e disponibilidade. Ao volante, ofereça guardar o veículo no ponto compatível. Use as regras de acesso físico de cada base. O ponto pessoal só mostra os veículos do próprio personagem. Os pontos especiais verificam o vínculo real e as permissões de serviço no servidor. Um uniforme comprado na loja não libera a frota.
+
+12.3. Frotas próprias e integração com o mapa
+
+Cadastre a frota por organização, separada dos veículos pessoais. Prepare cada catálogo para receber os modelos e pinturas exclusivos que serão criados para cada facção ou serviço. Reaproveite os veículos de serviço já disponíveis. Se uma organização ainda não tiver modelos, mostre “Nenhum veículo cadastrado para esta frota” e deixe o cadastro pronto. Não preencha uma frota vazia com carros pessoais ou de outra organização. Impeça anunciar veículos de serviço na OLX como bens pessoais.
+
+Registre para cada ponto sua posição de interação, organização, tipo, vagas de saída e orientação. Ajuste as vagas ao piso, deixe espaço para a Amarok e para ambulâncias e verifique colisões com paredes, portões, pessoas e outros veículos. Se uma vaga estiver ocupada, tente outra livre. Se todas estiverem ocupadas, avise o jogador e mantenha o veículo guardado. Reserve a vaga e o veículo no servidor antes de colocá-lo no mundo.
+
+Ao guardar ou retirar, preserve placa, proprietário, combustível, danos, pintura, altura da suspensão, modificações e conteúdo do porta-malas conforme os sistemas existentes. Sincronize os estados entre garagens e após reconexões. Entregue uma lista das bases com os pontos instalados, seus tipos e coordenadas verificadas no mapa.
+
+13. INCENTIVO INICIAL — PRIMEIRA ENTRADA NA CIDADE
+
+13.1. Escolha de um único pacote
+
+Depois da criação da conta e do primeiro personagem, antes de entrar na cidade pela primeira vez, apresente a tela “Escolha seu primeiro veículo”. Mostre três opções lado a lado, cada uma com a prévia do veículo real do jogo, nome e a indicação “+ R$ 5.000”. A escolha concede um veículo e uma única quantia de R$ 5.000 em dinheiro do jogo, igual nos três pacotes.
+
+- Pacote 1 — Honda Africa Twin + R$ 5.000. Crie uma moto grande de aventura, com porte alto, para-brisa frontal, guidão largo, suspensão de curso longo e rodas de uso misto. Ajuste a postura do piloto, o encaixe das mãos e dos pés e a inclinação nas curvas.
+- Pacote 2 — Volkswagen Golf vermelho rebaixado + R$ 5.000. Crie um Golf de geração recente, com carroceria hatch de cinco portas, pintura vermelha brilhante, faróis estreitos, rodas esportivas e suspensão visivelmente rebaixada. Preserve o curso necessário para passar pelas lombadas e rampas da cidade sem prender o carro no chão. Evite que os pneus atravessem os para-lamas.
+- Pacote 3 — Volkswagen Amarok V6 azul + R$ 5.000. Crie uma picape de geração recente com cabine dupla, quatro portas, caçamba aberta, frente robusta, pintura azul metálica e altura original. Ajuste a posição das rodas e o espaço para entrar e sair. Integre os assentos e a caçamba às regras de transporte já existentes para caminhonetes.
+
+Crie ou integre modelos 3D próprios ou licenciados para uso no projeto. Garanta que os veículos sejam dirigíveis, com escala, colisões, rodas, iluminação, sons e comportamento coerentes com cada categoria. A aparência da prévia deve corresponder à versão entregue, inclusive depois de guardar e retirar o veículo. Carregue os modelos detalhados sob demanda.
+
+13.2. Confirmação, entrega e primeiro trajeto
+
+Permita comparar as três opções e mudar a seleção antes de confirmar. Exiba o resumo, por exemplo “Confirmar Golf vermelho rebaixado + R$ 5.000?”. Avise que a escolha é única por conta. Não selecione um pacote automaticamente em caso de desconexão.
+
+Ao confirmar, valide a conta no servidor, grave a escolha, registre o veículo pessoal com identificação única, entregue as chaves e credite R$ 5.000 no banco do personagem. Garanta que o jogador receba o veículo e o dinheiro juntos, uma única vez. Verifique se já existe uma recompensa inicial equivalente e integre o novo fluxo para evitar pagamento em dobro. Preserve saldos e veículos anteriores.
+
+Mostre o comprovante e o botão “Marcar garagem no GPS”. Indique uma garagem pessoal ou pública acessível a um iniciante sem organização. Se não houver nenhuma perto do local de chegada, instale ali um ponto pessoal discreto. O veículo deve estar disponível desde a primeira entrada, sem exigir compra, taxa de retirada inicial ou vínculo com uma facção.
+
+Antes da confirmação, uma interrupção deve permitir retomar a escolha. Depois da confirmação, reconectar, recriar personagem, enviar dois cliques ou reiniciar o servidor deve recuperar a entrega já registrada. A venda posterior do veículo, se permitida pelas regras existentes, não renova o incentivo.
+
+14. EMPREGOS, POSSE DOS ESTABELECIMENTOS E CONTRATAÇÃO
+
+14.1. Remoção global dos NPCs e empregos exercidos por jogadores
+
+Revise todos os locais de trabalho da cidade, incluindo Lava Jatos, lojas, oficinas, concessionárias, hospital, SAMU, polícia e facções. Remova todos os personagens NPCs do jogo, inclusive os decorativos, pedestres, frentistas, vendedores, atendentes, motoristas e figurantes em interiores. Desative as rotinas que os recriam ao carregar uma região, iniciar atividades, reconectar ou reiniciar o servidor. Preserve os personagens dos jogadores, cenários e veículos. Mantenha o trânsito automático da seção 17 sem criar personagens para conduzir os carros.
+
+Todos os empregos serão exercidos por jogadores. Remova a execução automática desses empregos. Mantenha ações pessoais como consultar catálogos, experimentar roupas, acessar o celular, retirar o próprio veículo e abastecer na bomba. Migre as interações essenciais que dependiam de personagens removidos para os objetos, pontos ou menus adequados.
+
+Nos serviços que dependem de atendimento humano, quando não houver um jogador em serviço, mostre “Nenhum funcionário disponível” e permita chamar um funcionário cadastrado pelo celular da cidade. O pedido só inicia o atendimento quando alguém aceitar. Mantenha os fluxos essenciais de criação de personagem, entrada na cidade e renascimento. Não crie atendentes automáticos ocultos para substituir os antigos NPCs.
+
+14.2. Compra e concessão pelo ADM
+
+Dê a cada estabelecimento uma identificação própria, mesmo quando houver vários Lava Jatos. Registre localização, tipo, situação da posse, responsável, preço configurável e equipe. Preserve os vínculos já cadastrados. O painel do ADM deve permitir definir quais locais estão disponíveis para compra e quais dependem de nomeação. Mantenha as regras de liderança das organizações e dos serviços públicos.
+
+- Compra pelo jogador. No local disponível, exiba “Comprar estabelecimento”, nome e valor em moeda do jogo. Ao confirmar, valide disponibilidade e saldo no servidor. Registre a posse e desconte o valor em uma única operação. Duas compras simultâneas só podem resultar em um proprietário.
+- Concessão pelo ADM. No painel administrativo, inclua “Estabelecimentos”. Permita selecionar o local, localizar o personagem por ID ou CPF fictício e escolher “Conceder posse” ou “Designar funcionário”. Mostre o destinatário e a função antes de confirmar. A concessão é gratuita. A designação permite trabalhar sem transferir a propriedade.
+- Gestão. O proprietário poderá trabalhar no próprio local, convidar jogadores, contratar, definir funções, consultar quem está de plantão, alterar permissões e demitir. Reaproveite o tablet de gestão existente. O ADM poderá administrar a equipe mesmo se o local ainda não tiver dono e transferir ou revogar uma concessão mediante confirmação explícita.
+
+Separe permissões de proprietário, gerente e funcionário. Mostre “Entrar em serviço” e “Encerrar expediente” aos integrantes autorizados. Verifique o vínculo com a unidade correta em cada ação. Uma contratação no Lava Jato A não concede acesso ao Lava Jato B. Registre as compras, concessões, mudanças de responsável e alterações de equipe. Preserve esses dados após reiniciar o servidor.
+
+15. LAVA JATO — DESMANCHE INTERATIVO E PAGAMENTO EM MÃOS
+
+15.1. Chegada do carro
+
+Mantenha o nome “Lava Jato” na fachada e a função de desmanche dentro do RP. Mantenha o galpão e adapte o local, as grades e os portões conforme a seção 18. Marque discretamente uma vaga de serviço no interior. Após receber autorização para entrar, o jogador que traz o carro estaciona, sai do veículo e solicita atendimento. Identifique quem fez a entrega pelo personagem presente, mesmo quando ele não for o dono registrado do carro.
+
+Avise os funcionários em serviço naquela unidade. Um funcionário autorizado, inclusive o dono se estiver trabalhando, aproxima-se e aciona o atendimento no veículo, sem dica de tecla na tela. Mostre o modelo, a placa, quem trouxe o carro e o valor que o serviço renderá ao operador. Use os valores da economia do jogo por modelo ou categoria, configuráveis pelo ADM. Deixe o preço do repasse para negociação entre os dois jogadores.
+
+Ao selecionar “Iniciar desmanche”, valide no servidor se o carro está na vaga, vazio, disponível e elegível conforme as regras de RP já existentes. Reserve o veículo e a vaga para aquele funcionário. Impeça outro atendimento, retirada da garagem, venda pela OLX ou transferência do mesmo veículo enquanto a operação estiver ativa. Se a garagem, o seguro ou o porta-malas tiverem regras de recuperação, aplique-as sem duplicar itens ou veículos.
+
+15.2. Animação visível para todos
+
+Faça o funcionário caminhar até o carro e trabalhar em posições alinhadas ao modelo. Alterne movimentos de se inclinar sobre o capô, agachar junto às rodas, manusear ferramentas cenográficas e circular entre os lados do veículo. Sincronize gestos, sons metálicos, animação do capô e efeitos visuais com as etapas da barra de progresso. Mostre as mudanças graduais nas peças do modelo quando houver suporte. O cliente e os demais jogadores próximos devem ver a mesma sequência.
+
+Durante o serviço, exiba “Desmanchando veículo” e a opção de cancelar. Se o funcionário cancelar, sair da área, perder a autorização ou desconectar antes da conclusão, pare a animação, restaure o carro, libere a vaga e não gere dinheiro. Se o processo terminar, retire o carro do cenário de todos os jogadores, libere a vaga e devolva os controles ao personagem.
+
+15.3. Quem recebe e como paga
+
+O dinheiro do desmanche vai diretamente para as mãos do personagem que executou o serviço. Se o dono trabalhar no carro, ele recebe. Se um funcionário contratado fizer o trabalho, o funcionário recebe. Não deposite o valor no banco, no cofre, na conta do proprietário ausente ou diretamente com quem trouxe o carro.
+
+Credite o valor como dinheiro em espécie na carteira ou no inventário usado pela cidade. Se a economia já classificar o pagamento de desmanches como “dinheiro sujo”, preserve essa categoria até o repasse. Exiba as notas na mão do funcionário, atualize o saldo em espécie e mostre o valor recebido. A animação das notas representa o saldo já creditado e não cria um segundo item de dinheiro.
+
+Ofereça “Pagar quem trouxe o veículo”. Mostre o nome e o ID do entregador registrado no atendimento. O funcionário digita o valor combinado, confere o destinatário e confirma. Verifique proximidade, saldo disponível e valor positivo no servidor. Anime a passagem das notas de uma mão para a outra e transfira a quantia em espécie uma única vez, mantendo a categoria do dinheiro. O restante continua com o funcionário. Não fixe comissão, divisão automática ou percentual de repasse para o Lava Jato.
+
+Se o entregador sair antes do pagamento, o dinheiro continua com o funcionário. Permita retomar o repasse pelo histórico do atendimento quando os dois estiverem próximos novamente. Mostre se o repasse já foi realizado para evitar pagamento repetido por engano.
+
+15.4. Conclusão e persistência
+
+Confirme o estado do veículo e o crédito em espécie juntos no servidor. Só remova o carro definitivamente do cenário depois de salvar a conclusão. Se faltar espaço para receber o dinheiro ou houver falha na gravação, mantenha o veículo recuperável e não marque o serviço como concluído. Após uma queda, consulte o registro do atendimento antes de restaurar o carro ou creditar dinheiro.
+
+Atualize garagem, chaves, anúncios e propostas da OLX de acordo com o estado final do veículo. Encerre anúncios ativos de veículos desmanchados e respeite as regras existentes de seguro e recuperação. Registre separadamente o serviço e o repasse manual, com unidade, veículo, funcionário, entregador, valores, horário e situação. O desmanche não conta como lote de fabricação para a comissão de 10%.
+
+16. ABASTECIMENTO PELO PRÓPRIO JOGADOR
+
+Aplique o autoatendimento a todas as bombas da cidade. O posto funciona mesmo sem funcionários. Retire os frentistas, o menu automático ao estacionar e a possibilidade de abastecer sentado no veículo.
+
+16.1. Interação e cobrança
+
+O jogador para o veículo ao alcance da mangueira, desce e caminha até a bomba. Só depois que ele interagir com a bomba, ofereça a ação “Abastecer”. Não exiba dicas de teclas na aproximação, preço, valor total, seletor de litros ou confirmação de pagamento. Associe a bomba ao veículo que ele acabou de conduzir e que continua parado ao alcance. Se houver dois carros perto da bomba, evite abastecer o de outro jogador por engano.
+
+Ao acionar “Abastecer”, valide no servidor o veículo, a bomba, a capacidade do tanque daquele modelo, o nível atual e o saldo do jogador. Complete apenas o que falta. Calcule internamente o custo multiplicando os litros faltantes pelo preço vigente por litro. Use o arredondamento da economia da cidade. Se o jogo armazena combustível em porcentagem, converta para litros pela capacidade de cada tanque antes de cobrar.
+
+Com saldo suficiente, reserve o valor e inicie a animação. Ao concluir, complete o tanque e efetive o débito automático uma única vez pelo meio de pagamento padrão do jogo. Se ainda não houver um padrão, use o saldo bancário do personagem. Não mostre valores monetários no HUD, em recibos ou nas notificações dessa interação.
+
+Se o tanque já estiver cheio, não cobre nada. Sem saldo para completar o tanque, não inicie o abastecimento e informe apenas “Saldo insuficiente”. Sem veículo válido, informe “Veículo fora do alcance”.
+
+16.2. Animação da mangueira
+
+Anime o personagem retirando o bico do suporte, segurando-o e caminhando até a tampa do tanque. Mantenha a mangueira ligada à bomba, acompanhando os movimentos com uma curva natural. Alinhe a mão e o bico com a entrada do tanque conforme o lado e a altura de cada modelo, inclusive motos, carros rebaixados, SUVs e picapes. Mostre o encaixe do bico, a postura durante o abastecimento e a devolução da mangueira à bomba. Sincronize a animação e o som para todos os jogadores próximos.
+
+Impeça o uso simultâneo da mesma bomba ou tanque. Se o carro se afastar, houver cancelamento ou a conexão cair antes da conclusão, libere a reserva, recolha a mangueira e restaure os controles sem cobrança ou combustível grátis. Preserve o novo nível de combustível ao guardar o carro e reconectar.
+
+17. TRÂNSITO COM OS NOVOS VEÍCULOS DA CIDADE
+
+Substitua os carros antigos que vieram com o jogo e continuam circulando. Revise as listas de geração de tráfego de bairros, avenidas e rodovias, incluindo seleções aleatórias, veículos distantes e modelos de reserva. Use os identificadores dos veículos modernos já adicionados ao projeto. Priorize os supercarros e os SUVs de luxo, intercalando os outros carros atualizados e variando cores e acabamentos para evitar filas de modelos idênticos.
+
+Se um modelo falhar ao carregar, use outro do catálogo atualizado. A mudança vale para o tráfego ambiente. Preserve os veículos particulares, suas pinturas e modificações. Mantenha o movimento por rotas automáticas, sem personagens motoristas, visíveis ou invisíveis.
+
+Ajuste rodas, faróis, sombras, colisões, altura em relação ao asfalto e raio de curva. Adapte as rotas aos cones da PRF e impeça que o trânsito atravesse portões ou barricadas. Compartilhe recursos gráficos entre modelos repetidos, reduza detalhes à distância e meça a estabilidade dos FPS em vias movimentadas.
+
+18. DESMANCHES, BARRICADAS, PORTÕES E MANSÕES DAS FACÇÕES
+
+18.1. Localização e acesso aos Lava Jatos
+
+Posicione cada Lava Jato de desmanche em uma área isolada, longe da circulação urbana intensa, com via de acesso conectada à malha viária. Preserve a identificação do local, a posse, a equipe e o histórico ao mover cada unidade. Atualize GPS, interações, vagas e colisões. Remova elementos e marcadores do endereço antigo.
+
+Instale portões metálicos de grande porte, grades altas na frente e fechamento nas laterais, sem brechas. Deixe espaço de manobra para SUVs e picapes. O portão permanece fechado por padrão. Sincronize abertura, fechamento, som metálico e colisão, inclusive para jogadores que chegarem depois.
+
+Vincule cada desmanche à facção responsável pelo local no painel do ADM. Somente membros atuais daquela facção podem abrir o portão. Valide o vínculo real no servidor a cada abertura. Comprar o estabelecimento, trabalhar ali, vestir o uniforme ou pertencer a outra facção não concede permissão de abertura.
+
+O cliente aguarda do lado de fora e pode solicitar entrada. Um membro da facção autoriza a pessoa e o veículo e abre o portão para aquela passagem. O cliente não recebe controle do portão. Aplique a mesma regra a funcionários e proprietários sem vínculo com a facção. Uma vez admitido, o funcionário pode trabalhar conforme a seção 14. Ser membro da facção, por si só, não dá permissão para realizar o desmanche.
+
+Evite a entrada de outro carro com a mesma autorização. Feche o portão assim que a passagem autorizada estiver livre, sem atravessar pessoas ou veículos. Preveja saída a pé pelo interior sem permitir entrada externa por esse caminho.
+
+18.2. Barricadas em todas as entradas das facções
+
+Mapeie os acessos principais, secundários e laterais de cada base, incluindo becos, vielas e passagens de pedestres. Instale barricadas em todas as entradas. Adapte a largura, a inclinação e a colisão das peças ao terreno. Evite elementos flutuantes, enterrados ou sobrepostos às casas.
+
+Deixe passagem controlada para o RP e espaço para manobrar os veículos da base. Preserve pontos de garagem, saídas de emergência e vias públicas que apenas passam ao lado. A regra das barricadas vale para as facções. Mantenha livres os acessos públicos ao hospital, ao SAMU e à PRF.
+
+18.3. Portões gigantes em todas as bases de facções
+
+Instale portões gigantes em todas as entradas de todas as facções da cidade, inclusive nas comunidades, nas duas mansões e em bases com mais de um acesso. Mantenha as barricadas da seção 18.2 e integre os portões a elas. Esta regra vale para a base inteira, independentemente de existir um Lava Jato no local.
+
+Faça portões altos, robustos e proporcionais à arquitetura de cada base. Nos acessos de veículos, deixe largura e altura suficientes para as maiores viaturas da frota e espaço para manobras. Nos becos e nas passagens a pé, use portões igualmente altos, ajustados à largura disponível. Una as extremidades aos muros, grades ou construções. Corrija folgas nas laterais, desníveis e passagens acidentais por baixo. Garanta que o jogador não consiga simplesmente pular o portão fechado com o comando comum de transpor obstáculos.
+
+Todos os portões das bases começam fechados. Somente membros ativos da facção daquela base podem abrir ou fechar os respectivos portões, de dentro ou de fora, a pé ou ao volante, quando estiverem próximos. Todos os cargos da própria facção podem operar o portão. Não permita abertura automática por aproximação. Uma pessoa de fora pode solicitar passagem, mas somente um membro da facção pode comandar a abertura e o fechamento. Não exiba dicas de teclas na tela.
+
+Identifique a facção responsável por cada portão e verifique a associação real do personagem no servidor a cada comando, inclusive para fechar. Roupa, frequência de rádio, posse do veículo, convite de visitante ou vínculo com outra facção não concedem esse controle. Ao sair, ser expulso ou mudar de facção, o personagem perde imediatamente a permissão anterior, mesmo que continue na área.
+
+Sincronize posição, animação, som e colisão para todos os jogadores, inclusive quem chegar durante a abertura ou reconectar. Evite que comandos simultâneos dupliquem ou travem o movimento. Se houver alguém ou algum veículo no vão, interrompa o fechamento sem esmagar ou arremessar personagens. O portão fechado deve bloquear pedestres e veículos. Ajuste as rotas do trânsito e os pontos de saída das garagens para não permitir entrada indevida pelos fundos.
+
+18.4. Ampliação das duas mansões que já são sedes de facções
+
+Localize no mapa as duas mansões atualmente vinculadas a facções. Registre os identificadores das bases e suas posições antes de editar. Amplie as duas no próprio local, preservando a identidade visual de cada uma e seu vínculo com a facção correspondente. Limite a remodelação a essas duas propriedades. Mantenha os demais imóveis da cidade fora da área de intervenção.
+
+Em cada uma, incorpore os lotes residenciais imediatamente ao redor para criar um único terreno contínuo de grande extensão. Remova as casas vizinhas necessárias, divisórias internas, cercas antigas e elementos que ficariam atravessando a nova construção. Redesenhe o perímetro até os novos limites, preservando as vias públicas que atendem ao restante do bairro. Faça a limpeza também nas colisões, interiores, portas, marcadores de compra, endereços, pontos de entrada, GPS e versões dos prédios vistas de longe.
+
+Antes de retirar um imóvel com proprietário, preserve o registro de posse, chaves, baús e itens do jogador. Migre os vínculos para um imóvel equivalente fora da ampliação e atualize as referências afetadas, inclusive anúncios da OLX. Se a migração não puder ser concluída sem perda, preserve o imóvel afetado e identifique a pendência. Não apague patrimônio de jogadores para liberar terreno.
+
+Amplie de forma expressiva a própria edificação em cada terreno. Dê às mansões fachadas mais largas, alas laterais, entrada imponente, ambientes internos maiores, pátio amplo, jardim, acesso de veículos e espaço para a frota. Distribua a construção e as áreas externas pelo terreno incorporado. Evite aumentar só o quintal ou esticar o modelo inteiro. Preserve a escala natural de portas, janelas, degraus, móveis, texturas e personagens.
+
+Cerque cada propriedade ampliada com muros ou grades contínuos e instale os portões gigantes e as barricadas em todos os acessos. Reposicione os dois pontos especiais da frota e pelo menos um ponto pessoal em cada mansão. Preserve os baús, as bancadas, as permissões e os demais recursos que já existiam nas bases. Verifique o acesso aos interiores, o encaixe do terreno, as colisões e a circulação de carros grandes.
+
+Na entrega, identifique separadamente as duas mansões e mostre uma comparação antes e depois de cada uma pelo mesmo ângulo. Informe a área do terreno e a área construída antes e depois, em unidades do mapa, quando for possível medi-las. Registre os lotes incorporados e os acessos protegidos em cada propriedade.
+
+18.5. Nova redução das favelas e expansão dos bairros residenciais
+
+Use como referência a versão atual do mapa, que já passou por uma primeira redução. Diminua novamente, de forma perceptível, a área ocupada por cada favela. Recuar as bordas que avançam sobre os bairros, especialmente onde duas comunidades ficam próximas, deve abrir espaço para mais casas na cidade. Aplique a mudança à geometria e aos limites reais de cada comunidade no jogo. Mantenha as duas mansões ampliadas conforme a seção 18.4.
+
+Concentre as casas da favela em um núcleo compacto, com moradias próximas e sobrepostas nas encostas, becos, escadas e ligação contínua entre o asfalto e a parte alta. Mantenha a escala de casas, portas, personagens e veículos. Evite abrir clareiras ou deixar faixas vazias de grama entre as casas. Ajuste a redução às condições do terreno em cada local.
+
+Use o espaço liberado para ampliar um pouco os bairros residenciais vizinhos. Crie novas quadras com casas térreas e sobrados variados, fachadas voltadas para a rua, muros, calçadas, garagens e iluminação. O total de casas nos bairros fora das favelas deve aumentar. Conecte as novas ruas à malha existente, com cruzamentos ou retornos funcionais. Evite asfalto solto, vias que acabam no vazio, construções flutuantes e encostas atravessando o asfalto.
+
+Ajuste apenas os portões e as barricadas diretamente afetados pelo recuo das bordas. Deixe as novas casas e ruas públicas acessíveis sem atravessar portões privados. Preserve em cada base as lojas de roupas, barbearias, fábricas, baús, dois pontos de garagem da frota, pelo menos um ponto pessoal e os demais serviços existentes. Preserve os imóveis já adquiridos, suas chaves, itens e anúncios da OLX.
+
+Atualize somente os trechos afetados no mapa, no GPS, nas áreas de interação, nas colisões e nas rotas de trânsito. Na entrega, compare cada região antes e depois pelo mesmo ângulo e escala. Informe a área de cada favela e a quantidade de casas nos bairros vizinhos nas duas versões, usando as mesmas unidades e critérios de contagem.
+
+18.6. Bairros nobres em áreas altas e mansões à venda
+
+Na expansão residencial da seção 18.5, priorize a criação de bairros nobres. Reserve parte dos novos lotes para casas comuns e concentre as novas mansões em áreas altas, com vista para a cidade. Modele o relevo de um morro nos trechos destinados aos novos bairros de luxo. Distribua as mansões em patamares de alturas diferentes ao longo da encosta e no alto do morro. Ligue os patamares com ruas em curvas suaves, calçadas e entradas de garagem transitáveis, inclusive para carros rebaixados.
+
+Crie mansões residenciais maiores e mais sofisticadas que as casas comuns. Varie a arquitetura, as fachadas e as plantas. Aproveite a vista com janelas amplas, varandas e terraços. Inclua jardins, garagens espaçosas e áreas de lazer. Cada mansão deve ter interior completo, mobiliado, iluminado e acessível, com entrada, salas, cozinha, suítes, banheiros e circulação entre andares. Ajuste os interiores ao exterior e à altura do terreno, com portas, escadas, pisos e colisões funcionais.
+
+Disponibilize todas as novas mansões residenciais para compra pelos jogadores pelo sistema imobiliário existente. Integre a posse, a entrada, as chaves e a revenda às regras já usadas para as outras casas. Mantenha essas residências separadas das duas mansões usadas como sedes de facções.
+
+Limite esta alteração à nova redução das favelas, ao aproveitamento das áreas liberadas e à criação dos bairros e das residências solicitadas. Preserve tudo que já foi feito fora desse escopo, inclusive as sedes das facções, os bairros existentes e as propriedades dos jogadores. Modele o morro apenas no terreno da expansão. Se houver conflito com uma construção existente, ajuste a implantação das novas casas e ruas. Não remodele o restante do mapa nem altere os sistemas existentes para realizar esta expansão.
+
+19. CONES NA RODOVIA EM FRENTE À PRF
+
+Localize o posto da Polícia Rodoviária Federal no mapa. Coloque cones laranja com faixas refletivas na pista em frente à unidade. Em cada sentido, organize uma aproximação gradual, um estreitamento com leve desvio em frente à PRF e uma saída progressiva até a largura normal da via. A disposição deve exigir que o jogador reduza a velocidade e manobre para passar.
+
+Apoie os cones no asfalto e garanta visibilidade de dia e à noite. Use física de objetos leves e mantenha o controle do veículo com o jogador. Evite paredes invisíveis, frenagem automática do jogador e bloqueio total da rodovia. Mantenha acesso livre para as viaturas e espaço suficiente para caminhões e ambulâncias passarem sem invadir a contramão.
+
+Faça o tráfego automático desacelerar antes dos cones, seguir o desvio e retomar a velocidade depois da PRF. Sincronize os cones entre jogadores. Se forem derrubados, restaure a disposição quando a pista estiver livre, sem recriá-los dentro de um veículo.
+
+20. INTERFACE DURANTE A PARTIDA
+
+20.1. Remoção das dicas de proximidade
+
+Remova em todo o jogo os avisos automáticos que aparecem perto de objetos, locais e obstáculos, como “Espaço para pular o muro” e “F para entrar no carro”. Aplique a mesma regra a portas, bancadas, veículos, portões, garagens, bombas e demais interações. Retire ícones de teclas, balões, textos flutuantes e avisos equivalentes de controle.
+
+Mantenha as teclas configuradas e a detecção de alcance. O jogador continua pulando o muro, abrindo o carro e interagindo normalmente. Preserve o pequeno ponto no chão das garagens, os menus abertos de propósito, os botões dentro deles, os comandos necessários durante minigames ativos, as barras de progresso e as mensagens de erro. Não substitua as dicas por outro aviso automático.
+
+20.2. Símbolo do 5J ROLEPLAY
+
+Reutilize o símbolo oficial do 5J ROLEPLAY da identidade visual do projeto. Mostre uma única versão pequena, com fundo transparente, fixa no centro horizontal da parte superior da tela. Como referência para 1920 × 1080, use 40 pixels de altura e 12 pixels de margem superior. Preserve a proporção e ajuste a escala nas demais resoluções, inclusive em telas estreitas ou ultralargas.
+
+Mantenha a logo sempre visível durante a partida, a pé, dirigindo, nas interações e ao trocar a câmera. Evite sobreposição com bússola, chat, menus, notificações e barras de progresso. A logo não deve piscar, capturar cliques ou interferir na mira. Desenhe a marca na camada da interface para que continue visível ao jogador sem ficar gravada nas fotos do celular, do Fotograma e da OLX. Preserve a composição própria da tela de carregamento, sem duplicar a marca.
+
+21. RADINHO COM FREQUÊNCIAS ABERTAS
+
+Remova a atribuição de frequências fixas por facção, organização, emprego ou cargo. Nenhum grupo é dono de uma frequência. Cada equipe combina livremente o número que deseja usar e pode trocá-lo a qualquer momento, inclusive durante uma atividade. O mesmo vale para jogadores sem organização.
+
+O jogador abre a mochila, seleciona o radinho e usa o item. Mostre um campo numérico para a frequência, a frequência atual ou o estado “Desconectado” e as ações “Entrar”, “Trocar” e “Sair”. Aceite qualquer número válido no intervalo técnico do sistema, sem exigir senha, convite, cargo ou autorização. Não use lista de facções, canais reservados, número padrão obrigatório ou conexão automática por uniforme, serviço ou vínculo.
+
+Exemplo de funcionamento dentro do RP. Uma equipe combina usar 317. Todos digitam 317 para conversar. Depois, o grupo decide mudar para 842. Cada integrante pode sair de 317 e entrar em 842 por conta própria. Esses números são apenas exemplos. Se um civil ou integrante de outra facção digitar o mesmo número, também conseguirá ouvir e falar nesse canal.
+
+Faça a troca pelo servidor, encerrando o áudio da frequência anterior antes de conectar à nova. Ao sair, desconectar ou perder o item, pare a transmissão e a recepção e libere o canal para o personagem voltar quando quiser. A saída de um jogador não deve encerrar a conversa dos outros nem bloquear o número. Preserve a voz por proximidade independentemente do rádio. Revise configurações, interface, validações no servidor e serviço de voz para eliminar as associações antigas.
+
+Mantenha o comando de falar pelo rádio e a animação de levar a mão ao ombro enquanto transmite, inclusive ao caminhar ou correr. Ao soltar o comando, sair ou trocar de frequência, encerre a transmissão e restaure a postura. Não exiba dicas automáticas de teclas.
+
+22. REFORMULAÇÃO COMPLETA DO ÁUDIO
+
+Revise toda a experiência sonora da cidade, incluindo os sons menos frequentes e os de interiores. Levante os arquivos, os eventos que os acionam e as fontes de áudio em cada sistema. Substitua efeitos artificiais, genéricos, repetitivos ou de baixa qualidade por gravações ou efeitos originais ou licenciados para o projeto. Refaça também a sincronização, a distribuição espacial e o equilíbrio dos volumes. Dê prioridade aos passos, às armas e aos veículos. A revisão deve alcançar todos os demais sons do jogo.
+
+22.1. Passos e movimentação
+
+Dispare cada passo no contato do pé com o solo. Identifique o material sob cada pé, inclusive em transições entre asfalto, concreto, calçada, terra, cascalho, grama, areia, madeira, metal, pisos internos e água rasa. Diferencie andar, correr, andar agachado, subir escadas, saltar e aterrissar. Ajuste intensidade e ritmo à velocidade real, ao calçado e ao impacto. Interrompa os passos quando o personagem parar ou perder contato com o chão.
+
+Use várias gravações por superfície, evitando repetir a mesma amostra em sequência. Inclua movimentos sutis da roupa e da mochila quando fizer sentido. Um jogador parado deve conseguir perceber de onde outro se aproxima e ouvir a mudança de piso quando ele sair da rua e entrar em uma casa.
+
+22.2. Armas e impactos
+
+Dê identidade sonora própria a cada modelo de arma do inventário. Revise disparos isolados e em sequência, recarga, manuseio, troca de arma e sons de munição esgotada. Sincronize cada evento com sua animação, sem reproduzir duas vezes o som do mesmo disparo no cliente local e no servidor. Diferencie os impactos em metal, vidro, madeira, concreto, terra e água, além dos golpes com armas brancas.
+
+Ajuste a percepção para quem dispara e para os jogadores próximos ou distantes. Diferencie o som em rua aberta, beco, túnel, galpão e cômodo fechado. Preserve a clareza dos disparos sem distorção, picos excessivos ou eco artificial idêntico em todos os lugares.
+
+22.3. Veículos
+
+Crie perfis de áudio compatíveis com cada tipo de motor, usando dados de rotação, carga do acelerador, marcha e velocidade. Diferencie, por exemplo, a Africa Twin, o Golf, a Amarok V6, os supercarros e os SUVs de luxo. Revise também viaturas, ambulâncias, veículos do trânsito, helicópteros, embarcações e motos aquáticas existentes.
+
+Trabalhe partida, marcha lenta, aceleração, troca de marcha, redução, desaceleração, escapamento e desligamento. Faça transições contínuas, sem cortes ou repetições perceptíveis. Ajuste pneus conforme o piso, frenagem, derrapagem, suspensão, colisões, buzinas, sirenes, portas, travas e cintos quando presentes. Para veículos aéreos e aquáticos, adapte rotor, motor, vento e contato com a água às manobras.
+
+Diferencie cabine e exterior. Ao entrar e fechar a porta, suavize o som da rua. Ao passar um veículo, mova o som com ele e aplique uma variação natural de frequência pela passagem. Evite que motores desligados ou veículos removidos continuem emitindo áudio.
+
+22.4. Ambientes, interações e comunicação
+
+- Renove a paisagem sonora de ruas, praias, mar, vegetação, chuva, vento, túneis e interiores, conforme local, horário e clima disponíveis. Faça transições suaves entre áreas.
+- Revise portas, portões, grades, objetos, lojas, hospital, oficinas, fábricas, desmanches, bombas de combustível e todos os demais locais interativos. Cada som deve acompanhar o movimento e o material do objeto.
+- Atualize os sons da interface, inventário, celular, mensagens, notificações, menus, minigames, carregamento e demais eventos. Evite alertas estridentes e sons sobrepostos a cada clique.
+- Revise voz por proximidade, rádio e chamadas. Preserve a voz natural dos jogadores. Diferencie a transmissão pelo radinho com processamento leve e mantenha as conversas inteligíveis ao dirigir ou perto de máquinas. Evite retorno da própria voz e duplicação acidental. Mantenha as frequências abertas conforme a seção 21.
+- Revise a mixagem das músicas de abertura e dos ambientes que já usam música, com transições suaves. Use somente faixas originais ou autorizadas para o projeto.
+
+22.5. Áudio espacial, controle e desempenho
+
+Posicione as fontes do mundo em 3D. Atenue o som com a distância e considere paredes, portas, andares e janelas. Ajuste a reverberação à dimensão do local. Preserve a orientação esquerda/direita ao girar a câmera. Mantenha os sons dos menus separados das fontes do cenário.
+
+Inclua controles de volume geral, efeitos, veículos, ambiente, voz, rádio, interface e música. Salve as preferências e restaure-as na próxima sessão. Priorize sons próximos em cenas cheias, reutilize recursos, carregue por demanda e interrompa fontes que perderam o objeto de origem. Confira o resultado com fones e caixas de som. Informe no relatório as substituições realizadas, os sons ainda pendentes e os testes de escuta efetivamente feitos.
+
+23. MAPA DA CIDADE COM LISTA LATERAL DIREITA
+
+23.1. Organização visual
+
+Ao abrir o mapa completo, mostre à direita uma lista vertical organizada em três categorias, nesta ordem e com estes títulos exatos.
+
+- Serviços
+- Facções ativas
+- Facções inativas
+
+Mantenha os três títulos visíveis na abertura e mostre inicialmente os marcadores das três categorias no mapa. Use um painel discreto com o visual do 5J ROLEPLAY, fundo escuro, ícones pequenos, contraste legível, espaçamento uniforme e destaque na categoria selecionada. Cada título abre ou recolhe sua lista. Permita rolar listas longas sem mover o mapa por acidente. Preserve espaço suficiente para navegar, aproximar e afastar o mapa em diferentes resoluções.
+
+23.2. Conteúdo das categorias
+
+Serviços — Mostre somente os serviços e estabelecimentos cadastrados na cidade. Inclua, conforme existirem no projeto, hospital, SAMU, polícia, PRF, oficinas, postos de combustível, lojas, farmácias, concessionárias e garagens públicas. Identifique as unidades por nome e bairro quando houver várias. Mantenha as sedes e os pontos internos das facções fora desta lista.
+
+Facções ativas — Liste todas as facções que possuem dono cadastrado no sistema de propriedade da facção, inclusive as sediadas em mansões. Uma facção continua ativa quando o dono está offline ou quando não há membros em serviço.
+
+Facções inativas — Liste todas as facções cadastradas sem dono, inclusive as recém-criadas ou que ficaram sem proprietário. Ter integrantes online, gerente ou funcionário não equivale a ter dono. Use a posse da própria facção, independentemente da posse de estabelecimentos associados.
+
+Cada facção aparece uma única vez e em apenas uma das duas categorias. Mostre o nome da facção na lista e associe o marcador à entrada principal da base. Não duplique a facção por causa de portões, garagens, fábricas ou outras instalações. Exiba “Nenhuma facção nesta categoria” quando a respectiva lista estiver vazia.
+
+23.3. Navegação e atualização
+
+Ao selecionar uma categoria, filtre os marcadores para mostrar somente os locais daquele grupo. Permita desfazer o filtro para voltar à visão completa, sem criar uma quarta categoria. Ao selecionar um local na lista, centralize o mapa nele, destaque o marcador e ofereça a opção de marcar a rota no GPS. Ao selecionar um marcador no mapa, abra a categoria correspondente e destaque a linha do local. Para sedes protegidas, leve a rota à entrada externa, mantendo as permissões dos portões.
+
+Consulte os registros reais do servidor. Se uma facção sem dono receber um proprietário, mova-a imediatamente para “Facções ativas”. Se perder o dono, mova-a para “Facções inativas”. Uma transferência direta entre dois donos mantém a facção ativa. Atualize a lista e os marcadores para todos os jogadores com o mapa aberto, sem precisar fechar ou reconectar. Preserve o zoom e a posição do mapa durante a atualização. Ao reabrir o mapa, confira o estado atual para evitar informações antigas.
+
+24. DISPAROS DOS PASSAGEIROS EM CARROS E HELICÓPTEROS
+
+Libere para todos os jogadores, com ou sem VIP, a possibilidade de equipar uma arma permitida, mirar e disparar do assento de passageiro sem sair do veículo. Aplique a carros parados ou em movimento e a helicópteros no solo ou em voo. Preserve os controles atuais do motorista e do piloto. A nova função pertence aos caronas.
+
+24.1. Assentos, câmera e animação
+
+- Carros. Inclua o carona da frente e os passageiros traseiros. Use a posição de cada assento e as aberturas reais do modelo. Anime a descida do vidro lateral quando aplicável e adapte a postura a cada lado do veículo.
+- Helicópteros. Inclua o passageiro dianteiro e os assentos laterais e traseiros. Ajuste a postura às portas e janelas disponíveis em cada aeronave. O passageiro controla a própria mira sem interferir no piloto ou na câmera dos demais ocupantes.
+- Use os comandos de mira e disparo já configurados pelo jogador, sem novas dicas automáticas de teclas. Faça uma transição suave entre a câmera de passageiro e a de mira. Alinhe braços, mãos e arma à animação do personagem, inclusive durante curvas, frenagens e mudanças de altitude.
+- Confira se existe passagem livre entre a arma e o exterior. Se a própria carroceria, o banco, uma porta fechada ou a estrutura da aeronave bloquear o movimento, limite a mira e impeça o disparo através da parte sólida. Não consuma munição por uma ação bloqueada. Verifique todos os assentos de cada modelo, inclusive os centrais.
+- Ao soltar a mira, trocar de assento, sair, ficar incapacitado ou perder a arma, interrompa a ação e restaure a câmera e os controles corretos. Ao assumir a direção ou pilotagem, encerre imediatamente o modo de carona.
+
+24.2. Sincronização
+
+Valide no servidor o ocupante, o assento, o estado do personagem, a arma equipada, a permissão de uso e a munição. Preserve as regras de áreas protegidas e de dano do projeto. Conte cada disparo uma única vez. Sincronize postura, som, efeito visual e impacto para os demais jogadores. A posição da câmera não deve permitir disparar através de obstáculos. Aplique as diferenças de áudio entre cabine e exterior da seção 22. Teste também dois passageiros disparando ao mesmo tempo.
+
+25. ARMAS E GARAGEM VIP
+
+25.1. Catálogos de armas
+
+Organize os itens abaixo em dois grupos. As armas comuns continuam disponíveis aos jogadores VIP pelos mesmos meios de aquisição dos demais jogadores. Mantenha as outras armas comuns do projeto e reaproveite os registros existentes para evitar duplicar modelos.
+
+Exclusivas para VIP ativo
+- AK-47.
+- Mini Uzi.
+- Desert Eagle.
+- Dois rifles de precisão, AWM e Barrett M82.
+
+Disponíveis a todos, sem exigir VIP
+- M4.
+- Um rifle de precisão, M24.
+- MP5 e Beretta M9 como opções adicionais de submetralhadora e pistola.
+
+Integre as opções comuns às lojas e aos fluxos de aquisição já usados na cidade. Para o grupo VIP, use o sistema de benefícios existente ou crie uma aba “Armas VIP” no catálogo, vinculada ao status VIP do servidor. Mantenha preços e condições configuráveis de acordo com a economia do projeto. Não crie uma segunda assinatura ou uma cobrança externa.
+
+Cada arma deve funcionar no inventário e apresentar nome, ícone, modelo 3D, animações, som próprio e munição compatível com o jogo. Confira a posição nas mãos, a troca de arma, a recarga, o estado ao guardar e a integração com o sistema de passageiros. Para os rifles de precisão, inclua mira com aproximação ajustada à resolução e restauração do campo de visão ao sair da mira. Equilibre os atributos em testes de jogo para manter a M4 e a M24 úteis sem exigir VIP.
+
+25.2. Quatro veículos exclusivos na garagem pessoal
+
+Com VIP ativo, o jogador deve encontrar os quatro veículos disponíveis ao mesmo tempo em uma aba “VIP” nas garagens pessoais e públicas. Não limite o benefício à escolha de um deles. Preserve os veículos particulares e o pacote inicial. Os pontos especiais das organizações continuam exclusivos para a frota da própria organização.
+
+- Bugatti Chiron — supercarro esportivo de perfil baixo.
+- Ferrari Purosangue — modelo de quatro portas com acabamento esportivo.
+- Yamaha XJ6 — motocicleta com postura do piloto e posição do garupa ajustadas ao modelo.
+- Chevrolet Suburban — SUV grande de geração recente, com cabine ampla e fileiras de assentos funcionais.
+
+Use modelos 3D próprios ou licenciados para o projeto. Integre miniaturas, interiores, luzes, rodas, sons, colisões, capacidade de passageiros e comportamento de direção de cada veículo. Confira especialmente o espaço de saída do Suburban e a altura do Chiron nas rampas. Aplique os controles de passageiro da seção 24 aos três automóveis.
+
+Disponibilize uma unidade de cada modelo por beneficiário. Permita retirar e guardar cada veículo sem cópias extras ao trocar de garagem, reconectar, renovar ou clicar duas vezes. Preserve identificação, combustível, danos e personalizações. Não inclua esses quatro modelos nas listas de venda comum, pacotes iniciais ou geração de trânsito ambiente da seção 17. Mantenha os outros supercarros e SUVs de luxo atualizados no trânsito.
+
+25.3. Controle dos benefícios
+
+Use o cadastro VIP real do servidor. Se ainda não existir, implemente uma permissão persistente que o administrador possa conceder, consultar e revogar, com validade configurável. Verifique a titularidade e a validade ao liberar benefícios, equipar armas e retirar veículos. Atualize o acesso sem exigir reconexão.
+
+Mantenha as armas e os veículos VIP vinculados ao beneficiário. Proteja a exclusividade também no envio de itens, descarte, baú compartilhado, lojas, fabricação, painel administrativo, chaves, OLX, revenda e desmanche. Preserve as operações normais dos itens comuns. Não misture unidades VIP e comuns na mesma pilha. Um convidado pode viajar como passageiro sem receber propriedade, chaves ou permissão para retirar o veículo.
+
+Se o VIP expirar, suspenda o uso das armas exclusivas e novas retiradas da garagem. Se houver um veículo em uso, permita uma parada segura antes de recolhê-lo quando estiver vazio. Preserve o registro dos bens e das modificações para uma eventual renovação. Não apague itens particulares, não remova ocupantes em movimento e não conceda cópias ao reativar o benefício.
+
+26. CONTROLES DE ARMAS E ATALHOS DE ANIMAÇÕES
+
+26.1. Seleção de armas exclusivamente pelo Tab e pela roda do mouse
+
+Remova todos os atalhos numéricos para sacar, equipar, trocar ou guardar armas, inclusive na barra de acesso rápido, nas configurações antigas dos jogadores e no modo de passageiro. Retire da interface os números que indicavam os atalhos de armas. Preserve o inventário, a munição e as ações de mirar, disparar e recarregar.
+
+- Tab. Ao segurar, abra o seletor de armas. Permita destacar uma opção com o movimento do mouse. Ao soltar, equipe a opção destacada. Se o jogador apenas abrir e fechar sem mudar a seleção, mantenha o estado anterior.
+- Roda do mouse (scroll). Sem segurar Tab, role para cima ou para baixo para percorrer as armas disponíveis nos dois sentidos. Com o seletor aberto, a roda muda apenas o destaque. Confirme ao soltar Tab, sem avançar uma segunda vez.
+- Inclua a opção “Desarmado” nos dois modos. Mostre apenas armas que o personagem possui e pode usar naquele momento, respeitando VIP, estado do personagem e assento ocupado. Receber ou mover uma arma no inventário não deve equipá-la automaticamente.
+
+Aplique a regra a pé e como passageiro de carro ou helicóptero. Preserve a direção e a pilotagem. Se Tab também abrir outro painel durante a partida, resolva o conflito no menu de controles e mantenha esse painel acessível. Não permita que o mesmo comando abra duas interfaces ou troque de arma ao rolar uma lista.
+
+26.2. Números reservados para animações
+
+Use a fileira numérica superior do teclado para os gestos de RP. Se o teclado numérico já tinha atalhos de armas, remova esses vínculos também. Use esta distribuição inicial e permita trocar as animações nas configurações do personagem.
+
+1 — Acenar com a mão.
+2 — Cruzar os braços.
+3 — Levantar as mãos.
+4 — Apontar para a frente.
+5 — Bater palmas.
+6 — Fazer continência.
+7 — Sentar no chão.
+8 — Dançar.
+9 — Fazer sinal de positivo.
+0 — Cancelar a animação atual.
+
+Um toque executa o gesto uma vez ou mantém a pose contínua. Repetir a mesma tecla encerra a pose. Ao escolher outro gesto, faça a transição sem sobrepor animações. Ignore a repetição automática de tecla pressionada. A tecla 0 cancela somente gestos voluntários, sem interromper algemas, inconsciência ou interações obrigatórias. Se uma ação estiver incompatível com o estado do personagem, ignore o gesto. Nenhum desses números deve alterar a arma selecionada, consumir munição ou disparar.
+
+Sincronize o início e o fim das animações entre jogadores. Confira postura das mãos, contato com o chão e encaixe das roupas. Ao sair da animação, restaure a movimentação e a câmera. Salve as preferências sem reativar os antigos atalhos de armas. Mantenha a tela de jogo livre de dicas permanentes de teclas.
+
+26.3. Prioridade da digitação e dos menus
+
+Ative os atalhos de jogo somente quando a partida estiver com o foco. Ao escrever no chat, usar o celular, digitar uma frequência de rádio, definir quantidades no inventário, no baú ou no painel ADM, usar o mapa ou participar de minigames, preserve os controles da interface ativa. A digitação de 317 no rádio deve produzir apenas o número 317. O Tab deve navegar entre campos e a roda deve rolar a lista ou ajustar o zoom do mapa sem acionar armas ou gestos.
+
+Na versão para navegador, capture Tab e a roda apenas quando a interação do jogo exigir. Se a janela perder o foco enquanto o seletor estiver aberto, cancele a seleção pendente e restaure os controles ao voltar.
+
+27. DESEMPENHO E INTEGRAÇÃO
+
+Use miniaturas nos feeds da OLX e do Fotograma, carregue fotos maiores apenas ao abrir o conteúdo e pagine os resultados. Comprima capturas sem prejudicar a visualização de detalhes. Evite duplicar arquivos de imagem entre galeria, anúncios e publicações. Preserve cada arquivo enquanto houver uma referência válida.
+
+Encerre animações, temporizadores e eventos desnecessários ao fechar interfaces ou sair das áreas de interação. Reduza consultas repetidas e atualizações por quadro. Preserve a compatibilidade com o navegador e a futura versão para PC. Valide no servidor permissões, dinheiro, inventário, propriedade e alterações administrativas. Prepare migrações reversíveis para os dados existentes.
+
+28. TESTES E ENTREGA
+
+Execute e registre estes testes no ambiente disponível.
+
+01. Comprar roupas de facções com um civil.
+02. Equipar peças de outra organização e misturar países.
+03. Comprar bolsas e restaurar o conjunto após reconectar.
+04. Confirmar que o visual não concede privilégios.
+05. Iniciar uma fabricação com e sem materiais suficientes.
+06. Concluir cada minigame e testar novas tentativas.
+07. Cancelar no meio de vários lotes e conferir os insumos.
+08. Conferir animações, sons e devolução dos controles.
+09. Concluir e recusar vendas entre jogadores reais.
+10. Verificar o atendimento por jogadores nas lojas das facções, o estoque e o encerramento do expediente.
+11. Confirmar a remoção do cofre e a preservação dos saldos anteriores.
+12. Verificar o salário de R$ 1.500 na virada do dia fictício.
+13. Confirmar a comissão de 10% apenas sobre lotes concluídos.
+14. Reconectar, trocar de facção e reiniciar sem repetir pagamentos.
+15. Empilhar 100 fuzis e recuperar uma unidade com série e acessórios próprios.
+16. Empilhar 10.000 munições e conferir peso e excedente.
+17. Dividir, unir e retirar quantidades personalizadas do baú.
+18. Fazer duas retiradas simultâneas do mesmo estoque.
+19. Gerar dez armas em uma só ação de administrador.
+20. Testar quantidades, destinos, limites e permissões administrativas.
+21. Criar perfil público e privado no Fotograma.
+22. Publicar fotos e Stories e verificar expiração.
+23. Testar curtidas, comentários, seguidores e pesquisa.
+24. Testar mensagens privadas, notificações e bloqueio.
+25. Fotografar, fazer selfies e recuperar imagens da galeria.
+26. Confirmar a exclusividade dos números de seis dígitos.
+27. Ligar, enviar mensagens e testar transferências por telefone.
+28. Verificar a migração de contatos, conversas e contas antigas.
+29. Reiniciar o servidor e conferir os dados persistidos.
+30. Medir FPS, memória e consultas com aplicativos fechados e abertos.
+31. Fotografar fachada e interior de uma casa, escolher a capa e publicar na OLX.
+32. Anunciar um carro com fotos da galeria e preservar o rascunho ao usar a câmera.
+33. Com outro jogador, pesquisar, filtrar, favoritar e ampliar as fotos do anúncio.
+34. Ligar e enviar mensagem ao vendedor a partir do anúncio correto.
+35. Fazer uma proposta, negociar o valor e confirmar uma venda de imóvel.
+36. Vender um carro e verificar dinheiro, titularidade, chaves e garagem.
+37. Impedir anúncio de bem alheio ou duplicado e compra sem saldo suficiente.
+38. Simular dois compradores simultâneos e uma interrupção durante o pagamento.
+39. Editar, pausar, reativar e excluir anúncios. Conferir a retirada de bens vendidos por fora da OLX.
+40. Reconectar e verificar fotos, favoritos, propostas, privacidade da galeria e histórico de vendas.
+41. Conferir em cada base os dois pontos especiais e pelo menos um pessoal, com acesso a pé e saída livre para veículos.
+42. Verificar no hospital e no SAMU se os pontos ficam discretos e se ambulâncias conseguem sair sem bloquear a emergência.
+43. Tentar retirar uma viatura sem autorização, inclusive vestindo a roupa da organização. Verificar também a separação entre frotas e o bloqueio de venda na OLX.
+44. Retirar um veículo da frota em um ponto, conferir a indisponibilidade no outro, devolver pelo segundo e testar duas retiradas simultâneas.
+45. Retirar e guardar veículos pessoais comprados e recebidos da cidade. Conferir que cada jogador vê apenas os seus e que o estado persiste.
+46. Ocupar todas as vagas e confirmar que o veículo continua guardado. Liberar uma vaga e repetir a retirada.
+47. Em três contas novas distintas, escolher respectivamente Africa Twin, Golf e Amarok. Conferir um único veículo e o crédito exato de R$ 5.000 em cada caso.
+48. Trocar a escolha antes da confirmação e interromper a conexão antes e depois da entrega. Testar duplo clique, novo personagem e reinício do servidor.
+49. Simular falha durante o crédito ou registro do veículo. Verificar recuperação sem pagamento parcial nem duplicação.
+50. Com um iniciante sem facção, seguir o GPS até a primeira garagem e retirar o veículo gratuitamente.
+51. Pilotar a Africa Twin, passar com o Golf em lombadas e rampas e manobrar a Amarok nas vagas. Comparar os três com suas prévias.
+52. Guardar, reconectar e retirar novamente cada modelo. Conferir chaves, placa, pintura, suspensão e ausência de novo bônus.
+53. Revisar todos os empregos com e sem funcionários em serviço. Verificar a remoção dos NPCs de trabalho e o funcionamento de compras assistidas, chamadas e renascimento.
+54. Comprar um Lava Jato disponível, tentar comprar sem saldo e simular dois compradores no mesmo instante. Conferir proprietário e saldo.
+55. Conceder posse gratuitamente pelo ADM e designar outro jogador apenas como funcionário. Verificar a diferença de permissões e a persistência após reinício.
+56. Contratar, iniciar e encerrar expediente, demitir e tentar atender em outra unidade sem autorização.
+57. Com dois jogadores, entregar o carro e aceitar o serviço. Verificar a identificação de quem trouxe o carro e o bloqueio de atendimento simultâneo.
+58. Observar a animação como funcionário, entregador e espectador. Conferir alinhamento, sons, progresso e desaparecimento sincronizado do veículo.
+59. Cancelar, desconectar e perder a permissão durante o serviço. Conferir a restauração do veículo, a liberação da vaga e a ausência de pagamento.
+60. Concluir uma vez como proprietário e outra como funcionário. Confirmar que só o operador recebe dinheiro em mãos, sem depósito bancário nem comissão de fabricação.
+61. Fazer um repasse parcial, conferir o troco e a categoria do dinheiro. Testar saldo insuficiente, destinatário distante, reconexão e confirmação duplicada.
+62. Simular falha ao concluir o desmanche e reiniciar o servidor. Conferir crédito único, estado do carro, garagem, seguro, porta-malas e retirada do anúncio da OLX.
+63. Percorrer ruas e interiores, carregar regiões e reiniciar o servidor. Verificar ausência de todos os NPCs, inclusive figurantes, frentistas e motoristas, e a continuidade do trânsito.
+64. Tentar abastecer dentro do carro, depois descer, caminhar até a bomba e completar um tanque parcial. Conferir o débito pelos litros faltantes sem exibição do preço.
+65. Testar tanque cheio, saldo insuficiente, dois carros próximos e duas tentativas simultâneas. Conferir veículo, pagador e ausência de cobranças indevidas.
+66. Observar mangueira, postura e encaixe do bico em moto, Golf, Amarok e SUV a partir de dois clientes. Testar cancelamento, desconexão e persistência do combustível.
+67. Conferir os modelos em todas as vias, inclusive à distância. Confirmar supercarros e SUVs atualizados, sem retorno dos carros antigos ou alterações nos veículos particulares.
+68. Verificar localização isolada, grades, portões, colisões, GPS, posse e ausência de interações nos locais antigos dos Lava Jatos.
+69. Testar o portão como membro da facção responsável, membro de outra facção, civil com uniforme, proprietário e funcionário sem vínculo. Apenas o primeiro pode comandar a abertura.
+70. Autorizar um cliente com carro e testar a tentativa de passagem de outro veículo, o fechamento seguro, a saída e a sincronização do portão.
+71. Registrar todas as entradas de cada facção e conferir as barricadas, inclusive nos acessos de pedestres. Testar a circulação e a retirada de veículos nas garagens.
+72. Passar pela PRF nos dois sentidos, de dia e à noite, com moto, SUV, caminhão e ambulância. Conferir redução de velocidade, rotas automáticas e saída das viaturas.
+73. Derrubar cones e verificar a sincronização e a restauração com a pista livre. Medir o impacto dos modelos atualizados nos FPS em trânsito intenso.
+74. Pular um muro, abrir e entrar em um carro, operar portas, bombas, bancadas, garagens e portões sem dicas de proximidade. Confirmar que ações e minigames continuam funcionando.
+75. Verificar a logo no topo central em diferentes resoluções, a pé, dirigindo e após trocar de câmera. Conferir que não cobre controles, não se duplica e não fica gravada nas fotos do celular.
+76. Com dois jogadores de facções diferentes e um civil, usar o radinho na mochila, digitar a mesma frequência e confirmar comunicação entre os três, sem restrições de cargo.
+77. Trocar de canal durante a conversa, sair e entrar novamente. Verificar que o áudio anterior para, que os demais continuam falando e que não há retorno automático a um canal de facção.
+78. Testar transmissão correndo, animação da mão no ombro, perda do rádio, desconexão e voz por proximidade. Confirmar que nenhum número fica reservado após a saída.
+79. Percorrer todas as bases de facção e conferir portões e barricadas em cada entrada principal, secundária, lateral, beco e passagem de pedestres. Procurar brechas em muros, grades e desníveis.
+80. Abrir e fechar por dentro e por fora, a pé e ao volante, com membros de diferentes cargos. Confirmar que um civil, um visitante e um rival não conseguem executar nenhuma das duas ações, mesmo usando roupa e rádio da facção.
+81. Remover um membro da facção com ele ao lado do portão. Confirmar perda imediata do controle. Testar comandos simultâneos, reconexão, obstáculo no vão e colisão do portão fechado.
+82. Conferir individualmente as duas sedes em mansões. Comparar terreno e construção antes e depois, verificando que ambas ficaram maiores e que não sobraram casas, colisões invisíveis ou marcadores antigos nos lotes incorporados.
+83. Verificar propriedades e itens dos jogadores, acessos públicos, interiores, baús, rotas e GPS nas duas áreas remodeladas. Testar a entrada e saída de uma picape e a retirada de veículos nos três pontos de garagem de cada mansão.
+84. Comparar o catálogo antes e depois em todas as categorias, separando modelos novos de variações de cor. Conferir miniaturas, filtros, prova, cancelamento e compra nas lojas da cidade e das favelas.
+85. Equipar cada modelo de máscara de palhaço, animal, estilo hacker e demais grupos. Verificar encaixe, expressões, giro da cabeça, brilho noturno, primeira pessoa e selfies.
+86. Conferir o caimento de cada peça nos corpos disponíveis e nos extremos dos ajustes de proporção. Inspecionar pele exposta, articulações, costuras e texturas em diferentes ângulos.
+87. Combinar máscaras, óculos, barbas, penteados, bonés, chapéus e capuzes. Retirar os acessórios em ordens diferentes e verificar se rosto e cabelos reaparecem corretamente.
+88. Testar camadas de roupas, bolsas, mochilas e calçados durante corrida, salto, agachamento, rádio, celular, fabricação, abastecimento, desmanche e uso de carros e motos.
+89. Salvar e restaurar conjuntos antigos e novos. Conferir após reconexão e com outro jogador próximo e distante se as peças, cores e acessórios permanecem corretos.
+90. Percorrer o catálogo rapidamente, medir o desempenho e repetir cada caso de defeito visual após a correção. Registrar os modelos, poses e combinações que ainda precisam de revisão.
+91. Percorrer pisos diferentes andando, correndo, agachando, saltando e subindo escadas. Conferir o contato de cada pé, a troca de material, o calçado e o silêncio ao parar.
+92. Testar cada arma, recarga e impacto em materiais distintos, com dois jogadores em locais abertos e fechados. Ouvir de perto e de longe e conferir ausência de duplicação e distorção.
+93. Comparar partida, aceleração, marcha, frenagem e desligamento da Africa Twin, do Golf, da Amarok V6 e dos demais veículos. Conferir cabine, exterior, passagem, sirenes, aeronaves e embarcações.
+94. Percorrer rua, praia, túnel e interiores, operar portões, bombas e máquinas e usar os aplicativos do celular. Conferir direção, transições, barreiras, sobreposição e sincronização dos sons.
+95. Conversar por proximidade, rádio e telefone em meio ao trânsito intenso. Ajustar os volumes, reconectar e conferir as preferências em fones e caixas. Medir desempenho e verificar se fontes de áudio continuam tocando indevidamente.
+96. Abrir o mapa em diferentes resoluções e verificar à direita os três títulos na ordem solicitada. Expandir, recolher, rolar e filtrar sem bloquear a navegação no mapa.
+97. Conferir que “Serviços” contém exclusivamente os serviços da cidade. Comparar as duas listas de facções com o cadastro completo, incluindo as mansões e as facções sem dono. Verificar duplicidades e listas vazias.
+98. Testar uma facção com dono offline e outra sem dono com membros online. Confirmar que apenas a primeira aparece em “Facções ativas”.
+99. Com o mapa aberto em dois clientes, atribuir, transferir e remover a posse de uma facção. Conferir a categoria e o marcador em tempo real, sem duplicatas e sem alterar o zoom.
+100. Selecionar serviços e facções na lista e no mapa, testar a rota do GPS até a entrada correta, limpar o filtro e reabrir o mapa. Confirmar que a rota não concede acesso aos portões.
+101. Como passageiro dianteiro e traseiro, testar a mira e o disparo em carros parados e em movimento, dos dois lados e com contas VIP e comuns.
+102. Testar cada assento de passageiro do helicóptero no solo e em voo, inclusive durante curvas. Conferir que os comandos e a câmera do piloto permanecem independentes.
+103. Testar obstruções, troca de assento, saída, incapacitação e mudança para o banco do motorista. Conferir restauração da câmera e ausência de disparos indevidos.
+104. Com dois passageiros e um observador, validar animações, som interno e externo, impactos e consumo de munição único por disparo.
+105. Com VIP ativo, conferir AK-47, Mini Uzi, Desert Eagle, AWM e Barrett M82. Verificar bloqueio dessas cinco armas para quem não tem o benefício.
+106. Com e sem VIP, testar M4, M24, MP5 e Beretta M9 nos meios normais de aquisição. Conferir inventário, som, recarga e uso das miras de precisão em diferentes resoluções.
+107. Confirmar os quatro modelos na aba VIP da garagem pessoal. Retirar e guardar Chiron, Purosangue, XJ6 e Suburban, verificando assentos, rampas, áudio e persistência.
+108. Confirmar que contas comuns não retiram veículos VIP e que os quatro modelos não aparecem na frota, trânsito, concessionária comum ou incentivo inicial.
+109. Testar transferências, baús, chaves, OLX, desmanche e retiradas simultâneas. Conferir que benefícios exclusivos não passam para terceiros nem criam duplicatas.
+110. Ativar, expirar, revogar e renovar o VIP com armas equipadas e veículo ocupado. Verificar parada segura, preservação dos dados e ausência de impactos nos bens comuns.
+111. Com uma arma equipada e depois desarmado, pressionar todos os números de 0 a 9, inclusive em perfil com atalhos antigos. Conferir que nenhum número troca armas ou dispara.
+112. Selecionar e guardar armas com Tab e com a roda nos dois sentidos. Conferir que um único movimento não avança duas opções e que abrir e fechar sem escolher preserva o estado anterior.
+113. Testar os nove gestos, a repetição da tecla, a troca entre poses e o cancelamento pelo 0. Conferir a sincronização com outro jogador e a persistência de atalhos personalizados.
+114. Digitar frequências, números de telefone, mensagens e quantidades, navegar por campos com Tab e rolar listas e mapa. Confirmar que essas ações não disparam gestos nem trocam armas.
+115. Repetir os testes a pé, como carona em carro e helicóptero, durante ações obrigatórias e após perda de foco ou reconexão. Verificar as permissões VIP e a preservação dos controles do motorista e do piloto.
+116. Comparar a área de cada favela com a versão imediatamente anterior. Confirmar a redução do perímetro, a densidade das casas e a ligação do asfalto à parte alta.
+117. Contar as casas dos bairros vizinhos antes e depois. Conferir o aumento das moradias e o acesso público às novas quadras sem passar pelas bases.
+118. Percorrer as novas ruas a pé, de moto e de carro. Conferir GPS, trânsito, cruzamentos, retornos, inclinações e colisões no terreno.
+119. Verificar nas bases compactadas os portões, barricadas, lojas, barbearias, fábricas, baús e garagens. Confirmar que as duas mansões ampliadas foram preservadas.
+120. Conferir os imóveis existentes, chaves, itens e anúncios após reconectar. Medir o desempenho nas novas quadras e verificar se há construções ou colisões duplicadas.
+121. Subir o morro pelos novos bairros nobres, acessar as garagens e conferir relevo, vistas e encaixe das mansões sem alterações nos bairros existentes.
+122. Visitar os interiores de todas as novas mansões, testar a compra, as chaves e a persistência da posse. Confirmar que as duas sedes de facções continuam fora da venda residencial.
+
+Corrija as falhas encontradas e repita os testes afetados. Entregue as mudanças integradas ao projeto, com interfaces funcionais e persistência multiplayer. Informe arquivos alterados, migrações, correções, resultados medidos e pendências. Diferencie testes executados, reprovados e não executados, explicando qualquer limitação do ambiente.

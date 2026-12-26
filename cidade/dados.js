@@ -3,7 +3,15 @@ const DADOS = {
   lado: 5800, semente: 1907,
   // contorno da ilha (curva fechada)
   costa: [[1480, 700], [1700, 560], [1960, 610], [2160, 430], [2480, 520], [2700, 690], [2940, 560], [3200, 400], [3560, 470], [3760, 660], [4020, 640], [4330, 720], [4560, 1010], [4600, 1250], [4820, 1360], [5060, 1640], [5000, 1960], [4990, 2260], [5240, 2480], [5340, 2800], [5130, 3060], [5160, 3360], [5060, 3700], [4880, 3920], [4940, 4240], [4900, 4560], [4680, 4800], [4560, 5060], [4240, 5200], [3960, 5330], [3690, 5280], [3590, 5130], [3668, 4930], [3640, 4650], [3612, 4350], [3600, 4080], [3500, 3830], [3290, 3690], [2960, 3650], [2620, 3690], [2380, 3790], [2250, 4000], [2230, 4300], [2290, 4560], [2215, 4800], [2250, 5000], [2040, 5230], [1760, 5120], [1500, 5240], [1210, 5030], [1170, 4790], [930, 4600], [950, 4270], [690, 4010], [720, 3700], [510, 3420], [590, 3080], [670, 2800], [460, 2500], [480, 2180], [720, 1980], [700, 1660], [930, 1440], [1040, 1130], [1310, 960]],
-  ilhotas: [[3010, 5330, 95, 34], [5420, 4720, 70, 26], [380, 1180, 80, 40], [5380, 1130, 60, 22], [2840, 5480, 45, 15]], // x, z, raio, altura
+  // ilhas com mansão (jogo/ilhas.js): n nome, x z centro, r raio, h altura do morro de trás, y altura do terreno da casa, g para onde a frente e o píer olham, est jeito da casa, preco
+  ilhas: [
+    { n: 'Ilha do Sol', x: 3010, z: 5330, r: 108, h: 34, y: 4.6, g: 2.42, est: 0, preco: 35000000 },
+    { n: 'Ilha das Palmeiras', x: 5420, z: 4720, r: 90, h: 24, y: 4.6, g: -1.571, est: 1, preco: 24000000 },
+    { n: 'Ilha da Lua', x: 380, z: 1180, r: 98, h: 38, y: 5.0, g: 1.28, est: 2, preco: 29000000 },
+    { n: 'Ilha do Tesouro', x: 5380, z: 1130, r: 80, h: 20, y: 4.4, g: -1.19, est: 3, preco: 19000000 },
+    { n: 'Ilha dos Namorados', x: 2840, z: 5480, r: 72, h: 14, y: 4.2, g: -2.61, est: 4, preco: 15000000 },
+  ],
+  ILHA: { w: 60, d: 52, praia: 26, px: -4, pier: 42 }, // lote da casa, quanto de praia sobra na frente, onde corre o píer (x do lote) e quanto ele entra no mar
   // rios: x, z, nível da água, meia largura
   rios: {
     norte: [[2420, 1060, 150, 5], [2520, 1270, 104, 6], [2590, 1480, 66, 7], [2660, 1760, 30, 9], [2700, 2030, 13, 11], [2680, 2300, 6, 13], [2650, 2560, 3.4, 15], [2790, 2860, 1.5, 18]],
@@ -137,4 +145,6 @@ DADOS.bandeira = (() => {
   const feitas = {}, B = (pais, simples) => { const k = pais + (simples ? '1' : ''); return feitas[k] || (feitas[k] = F[pais](simples).map(([c, p]) => { const fora = p.some(q => q[0] < -1e-6 || q[0] > 3 + 1e-6 || q[1] < -1e-6 || q[1] > 2 + 1e-6); return [c, fora ? corta(p, 0, 0, 3, 2) : p]; }).filter(q => q[1])); };
   B.corta = corta; return B;
 })();
+// lote de cada ilha: o centro fica perto da praia da frente, com o morro atrás. mar = distância do centro do lote até a água, no rumo do píer
+for (const i of DADOS.ilhas) { const I = DADOS.ILHA, f = i.r - I.praia - I.d / 2; i.lx = +(i.x + Math.sin(i.g) * f).toFixed(2); i.lz = +(i.z + Math.cos(i.g) * f).toFixed(2); i.mar = I.d / 2 + I.praia; } DADOS.ilhotas = DADOS.ilhas.map(i => [i.x, i.z, i.r, i.h]);
 if (typeof module !== 'undefined') module.exports = DADOS;

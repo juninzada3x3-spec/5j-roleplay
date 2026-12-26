@@ -19,6 +19,12 @@ const TERRENO = (() => {
   const dRio = new Float32Array(N * N).fill(999), yRio = new Float32Array(N * N), mRio = new Float32Array(N * N);
   // máscara de lugares manuseados (praia e porto ficam retos)
   const manso = (x, z) => Math.max(sua(260, 120, Math.hypot(Math.max(0, x - 3700), 0)) * sua(3560, 3480, -x + 7080) * sua(3950, 4060, z) * sua(4960, 4880, z), sua(480, 330, Math.hypot(x - 2480, (z - 3700) * 1.2)));
+  // ilha com casa: k = distância até a beirada do lote, u v = lugar no espaço do lote (v para o mar)
+  function ilhaPerto(x, z) { const I = DADOS.ILHA; let b = null; for (const i of DADOS.ilhas) { const dx = x - i.lx, dz = z - i.lz; if (Math.abs(dx) > 260 || Math.abs(dz) > 260) continue; const c = Math.cos(i.g), s = Math.sin(i.g), u = dx * c - dz * s, v = dx * s + dz * c, k = Math.hypot(Math.max(0, Math.abs(u) - I.w / 2), Math.max(0, Math.abs(v) - I.d / 2)); if (!b || k < b.k) b = { i, u, v, k }; } return b; }
+  // terreno da ilha: platô reto da casa, descida até a praia, rebaixo da escadaria e fundo cavado em volta do píer. Dentro do lote o chão desce, porque quem faz o piso (e a piscina) é o desenho da casa
+  function daIlha({ i, u, v, k }, h) { const I = DADOS.ILHA, F = I.d / 2, a = Math.abs(u - I.px), t = 1 - sua(5.7, 15, k); h = mis(h, i.y - .14, t); if (Math.abs(u) < I.w / 2 - 4.5 && Math.abs(v) < F - 4.5) return i.y - 2.4;
+    if (v > F + 1) { const d = sua(13, 7.2, a); if (d > 0) h = mis(h, Math.min(h, v < F + 16 ? mis(i.y - .7, .55, Math.min(1, Math.max(0, v - F - 5) / 10.4)) : .55), d); }
+    const m = v - i.mar; if (m > 6) h = Math.min(h, mis(h, -1.9, sua(6, 16, m) * sua(26, 17, a))); if (m > 40) h = Math.min(h, mis(h, -5.4, sua(40, 56, m) * sua(40, 26, a))); return h; }
   function* construir() {
     yield ['Desenhando a costa', .02]; calcCosta();
     // campo grosso de montanhas (16 m), somado ao detalhe fino
@@ -28,16 +34,18 @@ const TERRENO = (() => {
       const z = j * P; for (let i = 0; i < N; i++) {
         const x = i * P; let sd = costa(x, z); const o = j * N + i; if (sd < -640) { H[o] = -46; continue; }
         const mn = x > 3300 && x < 3800 && z > 3900 && z < 5000 || x > 2000 && x < 2960 && z > 3300 && z < 4100 ? manso(x, z) : 0;
-        if (Math.abs(sd) < 420) sd += (26 * fbm(x / 130, z / 130, 3) + 9 * ruido(x / 24, z / 24)) * (1 - mn) * sua(420, 200, Math.abs(sd));
+        const il = ilhaPerto(x, z), calmo = il ? sua(75, 45, il.k) * .85 : 0; // perto da casa da ilha o contorno da praia fica certinho
+        if (Math.abs(sd) < 420) sd += (26 * fbm(x / 130, z / 130, 3) + 9 * ruido(x / 24, z / 24)) * (1 - mn) * (1 - calmo) * sua(420, 200, Math.abs(sd));
         let h; if (sd < 0) h = -(.02 + .055 * Math.min(-sd, 70) + .062 * Math.max(0, -sd - 70)); else h = sd < 60 ? 3.3 * Math.pow(sd / 60, 1.15) : 3.3 + 2.6 * sua(60, 420, sd) + 1.3 * fbm(x / 210, z / 210, 3) * sua(60, 260, sd);
         if (sd > 10) {
           const mc = sua(8, 230, sd); let q = 0, sr = 0;
           for (const m of S) { const dx = x - m[0], dz = z - m[1], r = m[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue; const d = (dx * dx + dz * dz) / (r * r); if (d < 1) { const b = 1 - d, v = m[3] * b * b; q = q + v - q * v / 620; sr = Math.max(sr, b); } }
           for (const m of C) { const d = Math.hypot(x - m.x, z - m.z) / m.r; if (d < 1.5) q *= sua(.82, 1.5, d); } // vale entre a serra e cada morro habitado
           if (q > 1) { const c = crista(x / 330 + 3, z / 330, 5); q = q * (.62 + .62 * c) + sua(20, 160, q) * (24 * fbm(x / 90, z / 90, 4)); h += q * mc; }
-          for (const m of DADOS.ilhotas) { const d = Math.hypot(x - m[0], z - m[1]) / m[2]; if (d < 1) h += m[3] * Math.pow(1 - d * d, 1.2) * (.8 + .5 * crista(x / 40, z / 40, 3)); }
+          for (const m of DADOS.ilhas) { const d = Math.hypot(x - m.x + Math.sin(m.g) * m.r * .40, z - m.z + Math.cos(m.g) * m.r * .40) / (m.r * .56); if (d < 1) h += m.h * Math.pow(1 - d * d, 1.2) * (.8 + .5 * crista(x / 40, z / 40, 3)); }
           for (const m of C) { const dx = x - m.x, dz = z - m.z, r = m.r; if (dx > r || dx < -r || dz > r || dz < -r) continue; const w = 1 + .16 * ruido(x / 170 + m.r, z / 170) + .05 * ruido(x / 60, z / 60), d = (dx * dx + dz * dz) / (r * r) * w; if (d < 1) { const b = 1 - d; h += m.h * Math.pow(b, 1.55) * mc + 5 * fbm(x / 48, z / 48, 3) * sua(0, .4, b); } }
         }
+        if (il) h = daIlha(il, h);
         H[o] = h;
       }
       if (j % 240 == 239) yield ['Levantando as serras', .06 + .1 * j / N];
