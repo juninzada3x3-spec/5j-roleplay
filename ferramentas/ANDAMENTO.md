@@ -220,3 +220,8 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 - Montagem dos móveis em fatias na máquina de teste (2 núcleos, sem placa): pior quadro hospital 30,7 ms, Exército 16,4 ms, BOPE 13,2 ms.
 
 ## 1.22.0 (facções e favelas)
+- País de cada favela em `cidade/dados.js` (DADOS.paises, DADOS.bandeira = polígonos 3x2). `cidade/favela.js`: atlas de pichação ganhou uma fila com as 8 bandeiras e as tintas (SH = 2304); murais, muros listrados, bandeirinhas, bandeiras nas lajes, pórtico nas entradas (`portais`), escadarias pintadas (cidade.js `espelho`), e uma obra típica por país (MARCO torii, farol, bola, baloes, portao, liberdade, galo, baoba).
+- Quartéis: pontos `t: 'quartel'` no fim de pontos.js (8 QGs com `morro`, platô achado por MARCO.quartel; 2 mansões `nobre`). Desenho em `jogo/quarteis.js` (usa PUBLICOS.KIT). Pontos de interação em planta.js (PUB.quartel, PUB.mansao). As bases do território agora são os quartéis (ferramentas/lugares.js).
+- Produtos: CATALOGO.RECEITAS por fábrica e FAB_FAC (0 metal/aço e peças, 1 pólvora, 2 coletes, 3 estufa, 4 ferramentaria/lockpick, 5 pistola, 6 laboratório, 7 munição 9 mm, 8 mansão armas pesadas, 9 mansão munição de fuzil). Clandestino só vende folha, reagente, sucata e lockpick. Loja da facção: facLoja, facComprar, facEstoque; facção sem ninguém se abastece sozinha (abasteceFac). Roupas: `fa<i>_curta/berm/longa/calca/bone/tenis/masc/moch` (facRoupa), bandeira no shader (corpo.js função `pais`, campos paisT, paisM, paisC).
+- Casas vazias: `t: 'abandono'` (est trinca nas favelas, casarao e galpao na cidade), parede quebrada = `quebra` + `miolo`. Os 3 galpões antigos das fábricas viraram galpões abertos.
+

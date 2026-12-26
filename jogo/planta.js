@@ -20,6 +20,9 @@ var PLANTA = (() => {
     bope: { dentro: [[-23, -20, 9, 5, 8.4]], balcao: [-3, -.9], filas: [[-7.6, 3.5, H9, 4], [1.6, -1.6, -H9, 3]], celas: [3, 7].map(x => [x + .4, -16.9]), viat: [12.4, 7], vagas: [[13.4, 12.4], [18.2, 12.4]], heli: [-16.4, -12.6, 8.72] },
     bombeiros: { dentro: [[-22, -19, 22, 4, 7.6]], balcao: [-9, -.3], filas: [[-13.6, 0, H9, 4]], viat: [-1.4, 5.6], vagas: [[5.8, 11.4], [12.2, 11.4], [18.6, 11.4]], cano: [-2.6, -7.6] },
     eb: { dentro: [[-17, -44, 17, -24, 8.4], [-56, -20, -30, -6, 4.2], [-56, 2, -30, 16, 4.2], [30, -22, 56, -2, 6.2], [30, 6, 56, 20, 4.2]], balcao: [0, -30.6], filas: [[-5.6, -29.2, H9, 3], [5.6, -29.2, -H9, 3]], celas: [-14.6, -9.8].map(x => [x + .5, -40.7]), viat: [27.4, -3.4], vagas: [[33.4, 2], [39.6, 2], [45.8, 2], [52, 2]], heli: [-44, 32, .3], heli2: [-24, 32, .3] },
+    // quartel de facção (quarteis.js): na favela e na mansão. venda = lado de fora do guichê; base = onde se assume e se toma o território
+    quartel: { dentro: [[-9, -7.6, 9, 3.6, 4.2], [-9, -7.6, 2, 3.6, 8.4]], fab: [[4.0, -5.75], [7.05, -5.75]], bau: [-7.6, -5.9], cofre: [-4.7, -5.8], roupa: [-6.3, -2.0], venda: [-6, 4.7], base: [-.5, 6.2] },
+    mansao: { dentro: [[-15, -12, 11, 6, 8.4], [13, -18, 21.5, -2, 4.3], [-20.6, 14.4, -14.6, 18.6, 3.6]], fab: [[15.1, -16.1], [18.4, -16.1]], bau: [4.35, -10.3], cofre: [6.4, -10.2], roupa: [-5.9, -10.2], venda: [-17.6, 13.3], base: [0, 12.6] },
   };
   const policia = p => { const q = PUB[p.farda], f = p.farda; return [['delegacia', q.balcao[0], q.balcao[1] + 1.5, { farda: f }], ...q.celas.map(c => ['cela', c[0], c[1]]), ['viaturas', q.viat[0], q.viat[1], { farda: f }], ...q.vagas.map(v => ['vaga', v[0], v[1], { ry: 0 }]), ...[q.heli, q.heli2].filter(Boolean).map(h => ['heliponto', h[0], h[1], { ry: 0, sobe: h[2] }]), ...q.filas.slice(0, 2).flatMap(l => senta(cadeiras(...l)))]; };
   const T = {
@@ -36,7 +39,9 @@ var PLANTA = (() => {
     bombeiros: () => { const q = PUB.bombeiros; return [['emprego', q.balcao[0], q.balcao[1] + 1.4, { emprego: 'bombeiro' }], ['viaturas', q.viat[0], q.viat[1], { farda: 'bomb' }], ['cano', q.cano[0], q.cano[1], { ry: 0, sobe: 4.2 }], ...q.vagas.map(v => ['vaga', v[0], v[1], { ry: 0 }]), ...senta(cadeiras(...q.filas[0]))]; },
     empresa: p => [['emprego', -p.w * .27, -p.d * .17 - .4, { emprego: p.emprego }], ['vaga', p.w * .22, p.d / 2 - 6.4, { ry: 0 }], ['vaga', p.w * .38, p.d / 2 - 6.4, { ry: 0 }]],
     aeroclube: p => [['hangar', -15, -4.5], ['emprego', -12, -4.5, { emprego: 'piloto' }], ['heliponto', 9, 5, { ry: 0 }], ['heliponto', 9, -10, { ry: 0 }]],
+    abandono: () => [],
     lavajato: () => [['desmanche', 0, -1.0], ['loja', -3.0, 2.0, { loja: 'clandestino' }]], fabrica: p => [['fabrica', 0, -2.4, { fab: p.fab }], ['bau', -5.6, -4.6, { bau: 'fab_' + p.fab }]],
+    quartel: p => { const q = PUB[p.nobre ? 'mansao' : 'quartel'], o = { fac: p.fac, fab: p.fab }; return [...q.fab.map(f => ['fabrica', f[0], f[1], o]), ['facBau', q.bau[0], q.bau[1], o], ['facCofre', q.cofre[0], q.cofre[1], o], ['facRoupa', q.roupa[0], q.roupa[1], o], ['facVenda', q.venda[0], q.venda[1], o], ['facBase', q.base[0], q.base[1], o]]; },
     // cassino: ilhas de caça-níqueis à esquerda, mesas à direita, bar no fundo, caixa ao lado da porta
     cassino: () => { const l = []; CAS.maq.forEach((q, i) => q.npc || l.push(['caca', q.x, q.z, { m: q.m, ry: q.ry, maq: i }])); CAS.roletas.forEach(([x, z], i) => l.push(['roleta', x, z, { mesa: i }])); CAS.vinte.forEach(([x, z], i) => l.push(['vinteum', x, z + 1.32, { mesa: i, ry: Math.PI }])); l.push(['roda', CAS.roda[0], CAS.roda[1] + 2.9, { ry: Math.PI }], ['caixaE', -8.2, 5.3], ['loja', -2.6, -10.1, { loja: 'bar' }], ['loja', 2.6, -10.1, { loja: 'bar' }]); return l; },
     boate: () => [['loja', 6.7, -1, { loja: 'bar' }], ['loja', 6.7, 2.6, { loja: 'bar' }], ...BOA.assentos.map(q => ['assento', q[0], q[1], { ry: q[2], alt: q[3] }])],
