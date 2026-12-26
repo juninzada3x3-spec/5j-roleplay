@@ -71,6 +71,7 @@ var ANIMA = (() => {
     dor: { E: t => ({ p: [.035, 1.085, .165], polo: [1, -.7, .1], palma: [-.1, 0, -1], dir: [-.92, .05, .1], grip: .2 }), cab: [.05, .16, 0], tronco: .20 },
     // contando dinheiro: uma mão segura o maço, a outra passa as notas
     notas: { D: t => ({ p: [-.060, 1.180, .300], polo: [-.7, -1, -.1], palma: [.25, .80, -.45], dir: [.35, .45, .80], grip: .55 }), E: t => { const c = t * 2.6 % 1, k = sin(c * PI); return { p: [.045 + .055 * k, 1.205 + .02 * k, .345 - .02 * k], polo: [.7, -1, -.1], palma: [-.35, -.55, -.7], dir: [-.75, .35, .5], grip: .45 + .3 * (1 - k) }; }, cab: [0, .34, 0] },
+    selfie: { D: t => ({ p: [-.25 + .004 * s2(t, 1.3), 1.45 + .004 * s2(t, 1.7), .52], polo: [-.8, -1, -.1], palma: [.15, .10, -.98], dir: [.30, .92, .20], grip: .6 }), cab: [.50, -.06, .04] },
     // encostado na parede com a arma junto do peito
     cobre: { D: t => ({ p: [-.105, 1.335, .195], polo: [-1, -.9, -.2], palma: [.95, 0, .05], dir: [.05, .92, .30], grip: .85 }), E: t => ({ p: [.010, 1.290, .195], polo: [1, -.9, -.2], palma: [-.85, .1, .1], dir: [-.25, .80, .35], grip: .7 }) },
     colete: { D: t => { const c = sin(min(1, t / 5) * PI * 3); return { p: [-.09, 1.20 + .10 * c, .19], polo: [-1, -.7, 0], palma: [.3, 0, -.95], dir: [.7, .4 * c, .2], grip: .6 }; }, E: t => { const c = sin(min(1, t / 5) * PI * 3 + 1); return { p: [.10, 1.18 + .10 * c, .19], polo: [1, -.7, 0], palma: [-.3, 0, -.95], dir: [-.7, .4 * c, .2], grip: .6 }; }, cab: [0, .34, 0] },

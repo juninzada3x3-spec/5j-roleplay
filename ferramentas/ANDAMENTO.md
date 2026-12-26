@@ -300,3 +300,16 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Todos os NPCs saíram (`MUNDO.povo` não cria mais ninguém; assentos do cassino liberados).
 - 15: Lava Jato com fila, desmanche de 60 s em volta do carro (`ESTAB.guia`), peças saindo para todos (`v.dz`), dinheiro em mãos, repasse uma vez só, histórico, cancelamento sem estragar nada. Emprego oculto `lavajato`. ADM muda o valor por categoria (`E.cfg.desm`).
 - FALTA (vai com a etapa do mapa): 18.1, mudar os Lava Jatos de lugar, grades e portão da facção (`NG.facDe`).
+
+- (26/12 12:17) Pedido: voltar as marcas no chão (garagem: círculo verde com o nome; e os outros lugares) e o aviso de tecla para entrar no carro etc. "muito difícil de saber onde tá as coisas". PRIORIDADE antes do celular.
+- (26/12 12:18) Pedido: refazer os 3 carros iniciais (picape tipo média moderna, não "tem nada a ver com a Amarok"): "rebaixados e mais realistas e bonitos". Depois os outros carros. Fazer logo depois das marcas no chão, antes do celular.
+
+- (26/12 12:21) guardar carro pelas garagens. (12:24) entrar pela porta mais perto; conserto não trocava o pneu.
+
+## 1.29.0 marcas no chão, teclas na tela, guardar, porta mais perto, pneu no conserto
+- `jogo/marcas.js` (MARCAS): círculo e nome no chão, garagem verde, resto amarelo, até 10 perto. O pontinho de patio.js saiu.
+- `TELA.dicas` voltou (E do lugar, F entrar/sair, U trancar, G motor, Y volante). `avisosVeic` e `portaPerto` em jogo.js.
+- Garagem: seção Guardar no menu (30 m) e E dirigindo a até 26 m. Garagem da base também.
+- Conserto (oficina, kit, ADM, liberação do seguro) zera `pn`.
+- Celular novo (social.js, fotos.js, apps.js) já está no código, com os ícones escondidos: `APPS.PRONTO` só com `globalThis.SEMAPPS === 0`. Ligar quando terminar os testes.
+- Limite de mensagem do servidor: 48 KB (fotos).
