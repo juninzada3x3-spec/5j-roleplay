@@ -393,3 +393,8 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Um serviço por vez: preso1() em nucleo.js, NG.equipes/saiTudo em negocios.js, demiteAntes() em jogo.js. Demitir sai também da equipe de estabelecimento. Dono com outro emprego precisa se demitir para trabalhar no próprio balcão.
 - Provas: regras 3223/0.
 - 1.35.1: CAUSA do "só aparece a cidade": som.js devolvia dois `saida` (função e nó de áudio); com saída de som escolhida no ESC, CONFIG.comeca() quebrava antes do menu. Achado por GET /falhas (RTX 3050, 14:51). Agora SOM.trocaSaida(). A opção de trocar a saída também nunca tinha funcionado; agora funciona.
+
+## 1.36.0 (26/12)
+- Arranha-céus: 8 pontos k:'torre' no fim de jogo/pontos.js (perto=favela, H=altura do terraço), lote achado em cidade.js pontos() a ~95 m da borda do morro; desenho em OBRA.torre; PLANTA T.torre: elevador (rua), elevador desce (terraço), loja 'salto'. Ação torre no nucleo. Nenhum outro lugar mudou de posição.
+- Paraquedas: jogo/paraquedas.js (PARA). Item 'paraquedas' (R$ 900, 1 salto) no terraço e no Arsenal. Queda livre abaixo de −8,5 m/s com mais de 12 m; Espaço abre; W mergulha, S freia, A/D vira, X solta. Poses 'queda' e 'para' no fim de PCOD. paraAbre/paraFim no servidor (limite 32 m/s com ele aberto). Passageiro de helicóptero salta com F.
+- Provas: regras 3260/0; salto das 8 torres chegou na favela (7 no telhado, Pedra Lisa passou por cima), mar, freio, mergulho, helicóptero, queda sem paraquedas derruba; outro jogador visto em queda e com velame (simulado).

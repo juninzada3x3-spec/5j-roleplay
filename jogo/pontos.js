@@ -48,4 +48,10 @@
   for (const [i, morro] of ['Complexo da Alvorada', 'Alto do Ipê', 'Morro do Cruzeiro', 'Vila Esperança', 'Pedra Lisa', 'Morro da Vigia', 'Complexo Santa Rita', 'Vila dos Pescadores'].entries()) for (let v = 0; v < 3; v++) add('abandono', 'Casas vazias ' + 'ABC'[v] + ', ' + morro, 0, 0, 17, 10, { morro, est: 'trinca', v: v + i, faixa: v, fixo: 1, alto: 9.5 });
   // ilhas com mansão à venda (jogo/ilhas.js). O lote e o terreno vêm de DADOS.ilhas
   for (const [k, i] of DADOS.ilhas.entries()) P.push({ k: 'jogo', t: 'ilha', n: i.n, x: i.lx, z: i.lz, w: DADOS.ILHA.w, d: DADOS.ILHA.d, fixo: 1, pos: [i.lx, i.y, i.lz, i.g], est: i.est, ilha: k, yi: i.y, preco: i.preco, alto: 14 });
+  // arranha-céus perto das favelas: na porta tem o elevador, que leva para o terraço; lá de cima se salta de paraquedas. O mapa acha o lote perto do morro (perto = favela)
+  // H = altura do terraço, est = desenho da fachada, cor = luz da torre e parede
+  for (const [perto, n, H, est, cor] of [
+    ['Complexo da Alvorada', 'Torre Alvorada', 185, 0, ['#ff7a1a', '#d9dde0']], ['Alto do Ipê', 'Torre do Ipê', 190, 1, ['#ffc21a', '#cfd6cf']], ['Morro do Cruzeiro', 'Torre Cruzeiro', 180, 2, ['#2f7fff', '#e6ebef']], ['Vila Esperança', 'Torre Esperança', 190, 3, ['#ff3f9a', '#e9dfe2']],
+    ['Pedra Lisa', 'Torre Pedra Lisa', 175, 0, ['#27d7ff', '#b9bdc0']], ['Morro da Vigia', 'Torre Vigia', 175, 1, ['#ff3b24', '#c9c4bd']], ['Complexo Santa Rita', 'Torre Santa Rita', 180, 2, ['#b14cff', '#ddd6e4']], ['Vila dos Pescadores', 'Torre dos Pescadores', 175, 3, ['#18e0d0', '#dfeae8']],
+  ]) P.push({ k: 'torre', n, x: 0, z: 0, w: 26, d: 26, perto, H, est, cor, longe: 1, alto: H + 12 });
 }
