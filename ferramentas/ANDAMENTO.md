@@ -210,7 +210,13 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 - Iate: 128 lâmpadas guardadas nos vértices, câmera perto em 24 lugares, helicóptero pousa/anda/decola com o iate, casco e paredes por caixas; barco sem piloto para logo.
 - Testes: regras 1847/0, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0, degrau 105/0, pneus 696/0, direção certa em todos, portas 814/814, 370 pontos livres, PREPARA.R.faltou 0.
 
-## 1.21.0 (em obra desde 25/12 20:50)
+## 1.21.0 (solta em 25/12 à noite: prédios públicos + luzes do iate)
 - Prédios públicos em `jogo/publicos.js` (casca no carregamento, móveis em fatias quando alguém chega perto). Lotes testados em `/tmp/mir/lotes.js`: hospital 58x42 no lugar do Hospital Municipal decorativo, SAMU no lote do pronto-socorro antigo, PM 52x44, Civil 40x34, BOPE 48x42, bombeiros 46x40, PRF 46x36 em (2264,523) na Estrada Costeira, Exército 120x96 em (2443,1592).
 - Pedido de 20:53: luzes na pista do iate (pista de dança: piso de LED e canhões; e em volta do heliponto). Entra ANTES de soltar a 1.21.0.
 - Pedido de 20:54 (entra junto com facções e favelas): tematizar cada favela com coisas do país dela (bandeiras, bandeirinhas nas ruas, muros pintados, faixas). Pescadores = Israel; Vigia = Brasil; Pedra Lisa = Turquia; Santa Rita = Alemanha; Cruzeiro = Estados Unidos; Vila Esperança = Portugal; Alto do Ipê = África do Sul; Alvorada = Japão. Só bandeiras e cores nacionais atuais.
+- Conferido antes de soltar: publicos 353/0 (todos os cômodos alcançáveis), regras 1963/0, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0, degrau 105/0, pneus 732/0, direção certa em todos, portas 814/814, 370 pontos fora de sólido, faces sobrepostas: 42 prédios com 3 restinhos (0,1 m², 0,08 m² e 0,03 m²). `testes/coplanar.js predios [tipo]` agora olha os prédios públicos com móveis (achou e corrigi: telas, plaquinhas das portas, réguas de gases dentro da parede, bandeira sem desenho no verso, produtos da máquina atrás do painel, quadros de aviso).
+- Caminhões: cabine preta corrigida (normal zerada) e caixa de roda de verdade recortada na lataria e na porta (antes a lataria passava por cima do pneu e piscava).
+- Pose deitado: mãos no colchão. Festa do iate liga/desliga e volta para a luz calma. Desenhos regravados: 50 programas, faltou 0.
+- Montagem dos móveis em fatias na máquina de teste (2 núcleos, sem placa): pior quadro hospital 30,7 ms, Exército 16,4 ms, BOPE 13,2 ms.
+
+## 1.22.0 (facções e favelas)
