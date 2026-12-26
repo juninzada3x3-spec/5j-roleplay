@@ -29,7 +29,7 @@ var DIRECAO = (() => {
   /* carro. c: {gas -1..1, est -1..1, mao}; A: { K, ent (distância entre eixos), ade (aderência do carro neste chão), pot, vm, fre, resto (m/s² de ladeira e atrito), chao }
      muda em v: v (para a frente), vl (de lado), wy (giro), est (roda), curva, slip, ax, ay */
   function carro(v, c, dt, A) {
-    const Q = jeito(A.K), L = A.ent, est = volante(v, c.est, dt, A.K.pesado), s = v.v, ab = abs(s), para = c.mao ? 1 : 0;
+    const Q = jeito(A.K), L = A.ent, est = volante(v, c.est + (abs(v.v) > 3 ? AMASSA.puxa(v) : 0), dt, A.K.pesado), s = v.v, ab = abs(s), para = c.mao ? 1 : 0;
     if (!A.chao) { v.v += (A.resto || 0) * dt; v.wy *= exp(-.15 * dt); v.vl *= exp(-.5 * dt); v.ax = v.ay = 0; v.slip = 0; v.est = apr(v.est, est * .35, 10, dt); return; }
     const chao = lim(A.ade / A.K.ader, .45, 1), ayM = Q.g * G * chao * (.92 + A.K.ader * .009), gas = v.gas; let a = 0, patina = 0;
     // pneu furado: segura menos, puxa para o lado dele e não deixa correr
