@@ -314,3 +314,10 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Celular novo (social.js, fotos.js, apps.js) já está no código, com os ícones escondidos: `APPS.PRONTO` só com `globalThis.SEMAPPS === 0`. Ligar quando terminar os testes.
 - Limite de mensagem do servidor: 48 KB (fotos).
 - (26/12 12:30) Pedido (voz: "maçãs" = mansões): mansões mais bonitas e coisas funcionando: sentar nas poltronas/sofás, usar a piscina (nadar), sentar na hidromassagem. Vai com a etapa do mapa/casas, mas poltronas, piscina e hidro primeiro, logo depois dos carros.
+
+## 1.30.0 os três veículos iniciais refeitos (Amazonas V6, Gaivota GTS, Sertão 1100)
+- Modelagem nova em `ferramentas/carros3d/` (Python com bpy num venv: `python3 -m venv /tmp/bl; /tmp/bl/bin/pip install bpy scikit-image`). `base.py` (superfície por função, recortes, barras, tornos, rodas), `monta.py` (partes e prévia), um arquivo por veículo, `exporta.py` grava `jogo/carrosHD.js`. `python exporta.py .0085 amazonas,gaivota,sertao` (a lista tem que ter TODOS, ele regrava o arquivo inteiro).
+- `jogo/carroHD.js`: `casca` troca a lataria do modelo antigo (def com `hd:`), mantém interior e medidas; `moto` troca tudo; `leve` é a versão de longe.
+- Pintura do shader com reflexo de cidade e verniz mais forte (vale para todos os carros). Vidro mais escuro de fábrica nos dois.
+- Triângulos: picape 78 mil de perto e 8,6 mil de longe; hatch 60 mil / 6,6 mil; moto 58 mil / 7,8 mil. Antes 45 a 60 mil.
+- Falta: passar os outros 40 veículos para esse modo.

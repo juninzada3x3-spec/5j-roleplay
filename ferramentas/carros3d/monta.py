@@ -4,28 +4,34 @@ from base import *
 class Carro:
     def __init__(s,F,lo,hi,h):
         t=time.time(); s.F=F; v,f=malha(F,lo,hi,h); v=assenta(F,v,3); s.v,s.f=v,f; s.partes={}; print('malha',len(f),round(time.time()-t,1))
+    # cada pedaço: (v, f, n, material, espelho). espelho 0: um só; 1: também do outro lado; 2: peça de porta, uma para cada lado
+    K=.42
     def poe(s,parte,mat,v,f,n=None,lados=0,ang=35):
-        # lados: 0 como veio, 1 também espelhada
-        if not len(f): return
+        if not len(f) or parte[:5]=='porta' and parte[-1]=='D': return
         if n is None: v,f,n=nplano(v,f,ang)
-        s.partes.setdefault(parte,[]).append((v,f,n,mat))
-        if lados: v2,f2=espelha(v,f); s.partes[parte].append((v2,f2,n*A([-1,1,1]),mat))
+        if parte[:5]=='porta' and parte[-1]=='E': parte,lados=parte[:-1],2
+        s.partes.setdefault(parte,[]).append((v,f,n,mat,lados))
     def pele(s,parte,mat,v,f,alvo,fora=0.,porta=None,F=None):
-        # pedaço da lataria: simplifica, volta para a superfície e tira a normal da função. Sai dos dois lados
+        # pedaço da lataria: simplifica, volta para a superfície e tira a normal da função
         if not len(f): return
-        F=F or s.F; v,f=simplifica(v,f,alvo); 
-        n=normais(F,v); v=v+n*fora; p2=parte
-        if porta: s.partes.setdefault(parte+'E',[]).append((v,f,n,mat)); v2,f2=espelha(v,f); s.partes.setdefault(parte+'D',[]).append((v2,f2,n*A([-1,1,1]),mat))
-        else: s.partes.setdefault(parte,[]).append((v,f,n,mat)); v2,f2=espelha(v,f); s.partes[parte].append((v2,f2,n*A([-1,1,1]),mat))
+        F=F or s.F; v,f=simplifica(v,f,int(alvo*s.K)); n=normais(F,v); v=v+n*fora; s.partes.setdefault(parte,[]).append((v,f,n,mat,2 if porta else 1))
+    def abre(s):
+        # todas as partes já espelhadas, para a prévia
+        o={}
+        for k,l in s.partes.items():
+            for v,f,n,mt,e in l:
+                o.setdefault(k+('E' if e==2 else ''),[]).append((v,f,n,mt))
+                if e: v2,f2=espelha(v,f); o.setdefault(k+('D' if e==2 else ''),[]).append((v2,f2,n*A([-1,1,1]),mt))
+        return o
     def risca(s,m,phi,larg,alvo,fundo=.010,parte='corpo'):
         # fresta: linha phi=0 com largura certa, funda e escura. Devolve a malha sem ela
         a,b=corta(*m,lambda x,y,z:phi(x,y,z)+larg); t,b=corta(*b,lambda x,y,z:phi(x,y,z)-larg); s.pele(parte,'fresta',*t,alvo,fora=-fundo); return junta(a,b)
     def conta(s):
         d={}
         for k,l in s.partes.items():
-            for q in l: d[(k,q[3])]=d.get((k,q[3]),0)+len(q[1])
+            for q in l: d[(k,q[3])]=d.get((k,q[3]),0)+len(q[1])*(2 if q[4] else 1)
         return sorted(d.items(),key=lambda q:-q[1])
-    def tri(s): return {k:sum(len(q[1]) for q in l) for k,l in s.partes.items()}
+    def tri(s): return {k:sum(len(q[1])*(2 if q[4] else 1) for q in l) for k,l in s.partes.items()}
 CORES={'pint':((.02,.09,.42),.22,.0,1),'pretob':((.006,.006,.007),.12,0,.5),'preto':((.018,.019,.021),.55,0,0),'cromo':((.75,.76,.78),.10,1,0),'aco':((.32,.33,.35),.32,1,0),'cinza':((.16,.17,.18),.30,1,0),'fresta':((.001,.001,.001),.9,0,0),'farol':((.75,.8,.85),.05,0,1),'lz':((1,1,1),.1,0,0),'lant':((.45,.006,.01),.12,0,1),'lled':((1,.03,.02),.1,0,0),'seta':((.9,.3,.03),.12,0,1),'vidro':((.01,.013,.015),.02,0,1),'pneu':((.012,.012,.013),.8,0,0),'liga':((.055,.058,.062),.28,.9,.4),'int':((.03,.032,.035),.75,0,0),'re':((.8,.8,.8),.1,0,1),'freio':((.5,.01,.01),.3,0,.6)}
 def previa(partes,saida,cams,cor=None,tam=(960,540),am=14,piv=None):
     import bpy

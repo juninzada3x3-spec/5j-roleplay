@@ -108,7 +108,7 @@ def nplano(v,f,ang=35):
             w.append(m[k])
         F.append(w)
     return A(V),A(F),A(N)
-def fita(ps,la,al,n=10,q=3.,cima=(0,1,0)):
+def fita(ps,la,al,n=8,q=3.,cima=(0,1,0)):
     # barra que segue uma linha, com corte retangular de cantos redondos. la: largura na direção de "cima", al: espessura
     ps=A(ps,float); m=len(ps); V=[]; f=[]; cima=A(cima,float)
     for i in range(m):
@@ -128,11 +128,11 @@ def solido(F,lo,hi,h,alvo,n=2):
 def cx(x,y,z,c,t,r):
     # caixa arredondada (função)
     q=[np.abs(p-c[i])-t[i]/2+r for i,p in enumerate((x,y,z))]; return np.sqrt(sum(np.maximum(k,0)**2 for k in q))+np.minimum(np.maximum(np.maximum(q[0],q[1]),q[2]),0)-r
-def roda(R,L,aro,raios=6,est='dupla',h=.0055,alvo=3600):
+def roda(R,L,aro,raios=6,est='dupla',h=.0055,alvo=1900):
     # devolve lista de (v,f,n,mat) centrada na origem, face de fora em +x
     r0=R*aro; y=L/2; out=[]
     per=[(r0*.985,-y*.84),(r0*1.02,-y*.98),(r0*1.10,-y),(R*.93,-y*1.0),(R*.975,-y*.90),(R*.998,-y*.70),(R,-y*.40),(R,-y*.02),(R*.985,0),(R,y*.02),(R,y*.40),(R*.998,y*.70),(R*.975,y*.90),(R*.93,y*1.0),(r0*1.10,y),(r0*1.02,y*.98),(r0*.985,y*.84)]
-    out.append((*nplano(*torno(per,44,'x'),ang=30),'pneu'))
+    out.append((*nplano(*torno(per,34,'x'),ang=30),'pneu'))
     for s in(-.52,.52): out.append((*nplano(*torno([(R+.0008,s*y-.004),(R+.0008,s*y+.004)],44,'x'),ang=30),'fresta'))
     aroP=[(r0*.90,-y*.8),(r0*.90,y*.45),(r0*.955,y*.70),(r0*.965,y*.865),(r0*1.0,y*.905),(r0*1.012,y*.86),(r0*1.0,y*.80)]; v,f=torno(aroP,48,'x'); out.append((*nplano(v,f[:,::-1] if False else f,ang=30),'liga'))
     # face com raios
