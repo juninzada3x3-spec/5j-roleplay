@@ -313,3 +313,4 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Conserto (oficina, kit, ADM, liberação do seguro) zera `pn`.
 - Celular novo (social.js, fotos.js, apps.js) já está no código, com os ícones escondidos: `APPS.PRONTO` só com `globalThis.SEMAPPS === 0`. Ligar quando terminar os testes.
 - Limite de mensagem do servidor: 48 KB (fotos).
+- (26/12 12:30) Pedido (voz: "maçãs" = mansões): mansões mais bonitas e coisas funcionando: sentar nas poltronas/sofás, usar a piscina (nadar), sentar na hidromassagem. Vai com a etapa do mapa/casas, mas poltronas, piscina e hidro primeiro, logo depois dos carros.
