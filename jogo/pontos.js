@@ -1,9 +1,9 @@
 // Lugares do jogo. O mapa reserva um lote na rua mais próxima de (x, z); o prédio em si é desenhado por predios.js.
 { const P = DADOS.pontos, add = (t, n, x, z, w, d, o = {}) => P.push({ k: 'jogo', t, n, x, z, w, d, ...o });
-  for (const p of P) if (p.k == 'oficina') { p.k = 'jogo'; p.t = 'oficina'; p.w = 28; p.d = 24; }
+  for (const p of P) if (p.k == 'oficina') { p.k = 'jogo'; p.t = 'oficina'; p.w = 28; p.d = 24; } else if (p.k == 'hospital') Object.assign(p, { k: 'jogo', t: 'hospital', n: 'Hospital e Pronto-Socorro', w: 58, d: 42, alto: 13 }); // o hospital que era só enfeite virou o pronto-socorro de verdade
   // serviços públicos
-  add('delegacia', 'Batalhão da Polícia Militar', 3640, 3220, 32, 26, { farda: 'pm' }); add('delegacia', 'Delegacia da Polícia Civil', 3090, 3130, 26, 24, { farda: 'pc' }); add('delegacia', 'Posto da PRF', 4500, 1900, 26, 22, { farda: 'prf' }); add('delegacia', 'Base do BOPE', 2560, 3260, 30, 26, { farda: 'bope' });
-  add('hospital', 'Pronto-Socorro Central', 3900, 3200, 34, 26); add('bombeiros', 'Corpo de Bombeiros', 3300, 3560, 30, 26); add('empregos', 'Agência de Empregos', 3190, 3160, 20, 18);
+  add('delegacia', 'Batalhão da Polícia Militar', 3640, 3220, 52, 44, { farda: 'pm', alto: 14 }); add('delegacia', 'Delegacia da Polícia Civil', 3090, 3130, 40, 34, { farda: 'pc', alto: 13 }); add('delegacia', 'Posto da PRF', 2260, 547, 46, 36, { farda: 'prf', longe: 1, costa: 26, av: 6, alto: 11 }); add('delegacia', 'Base do BOPE', 2560, 3260, 48, 42, { farda: 'bope', alto: 16 });
+  add('samu', 'Base do SAMU', 3900, 3200, 36, 30, { alto: 12 }); add('bombeiros', 'Corpo de Bombeiros', 3300, 3560, 46, 40, { alto: 18 }); add('empregos', 'Agência de Empregos', 3190, 3160, 20, 18);
   // comércio
   for (const [n, x, z] of [['Posto Central', 3480, 3180], ['Posto da Orla', 3860, 4560], ['Posto Vila Operária', 1960, 3650], ['Posto Contraforte', 3600, 2130], ['Posto Costa Leste', 4880, 2940]]) add('posto', n, x, z, 30, 24);
   for (const [n, x, z] of [['Mercadinho da Praça', 3330, 3210], ['Mercadinho da Orla', 3820, 4420], ['Mercadinho Vila Operária', 1800, 3640], ['Mercadinho Península', 1840, 4200], ['Mercadinho Beira-Serra', 1330, 2350], ['Mercadinho Contraforte', 3440, 2150], ['Mercadinho Costa Leste', 4860, 3150]]) add('mercadinho', n, x, z, 14, 14);
@@ -37,4 +37,6 @@
     ['Pedra Lisa', 'Mirante da Pedra Lisa', 'PEDRA LISA', 4, ['#6d6f72', '#27d7ff', '#c9ccce', '#6d472a']], ['Morro da Vigia', 'Mirante da Vigia', 'VIGIA', 5, ['#2a2b2e', '#ff3b24', '#ffb03a', '#6d3f24']],
     ['Complexo Santa Rita', 'Mirante de Santa Rita', 'SANTA RITA', 6, ['#c9b2d9', '#b14cff', '#ff7ad0', '#8a5a34']], ['Vila dos Pescadores', 'Mirante dos Pescadores', 'PESCADORES', 7, ['#2f9aa8', '#18e0d0', '#f4f1e8', '#8a6a48']],
   ]) add('mirante', n, 0, 0, 40, 22, { morro, letras, est, cor, fixo: 1 });
+  // base do Exército na Estrada da Cachoeira, longe da cidade. antes = escolhe o lote primeiro que os outros; av = quanto a rua pode fazer curva na frente do lote
+  add('delegacia', 'Base do Exército', 2464, 1604, 120, 96, { farda: 'eb', longe: 1, av: 14, antes: 1, alto: 16 });
 }

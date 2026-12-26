@@ -80,6 +80,7 @@ var ANIMA = (() => {
     danca1: { clip: 'danca1', laco: 1, bt: 2, dur: 1, z: 1 }, danca2: { clip: 'danca2', laco: 1, bt: 6, dur: 2.8, z: 1 }, danca3: { clip: 'danca3', laco: 1, bt: 4, dur: 1.9, z: 1 }, danca4: { clip: 'danca4', laco: 1, bt: 8, dur: 3.7, z: 1 },
     chao: { q: [0, .13, -.05], inc: -.10, pes: [[.16, .085, .42], [-.16, .085, .42]], rot: [0, 0], joelho: .45, cab: 0 },
     ajoelha: { q: [0, .40, -.05], inc: .10, pes: [[.12, .12, -.36], [-.12, .12, -.36]], rot: [1.2, 1.2], joelho: .10, cab: 0, polo: [0, -.4, 1] },
+    cano: { q: [0, .92, -.10], inc: .04, pes: [[.07, .30, .12], [-.07, .14, .16]], rot: [.35, .35], joelho: .50, cab: .10 }, // descendo o cano dos bombeiros
     deitado: { q: [0, .115, 0], inc: 0, giro: -PI / 2, pes: [[.12, .10, .86], [-.12, .10, .86]], rot: [-.9, -.9], joelho: .25, cab: 0, polo: [0, 1, .1] },
     caido: { clip: 'morre', dur: 1.45, q: [0, .110, 0], inc: 0, z: 1, solto: 1 },
     ombro: { q: [0, 1.50, -.02], inc: .30, giro: 1.88, pes: [[.12, .84, -.30], [-.12, .84, -.30]], rot: [.7, .7], joelho: .12, cab: .2, solto: 1 },
