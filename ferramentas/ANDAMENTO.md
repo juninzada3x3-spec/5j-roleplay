@@ -285,3 +285,11 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Batida: `jogo/amassa.js` afunda a lataria onde pegou (servidor guarda até 8 marcas em `v.am`), quebra vidro, faísca e som ao raspar; outro carro atingido também marca. Pneu: estouro com borracha voando e puxão.
 - Conferido: regras 2917/0, publicos 1356/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0, degrau 105/0, pneus 816/0, trafego 0 erros, cidade certa, direcao 0 problemas, desenhos faltou 0 (52 programas), 24 a 45 desenhos por quadro. Segundo carona só simulado.
 - ESPERA (etapa 4b): dedos da mão da frente abertos no fuzil; anel de pano no tactel sentado (etapa roupas).
+
+## 1.27.0 (etapa 4b, animações)
+- Ferramenta de conferir: /tmp/fita.js + fita.sh (tira de quadros de um roteiro, só o boneco e uma grade).
+- Pulo: parado encolhe e abre os braços; correndo vira passada larga (perna da frente é a que já estava indo, braço contrário). `saltoPose` em anima.js, tabela `AR`. Descer degrau não usa a pose de pulo (`S.saltou`).
+- Mira de fuzil: coronha no ombro, cotovelos para baixo, tronco de lado, rosto na arma, mão da frente fechada no guarda-mão. Coice levanta o cano.
+- Recarga: tirar o pente, buscar na cintura, encaixar, puxar o ferrolho, no tempo de cada arma (`RECL`, `RECP`).
+- Soco: punho fechado e reto, quadril e tronco entram junto. Agachado: braços prontos na frente.
+- Andar, passo, trote, corrida, freada, virar, de lado, para trás, rolar e cair conferidos quadro a quadro e mantidos.

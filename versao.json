@@ -1,6 +1,6 @@
 {
- "n": 1798264540389,
- "nome": "1.26.0",
+ "n": 1798296177674,
+ "nome": "1.27.0",
  "arquivos": {
   "index.html": "4d3d0b82f2c053db107b7d30fee8373be00d2af517e7b54f54f049661ce1a391",
   "cidade/app.js": "fd9e003dfd5bea785e7cb897a24e1d9df19b6bd66a7ee3ba57980b77b56b73e8",
@@ -34,7 +34,7 @@
   "jogo/adm.js": "95f027faabbde0136e72f6781036bd9e1a5d7ed11e2fd2274ba3dfaa923becea",
   "jogo/amassa.js": "586ef5351dcb90d2509983b76f04d4e2e834c69c1492556632cee331e3486ff8",
   "jogo/ambiente.js": "a8d005e06ed85c19a72438a42213ce2de20dd3347bc1112c4fda0bc5ffb835c4",
-  "jogo/anima.js": "4ab63ab2715883652c1e6404aab7bfa753f62a8ecdb97ab90650a164c8778918",
+  "jogo/anima.js": "82b55e493622c44df42190556974cf26e68370e221e8479db7104e8f69b49ea4",
   "jogo/apostas.js": "2a13b4448c79f2b23436499d4deb252ba0f31f4f04dd6ba39bfd176593e9a3a4",
   "jogo/armas.js": "18a2c947bc17cc419d6cfd9ce2a8a65f67a89a571856181fd1f4b0aa58a3850d",
   "jogo/armasImg.js": "3688a8ba8a1a4604f851e41c15b9f71633a413ccd8d51d2432e40d3c0e35e635",
