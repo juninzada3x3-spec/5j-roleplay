@@ -350,3 +350,20 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Frota por facção (carro, caminhao_fac baú 150, moto); tecla em dois comandos; reinício automático na atualização.
 - Terra liberada em volta das favelas está de mata: usar na expansão dos bairros (18.5/18.6).
 - Testes: regras 3081/0, publicos 1356/0, rede 50/0, teclas 40/0, copias 36/0, cidade 45 certos 0 falhas, portas 808/808, trafego 0 em parede, faltou 0, 60 donos migrados com baú.
+
+## Pedido 26/12 14:08
+- "Falta material": bancada tem de dizer onde pegar cada material e marcar no GPS.
+
+- 26/12 14:12: lista da frota confusa -> juntar por modelo ("3 disponíveis").
+
+## Pedido 26/12 14:17
+- Tirar TODOS os carros de enfeite: os que circulam e os parados. Só os dos jogadores (e frotas/serviço).
+
+## Pedido 26/12 14:18
+- Paraquedas (item, abrir na queda, planar, os outros veem).
+
+## 1.33.0 (26/12) ação
+- jogo/acoes.js (regras) e jogo/acao.js (tela): áreas seguras (praça, píer, marina, 5 delegacias, hospital, SAMU, bombeiros, agência), pintadas de verde nos dois mapas; roubo de mercadinho, posto e farmácia com lockpick (fechadura, 60 s na loja, R$ 2.600 a 6.400, 20 min por loja, 8 min por pessoa), polícia em serviço recebe aviso, sirene e marca vermelha.
+- Revistar: só mão para cima ou algemado, para todo mundo (cidadão pega dinheiro e itens; VIP não sai).
+- Bancada: "Onde pegar os materiais" com rota no GPS. Garagem da base: uma linha por modelo.
+- Testes: regras 3168/0. Não testado com duas pessoas de verdade.

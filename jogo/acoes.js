@@ -1,0 +1,36 @@
+// Ação na cidade: áreas seguras e roubo das lojinhas. A lista das áreas e das lojas vale igual no servidor e na tela.
+var ACOES = (() => {
+  const { hypot, max, min, abs, sin, cos, round, floor } = Math;
+  const SEG = 60, RAIO = 9, ESPERA_LOJA = 20 * 6e4, ESPERA_GENTE = 8 * 6e4, QUENTE = 9e4;
+  // loja que dá para roubar: [nome curto, menor e maior valor do caixa]
+  const LOJAS = { mercadinho: ['Mercadinho', 2600, 5200], posto: ['Posto', 3000, 6000], farmacia: ['Farmácia', 3200, 6400] };
+  // ---------- áreas seguras: praça, píer e serviço público. Favela e base de facção nunca ----------
+  // cada uma: [x, z, giro, meia largura, meia fundura, nome]
+  const TIPO = new Set(['delegacia', 'hospital', 'samu', 'bombeiros', 'empregos', 'marina']), MARGEM = 14; let lista = null;
+  function zonas() { if (lista) return lista; const L = globalThis.LUGARES5J || LUGARES5J; lista = []; if (L.praca) lista.push([L.praca[0], L.praca[2], L.praca[3], 58, 44, 'Praça da Matriz']); lista.push([3585, 4440, 0, 78, 22, 'Píer do Farol']);
+    for (const p of L.pontos) if (TIPO.has(p.t) && p.pos) lista.push([p.pos[0], p.pos[2], p.pos[3] || 0, p.w / 2 + MARGEM, p.d / 2 + MARGEM, p.n]); return lista; }
+  const zona = (x, z) => { for (const q of zonas()) { const dx = x - q[0], dz = z - q[1]; if (abs(dx) > 130 || abs(dz) > 130) continue; const c = cos(q[2]), s = sin(q[2]); if (abs(dx * c - dz * s) < q[3] && abs(dx * s + dz * c) < q[4]) return q; } return null; };
+  // cantos da área, para pintar no mapa
+  const cantos = q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const c = cos(q[2]), s = sin(q[2]), u = a * q[3], v = b * q[4]; return [q[0] + u * c + v * s, q[1] - u * s + v * c]; });
+  // ---------- regras do servidor ----------
+  function monta(x) { const { E, C, on, noPt, ok, no, avisa, todos, chamado, agora, sorte, dado, tem, tira, policia, porCpf, papel, log, rs, D2, env } = x, tranca = new Map(), ult = new Map(), vivos = new Map(), A = {}; let n = 1;
+    const segura = J => zona(J.x, J.z), quente = J => (J.quente || 0) > agora(), esquenta = (J, ms = QUENTE) => { J.quente = max(J.quente || 0, agora() + ms); };
+    // quem está em área segura não machuca nem é machucado. Quem acabou de atirar ou roubar não se esconde da polícia lá dentro
+    const travado = (J, K) => policia(J) && K && quente(K) ? false : !!(segura(J) || K && segura(K));
+    const daVista = q => ({ t: 'assalto', id: q.id, n: q.n, x: round(q.x), z: round(q.z), f: q.f, seg: max(0, round((q.ate - agora()) / 1000)) }), avisaPm = q => todos(daVista(q), policia);
+    const loja = (J, a) => { const q = noPt(J, a.pt, 'loja', 6); return q && LOJAS[q.loja] && q.ilha == null ? q : null; };
+    A.assaltos = J => policia(J) ? ok('', { l: [...vivos.values()].map(daVista) }) : no('');
+    A.roubaLoja = (J, a) => { const q = loja(J, a), t = agora(); if (!q) return no('Chegue no balcão de uma loja.'); if (J.vei || J.alg || J.caido || J.prog || J.roubo) return no('Você não consegue agora.'); if (J.serv) return no('Saia do serviço primeiro.'); if (segura(J)) return no('Aqui é área segura.'); if (tem(J.p.inv, 'lockpick') < 1) return no('Você precisa de um lockpick.'); if ((ult.get(q.lugar) || 0) > t) return no(`O caixa dessa loja está vazio. Volte em ${Math.ceil((ult.get(q.lugar) - t) / 6e4)} min.`); if ((J.p.roubT || 0) > t) return no(`A polícia está de olho em você. Espere ${Math.ceil((J.p.roubT - t) / 6e4)} min.`); if ([...vivos.values()].some(v => v.lugar == q.lugar && v.f == 'anda')) return no('Já tem um roubo aqui.');
+      const id = 'r' + n++, alvos = Array.from({ length: 4 }, () => dado(20, 160)); for (const [k, v] of tranca) if (v.sid == J.sid) tranca.delete(k); tranca.set(id, { sid: J.sid, q, alvos, t }); return ok('', { id, alvos, anim: 'mexer' }); };
+    A.roubaTranca = (J, a) => { const d = tranca.get(a.id); if (!d || d.sid != J.sid) return no(''); tranca.delete(a.id); const t = agora(), dt = t - d.t, q = d.q; if (hypot(J.x - q.x, J.z - q.z) > RAIO || J.caido || J.alg || J.vei) return no('Você se afastou.'); if (tem(J.p.inv, 'lockpick') < 1) return no('Você precisa de um lockpick.');
+      const certo = Array.isArray(a.v) && a.v.length == d.alvos.length && a.v.every((v, i) => abs(Number(v) - d.alvos[i]) <= 11) && dt > d.alvos.length * 350 && dt < 6e4; J.sujo = 1;
+      if (!certo) { const qb = sorte() < .4; if (qb) tira(J.p.inv, 'lockpick', 1); chamado('policia', `Tentativa de roubo: ${q.lugar}`, q.x, q.z); esquenta(J, 4e4); log('roubo', 'falhou na fechadura: ' + q.lugar, J); return no(qb ? 'O lockpick quebrou e o alarme tocou!' : 'Você errou e o alarme tocou!'); }
+      tira(J.p.inv, 'lockpick', 1); const r = { id: d.sid + '-' + a.id, sid: J.sid, cpf: J.p.cpf, lugar: q.lugar, n: q.lugar, x: q.x, z: q.z, y: q.y, loja: q.loja, ate: t + SEG * 1000, f: 'anda' }; vivos.set(r.id, r); J.roubo = r.id; ult.set(q.lugar, t + ESPERA_LOJA); J.p.roubT = t + ESPERA_GENTE; esquenta(J, SEG * 1000 + QUENTE); chamado('policia', `Roubo em andamento: ${q.lugar}`, q.x, q.z); avisaPm(r); const dono = E.neg?.[q.lugar]?.dono, K = dono && dono != J.p.cpf && porCpf(dono); if (K) avisa(K, `Estão roubando a sua loja: ${q.lugar}!`, 'mau'); log('roubo', 'começou: ' + q.lugar, J); return ok('Caixa aberto! Fique na loja enquanto pega o dinheiro. A polícia foi avisada.', { seg: SEG }); };
+    function acaba(r, f, msg) { r.f = f; r.ate = agora() + 6e4; avisaPm(r); const J = on.get(r.sid); if (J) { J.roubo = null; J.sujo = 1; env(J, { t: 'rouboFim', ok: f == 'levou' ? 1 : 0 }); if (msg) avisa(J, msg, f == 'levou' ? 'bom' : 'mau'); } }
+    // dinheiro em mãos de quem está rendido
+    A.pegaDin = (J, a) => { const K = on.get(on.has(a.sid) ? a.sid : +a.sid); if (!K?.p || K == J || D2(J, K) > 3.6 || abs(J.y - K.y) > 3) return no('Chegue mais perto.'); if (J.caido || J.alg || J.vei) return no('Você não consegue agora.'); if (!x.rendido(K)) return no('A pessoa precisa estar com a mão para cima ou algemada.'); if (travado(J, K)) return no('Aqui é área segura.'); const v = floor(K.p.din || 0); if (v < 1) return no('Não tem dinheiro em mãos.'); K.p.din -= v; J.p.din += v; J.sujo = K.sujo = 1; if (!policia(J)) esquenta(J); log(policia(J) ? 'policia' : 'roubo', `pegou ${rs(v)} de ${K.p.nome}`, J); avisa(K, `${J.p.nome} pegou ${rs(v)} de você.`, 'mau'); return ok(`Você pegou ${rs(v)}.`, { din: v }); };
+    function tique() { if (!vivos.size) return; const t = agora(); for (const r of [...vivos.values()]) { if (r.f != 'anda') { if (t > r.ate) vivos.delete(r.id); continue; } const J = on.get(r.sid); if (!J?.p || J.p.cpf != r.cpf) { acaba(r, 'fugiu'); continue; } if (J.caido || J.alg) { acaba(r, 'parou', 'O roubo parou.'); continue; } if (J.vei || hypot(J.x - r.x, J.z - r.z) > RAIO || abs(J.y - r.y) > 5) { acaba(r, 'fugiu', 'Você saiu da loja e deixou o dinheiro para trás.'); continue; } if (t >= r.ate) { const [, a, b] = LOJAS[r.loja], v = round((a + sorte() * (b - a)) / 10) * 10; J.p.din += v; log('roubo', `levou ${rs(v)} de ${r.lugar}`, J); acaba(r, 'levou', `Você pegou ${rs(v)}. Agora foge!`); } } }
+    return { acoes: A, tique, travado, segura, quente, esquenta, vivos, zera: () => { ult.clear(); } }; }
+  return { LOJAS, SEG, zonas, zona, cantos, monta, refaz: () => { lista = null; } };
+})();
+if (typeof module !== 'undefined') module.exports = ACOES;
