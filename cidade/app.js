@@ -52,6 +52,7 @@
         bool gr2=g==${K.cerca}||g==${K.grade};if(gr2&&t.a<.5)discard;
         float mv=(!gr2)?clamp(1.-t.a,0.,1.):0.;bool lj=g==${K.interior}||g==${K.lojaBar}||g==${K.terreo}||g==${K.lojaMerc}||g==${K.vitrine}||g==${K.lojaPad}||g==${K.lojaFar}||g==${K.lojaMod}||g==${K.porcel};float vid=lj?0.:mv;vec4 r1=texture2D(tR,(abs(nw.y)>.6?vW.xz:vec2(vW.x+vW.z,vW.y))/11.);
         diffuseColor.rgb=t.rgb*vC.rgb;diffuseColor.rgb*=.86+.28*r1.r;float perto=1.-smoothstep(12.,60.,dc);diffuseColor.rgb*=1.+perto*.22*(texture2D(tR,vW.xz/.9+vW.y/.7).g-.5);
+        if(vSem>0.&&g<=${K.chapJan}&&vid<.5&&dc<260.&&abs(nw.y)<.4){float fa=1.-smoothstep(150.,260.,dc);if(vC.a>.5){float lu=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(lu)*vec3(1.10,1.02,.90)+.02,smoothstep(.50,.76,r1.g)*.34*fa);}float es=texture2D(tR,vec2((vW.x+vW.z)/3.7+vSem*7.,vW.y/17.)).r;diffuseColor.rgb*=1.-.17*smoothstep(.50,.84,es)*fa;}
         float sujo=(1.-smoothstep(.0,2.4,vW.y-vBase()))*0.;vec3 emis=vec3(0.);
         if(g==${K.neon}){emis=vC.rgb*2.6;diffuseColor.rgb=vC.rgb*.2;}
         if(lj)emis+=t.rgb*vec3(1.,.74,.46)*(g==${K.interior}?.34:mv*mix(.26,.52,fract(vSem*7.3+dot(floor(vW.xz/40.)*step(vSem,0.),vec2(.37,.71)))))*(1.+noite*.55);

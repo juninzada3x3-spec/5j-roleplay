@@ -412,3 +412,10 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Painel do dono (`jogo/dono.js`): ESP, mira automática e tiro que acha o alvo, tudo ajustável, tecla Insert ou F9. Só papel 99; o servidor só entrega a vida dos outros ao dono.
 - Celular: Zap (`jogo/zap.js`, telas em apps.js) no lugar de Mensagens: conversa, grupos, foto, localização, lida, bloqueio. Grupos em E.zap, conversa de dois em p.msgs. Fotograma, Vitrine e Galeria ligados (APPS.PRONTO).
 - O estado do jogador não carrega mais as mensagens: manda só `zap` (quantas novas). As telas pedem zpLista e zpVe.
+
+## 1.39.0 (26/12) casas realistas, no mesmo lugar
+- `PECAS.folha`: janela e porta com fundo de verdade na parede (só de perto), peitoril, moldura. Vale para as ~10 mil casas de morro, as de bairro e as 12 mansões, porque são moldes repetidos.
+- Tijolo baiano, telha, reboco e tinta gasta refeitos (texturas.js, app.js); cumeeira, calha, relógio de luz, condensador com hélice, cano, marquise, toldo.
+- Mansões: camadas `fina`, `finaJan`, `finaPorta`; moldura, cunhal, faixa entre andares, rodapé de pedra, caixilho no vidro, guarda-corpo de barras, jardim com flores e luzes, muro com pedra. Colisão não mudou.
+- Palmeira: folha com recorte entre os folíolos (g = 1).
+- Pontos por nível de detalhe: casa de morro 1713/323/77, bairro 1924/425/41, mansão 13103/985/392.
