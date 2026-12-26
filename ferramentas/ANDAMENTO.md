@@ -398,3 +398,12 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Arranha-céus: 8 pontos k:'torre' no fim de jogo/pontos.js (perto=favela, H=altura do terraço), lote achado em cidade.js pontos() a ~95 m da borda do morro; desenho em OBRA.torre; PLANTA T.torre: elevador (rua), elevador desce (terraço), loja 'salto'. Ação torre no nucleo. Nenhum outro lugar mudou de posição.
 - Paraquedas: jogo/paraquedas.js (PARA). Item 'paraquedas' (R$ 900, 1 salto) no terraço e no Arsenal. Queda livre abaixo de −8,5 m/s com mais de 12 m; Espaço abre; W mergulha, S freia, A/D vira, X solta. Poses 'queda' e 'para' no fim de PCOD. paraAbre/paraFim no servidor (limite 32 m/s com ele aberto). Passageiro de helicóptero salta com F.
 - Provas: regras 3260/0; salto das 8 torres chegou na favela (7 no telhado, Pedra Lisa passou por cima), mar, freio, mergulho, helicóptero, queda sem paraquedas derruba; outro jogador visto em queda e com velame (simulado).
+- 26/12 15:25 CERCAR AS FAVELAS COM CASAS: em volta de todas as comunidades, para só dar para entrar pelas ruas. Nas mansões das facções, muros mais altos. Ninguém entra por fora das ruas.
+- 26/12 15:28 LIGAR OS APPS DO CELULAR: Vitrine (OLX), Fotograma e Zap (mensagens tipo WhatsApp).
+- 26/12 15:35 PAINEL SÓ DO DONO: silent, ESP e aimbot, tudo ajustável (só conta dona, conferido no servidor).
+
+## 1.37.0 (26/12)
+- Portões gigantes das 10 bases: regras em jogo/portoes.js (PORTOES), tela em jogo/portaoV.js; medida em PLANTA.PUB.quartel/mansao.portao; ponto t:'portao'. Só membro (ou base sem dono, ou ADM) abre e fecha; visita toca o interfone; não fecha em cima de gente/carro; muro na frente dos QGs; guichê de venda foi para a calçada (facVenda). Muro das mansões 5,2 m.
+- Cinturão: cinturao(f) em cidade.js fecha a volta das 8 favelas com ~1.900 casas e muros; só ruas entram (51 entradas, todas com barricada). Prova: testes/cerco.js (anda de fora; e por dentro chega em campinho, mirante, loja, base).
+- Decisão: ruas das favelas NÃO têm portão (moradores e lojas ficam lá dentro); o portão é só na base.
+- Provas: regras 3293/0, rede 50, teclas 40, copias 36, cofre 16, portas 808/808, cidade tudo certo, faltou 0, 812 de 813 casas à venda no mesmo lugar.
