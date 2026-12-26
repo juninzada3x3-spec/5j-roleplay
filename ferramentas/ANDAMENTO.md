@@ -293,3 +293,10 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Recarga: tirar o pente, buscar na cintura, encaixar, puxar o ferrolho, no tempo de cada arma (`RECL`, `RECP`).
 - Soco: punho fechado e reto, quadril e tronco entram junto. Agachado: braços prontos na frente.
 - Andar, passo, trote, corrida, freada, virar, de lado, para trás, rolar e cair conferidos quadro a quadro e mantidos.
+
+## 1.28.0 (etapa 5, empregos, posse e Lava Jato)
+- 14: `jogo/negocios.js` (servidor) e `jogo/estab.js` (tela). Unidade = nome do lugar (`E.neg[nome]`: dono, eq, preco, disp, fac, h). Compra, convite pelo número, gerente/funcionário, expediente por unidade (`J.serv.u`), chamado de funcionário (celular > Trabalho), ADM > Estabelecimentos. Dono recebe 10% das vendas (`E.cfg.lucro`).
+- Oficina e atendimento do hospital dependem de gente: `NG.humano` manda o pedido para quem está em serviço; sem ninguém responde `semFunc`. Quem está em serviço faz para si mesmo. Lojas, roupas, barbearia, concessionária, cirurgia e bomba continuam por conta do cliente.
+- Todos os NPCs saíram (`MUNDO.povo` não cria mais ninguém; assentos do cassino liberados).
+- 15: Lava Jato com fila, desmanche de 60 s em volta do carro (`ESTAB.guia`), peças saindo para todos (`v.dz`), dinheiro em mãos, repasse uma vez só, histórico, cancelamento sem estragar nada. Emprego oculto `lavajato`. ADM muda o valor por categoria (`E.cfg.desm`).
+- FALTA (vai com a etapa do mapa): 18.1, mudar os Lava Jatos de lugar, grades e portão da facção (`NG.facDe`).

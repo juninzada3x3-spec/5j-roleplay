@@ -2,7 +2,7 @@
 var PLANTA = (() => {
   // medidas dos salões, no espaço do lote. o desenho (salas.js) usa os mesmos números
   const CAS = { X: 18.4, Z0: -14.7, Z1: 6.7, H: 7.4, bancos: [1.6, -2.6, -6.8], maq: [], roletas: [[10, .9], [15, .9]], vinte: [[8.6, -4.7], [12.4, -4.7], [16.2, -4.7]], roda: [13, -14.1], podio: [0, -3.4] };
-  const OCUPADAS = new Set([5, 12, 19, 26, 34, 41, 46]); CAS.bancos.forEach((z, b) => { for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const k = CAS.maq.length; CAS.maq.push({ x: -16.4 + i * .98, z: z + s * 1.22, zm: z + s * .36, s, ry: s > 0 ? Math.PI : 0, m: (b * 2 + (s > 0 ? 0 : 1) + (i >> 2)) % 5, npc: OCUPADAS.has(k) }); } });
+  const OCUPADAS = new Set(); CAS.bancos.forEach((z, b) => { for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const k = CAS.maq.length; CAS.maq.push({ x: -16.4 + i * .98, z: z + s * 1.22, zm: z + s * .36, s, ry: s > 0 ? Math.PI : 0, m: (b * 2 + (s > 0 ? 0 : 1) + (i >> 2)) % 5, npc: OCUPADAS.has(k) }); } });
   const BOA = { X: 10.5, Z0: -11.8, Z1: 8.7, H: 6.6, pista: [0, -.8, 4.6, 4], assentos: [[6.95, -3, Math.PI / 2, .74], [6.95, .8, Math.PI / 2, .74], [6.95, 4.2, Math.PI / 2, .74], [-9.35, -4.6, Math.PI / 2, .46], [-9.35, -.6, Math.PI / 2, .46], [-9.35, 3.4, Math.PI / 2, .46]] };
   // terraço de festa das favelas: x para o lado da loja, −z para a vista. p.esp espelha quando a ladeira sobe para o outro lado
   const MIR = { pista: [-14.7, -5.3, -4.7, 4.7], dj: [-17.75, 0], som: [-15.05, 2.7], bar: [[-12.3, 6.35], [-8.7, 6.35]], barman: [-10.5, 8.55],
