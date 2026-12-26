@@ -1,6 +1,6 @@
 {
- "n": 1798307944152,
- "nome": "1.35.0",
+ "n": 1798308060658,
+ "nome": "1.35.1",
  "arquivos": {
   "index.html": "5d575147aa86ce28e7917628102ee9bab8fa4143b18dcefe83ba2dd14315c7e8",
   "cidade/app.js": "38b40a8f749004b43c3ecd0e2c9dae2c280993e3253d7f3a4b2d13439afd2425",
@@ -56,7 +56,7 @@
   "jogo/comandos.js": "dccdf7ef242b5293b0202fd4877e42988b5fe2800a796b099877555e35d5100f",
   "jogo/cones.js": "08e2d1d75d2dedfcc8b07b03995b9dbb33a2fb59a8e4c667c96ebcbf6a08798c",
   "jogo/conesD.js": "e0cf03067ee3dcbbcdf66da7efc4220e14950ccbc7a4a818b4bb470a899b9d87",
-  "jogo/config.js": "8b119f009113275e00285ca6620fc9e403f35157ca62ae382c15e8de56ac18ab",
+  "jogo/config.js": "f674491f15d06311b6fa93621b8af2386177be0b4c7741a39549c7f91471e64e",
   "jogo/corpo.js": "cb9c6cbf9a353c4c41142b0389004d2361aff5487cb9a9cc5cc8189b21a5bf57",
   "jogo/corpos.js": "13b953d08054397ce03d3bf51fa486b788235551f19f5dc881dcea0175a07940",
   "jogo/desenhos.js": "0fca0dfa330be319973469459b24a63c0b1dd114a39631a1b041664a27c10d36",
@@ -119,7 +119,7 @@
   "jogo/salto.js": "0033750d368df4fccdfe4504c5f4fd4b1c776c928b23f29ba93e78ba5e47cdd7",
   "jogo/seta.js": "fae57e9e0d034b41c1d3e60937c871b581bbff46d786b92befe1e262118c7db2",
   "jogo/social.js": "8d7d708bd0f83716f293ff5329b31a389ded29c78fc787bf31fe00a282167eb5",
-  "jogo/som.js": "d9f03b14a3c26669d5693e8c605b9baa1c39a959151c9858797dea0b0376fa77",
+  "jogo/som.js": "d66248dd44b3f231935157b350e49591fbbc55dd5f38773b9f59ffd32304b475",
   "jogo/teclas.js": "8dd60051c6933df1ff7ea18622d61a00f02e2ad8a42223f88e6bde90c853f407",
   "jogo/tela.js": "14f13aded2e1fb5cde451080afe2e5cc797f8d81a868358f2df37428e669fc78",
   "jogo/usos.js": "7737d40af1e8a37c3d1c371c24f8c0583fba118eacfc4c0f0f8b713776fda4c8",

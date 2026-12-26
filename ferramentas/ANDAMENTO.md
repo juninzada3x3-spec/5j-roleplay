@@ -392,3 +392,4 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Oficina: aba VIP; insulfilm até 100% para VIP (C.MODS.vidro.vip); acab, far/farC, lant/lantC, seta, filme, luzi em C.MODS_VIP; uniformes uVip/uFar/uLan/uFil/uInt em visual.js; farC em app.js dá a cor do facho (a "Cor do farol" comum não mudava nada na luz: agora muda).
 - Um serviço por vez: preso1() em nucleo.js, NG.equipes/saiTudo em negocios.js, demiteAntes() em jogo.js. Demitir sai também da equipe de estabelecimento. Dono com outro emprego precisa se demitir para trabalhar no próprio balcão.
 - Provas: regras 3223/0.
+- 1.35.1: CAUSA do "só aparece a cidade": som.js devolvia dois `saida` (função e nó de áudio); com saída de som escolhida no ESC, CONFIG.comeca() quebrava antes do menu. Achado por GET /falhas (RTX 3050, 14:51). Agora SOM.trocaSaida(). A opção de trocar a saída também nunca tinha funcionado; agora funciona.
