@@ -11,6 +11,7 @@ with sync_playwright() as p:
     for i in pg.evaluate('Object.keys(ARMAS5J.M)'):
         a,e=[np.asarray(Image.open(io.BytesIO(base64.b64decode(q.split(',')[1]))).convert('RGB')).astype('float32') for q in pg.evaluate(JS,i)]
         al=1-np.clip((e-a).mean(2)/255,0,1); c=np.where(al[...,None]>.004,a/np.maximum(al[...,None],.004),0); c=255*(np.clip(c*1.7,0,255)/255)**.46
-        im=Image.fromarray(np.dstack([c,al*255]).clip(0,255).astype('uint8'),'RGBA').resize((192,192),Image.LANCZOS); f=io.BytesIO(); im.save(f,'WEBP',quality=82,method=6); out[i]=base64.b64encode(f.getvalue()).decode(); im.save('/tmp/fav/ar_'+i+'.png')
+        c=52+c*(203/255)  # as armas pretas precisam aparecer no fundo escuro da mochila
+        im=Image.fromarray(np.dstack([c,al*255]).clip(0,255).astype('uint8'),'RGBA'); x0,y0,x1,y1=im.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox(); L=max(x1-x0,y1-y0)*1.06; mx,my=(x0+x1)/2,(y0+y1)/2; im=im.crop((int(mx-L/2),int(my-L/2),int(mx+L/2),int(my+L/2))).resize((184,184),Image.LANCZOS); t=Image.new('RGBA',(192,192)); t.paste(im,(4,4)); h=np.asarray(t.getchannel('A')); import cv2; h=cv2.dilate(h,np.ones((3,3),np.uint8)); t2=Image.fromarray(np.dstack([np.full((192,192,3),150,'uint8'),(h*.55).astype('uint8')]),'RGBA'); im=Image.alpha_composite(t2,t); f=io.BytesIO(); im.save(f,'WEBP',quality=82,method=6); out[i]=base64.b64encode(f.getvalue()).decode(); im.save('/tmp/fav/ar_'+i+'.png')
     b.close()
 open('jogo/armasImg.js','w').write('// Feito por ferramentas/armasFotos.py\nvar ARMASIMG = '+json.dumps(out)+';\n'); print(len(out),sum(map(len,out.values()))//1024,'KB')

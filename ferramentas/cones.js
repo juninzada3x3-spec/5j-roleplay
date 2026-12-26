@@ -1,0 +1,20 @@
+// Cones na rodovia em frente ao posto da PRF: afunila, desvia e devolve a largura, nos dois sentidos. Grava jogo/conesD.js.
+// Rode depois de ferramentas/lugares.js, sempre que a estrada ou o posto mudarem de lugar.
+const R = __dirname + '/../', dir = R + 'cidade/'; for (const [k, f] of [['DADOS', 'dados'], ['TERRENO', 'terreno']]) global[k] = require(dir + f + '.js'); require(R + 'jogo/pontos.js'); for (const [k, f] of [['MALHA', 'malha'], ['FISICA', 'fisica'], ['PECAS', 'pecas'], ['MANSOES', 'mansoes'], ['FAVELA', 'favela'], ['CASAS', 'casas'], ['CIDADE', 'cidade']]) global[k] = require(dir + f + '.js');
+for (const g of [TERRENO.construir(), MALHA.tracarTudo(), CIDADE.erguer()]) for (const _ of g);
+const L = require(R + 'jogo/lugares.js'), p = L.pontos.find(p => p.n == 'Posto da PRF'), [PX, , PZ, G] = p.pos, frente = [PX + Math.sin(G) * 18.6, PZ + Math.cos(G) * 18.6];
+let e = null, s0 = 0, m = 40; for (const q of MALHA.arestas) { if (q.camada) continue; const k = MALHA.perto(frente, q.c); if (k.d < m) { m = k.d; e = q; const i = Math.floor(k.s); s0 = q.ac[i] + (q.ac[Math.min(i + 1, q.ac.length - 1)] - q.ac[i]) * (k.s - i); } }
+if (!e || e.m < 4.6) throw Error('não achei a rodovia da PRF'); const r2 = v => Math.round(v * 100) / 100, l = [], M = e.m, mis = (a, b, t) => a + (b - a) * t;
+// d: distância ao longo da via a partir do posto; t: afastamento do meio da pista; f: lado de quem anda no sentido f
+const cone = (d, t, f) => { const k = CIDADE.corte(e, s0 + d), o = t * f, x = k.x + k.nx * o, z = k.z + k.nz * o; if (l.some(q => Math.hypot(q[0] - x, q[2] - z) < .9)) return; l.push([r2(x), r2(FISICA.piso(x, k.y + 1, z)), r2(z)]); };
+const linha = (d0, d1, t0, t1, n, f) => { for (let i = 0; i < n; i++) cone(mis(d0, d1, i / (n - 1)), mis(t0, t1, i / (n - 1)), f); };
+const F = M - .10, A = 3.75, B = 1.15; // beirada, estreito por fora, desvio por dentro
+// sentido 1: vem da curva; sentido -1: passa colado no posto, com vão livre para as viaturas entre 2 e 10
+linha(-30, -8, F, A, 7, 1); linha(-8, 2, A, A, 4, 1); linha(-10, 2, 0, 0, 5, 1); linha(5, 9, A + .35, F, 2, 1); linha(11, 20, B, B, 4, 1); linha(23, 26, B * .6, B * .25, 2, 1); linha(29, 38, A, A, 4, 1); linha(29, 38, 0, 0, 4, 1); linha(41, 56, A + .25, F, 5, 1);
+linha(57, 35, F, A, 7, -1); linha(35, 25, A, A, 4, -1); linha(22, 18, A + .35, F, 2, -1); linha(13, 11, B, B, 2, -1); linha(1, -2, B, B, 2, -1); linha(-5, -7, B * .6, B * .25, 2, -1); linha(-11, -20, A, A, 4, -1); linha(-13, -20, 0, 0, 3, -1); linha(-23, -36, A + .25, F, 5, -1);
+// caminho do trânsito: [distância, afastamento] em cada sentido, na ordem em que o carro passa
+const cam = { 1: [[-34, 2.3], [-12, 1.9], [2, 1.9], [11, 3.0], [20, 3.0], [29, 1.9], [38, 1.9], [54, 2.3]], '-1': [[60, 2.3], [38, 1.9], [24, 1.9], [13, 3.0], [-1, 3.0], [-11, 1.9], [-20, 1.9], [-36, 2.3]] };
+const k = CIDADE.corte(e, s0); require('fs').writeFileSync(R + 'jogo/conesD.js', '// Gerado por ferramentas/cones.js\nvar CONES5J = ' + JSON.stringify({ meio: [r2(k.x), r2(k.y), r2(k.z)], s: r2(s0), l, cam }) + ';\nif (typeof module !== \'undefined\') module.exports = CONES5J;\n');
+// passagem livre: percorre o caminho com um caminhão de 2,5 m e mede a folga até o cone mais perto
+for (const f of [1, -1]) { const C = cam[f]; let pior = 9; for (let i = 1; i < C.length; i++) for (let u = 0; u <= 1; u += .02) { const d = mis(C[i - 1][0], C[i][0], u), t = mis(C[i - 1][1], C[i][1], u), q = CIDADE.corte(e, s0 + d), x = q.x + q.nx * t * f, z = q.z + q.nz * t * f; for (const c of l) { const a = (c[0] - x) * q.nz - (c[2] - z) * q.nx; if (Math.abs(a) > 1.2) continue; pior = Math.min(pior, Math.abs((c[0] - x) * q.nx + (c[2] - z) * q.nz)); } } console.log('sentido', f, 'cone mais perto do meio do caminho', pior.toFixed(2), 'm'); }
+let par = 9; for (const c of l) for (const b of FISICA.perto(c[0], c[2])) if (c[1] + .5 > b.y0 && c[1] < b.y1 - .05) { const X = c[0] - b.x, Z = c[2] - b.z; if (b.hx - Math.abs(b.r[0] * X + b.r[6] * Z) > -.1 && b.hz - Math.abs(b.r[2] * X + b.r[8] * Z) > -.1) console.log('cone dentro de algo', c); } console.log(l.length, 'cones');
