@@ -367,3 +367,17 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Revistar: só mão para cima ou algemado, para todo mundo (cidadão pega dinheiro e itens; VIP não sai).
 - Bancada: "Onde pegar os materiais" com rota no GPS. Garagem da base: uma linha por modelo.
 - Testes: regras 3168/0. Não testado com duas pessoas de verdade.
+
+## Pedido 26/12 14:20
+- Falar (perto e rádio) mesmo com menu, documento, mochila, celular ou mapa aberto.
+
+## Pedido 26/12 14:24
+- Oficina: a câmera fica rodando e buga ao consertar. Travar a câmera na peça que está sendo mexida.
+
+## 1.34.0 (26/12) rua só dos jogadores
+- DADOS.carros = 0: sem trânsito, sem carro parado, servidor não cria carro NPC (o.civis). Voltar: carros: 1 e civis: 60. carrosM.js (2,6 MB) ainda é carregado: tirar na otimização.
+- Falar com N/K com qualquer janela aberta (teclas.js, captura), menos escrevendo.
+- Oficina: jogo/olhar.js, câmera parada na peça mexida, arrastar gira. 0 vezes dentro do carro/parede em 95.040 quadros.
+
+## Pedido 26/12 14:26 (VIP)
+- Oficina: insulfilm até 100% para VIP; mais modificações só do VIP: cor da lanterna, farol personalizado, e outras.
