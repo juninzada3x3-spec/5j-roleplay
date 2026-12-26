@@ -24,16 +24,16 @@ const DADOS = {
   // grupo: morros vizinhos com o mesmo grupo formam uma favela só, com casas também no vão entre eles
   // o jeito de cada uma: marco = construção no alto do morro, pin = parte das casas com reboco pintado (o resto é tijolo e chapisco), cores = tintas mais usadas, festa = bandeirinhas nas ruas
   comunidades: [
-    { nome: 'Morro da Alvorada', grupo: 'Complexo da Alvorada', x: 2232, z: 2096, r: 278, h: 140, tom: 0, marco: 'caixa', pin: 0.3, festa: 1, cores: ['#d9a05a', '#c96a45', '#e6cf9c', '#d98f5c', '#b8694a', '#ead9b4'], destaque: 1 },
-    { nome: 'Alto do Ipê', x: 3600, z: 1742, r: 280, h: 155, tom: 1, marco: 'ipe', pin: 0.62, festa: 0, cores: ['#e8b93a', '#d9a02e', '#8fae5c', '#f0d98a', '#6f9a58', '#e9e2c4'] },
-    { nome: 'Morro do Cruzeiro', x: 3652, z: 2596, r: 260, h: 126, tom: 2, marco: 'cruzeiro', pin: 0.5, festa: 0, cores: ['#f0ece0', '#dfe6ea', '#4f7fae', '#e9dcc3', '#b9c7d6', '#f4f1e8'], destaque: 1 },
-    { nome: 'Vila Esperança', x: 4506, z: 2215, r: 290, h: 152, tom: 3, marco: 'capela', pin: 0.95, festa: 1, cores: ['#e05a8a', '#2fa7a0', '#f0b72e', '#e8743a', '#5a8fd0', '#8a5fc0', '#7fbf4f'] },
-    { nome: 'Pedra Lisa', x: 4496, z: 3240, r: 252, h: 114, tom: 4, marco: 'pedra', pin: 0.14, festa: 0, cores: ['#b8b4aa', '#a3724e', '#c9c2b2', '#8f8a80'] },
-    { nome: 'Morro da Vigia', x: 4404, z: 4440, r: 252, h: 118, tom: 5, marco: 'torre', pin: 0.42, festa: 0, cores: ['#c4472f', '#d9723a', '#8f2f26', '#e6b48a', '#e9dcc3'], destaque: 1 },
-    { nome: 'Santa Rita', grupo: 'Complexo Santa Rita', x: 1800, z: 3096, r: 262, h: 123, tom: 6, marco: 'igreja', pin: 0.7, festa: 1, cores: ['#e0a7b4', '#c9b2d9', '#f0e2c8', '#e9c9a8', '#d98fa0', '#f4f0e6'] },
-    { nome: 'Morro do Rio', grupo: 'Complexo Santa Rita', x: 1246, z: 3076, r: 246, h: 119, tom: 7, marco: 'reservatorio', pin: 0.5, festa: 0, cores: ['#4f9a8a', '#6fae9c', '#3f7f8f', '#cfe0d4', '#8fb8a0'] },
-    { nome: 'Vila dos Pescadores', x: 1470, z: 4340, r: 268, h: 114, tom: 8, marco: 'barco', pin: 0.82, festa: 0, cores: ['#2f9aa8', '#f4f1e8', '#e8846a', '#2f5a8a', '#7fc3c9', '#f0d9a0'], destaque: 1 },
-    { nome: 'Céu Aberto', grupo: 'Complexo da Alvorada', x: 1752, z: 2042, r: 272, h: 155, tom: 9, marco: 'laje', pin: 0.36, festa: 1, cores: ['#7fb2d9', '#e6ecf0', '#5f8fc0', '#d9cbb0', '#a9c4d9'] },
+    { nome: 'Morro da Alvorada', grupo: 'Complexo da Alvorada', x: 2118, z: 2112, r: 145, h: 74, tom: 0, marco: 'caixa', pin: 0.3, festa: 1, cores: ['#d9a05a', '#c96a45', '#e6cf9c', '#d98f5c', '#b8694a', '#ead9b4'], destaque: 1 },
+    { nome: 'Alto do Ipê', x: 3600, z: 1742, r: 146, h: 82, tom: 1, marco: 'ipe', pin: 0.62, festa: 0, cores: ['#e8b93a', '#d9a02e', '#8fae5c', '#f0d98a', '#6f9a58', '#e9e2c4'] },
+    { nome: 'Morro do Cruzeiro', x: 3652, z: 2596, r: 135, h: 67, tom: 2, marco: 'cruzeiro', pin: 0.5, festa: 0, cores: ['#f0ece0', '#dfe6ea', '#4f7fae', '#e9dcc3', '#b9c7d6', '#f4f1e8'], destaque: 1 },
+    { nome: 'Vila Esperança', x: 4506, z: 2215, r: 151, h: 81, tom: 3, marco: 'capela', pin: 0.95, festa: 1, cores: ['#e05a8a', '#2fa7a0', '#f0b72e', '#e8743a', '#5a8fd0', '#8a5fc0', '#7fbf4f'] },
+    { nome: 'Pedra Lisa', x: 4496, z: 3240, r: 131, h: 60, tom: 4, marco: 'pedra', pin: 0.14, festa: 0, cores: ['#b8b4aa', '#a3724e', '#c9c2b2', '#8f8a80'] },
+    { nome: 'Morro da Vigia', x: 4404, z: 4440, r: 131, h: 63, tom: 5, marco: 'torre', pin: 0.42, festa: 0, cores: ['#c4472f', '#d9723a', '#8f2f26', '#e6b48a', '#e9dcc3'], destaque: 1 },
+    { nome: 'Santa Rita', grupo: 'Complexo Santa Rita', x: 1684, z: 3046, r: 136, h: 65, tom: 6, marco: 'igreja', pin: 0.7, festa: 1, cores: ['#e0a7b4', '#c9b2d9', '#f0e2c8', '#e9c9a8', '#d98fa0', '#f4f0e6'] },
+    { nome: 'Morro do Rio', grupo: 'Complexo Santa Rita', x: 1342, z: 3132, r: 128, h: 63, tom: 7, marco: 'reservatorio', pin: 0.5, festa: 0, cores: ['#4f9a8a', '#6fae9c', '#3f7f8f', '#cfe0d4', '#8fb8a0'] },
+    { nome: 'Vila dos Pescadores', x: 1470, z: 4340, r: 139, h: 60, tom: 8, marco: 'barco', pin: 0.82, festa: 0, cores: ['#2f9aa8', '#f4f1e8', '#e8846a', '#2f5a8a', '#7fc3c9', '#f0d9a0'], destaque: 1 },
+    { nome: 'Céu Aberto', grupo: 'Complexo da Alvorada', x: 1858, z: 2076, r: 141, h: 82, tom: 9, marco: 'laje', pin: 0.36, festa: 1, cores: ['#7fb2d9', '#e6ecf0', '#5f8fc0', '#d9cbb0', '#a9c4d9'] },
   ],
   // vias principais. t: av (avenida), rua, estrada. camada 1 = elevada
   vias: [

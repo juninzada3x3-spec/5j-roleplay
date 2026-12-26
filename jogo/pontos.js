@@ -17,17 +17,17 @@
   // empregos
   add('empresa', 'Transportadora do Porto', 2620, 3480, 32, 26, { emprego: 'caminhoneiro' }); add('empresa', 'Viação Serra', 2140, 3480, 34, 28, { emprego: 'onibus' }); add('empresa', 'Limpeza Urbana', 1760, 3500, 28, 24, { emprego: 'lixeiro' }); add('empresa', 'Ponto de Táxi Central', 3140, 3330, 24, 18, { emprego: 'taxista' }); add('empresa', 'Entrega Rápida', 3040, 3180, 18, 16, { emprego: 'entregador' }); add('aeroclube', 'Aeroclube da Serra', 4760, 3450, 44, 38);
   // clandestinos: três nas comunidades e um afastado
-  for (const [n, x, z, morro] of [['Lava Jato Alvorada', 2500, 1980, 'Complexo da Alvorada'], ['Lava Jato Vila Esperança', 4240, 2360, 'Vila Esperança'], ['Lava Jato Pescadores', 1230, 4480, 'Vila dos Pescadores'], ['Lava Jato da Mata', 1180, 2200]]) add('lavajato', n, x, z, 18, 16, { oculto: 1, morro });
+  for (const [n, x, z, morro] of [['Lava Jato Alvorada', 2257, 2052, 'Complexo da Alvorada'], ['Lava Jato Vila Esperança', 4368, 2290, 'Vila Esperança'], ['Lava Jato Pescadores', 1345, 4413, 'Vila dos Pescadores'], ['Lava Jato da Mata', 1180, 2200]]) add('lavajato', n, x, z, 18, 16, { oculto: 1, morro });
   for (const [n, x, z, f] of [['Galpão 7', 2860, 1440, 0], ['Galpão 12', 3780, 5150, 1], ['Galpão 3', 4400, 1500, 2]]) add('abandono', n, x, z, 20, 18, { est: 'galpao', v: f, longe: 1 }); // eram as fábricas; hoje cada facção tem a sua no quartel
   // marina na Praia do Farol: píer que entra no mar (−z do lote aponta para a água)
   P.push({ k: 'jogo', t: 'marina', n: 'Marina do Farol', x: 3660, z: 4680, w: 20, d: 20, fixo: 1, pos: [3660, 1.05, 4680, Math.PI / 2], comp: 80, vagas: [[7.4, -44, Math.PI / 2], [-7.4, -44, -Math.PI / 2], [7.4, -56, Math.PI / 2], [-7.4, -56, -Math.PI / 2], [9.5, -69, Math.PI / 2], [-9.5, -69, -Math.PI / 2]] });
   // (sempre no fim da lista: o número do lugar faz parte do nome dos balcões guardado no servidor)
   // cada favela tem a sua loja de roupas e a sua barbearia, dentro da comunidade, na rua de baixo. cor: parede, faixa do letreiro e letra
   for (const [morro, a, x, z, b, u, v, cor] of [
-    ['Complexo da Alvorada', 'Alvorada Modas', 2262, 2392, 'Barbearia do Tião', 2350, 2362, ['#e0a04a', '#8f2f1c', '#ffe08a']], ['Alto do Ipê', 'Flor do Ipê Modas', 3548, 2046, 'Barbearia do Ipê', 3652, 2046, ['#e8b93a', '#1f5a34', '#ffe36a']],
-    ['Morro do Cruzeiro', 'Cruzeiro Estilo', 3384, 2552, 'Navalha do Cruzeiro', 3392, 2676, ['#e6ecf0', '#1f3f78', '#ffffff']], ['Vila Esperança', 'Esperança Modas', 4412, 1934, 'Corte Esperança', 4560, 1922, ['#e05a8a', '#1c7f7a', '#ffe9f2']],
-    ['Pedra Lisa', 'Pedra Lisa Kits', 4438, 2974, 'Régua Lisa Barbearia', 4552, 2976, ['#a8a49a', '#1b1c1f', '#7fe0ff']], ['Morro da Vigia', 'Vigia Grife', 4140, 4392, 'Barbearia da Vigia', 4146, 4500, ['#c4472f', '#17181b', '#ffb03a']],
-    ['Complexo Santa Rita', 'Santa Rita Fashion', 1548, 3196, 'Salão Santa Rita', 1556, 3010, ['#d9b2d0', '#5a2a6a', '#ffe2f4']], ['Vila dos Pescadores', 'Maré Modas', 1746, 4270, 'Barbearia do Pescador', 1742, 4392, ['#2f9aa8', '#0f3550', '#e9fbff']],
+    ['Complexo da Alvorada', 'Alvorada Modas', 2134, 2266, 'Barbearia do Tião', 2179, 2250, ['#e0a04a', '#8f2f1c', '#ffe08a']], ['Alto do Ipê', 'Flor do Ipê Modas', 3573, 1900, 'Barbearia do Ipê', 3627, 1900, ['#e8b93a', '#1f5a34', '#ffe36a']],
+    ['Morro do Cruzeiro', 'Cruzeiro Estilo', 3513, 2573, 'Navalha do Cruzeiro', 3517, 2638, ['#e6ecf0', '#1f3f78', '#ffffff']], ['Vila Esperança', 'Esperança Modas', 4457, 2069, 'Corte Esperança', 4534, 2063, ['#e05a8a', '#1c7f7a', '#ffe9f2']],
+    ['Pedra Lisa', 'Pedra Lisa Kits', 4466, 3102, 'Régua Lisa Barbearia', 4525, 3103, ['#a8a49a', '#1b1c1f', '#7fe0ff']], ['Morro da Vigia', 'Vigia Grife', 4267, 4415, 'Barbearia da Vigia', 4270, 4471, ['#c4472f', '#17181b', '#ffb03a']],
+    ['Complexo Santa Rita', 'Santa Rita Fashion', 1551, 3144, 'Salão Santa Rita', 1555, 3047, ['#d9b2d0', '#5a2a6a', '#ffe2f4']], ['Vila dos Pescadores', 'Maré Modas', 1614, 4304, 'Barbearia do Pescador', 1611, 4367, ['#2f9aa8', '#0f3550', '#e9fbff']],
   ]) { add('roupas', a, x, z, 9.4, 11, { morro, cor, fixo: 1, base: -.45 }); add('barbearia', b, u, v, 8.2, 10, { morro, cor }); }
   // terraço de festa de cada favela, na parte alta e com vista da cidade; a loja de roupas fica em cima dele. O mapa acha sozinho o lugar que mais vê a cidade (favela.js) e põe os dois lá
   // letras = nome grande para foto, est = jeito do lugar, cor: parede, destaque, segunda cor, madeira

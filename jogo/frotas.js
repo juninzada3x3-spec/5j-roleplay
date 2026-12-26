@@ -5,10 +5,13 @@ var FROTAS = (() => {
     const fac = o => o.startsWith('fac:') ? +o.slice(4) : -1, nome = o => fac(o) >= 0 ? E.fac[fac(o)].n : C.FROTAS[o].n;
     // quem usa a frota: membro da facção, ou quem está em serviço na organização. Roupa não conta
     const pode = (J, o) => { const f = fac(o); if (f >= 0) return facMembro(J.p) && J.p.fac === f; const c = C.FROTAS[o]; return !!J.serv && J.serv.emp == c.emp && (!c.forca || J.p.forca == c.forca); };
-    const ficha = o => fac(o) >= 0 ? C.FROTA_FAC.map(([m, q]) => [m, q, { pint: E.fac[fac(o)].cor, seg: '#17181b' }]) : C.FROTAS[o].l.map(([m, q]) => [m, q, {}]);
+    const ficha = o => fac(o) >= 0 ? C.FROTA_FAC[fac(o) % C.FROTA_FAC.length].map(([m, q]) => [m, q, { pint: E.fac[fac(o)].cor, seg: '#17181b' }]) : C.FROTAS[o].l.map(([m, q]) => [m, q, {}]);
     const orgs = () => [...Object.keys(C.FROTAS), ...E.fac.map(f => 'fac:' + f.i)];
     // cada unidade é um veículo de verdade, com placa, tanque, dano e porta-malas próprios
-    function prepara() { const tem = {}; for (const v of Object.values(V)) if (v.org) { const k = v.org + '|' + v.m; tem[k] = (tem[k] || 0) + 1; } for (const o of orgs()) for (const [m, q, c] of ficha(o)) for (let i = tem[o + '|' + m] || 0; i < q; i++) { const v = fazVeic(m, 'org:' + o, { pint: c.pint, serv: C.veiculos[m].serv || '' }); v.org = o; if (c.seg) v.cor.seg = c.seg; } }
+    // troca de modelo: a unidade antiga que está guardada sai da frota e o que havia no porta-malas dela vai para o caminhão da mesma facção
+    function troca() { for (const o of orgs()) { if (fac(o) < 0) continue; const vale = new Set(ficha(o).map(q => q[0])); for (const v of unidades(o)) { if (vale.has(v.m) || v.local == 'rua') continue; const c = unidades(o).find(k => k.m == 'caminhao_fac'); if (v.mala?.length) { if (!c || c.mala.length + v.mala.length > C.veiculos.caminhao_fac.mala) continue; c.mala.push(...v.mala.splice(0)); } delete V[v.placa]; } } }
+    function prepara() { cria(); troca(); }
+    function cria() { const tem = {}; for (const v of Object.values(V)) if (v.org) { const k = v.org + '|' + v.m; tem[k] = (tem[k] || 0) + 1; } for (const o of orgs()) for (const [m, q, c] of ficha(o)) for (let i = tem[o + '|' + m] || 0; i < q; i++) { const v = fazVeic(m, 'org:' + o, { pint: c.pint, serv: C.veiculos[m].serv || '' }); v.org = o; if (c.seg) v.cor.seg = c.seg; } }
     const unidades = o => Object.values(V).filter(v => v.org == o), livre = v => v.local == 'garagem' && !(v.rep > agora());
     const ptOrg = (J, a) => { const q = pts.get(a.pt); return q && q.org && q.t == 'patio' && perto(J, q, 6) ? q : null; };
     A.frota = (J, a) => { const q = ptOrg(J, a); if (!q) return no('Chegue perto do ponto.'); return ok('', { org: q.org, n: nome(q.org), pode: pode(J, q.org) ? 1 : 0, l: unidades(q.org).map(v => [v.placa, v.m, livre(v) ? 'livre' : v.local == 'rua' ? 'rua' : 'rep', v.quem ? E.pers[v.quem]?.nome || '' : '', round(v.comb), round(v.dano), v.pn ? 1 : 0]) }); };

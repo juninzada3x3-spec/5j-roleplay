@@ -1,0 +1,9 @@
+{'b': '["comunidades","asfalto","praca","pontos","pedras","mansoes","casas","predios","galpoes","carrosParados","orla","quiosques","barracas","bancos","guardasois","pier","chao","arvores","vegetacao","assenta"]', 'c': '{"Complexo da Alvorada":{"casas":8049,"vielas":29347,"calcadaComCasa":100,"quadra":2,"campinho":2,"barricadas":2,"pichacoes":2434},"Alto do Ipê":{"casas":4226,"vielas":17052,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1260},"Morro do Cruzeiro":{"casas":3846,"vielas":13577,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1224},"Vila Esperança":{"casas":4784,"vielas":16970,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1424},"Pedra Lisa":{"casas":3501,"vielas":12920,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1200},"Morro da Vigia":{"casas":3699,"vielas":12827,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1204},"Complexo Santa Rita":{"casas":7511,"vielas":25507,"calcadaComCasa":100,"quadra":2,"campinho":2,"barricadas":2,"pichacoes":2426},"Vila dos Pescadores":{"casas":4045,"vielas":14587,"calcadaComCasa":100,"quadra":1,"campinho":1,"barricadas":2,"pichacoes":1269}}'}
+Complexo da Alvorada area 537120 m2 casas 8049
+Alto do Ipê area 279396 m2 casas 4226
+Morro do Cruzeiro area 252036 m2 casas 3846
+Vila Esperança area 305820 m2 casas 4784
+Pedra Lisa area 229140 m2 casas 3501
+Morro da Vigia area 241416 m2 casas 3699
+Complexo Santa Rita area 495972 m2 casas 7511
+Vila dos Pescadores area 262980 m2 casas 4045

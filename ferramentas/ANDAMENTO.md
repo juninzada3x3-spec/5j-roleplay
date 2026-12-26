@@ -334,3 +334,19 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 
 ## Pedido 26/12 13:39
 - Quem tem lockpick rouba as lojinhas/loja de variedades do mapa. Durante o roubo: aviso para a polícia com local, marcado no mapa ("roubo em andamento"), para virar ação. Fazer DEPOIS das favelas.
+
+## Pedidos 26/12 13:47 e 13:51
+- Cada facção: carro próprio, caminhão com baú grande e moto (feito em catalogo FROTA_FAC; frotas.troca). 10 facções e 9 motos comuns: a 9ª e a 5ª dividem o modelo -> criar mais uma moto quando refizer os veículos.
+- Teclas: deixar a MESMA tecla em dois comandos diferentes.
+
+## Pedidos 26/12 13:52 a 13:54
+- Saiu atualização -> a cidade de cada um reinicia sozinha (feito: evento 'ver', J.reinicia). É REINICIAR, não zerar.
+- Área segura (safe zone): praça, píer, delegacias, hospital, SAMU, bombeiros e parecidos. NÃO nas favelas.
+- Revistar só se a pessoa estiver com a mão para cima ou algemada. Senão, não consegue.
+
+## 1.32.0 (26/12) favelas menores
+- Raio .52, altura .53 (dados.js). Área m² antes->depois: Alvorada 537.120->146.988; Ipê 279.396->78.912; Cruzeiro 252.036->68.256; Esperança 305.820->83.088; Pedra Lisa 229.140->62.748; Vigia 241.416->64.476; Santa Rita 495.972->149.616; Pescadores 262.980->72.252. Casas ~39.700 -> ~10.300. Alvorada/Céu Aberto e Santa Rita/Morro do Rio aproximados. Fotos e números em ferramentas/relatorio.
+- Barricadas em todas as entradas de rua (FAVELA.barreiras), 4 modelos, duas fileiras desencontradas; trânsito passa em zigue-zague. FALTA: vielas a pé, portões gigantes (18.3), mansões das facções.
+- Frota por facção (carro, caminhao_fac baú 150, moto); tecla em dois comandos; reinício automático na atualização.
+- Terra liberada em volta das favelas está de mata: usar na expansão dos bairros (18.5/18.6).
+- Testes: regras 3081/0, publicos 1356/0, rede 50/0, teclas 40/0, copias 36/0, cidade 45 certos 0 falhas, portas 808/808, trafego 0 em parede, faltou 0, 60 donos migrados com baú.
