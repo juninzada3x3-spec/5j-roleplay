@@ -54,12 +54,14 @@ const TERRENO = (() => {
     for (const r of RIOS) for (const p of r.c) { const al = p[3] + 210; for (let j = Math.max(0, Math.ceil((p[1] - al) / P)); j <= Math.min(N - 1, (p[1] + al) / P); j++) for (let i = Math.max(0, Math.ceil((p[0] - al) / P)); i <= Math.min(N - 1, (p[0] + al) / P); i++) { const o = j * N + i, dx = i * P - p[0], dz = j * P - p[1], d = Math.sqrt(dx * dx + dz * dz) - p[3]; if (d < dRio[o]) { dRio[o] = d; yRio[o] = p[2]; mRio[o] = p[3]; } } }
     for (let o = 0; o < N * N; o++) { const d = dRio[o]; if (d > 209) continue; const x = o % N * P, z = (o / N | 0) * P, y = yRio[o], w = mRio[o]; if (costa(x, z) < -20) continue; const m = d + 3.5 * ruido(x / 19, z / 19); let t; if (d < 0) t = y - Math.min(2.6, .5 - d * .24); else t = y + .3 + 2.1 * sua(0, 9, m) + .52 * Math.max(0, m - 12) * sua(7, 26, y) + .05 * Math.max(0, m - 12); if (d >= 0 && d < 60) H[o] = Math.max(H[o], mis(H[o], Math.min(t, y + 2.4) * sua(-30, 10, costa(x, z)), sua(60, 14, d))); H[o] = Math.min(H[o], t); }
   }
+  // levanta as colinas dos bairros novos. Só depois de traçados os acessos das favelas, para eles não mudarem de caminho
+  function colinas() { for (const [cx, cz, a, b, q] of DADOS.colinas || []) for (let j = Math.ceil((cz - b) / P); j <= (cz + b) / P; j++) for (let i = Math.ceil((cx - a) / P); i <= (cx + a) / P; i++) { const d = Math.hypot((i * P - cx) / a, (j * P - cz) / b); if (d < 1) H[j * N + i] += q * (.5 + .5 * Math.cos(Math.PI * d)); } }
   const altura = (x, z) => { x = lim(x / P, 0, N - 1.001); z = lim(z / P, 0, N - 1.001); const i = x | 0, j = z | 0, u = x - i, v = z - j, o = j * N + i, a = H[o], b = H[o + 1], c = H[o + N], d = H[o + N + 1]; return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v); };
   const incl = (x, z, e = 6) => { const a = (altura(x + e, z) - altura(x - e, z)) / (2 * e), b = (altura(x, z + e) - altura(x, z - e)) / (2 * e); return [a, b, Math.hypot(a, b)]; };
   // a grade dos rios é rascunho da montagem: depois que ela é solta, conta como longe de rio
   const rio = (x, z) => dRio.length ? bil(dRio, N, P, x, z) : 999, nivelRio = (x, z) => bil(yRio, N, P, x, z);
   const morro = (x, z) => { let b = null, m = 1; for (const c of DADOS.comunidades) { const d = Math.hypot(x - c.x, z - c.z) / c.r; if (d < m) { m = d; b = c; } } return [b, m]; };
   const guarda = () => ({ H: H.slice(), SD: SD.slice(), SDc: SDc.slice(), dRio: dRio.slice() }), volta = o => { H.set(o.H); SD.set(o.SD); SDc.set(o.SDc); dRio.set(o.dRio); };
-  return { guarda, volta, L, P, N, H, SD, NG, RIOS, dRio, yRio, mRio, linha, construir, altura, incl, costa, costaIlha, rio, nivelRio, morro, lim, mis, sua, sorteio, ruido, fbm, crista, curva, bil };
+  return { guarda, volta, L, P, N, H, SD, NG, RIOS, dRio, yRio, mRio, linha, construir, colinas, altura, incl, costa, costaIlha, rio, nivelRio, morro, lim, mis, sua, sorteio, ruido, fbm, crista, curva, bil };
 })();
 if (typeof module !== 'undefined') module.exports = TERRENO;

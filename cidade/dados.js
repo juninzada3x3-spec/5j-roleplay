@@ -21,6 +21,10 @@ const DADOS = {
   },
   // serras (mata, sem casas): x, z, raio, altura
   serras: [[1800, 1190, 570, 390], [1330, 1390, 460, 300], [2150, 980, 420, 250], [3020, 1080, 540, 420], [3560, 1000, 470, 340], [3950, 1370, 520, 300], [4380, 1480, 380, 190], [950, 1780, 360, 210], [960, 2690, 260, 120], [3230, 1330, 330, 210], [1560, 1120, 420, 260], [900, 3560, 210, 60], [4960, 3560, 200, 50], [4560, 3930, 250, 90], [3730, 5190, 130, 26], [1950, 4980, 190, 40]],
+  // colinas suaves dos bairros novos de mansão: x, z, raio em x, raio em z, altura
+  colinas: [[1500, 1840, 205, 235, 24], [2330, 1795, 225, 165, 26]],
+  // rua de entrada dos bairros novos que não encostam sozinhos em uma via
+  entradas: [{ n: 'Rua Alto da Boa Vista', p: [[1238, 1950], [1300, 1950], [1400, 1938], [1510, 1950], [1640, 1960]] }],
   // comunidades: centro do morro, raio, altura, destaque = vista de comparação
   // grupo: morros vizinhos com o mesmo grupo formam uma favela só, com casas também no vão entre eles
   // o jeito de cada uma: marco = construção no alto do morro, pin = parte das casas com reboco pintado (o resto é tijolo e chapisco), cores = tintas mais usadas, festa = bandeirinhas nas ruas
@@ -81,6 +85,14 @@ const DADOS = {
     { n: 'Alto Leste', x: 4350, z: 2790, a: 330, b: 110, g: 0, u: 96, v: 70, k: 'casas' },
     { n: 'Laranjal', x: 4330, z: 3790, a: 250, b: 220, g: .05, u: 92, v: 72, k: 'casas' },
     { n: 'Contraforte', x: 3560, z: 2062, a: 700, b: 62, g: 0, u: 104, v: 72, k: 'casas' },
+    // bairros novos, na terra que as favelas deixaram livre. novo = construídos depois de todos os outros, com sorteio próprio: o que já existia não sai do lugar
+    { n: 'Alto da Boa Vista', x: 1495, z: 1845, a: 275, b: 210, g: .04, u: 128, v: 104, onda: 11, k: 'nobre', novo: 1 },
+    { n: 'Colina das Águas', x: 2330, z: 1795, a: 205, b: 150, g: -.08, u: 124, v: 100, onda: 10, k: 'nobre', novo: 1 },
+    { n: 'Jardim Alvorada', x: 2425, z: 2215, a: 140, b: 175, g: .03, u: 92, v: 70, k: 'casas', novo: 1 },
+    { n: 'Jardim Cruzeiro', x: 3745, z: 2520, a: 312, b: 340, g: .03, u: 94, v: 72, k: 'casas', novo: 1 },
+    { n: 'Vila das Flores', x: 4335, z: 2380, a: 296, b: 240, g: .02, u: 94, v: 72, k: 'casas', novo: 1 },
+    { n: 'Vila Nova', x: 2110, z: 2960, a: 240, b: 200, g: -.12, u: 94, v: 72, k: 'casas', novo: 1 },
+    { n: 'Jardim da Costa', x: 4655, z: 4330, a: 140, b: 290, g: .02, u: 92, v: 72, k: 'casas', novo: 1 },
   ],
   // praça central: x, z, ângulo, largura e fundo; ocupa uma quadra inteira ao lado do cruzamento das avenidas
   praca: { n: 'Praça da Matriz', x: 3263.7, z: 3265.3, g: .1, w: 88, d: 60 },

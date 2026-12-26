@@ -419,3 +419,11 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Mansões: camadas `fina`, `finaJan`, `finaPorta`; moldura, cunhal, faixa entre andares, rodapé de pedra, caixilho no vidro, guarda-corpo de barras, jardim com flores e luzes, muro com pedra. Colisão não mudou.
 - Palmeira: folha com recorte entre os folíolos (g = 1).
 - Pontos por nível de detalhe: casa de morro 1713/323/77, bairro 1924/425/41, mansão 13103/985/392.
+
+## 1.40.0 (26/12) bairros novos, mansões de facção maiores, Lava Jatos com portão, tranca
+- Pedido 16:39: portão trancado só a facção abre; destrancado, qualquer um abre e fecha; só membro tranca e destranca. `E.trancas` guarda no mundo. Tecla U (a mesma do carro). Interfone: a visita passa, o portão fecha sozinho e continua trancado. Quem está preso do lado de dentro sai a pé. Base sem líder continua livre. ADM (nível 80) sempre passa.
+- 7 bairros `novo: 1` em dados.js, 2 colinas (`colinas`), rua de entrada (`entradas`). Bairros antigos são sorteados primeiro, com as vias antigas inteiras (`viasDe(0)`), e os novos depois: as 10 favelas ficaram idênticas (0 casas mudaram), pontos da cidade iguais fora a Torre Cruzeiro.
+- Casas de bairro 4.781 para 6.070; mansões à venda 348 para 452 (Alto da Boa Vista 60, Colina das Águas 46); 916 imóveis à venda.
+- Mansão Imperial e Mansão Dourada: terreno 46x40 (1.840 m2) para 73x62 (4.526 m2); construída 1.096 para 2.460 m2. Alas, garagem, salão de festas, pórtico. `ext` em pontos.js. Dois lotes vizinhos da Imperial saíram.
+- Lava Jatos: longe das casas (mais próxima a 150 m ou mais), pátio 35x34, `dfac` = facção de fábrica, troca em ADM, Estabelecimentos.
+- Migração simulada: 224 donos, 224 ficaram com casa e baú (45 na mesma, 88 na vizinha, 85 na mesma rua ou perto, 6 mais longe, máximo 276 m).
