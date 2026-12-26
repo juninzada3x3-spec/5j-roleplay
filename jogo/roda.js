@@ -1,6 +1,6 @@
 // Roda de armas: a rodinha do mouse (ou Tab segurado) abre um círculo no meio da tela com o que está na mochila.
 var RODA = (() => {
-  const { PI, sin, cos, min, max, hypot, atan2, round } = Math, C = CATALOGO, ORD = ['', 'faca', 'taco', 'cassetete', 'spray', 'choque', 'pistola', 'submetralhadora', 'fuzil'];
+  const { PI, sin, cos, min, max, hypot, atan2, round } = Math, C = CATALOGO, ORD = ['', 'faca', 'taco', 'cassetete', 'spray', 'choque', 'pistola', 'm9', 'aguia', 'submetralhadora', 'mp5', 'mini', 'fuzil', 'm4', 'ak', 'm24', 'awm', 'barrett'];
   // desenhos feitos aqui, em 64 x 36, com o centro no meio
   const FIG = {
     '': '<path d="M-15 -3c0-4 5-5 6-1v-5c0-4 6-4 6 0v-1c0-4 6-4 6 0v2c0-3 6-3 6 1v10c0 7-4 11-11 11h-3c-5 0-7-2-10-7z"/><path d="M-3 -4v7M3 -4v7M-9 -2v5" fill="none" stroke="var(--fu)" stroke-width="1.6"/>',
@@ -18,7 +18,7 @@ var RODA = (() => {
   function pinta() {
     if (!el) { el = document.createElement('div'); el.id = 'roda'; document.getElementById('j').append(el); }
     const n = l.length, R = 176, r = 88, g = 2 * PI / n, p = (a, d) => `${(sin(a) * d).toFixed(1)} ${(-cos(a) * d).toFixed(1)}`, i = l[sel], w = C.itens[i]?.arma, b = JOGO.balas?.(i);
-    el.innerHTML = `<svg viewBox="-200 -200 400 400"><circle r="${r - 3}" style="fill:rgba(14,17,23,.62);stroke:none"/>${l.map((k, q) => { const a = q * g - g / 2 + .012, z = q * g + g / 2 - .012, big = g > PI ? 1 : 0, m = q * g, on = q == sel; return `<g class="${on ? 'on' : ''}">${n == 1 ? `<circle r="${(R + r) / 2}" fill="none" stroke-width="${R - r}"/>` : `<path class="f" d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 ${big} 1 ${p(z, R)}L${p(z, r)}A${r} ${r} 0 ${big} 0 ${p(a, r)}Z"/>`}<g class="i" transform="translate(${p(m, (R + r) / 2).replace(' ', ',')}) scale(${on ? 1.12 : .98})">${FIG[k]}</g></g>`; }).join('')}</svg><div><b>${i ? TELA.esc(C.itens[i].nome) : 'Desarmado'}</b><span>${w?.muni ? (b?.fim ? 'Munição sem fim' : `${b?.pente ?? 0} no pente, ${b?.resto ?? 0} na mochila`) : i ? `Dano ${w?.dano ?? 0}` : 'Guardar a arma'}</span></div>`;
+    el.innerHTML = `<svg viewBox="-200 -200 400 400"><circle r="${r - 3}" style="fill:rgba(14,17,23,.62);stroke:none"/>${l.map((k, q) => { const a = q * g - g / 2 + .012, z = q * g + g / 2 - .012, big = g > PI ? 1 : 0, m = q * g, on = q == sel; return `<g class="${on ? 'on' : ''}">${n == 1 ? `<circle r="${(R + r) / 2}" fill="none" stroke-width="${R - r}"/>` : `<path class="f" d="M${p(a, r)}L${p(a, R)}A${R} ${R} 0 ${big} 1 ${p(z, R)}L${p(z, r)}A${r} ${r} 0 ${big} 0 ${p(a, r)}Z"/>`}<g class="i" transform="translate(${p(m, (R + r) / 2).replace(' ', ',')}) scale(${on ? 1.12 : .98})">${FIG[k] || ARMAS5J.FIG[k] || ''}</g></g>`; }).join('')}</svg><div><b>${i ? TELA.esc(C.itens[i].nome) : 'Desarmado'}</b><span>${w?.muni ? (b?.fim ? 'Munição sem fim' : `${b?.pente ?? 0} no pente, ${b?.resto ?? 0} na mochila`) : i ? `Dano ${w?.dano ?? 0}` : 'Guardar a arma'}</span></div>`;
     el.className = 'on';
   }
   function abre() { l = itens(); if (!ab) sel = max(0, l.indexOf(JOGO.arma || '')); ab = 1; }

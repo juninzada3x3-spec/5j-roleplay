@@ -1,0 +1,23 @@
+// Tiro de carona: quem não está dirigindo mira e atira pela janela do próprio lugar. Quem dirige ou pilota não atira.
+var CARONA = (() => {
+  const T3 = THREE, { sin, cos, abs, min, max, PI, atan2, hypot, sign, exp } = Math, ang = a => atan2(sin(a), cos(a)), lim = (v, a, b) => v < a ? a : v > b ? b : v;
+  const p1 = new T3.Vector3(), abre = new Map(); // janelas: placa|porta -> quanto está aberta
+  const eu = { on: 0, livre: 0, rel: 0, w: 0, pos: new T3.Vector3(), som: 0 };
+  const EU = () => ATORES.EU, arma = () => CATALOGO.itens[JOGO.arma]?.arma;
+  // de que lugar dá para atirar: qualquer um menos o de quem dirige e o do meio do banco
+  function lugar() { const A = EU().A, v = A?.vei; if (!v?.M || !A.as || !/^(carro|moto|heli)$/.test(v.cat.classe) || EU().alg || EU().caido || EU().seq) return 0; const s = v.M.assentos[A.as]; return !s ? 0 : v.cat.classe != 'moto' && abs(s.p[0]) < .22 ? -1 : 1; }
+  const ombro = s => [s.p[0], s.p[1] + .60, s.p[2] + .06];
+  // a bala sai pela abertura do lugar? rel: direção em relação à frente do veículo; pit: para cima
+  function passa(v, i, rel, pit) { const s = v.M.assentos[i], cl = v.cat.classe; if (cl == 'moto') return abs(rel) > .42 && pit > -1.0; const l = sign(s.p[0]), S = ombro(s), H = v.M.H, W = v.M.W / 2, dx = sin(rel) * cos(pit), dz = cos(rel) * cos(pit), dy = sin(pit); if (dx * l <= .10) return false; const t = (l * W * (cl == 'heli' ? .96 : .90) - S[0]) / dx, y = S[1] + dy * t, z = S[2] + dz * t; if (cl == 'heli') return y > s.p[1] - .15 && y < s.p[1] + 1.30 && z > s.p[2] - 1.0 && z < s.p[2] + 1.15; const c = MIRA.perfil(v).vidro, y0 = c ? c[2] - .05 : S[1] - .25, y1 = c ? c[3] - .02 : S[1] + .5; return y > y0 && y < y1 && z > s.p[2] - .85 && z < s.p[2] + 1.05; }
+  const mira = () => eu.on, livre = () => eu.livre;
+  // chamado enquanto a pessoa está sentada
+  function senta(A, dt, camYaw, camPit, mirando) { const e = A.e, v = A.vei, U = EU(), w = arma(), k = lugar() > 0 && w?.muni && (mirando || U.guardaT > 0) && U.acao != 'recarga' ? 1 : 0; e.mGiro = 0; if (k && !eu.on && v.cat.classe == 'carro') SOM.toca('trava', .7); eu.on = k; if (!k) { eu.livre = 0; if (U.acao == 'pistola' || U.acao == 'fuzil') { U.acao = ''; U.tAcao = 0; } return 0; }
+    eu.rel = ang(camYaw + PI - v.yaw); eu.livre = passa(v, A.as, eu.rel, camPit) ? 1 : 0; const g = ang(eu.rel - e.yaw); U.acao = w.longa ? 'fuzil' : 'pistola'; U.tAcao = .2; e.acao = U.acao; e.mGiro = g; e.olhaY = g; e.olhaP = lim(camPit, -1, .9); e.coice = max(0, (e.coice || 0) - dt * 9); U.guardaT = max(0, (U.guardaT || 0) - dt); return 1; }
+  // de onde sai o tiro, no mundo
+  function origem() { const A = EU().A, v = A.vei, S = ombro(v.M.assentos[A.as]); p1.set(S[0], S[1], S[2]); v.V.corpo.updateWorldMatrix(true, false); v.V.corpo.localToWorld(p1); return { x: p1.x, y: p1.y - 1.38, z: p1.z, agach: 0 }; }
+  // câmera: sai pela janela, atrás do ombro, e volta sozinha ao soltar a mira
+  function camera(cam, v, i, yaw, pit, dt) { const W = eu.w = eu.w + ((eu.on ? 1 : 0) - eu.w) * (1 - exp(-13 * dt)); if (W < .004) { eu.w = 0; return 0; } const s = v.M.assentos[i] || v.M.assentos[0], S = ombro(s), cl = v.cat.classe, l = cl == 'moto' ? 1 : sign(s.p[0]) || 1, f = p1.set(-sin(yaw) * cos(pit), sin(pit), -cos(yaw) * cos(pit)); const rel = ang(yaw + PI - v.yaw), tras = cl == 'moto' ? 1.0 : .62; let X = cl == 'moto' ? S[0] + cos(rel) * -.42 : l * (v.M.W / 2 + .30), Y = S[1] + .20, Z = S[2] - (cl == 'moto' ? sin(rel) * -.42 : 0); X -= sin(rel) * tras; Z -= cos(rel) * tras; if (cl != 'moto' && X * l < v.M.W / 2 + .14) X = l * (v.M.W / 2 + .14); const q = eu.pos.set(X, Y - f.y * tras * .6, Z); v.V.corpo.localToWorld(q); cam.position.lerp(q, W); return W; }
+  // janelas de todo mundo que está mirando de dentro de um carro
+  function janelas(dt) { const quer = new Set(), poe = (v, i) => { const s = v.M?.assentos[i]; if (v.cat?.classe == 'carro' && s?.porta != null) quer.add(v.placa + '|porta' + s.porta + (sign(s.lado || s.p[0]) > 0 ? 'E' : 'D')); }; const A = EU().A; if (eu.on && A?.vei) poe(A.vei, A.as); for (const o of ATORES.outros.values()) if (o.A?.vei && o.A.as > 0 && /^(pistola|fuzil)$/.test(o.A.e.acao || '')) poe(o.A.vei, o.A.as); for (const k of quer) if (!abre.has(k)) { abre.set(k, 0); } for (const [k, a] of abre) { const [pl, n] = k.split('|'), v = VEICULOS.L.get(pl), o = v?.V?.pt?.[n], q = quer.has(k) ? min(1, a + dt * 4.5) : max(0, a - dt * 1.6); if (!v || !o) { abre.delete(k); continue; } for (const m of o.children) if (m.renderOrder == 7) { m.position.y = -q * .46; m.visible = q < .93; } q <= 0 && !quer.has(k) ? abre.delete(k) : abre.set(k, q); } }
+  return { lugar, passa, mira, livre, senta, origem, camera, janelas, eu };
+})();
