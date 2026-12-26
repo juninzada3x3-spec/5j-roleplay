@@ -231,7 +231,7 @@ Ele avisou que o limite de uso está acabando: "vai trabalhando até vencer o li
 Palavras dele: "Vai fazendo de acordo com o que você já tá fazendo... do jeito que você acha melhor. Só não reseta o jogo antes de acabar de fazer tudo que os prompts mandam e o que você já esteja fazendo". O pedido novo vale mais quando contradiz o antigo (cofre, rádio por facção, roupa só de membro, NPCs/soldados: tudo isso SAI).
 Ordem combinada com ele (uma versão por etapa, ler a seção no arquivo antes de cada uma):
 1. 1.23.0 Ilhas com mansão: SOLTA.
-2. Leves: 20.1 sem dica de tecla, 20.2 logo no topo, 21 rádio aberto, 26 armas Tab/roda e números = gestos, 01.1 roupas das facções em toda loja, 09 telefone 123-456, 16 abastecer na bomba, 23 mapa com lista à direita, 08 painel ADM com quantidade.
+2. (SOLTA na 1.24.0) Leves: 20.1 sem dica de tecla, 20.2 logo no topo, 21 rádio aberto, 26 armas Tab/roda e números = gestos, 01.1 roupas das facções em toda loja, 09 telefone 123-456, 16 abastecer na bomba, 23 mapa com lista à direita, 08 painel ADM com quantidade.
 3. Economia: 02 minigames, 03 venda por jogador, 04 tira cofre (registrar saldos antes), 05 salário, 06 comissão 10%, 07 baú empilha; + blindagem 1/2/3 e VIP de graça (#88).
 4. Veículos/armas: 12 garagens, 13 pacote inicial, 25 VIP, 17 trânsito, 19 cones PRF, 24 carona atira.
 5. 14 empregos/estabelecimentos/sem NPC, 15 Lava Jato, 18.1.
@@ -248,3 +248,20 @@ Avisado a ele: marcas reais viram modelos com desenho e nome próprios (inclusiv
 - Conferido no jogo: comprar no píer/porta, porta trancada barra quem não tem chave (parou em 2,46 m; dono entrou), baú, bar, roupas, som e luzes da festa, superiate, lancha e helicóptero guardados na marina/aeroclube e chamados na ilha, piscina com água na altura certa, noite e dia, 5 estilos fotografados. publicos 1366/0, regras 2164/0, rede 49/0, copias 36/0, cofre 16/0, teclas 26/0, degrau 105/0, pneus 732/0, direção certa, cidade certa, portas 0 pontos em sólido, desenhos faltou 0.
 - Bug antigo achado: superfícies que fecham num ponto saíam pretas (corrimão do iate, topo do guarda-sol). `direc` em cidade/moveis.js; 1380 normais zeradas -> 0.
 - Não corrigido: garrafas da adega se encostam (faces sobrepostas até 1,9 m²).
+
+## PEDIDO de 26/12 01:08 (no meio da etapa 2)
+Palavras dele: "Aproveita e todas as casas, você vai deixar no mesmo lugar, só vai deixar realista. Todas as casas, uma em uma, deixa mais realista. Tanto casa da favela, tanto as mansões, tudo, tá? Você vai mexer nas animações dos personagens também. Você vai mexer em toda a mecânica, todo o jogo, beleza? Consertar todas as animações, melhorar as animações, tanto de andar, correr, atirar, pular, agachar. E também as casas, carros também, batida, pneu furar, tudo."
+Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só (4b) logo depois; casas realistas na etapa 7 (mapa), sem mudar de lugar. Pergunta feita e sem resposta: ainda diminuo as favelas (18.5) ou fica do tamanho que está?
+- Anotado para o caimento (etapa 8): bermuda tactel sentada no chão solta uma argola de pano na barra, perto do joelho.
+- RESPOSTA dele (01:14): primeiro diminuir as favelas (um pouco, tirando algumas casas), depois deixar realistas as casas que ficarem. Manter TUDO que já tem nas favelas: campinhos, local de festa, salão, lojas etc. Não mover as que ficam.
+
+## 1.24.0 (etapa 2, leves)
+- 20.1: sem nenhuma dica de tecla na tela (TELA.dicas saiu). 20.2: `jogo/logo.png` 40 px a 12 px do topo em 1080p (#logo5, só com body.jogando); conferida em 8 tamanhos de tela.
+- 21: rádio sem dono, sem senha, sem lista; ninguém entra sozinho em frequência; ao sair do jogo volta desconectado.
+- 26: números = gestos (`JOGO.gestosNum`, action `gestosNum`), Tab segurado e rodinha = armas; preferências antigas (v2) perdem os atalhos de arma; trocar de lugar no veículo = Y. Barra de atalhos 1 a 5 da mochila saiu. FALTA: roda de armas como passageiro (24, etapa 4).
+- 01.1: peças dos países em todas as lojas (aba Países), sem trava; conjuntos salvos (action `conjunto`, até 12). Sair da facção não tira mais a roupa.
+- 09: telefone 123-456 em `p.tel`; mensagens, contatos e anúncios guardam o CPF interno; `E.telVelho` = mapa do número antigo.
+- 16: `jogo/bombas.js` (caminho em volta do carro, bico, mangueira). Dinheiro reservado em `p.resAb`. 44 modelos com lugar do tanque conferido; outra pessoa vê a mão a 4 mm do lugar (simulado).
+- 23: mapa com Serviços / Facções ativas / Facções inativas; ativa = tem membro cargo 4; evento `facs`.
+- 08: ADM, aba Itens, tela de quantidade (minha mochila, CPF, baú de facção), recusa se não couber.
+- Conferido: regras 2273/0, publicos 1366/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0, degrau 105/0, desenhos faltou 0. Não testado: duas pessoas de verdade.
