@@ -274,3 +274,14 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - 05/06: R$ 1.500 na virada do dia da cidade e 10% por lote; ADM muda os dois; "Meus pagamentos" no QG.
 - #88: blindagem em MODS.blind (60/140/260 mil) e MODS_VIP.blind (grátis, vale enquanto for VIP); tabela `BLIND`. 400 tiros por nível: entram 100%, 52%, 26%, 8%. Tiro na lataria agora estraga o carro (campo `vl`).
 - Conferido: regras 2516/0, publicos 1356/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0. Venda entre duas pessoas só simulada.
+
+## 1.26.0 (etapa 4, veículos e armas)
+- 12: `ferramentas/patios.js` grava `jogo/patios.js` (78 pontos; 26 bases com 2 de frota e 1 pessoal). `jogo/frotas.js` (servidor), `jogo/patio.js` (tela), `jogo/veicImg.js` (fotos). Frota por organização em `FROTAS`/`FROTA_FAC`, a mesma unidade não sai duas vezes, largada volta sozinha.
+- 13: pacote do iniciante (R$ 5.000 e moto, hatch ou picape) uma vez por conta (`conta.pac`).
+- 17: trânsito e carros parados com os modelos de verdade (`cidade/carrosM.js`, 14 modelos em 3 níveis).
+- 19: `ferramentas/cones.js` grava `jogo/conesD.js` (65 cones); `jogo/cones.js` desenha, derruba e devolve. Trânsito freia a 27 km/h e segue o desvio (`e.con` em cidade.js). Folga medida: carro 0,70 m, ônibus 0,28 m.
+- 24: `jogo/carona.js`: carona de carro, moto e helicóptero mira e atira pela abertura do lugar; vidro desce para todos; tiro para dentro do carro não sai nem gasta bala; motorista não atira (servidor também recusa).
+- 25: armas em `jogo/armas.js` (4 comuns e 5 VIP), luneta, aba Armas VIP, regras de VIP no servidor; quatro veículos VIP na garagem.
+- Batida: `jogo/amassa.js` afunda a lataria onde pegou (servidor guarda até 8 marcas em `v.am`), quebra vidro, faísca e som ao raspar; outro carro atingido também marca. Pneu: estouro com borracha voando e puxão.
+- Conferido: regras 2917/0, publicos 1356/0, rede 49/0, copias 36/0, cofre 16/0, teclas 32/0, degrau 105/0, pneus 816/0, trafego 0 erros, cidade certa, direcao 0 problemas, desenhos faltou 0 (52 programas), 24 a 45 desenhos por quadro. Segundo carona só simulado.
+- ESPERA (etapa 4b): dedos da mão da frente abertos no fuzil; anel de pano no tactel sentado (etapa roupas).
