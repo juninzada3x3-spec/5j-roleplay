@@ -407,3 +407,8 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Cinturão: cinturao(f) em cidade.js fecha a volta das 8 favelas com ~1.900 casas e muros; só ruas entram (51 entradas, todas com barricada). Prova: testes/cerco.js (anda de fora; e por dentro chega em campinho, mirante, loja, base).
 - Decisão: ruas das favelas NÃO têm portão (moradores e lojas ficam lá dentro); o portão é só na base.
 - Provas: regras 3293/0, rede 50, teclas 40, copias 36, cofre 16, portas 808/808, cidade tudo certo, faltou 0, 812 de 813 casas à venda no mesmo lugar.
+
+## 1.38.0 (26/12)
+- Painel do dono (`jogo/dono.js`): ESP, mira automática e tiro que acha o alvo, tudo ajustável, tecla Insert ou F9. Só papel 99; o servidor só entrega a vida dos outros ao dono.
+- Celular: Zap (`jogo/zap.js`, telas em apps.js) no lugar de Mensagens: conversa, grupos, foto, localização, lida, bloqueio. Grupos em E.zap, conversa de dois em p.msgs. Fotograma, Vitrine e Galeria ligados (APPS.PRONTO).
+- O estado do jogador não carrega mais as mensagens: manda só `zap` (quantas novas). As telas pedem zpLista e zpVe.

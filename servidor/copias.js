@@ -18,7 +18,7 @@ function junta(A, B, fora = new Set()) {
     for (const c of cb.pers) { const pb = B.pers[c], pa = A.pers[c]; if (!pb || fora.has(c) || pa && (pa.conta != u || visto(pa) >= visto(pb)) || !pa && ca.pers.length >= 3) continue; passa(A, B, c, ca, casas); n++; }
   }
   A.idade = Math.max(A.idade || 0, B.idade || 0); const r = A.ramos || (A.ramos = {}); for (const [k, t] of Object.entries(B.ramos || {})) r[k] = Math.max(r[k] || 0, t); const velhos = Object.keys(r).sort((a, b) => r[b] - r[a]).slice(60); for (const k of velhos) delete r[k];
-  require('../jogo/social.js').junta(A, B);
+  require('../jogo/social.js').junta(A, B); require('../jogo/zap.js').junta(A, B);
   return { n, casas };
 }
 // troca um personagem inteiro: ele, os carros, as casas e o lugar na facção
