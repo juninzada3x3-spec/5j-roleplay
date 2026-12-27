@@ -329,4 +329,32 @@ sec = 'celular: fotos, Fotograma, Vitrine e Zap'; { const A = 811, B = 812, D = 
 // ================= máscaras duras e chapéus =================
 sec = 'máscaras'; { const q = pt('roupas'); leva(2, q); const pega = id => { rico(2); return f(2, 'comprarRoupa', { pt: q.id, id }); }, ap = () => J(2).p.ap; for (const r of R.loja.filter(r => r.grM)) { pega('bone1'); f(2, 'vestir', { id: 'sem' }); pega('cwb_1'); sim('veste ' + r.nome, pega(r.id)); ve('chapéu ' + (R.ALTA.has(r.set.mascara) ? 'sai com ' : 'fica com ') + r.nome, R.ALTA.has(r.set.mascara) ? !ap().chapeu : ap().chapeu == 'cowboy', ap().chapeu); const oc = ap().oculos; sim('tira ' + r.nome, f(2, 'vestir', { id: 'masN' })); ve('rosto livre depois de tirar', !ap().mascara && ap().oculos === oc); } pega('mka_1'); pega('carto_1'); ve('chapéu tira a máscara de cabeça inteira', ap().chapeu == 'cartola' && !ap().mascara, ap()); ve('ids sem repetir', new Set(R.loja.map(r => r.id)).size == R.loja.length); }
 
+sec = 'tiros na cabeça'; {
+  novo(1801, 'Atirador Teste'); novo(1802, 'Alvo Teste');
+  const origem = { x: 3400, y: 6, z: 3000 }, at = J(1801), alvo = J(1802);
+  leva(1801, origem);
+  W.E.contas[at.p.conta].vip = { ate: 0 };
+  const tiro = (i, cab, distancia, colete) => {
+    T0 += 1000;
+    leva(1802, origem, distancia);
+    alvo.p.vida = 100; alvo.p.colete = colete; alvo.caido = 0;
+    at.p.inv = [{ i, q: 1, s: 0, d: 100 }, { i: 'municao556', q: 1, s: 1 }];
+    return sim('disparo ' + i, f(1801, 'atacar', { i, cab, sid: 1802, ate: [alvo.x, alvo.y + (cab ? 1.65 : 1), alvo.z, 1] }));
+  };
+  for (const i of ['ak', 'fuzil']) {
+    const w = C.itens[i].arma;
+    for (const [d, colete] of [[2, 0], [w.alc, 100]]) {
+      const r = tiro(i, 1, d, colete);
+      ve(i + ' derruba com um tiro na cabeça a ' + d + ' m', r.caiu && alvo.caido && alvo.p.vida === 0 && alvo.p.colete === colete);
+      ve(i + ' consome uma bala', inv(1801, 'municao556') === 0);
+    }
+    tiro(i, 0, 2, 0);
+    ve(i + ' mantém o dano no corpo', alvo.p.vida === 100 - w.dano * (1 - 2 / w.alc * .6));
+    tiro(i, 1, w.alc + 10, 0);
+    ve(i + ' respeita o alcance', alvo.p.vida === 100);
+  }
+  tiro('m4', 1, 2, 0);
+  ve('Carabina 4 mantém o bônus normal de cabeça', alvo.p.vida > 0 && alvo.p.vida < 100 - C.itens.m4.arma.dano);
+}
+
 console.log(bom + ' certos, ' + ruim.length + ' errados'); ruim.slice(0, 60).forEach(r => console.log('- ' + r)); if (err.length) console.log('ERROS DE CÓDIGO:\n' + [...new Set(err)].slice(0, 10).join('\n')); process.exitCode = ruim.length || err.length ? 1 : 0;
