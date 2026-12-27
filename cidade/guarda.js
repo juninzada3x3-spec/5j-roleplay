@@ -2,7 +2,7 @@
 // A chave é o conteúdo dos arquivos que montam a cidade: mudou um deles, a cópia velha é jogada fora e tudo é montado e guardado outra vez.
 // O trabalho de comprimir e abrir fica com ajudantes (outros núcleos do processador); nada disso para o jogo.
 var GUARDA = (() => {
-  const FONTES = ['cidade/dados', 'jogo/pontos', 'cidade/terreno', 'cidade/malha', 'cidade/fisica', 'cidade/pecas', 'cidade/mansoes', 'cidade/favela', 'cidade/casas', 'cidade/podas', 'cidade/cidade', 'cidade/solidos', 'cidade/texturas', 'cidade/pintura', 'cidade/pilha', 'cidade/guarda'];
+  const FONTES = ['cidade/conta', 'cidade/dados', 'jogo/pontos', 'cidade/terreno', 'cidade/malha', 'cidade/fisica', 'cidade/pecas', 'cidade/mansoes', 'cidade/favela', 'cidade/casas', 'cidade/podas', 'cidade/clareiras', 'cidade/pracas', 'cidade/cidade', 'cidade/solidos', 'cidade/texturas', 'cidade/pintura', 'cidade/pilha', 'cidade/guarda'];
   const FATIA = 8 << 20, SOLTO = 65536, R = { achou: false, motivo: '', abriu: 0, mb: 0, disco: 0, gravou: 0 }, NAO = '5j.semguarda', MOVEL = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) < 900;
   let bd = null, chave = '', meta = null, quer = true, feitas = 0, total = 0;
 
@@ -58,7 +58,7 @@ var GUARDA = (() => {
   function estado(S) { if (!monta()) return;
     const tira = (o, c) => { for (const q of Object.keys(o)) { const v = o[q]; if (ArrayBuffer.isView(v) && v.byteLength >= SOLTO) { est.push(c + q); poe(c + q, v, { ja: 1, solto: 0 }); o[q] = null; } else if (q == 'geral' || q == 'cruza') tira(v, c + q + '.'); } };
     for (const k of ['f', 's', 't', 'c']) tira(S[k], k + '.');
-    try { bd.transaction('p', 'readwrite').objectStore('p').put(S, chave + '/estado').onerror = () => { quer = false; }; } catch (e) { quer = false; R.motivo = String(e?.message || e); } }
+    try { bd.transaction('p', 'readwrite').objectStore('p').put(S, chave + '/estado').onerror = () => { quer = false; }; } catch (e) { quer = false; R.motivo = String(e?.message || e); console.warn('a cidade não pôde ser guardada, a próxima abertura vai montar tudo de novo:', R.motivo.slice(0, 200)); } }
   // malha já junta de uma camada de pedaços fixos
   function fixa(nome, p, m) { if (!monta()) return; fixas.push({ nome, p, nv: m.P.length / 3, ni: m.I.length }); for (const k of 'PNUCI') poe(nome + k, m[k], { dif: k == 'I', solto: 0 }); }
   // com o jogo já aberto: grava o resto aos poucos e só no fim a etiqueta que diz que está tudo ali

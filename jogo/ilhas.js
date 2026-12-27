@@ -93,9 +93,9 @@ var ILHAS5J = (() => {
   PUBLICOS.T.ilha = ilha;
   // ==================== PISCINAS ==================== { x, z, c, s, a0, a1, b0, b1, y nível da água, fundo }
   const POCAS = []; function piscina(p) { const [x, y, z, ry] = p.pos, [a0, b0, a1, b1] = R.piscina, q = { x, z, c: cos(ry), s: sin(ry), a0, b0, a1, b1, y: y + .1 - .13 }; POCAS.push(q); if (!globalThis.CENA?.lagoa) return; const P = [], f = [], I = []; for (const [a, b] of [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]) { P.push(x + a * q.c + b * q.s, q.y, z - a * q.s + b * q.c); f.push(21.25); } I.push(0, 2, 1, 0, 3, 2); CENA.lagoa(P, f, I); }
-  // quanto de água tem em cima do pé nesse lugar (0 = fora da piscina)
-  const naAgua = (x, y, z) => { for (const q of POCAS) { const dx = x - q.x, dz = z - q.z; if (abs(dx) > 45 || abs(dz) > 45) continue; const a = dx * q.c - dz * q.s, b = dx * q.s + dz * q.c; if (a > q.a0 && a < q.a1 && b > q.b0 && b < q.b1 && y < q.y && y > q.y - 2) return q.y - y; } return 0; };
+  // quanto de água doce tem em cima do pé nesse lugar (0 = fora da piscina, do lago e do rio)
+  const naAgua = (x, y, z) => { const q = poca(x, y, z); return q && y < q.y ? q.y - y : 0; };
   // a piscina em que a pessoa está, ou null
-  const poca = (x, y, z) => { for (const q of POCAS) { const dx = x - q.x, dz = z - q.z; if (abs(dx) > 45 || abs(dz) > 45 || y > q.y + .25 || y < q.y - 2) continue; const a = dx * q.c - dz * q.s, b = dx * q.s + dz * q.c; if (a > q.a0 && a < q.a1 && b > q.b0 && b < q.b1) return q; } return null; };
+  const poca = (x, y, z) => { for (const q of POCAS) { const dx = x - q.x, dz = z - q.z; if (abs(dx) > 45 || abs(dz) > 45 || y > q.y + .25 || y < q.y - 2) continue; const a = dx * q.c - dz * q.s, b = dx * q.s + dz * q.c; if (a > q.a0 && a < q.a1 && b > q.b0 && b < q.b1) return q; } /* lago de praça e lagoa do parque: redondos */ for (const q of CIDADE.aguas) if (y < q.y + .25 && y > q.y - 5 && ((x - q.x) / q.rx) ** 2 + ((z - q.z) / q.rz) ** 2 < 1) return q; /* rio: cada lugar tem o seu nível */ const n = globalThis.AGUA5J ? AGUA5J.rio(x, z) : null; if (n == null || y > n + .25 || y < n - 6) return null; RIO.y = n; return RIO; }, RIO = { y: 0, rio: 1 };
   return { EST, piscina, naAgua, poca, POCAS };
 })();

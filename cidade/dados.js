@@ -1,4 +1,5 @@
 // RIO DA SERRA: dados editáveis do mapa. Metros. X cresce para leste, Z cresce para sul, 0 a 5800.
+if (typeof CONTA === 'undefined') globalThis.CONTA = require('./conta.js'); // contas iguais em todo lugar
 const DADOS = {
   lado: 5800, semente: 1907,
   carros: 0, // 1 volta com o trânsito e os carros parados de enfeite. Com 0 a rua é só dos carros dos jogadores
@@ -123,7 +124,7 @@ const DADOS = {
 };
 // favelas como aparecem no mapa: cada morro sozinho, ou o complexo inteiro quando há grupo
 DADOS.favelas = []; for (const c of DADOS.comunidades) { const n = c.grupo || c.nome; let f = DADOS.favelas.find(q => q.nome == n); if (!f) DADOS.favelas.push(f = { nome: n, morros: [], destaque: 0 }); f.morros.push(c); c.favela = f; if (c.destaque) f.destaque = 1; }
-for (const f of DADOS.favelas) { f.x = f.morros.reduce((s, c) => s + c.x, 0) / f.morros.length; f.z = f.morros.reduce((s, c) => s + c.z, 0) / f.morros.length; f.r = Math.max(...f.morros.map(c => c.r + Math.hypot(c.x - f.x, c.z - f.z))); f.dono = f.morros.find(c => c.destaque) || f.morros[0]; }
+for (const f of DADOS.favelas) { f.x = f.morros.reduce((s, c) => s + c.x, 0) / f.morros.length; f.z = f.morros.reduce((s, c) => s + c.z, 0) / f.morros.length; f.r = Math.max(...f.morros.map(c => c.r + CONTA.hypot(c.x - f.x, c.z - f.z))); f.dono = f.morros.find(c => c.destaque) || f.morros[0]; }
 // país que cada favela representa. cores: tintas das casas; fita: bandeirinhas, escadarias e muros; pin: parte das casas pintada; obra: construção típica no alto do morro
 DADOS.paises = {
   japao: { n: 'Japão', cores: ['#f4f2ec', '#c8202a', '#e9e4da', '#d95a52', '#f0d3d8', '#e2a5b2'], fita: ['#d8202c', '#f7f6f2'], obra: 'torii' },
@@ -139,7 +140,7 @@ DADOS.paises = {
 for (const [n, pais, pin] of [['Complexo da Alvorada', 'japao', .62], ['Alto do Ipê', 'africa', .8], ['Morro do Cruzeiro', 'eua', .66], ['Vila Esperança', 'portugal', .9], ['Pedra Lisa', 'turquia', .5], ['Morro da Vigia', 'brasil', .7], ['Complexo Santa Rita', 'alemanha', .72], ['Vila dos Pescadores', 'israel', .88]]) { const f = DADOS.favelas.find(q => q.nome == n), P = DADOS.paises[pais]; f.pais = pais; f.fita = P.fita; for (const c of f.morros) { c.cores = P.cores; c.pin = pin; c.festa = 1; } f.dono.obra = P.obra; }
 // bandeiras em formas simples, numa caixa de 3 x 2 com y para cima, da de baixo para a de cima: [cor, pontos], sempre em leque a partir do primeiro ponto
 DADOS.bandeira = (() => {
-  const { cos, sin, PI, hypot, max, min } = Math, T = PI * 2, R = (k, x0, y0, x1, y1) => [k, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], D = (k, x, y, r, n = 22, a = 0, b = T) => [k, Array.from({ length: n + (b < T ? 1 : 0) }, (_, i) => [x + cos(a + (b - a) * i / n) * r, y + sin(a + (b - a) * i / n) * r])];
+  const { cos, sin, PI, hypot, max, min } = CONTA, T = PI * 2, R = (k, x0, y0, x1, y1) => [k, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], D = (k, x, y, r, n = 22, a = 0, b = T) => [k, Array.from({ length: n + (b < T ? 1 : 0) }, (_, i) => [x + cos(a + (b - a) * i / n) * r, y + sin(a + (b - a) * i / n) * r])];
   const E = (k, x, y, r, g = PI / 2, n = 5, q = .382) => [k, [[x, y], ...Array.from({ length: n * 2 + 1 }, (_, i) => { const a = g + i / n * PI, d = i % 2 ? r * q : r; return [x + cos(a) * d, y + sin(a) * d]; })]], L = (k, a, b, w) => { const d = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = -(b[1] - a[1]) / d * w / 2, v = (b[0] - a[0]) / d * w / 2; return [k, [[a[0] - u, a[1] - v], [b[0] - u, b[1] - v], [b[0] + u, b[1] + v], [a[0] + u, a[1] + v]]]; };
   // recorta um polígono convexo na faixa x0..x1, y0..y1
   const corta = (p, x0, y0, x1, y1) => { for (const [e, v, s] of [[0, x0, 1], [0, x1, -1], [1, y0, 1], [1, y1, -1]]) { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[e] - v) * s, db = (b[e] - v) * s; if (da >= 0) o.push(a); if (da * db < 0) { const t = da / (da - db); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } p = o; if (p.length < 3) return null; } return p; };
@@ -159,5 +160,5 @@ DADOS.bandeira = (() => {
   B.corta = corta; return B;
 })();
 // lote de cada ilha: o centro fica perto da praia da frente, com o morro atrás. mar = distância do centro do lote até a água, no rumo do píer
-for (const i of DADOS.ilhas) { const I = DADOS.ILHA, f = i.r - I.praia - I.d / 2; i.lx = +(i.x + Math.sin(i.g) * f).toFixed(2); i.lz = +(i.z + Math.cos(i.g) * f).toFixed(2); i.mar = I.d / 2 + I.praia; } DADOS.ilhotas = DADOS.ilhas.map(i => [i.x, i.z, i.r, i.h]);
+for (const i of DADOS.ilhas) { const I = DADOS.ILHA, f = i.r - I.praia - I.d / 2; i.lx = +(i.x + CONTA.sin(i.g) * f).toFixed(2); i.lz = +(i.z + CONTA.cos(i.g) * f).toFixed(2); i.mar = I.d / 2 + I.praia; } DADOS.ilhotas = DADOS.ilhas.map(i => [i.x, i.z, i.r, i.h]);
 if (typeof module !== 'undefined') module.exports = DADOS;

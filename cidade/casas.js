@@ -1,5 +1,6 @@
 // Quais casas a pessoa pode visitar por dentro: escolhe portas que dão para rua ou viela, em toda favela e nas mansões.
 const CASAS = (() => {
+  const Math = CONTA; // contas iguais em todo lugar (cidade/conta.js)
   const lista = [], cand = [], { CL } = PECAS, PLANTA = { G: ['familia', 'avo'], M: ['gamer', 'casal'], P: ['quitinete'] }, POR_MORRO = 46, LONGE = 17;
   const MANSAO = [['moderna', 'moderna'], ['classica', 'classica'], ['rustica', 'rustica'], ['moderna', 'rustica'], ['classica', 'rustica'], ['moderna', 'moderna']]; // interior de cada estilo de fachada
   const sorte = (x, z, k = 0) => { let h = Math.imul(Math.round(x * 10), 374761393) ^ Math.imul(Math.round(z * 10), 668265263) ^ Math.imul(k + 11, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };

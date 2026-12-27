@@ -22,7 +22,7 @@ var RODA = (() => {
     el.className = 'on';
   }
   function abre() { l = itens(); if (!ab) sel = max(0, l.indexOf(JOGO.arma || '')); ab = 1; }
-  function pega() { const i = l[sel] || ''; if (i != (JOGO.arma || '')) { JOGO.equipa(i, 1); SOM.toca('trava'); } }
+  function pega() { const i = l[sel] || ''; if (i != (JOGO.arma || '')) { JOGO.equipa(i, 1); SOM.toca(i ? 'saca' : 'guarda'); } }
   function fecha() { clearTimeout(tEq); ab = 0; preso = 0; clearTimeout(some); if (el) el.className = ''; }
   // rodinha: cada passo vai para a próxima e a arma já troca na mão
   function gira(d) { if (!JOGO.E) return; const era = ab; abre(); if (l.length < 2) { pinta(); } else { sel = (sel + d + l.length) % l.length; pinta(); if (!era || 1) SOM.toca('clique'); clearTimeout(tEq); /* com o Tab segurado a rodinha só muda o destaque */ if (!preso) tEq = setTimeout(pega, 70); } if (!preso) { clearTimeout(some); some = setTimeout(fecha, 1100); } }

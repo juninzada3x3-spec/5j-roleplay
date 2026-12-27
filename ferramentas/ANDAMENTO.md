@@ -434,3 +434,16 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Fotinha de cada peça: `ferramentas/minis/` gera; `jogo/minis.js` + `jogo/mini_*.jpg` (1,3 MB, baixam por categoria). Peça nova sem foto cai na bolinha de cor.
 - Anel de pano na pose sentado no chão: pano agora é desenhado por dentro também (só partes 4, 5 e 16). Mãos no joelho nessa pose.
 - Sem fazer: modelos novos de tronco, pernas, pés e joias nesta etapa (só máscara e chapéu). Primeira pessoa não existe no jogo.
+
+## 1.42.0 (27/12) menos casas, praças e matas, mundo, corpo, briga e carros
+- Casas: 3.882 de 18.533 saíram (20,9%), mais 197 construções pequenas. Quem sai está em `cidade/clareiras.js` (gerado por `ferramentas/clareiras.js`); no lugar entram 58 praças, 49 matas, 78 beiras, 39 largos e 60 manchas de verde no morro (`cidade/pracas.js`). Para devolver as casas do morro: `PARTE.morro = 0` em `ferramentas/clareiras.js`, gerar de novo, depois `ferramentas/lugares.js` e `ferramentas/patios.js`. O número `mapa` não mudou: nada salvo muda de lugar.
+- Cidade igual em qualquer navegador: `cidade/conta.js` (contas próprias). A cidade guardada no navegador nunca era aproveitada; agora é (`testes/guarda.js`).
+- Portões dos Lava Jatos Alvorada, Pescadores e da Mata e da Base do Exército: `rampaPortao` em `cidade/cidade.js` (antes nenhum veículo entrava).
+- Mundo: sol e cor pela hora, chuva que molha, mar, rio e lagoa com nível (`cidade/agua.js`), detalhe do chão e grama em 3D (`cidade/grama.js`), postes e janelas. Opções novas em `jogo/video.js`: detalhe, grama, molha, contato.
+- Pessoa: pé no chão, sombra nos pés (`jogo/contato.js`), ombros, mãos, peso e músculo de verdade, pele de 512 para os outros. Andar, correr, parar e virar refeitos em `jogo/anima.js`.
+- Briga: `jogo/briga.js` e `testes/briga.js` (soco, golpe, queda, marca de tiro, luneta). Dano, zona segura e os 3 minutos iguais.
+- Carro: câmera sem salto, barco, helicóptero, faróis e painel (`jogo/farois.js`), esteira (`jogo/esteira.js`), níveis de detalhe.
+- Tecla E no portão: quem é da facção apertava E para abrir e trancava (`jogo/jogo.js`, `perto.find`). Mapa grande alinhado (era esticado para 6.000 m). Voltar ao jogo: a pessoa volta onde saiu, não na praia.
+- Placas: a folha de letras tinha 64 linhas e dava a volta (o Lava Jato mostrava "SÓ LAZER"); agora tem 96 (`jogo/visual.js`).
+- Ficou para depois: tela de primeiros passos, próxima tarefa com E, GPS e textos menores, cabelo e brilho da pele, vielas ainda bloqueadas (63 de 276).
+- Conferido antes de soltar: regras 3716/0, briga 68/0, publicos 1406/0, contas 33/0, guarda 11/0, teclas 40/0, degrau 105/0, pneus 834/0, portas 372/0, rede 50/0, copias 36/0, cofre 16/0, trafego 0, cidade e pracas certas, desenhos faltou 0 (58 programas). No Windows, rede, copias e cofre só passam imitando o SIGTERM (o Windows mata o servidor sem deixar salvar); sem isso falham igual na 1.41.1. Troca da 1.41.1 para a 1.42.0 com a página aberta: avisou, recarregou sozinha e o personagem voltou com tudo. Não testado: duas pessoas de verdade, placa fraca, celular.

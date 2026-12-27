@@ -1,5 +1,6 @@
 // Relevo da ilha: costa, serras, morros, rios. Uma única grade de alturas para visual, colisão e construções.
 const TERRENO = (() => {
+  const Math = CONTA; // contas iguais em todo lugar (cidade/conta.js)
   const L = DADOS.lado, P = 4, N = L / P + 1, H = new Float32Array(N * N), NG = L / 20 + 1, SD = new Float32Array(NG * NG), SDc = new Float32Array(NG * NG);
   const lim = (v, a, b) => v < a ? a : v > b ? b : v, mis = (a, b, t) => a + (b - a) * t, sua = (a, b, v) => { v = lim((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   const sorteio = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -40,9 +41,9 @@ const TERRENO = (() => {
         if (sd > 10) {
           const mc = sua(8, 230, sd); let q = 0, sr = 0;
           for (const m of S) { const dx = x - m[0], dz = z - m[1], r = m[2]; if (dx > r || dx < -r || dz > r || dz < -r) continue; const d = (dx * dx + dz * dz) / (r * r); if (d < 1) { const b = 1 - d, v = m[3] * b * b; q = q + v - q * v / 620; sr = Math.max(sr, b); } }
-          for (const m of C) { const d = Math.hypot(x - m.x, z - m.z) / m.r; if (d < 1.5) q *= sua(.82, 1.5, d); } // vale entre a serra e cada morro habitado
+          for (const m of C) { const dx = x - m.x, dz = z - m.z, r = m.r * 1.51; if (dx > r || dx < -r || dz > r || dz < -r) continue; const d = Math.hypot(dx, dz) / m.r; if (d < 1.5) q *= sua(.82, 1.5, d); } // vale entre a serra e cada morro habitado
           if (q > 1) { const c = crista(x / 330 + 3, z / 330, 5); q = q * (.62 + .62 * c) + sua(20, 160, q) * (24 * fbm(x / 90, z / 90, 4)); h += q * mc; }
-          for (const m of DADOS.ilhas) { const d = Math.hypot(x - m.x + Math.sin(m.g) * m.r * .40, z - m.z + Math.cos(m.g) * m.r * .40) / (m.r * .56); if (d < 1) h += m.h * Math.pow(1 - d * d, 1.2) * (.8 + .5 * crista(x / 40, z / 40, 3)); }
+          for (const m of DADOS.ilhas) { if (Math.abs(x - m.x) > m.r || Math.abs(z - m.z) > m.r) continue; const d = Math.hypot(x - m.x + Math.sin(m.g) * m.r * .40, z - m.z + Math.cos(m.g) * m.r * .40) / (m.r * .56); if (d < 1) h += m.h * Math.pow(1 - d * d, 1.2) * (.8 + .5 * crista(x / 40, z / 40, 3)); }
           for (const m of C) { const dx = x - m.x, dz = z - m.z, r = m.r; if (dx > r || dx < -r || dz > r || dz < -r) continue; const w = 1 + .16 * ruido(x / 170 + m.r, z / 170) + .05 * ruido(x / 60, z / 60), d = (dx * dx + dz * dz) / (r * r) * w; if (d < 1) { const b = 1 - d; h += m.h * Math.pow(b, 1.55) * mc + 5 * fbm(x / 48, z / 48, 3) * sua(0, .4, b); } }
         }
         if (il) h = daIlha(il, h);
