@@ -4,6 +4,6 @@
   "private": true,
   "description": "5J Roleplay: jogo de vida na cidade, no navegador",
   "main": "servidor/servidor.js",
-  "scripts": { "start": "node servidor/inicio.js", "test": "node testes/regras.js && node testes/rede.js && node testes/cofre.js" },
+  "scripts": { "start": "node servidor/inicio.js", "test": "node testes/regras.js && node testes/rolagem.js && node testes/rede.js && node testes/cofre.js" },
   "engines": { "node": ">=18" }
 }
