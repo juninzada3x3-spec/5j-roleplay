@@ -36,6 +36,6 @@ var ARMAS5J = (() => {
   // ---------- luneta: círculo, retícula e o olho de volta ao soltar ----------
   let el = null, on = 0, zoom = 0; const pinta = () => { if (!el) { el = document.createElement('div'); el.id = 'lun'; el.hidden = true; el.innerHTML = '<svg viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid meet"><circle r="99" class="b"/><path d="M-99 0h84M15 0h84M0 -99v84M0 15v84" class="g"/><path d="M-15 0h12M3 0h12M0 -15v12M0 3v12" class="f"/><circle r=".7" class="p"/><path d="M-4 14h8M-3 26h6M-2 38h4M-2 50h4" class="f"/></svg>'; document.getElementById('j').append(el); } };
   // devolve o campo de visão pedido, ou 0 quando não é para usar luneta
-  function mira(arma, mirando) { const q = mirando && LUNETA[arma]; if (!!q != !!on) { pinta(); on = q ? 1 : 0; el.hidden = !on; document.body.classList.toggle('luneta', !!on); if (on) SOM.toca('clique'); } return q ? q[zoom] : 0; }
-  return { M, PONTA, FIG, SOM_A, VEL, COICE, LUNETA, liga, mira, troca() { if (on) { zoom = 1 - zoom; SOM.toca('clique'); } return on; }, get on() { return on; } };
+  function mira(arma, mirando) { const q = mirando && LUNETA[arma]; if (!!q != !!on) { pinta(); on = q ? 1 : 0; el.hidden = !on; document.body.classList.toggle('luneta', !!on); if (on) SOM.toca('luneta'); } return q ? q[zoom] : 0; }
+  return { M, PONTA, FIG, SOM_A, VEL, COICE, LUNETA, liga, mira, troca() { if (on) { zoom = 1 - zoom; SOM.toca('luneta'); } return on; }, get on() { return on; } };
 })();

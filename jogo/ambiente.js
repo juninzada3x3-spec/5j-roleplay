@@ -2,8 +2,8 @@
 // Tudo é feito na hora, sem arquivo de som. Cada camada sobe e desce devagar conforme onde a pessoa está, a hora e o tempo.
 var AMBIENTE = (() => {
   const { min, max, sin, cos, exp, hypot, random, PI, abs } = Math, lim = (v, a, b) => v < a ? a : v > b ? b : v, al = (a, b) => a + random() * (b - a);
-  let X = null, geral = null, abafa = null, vol = .8, T = 0, esp = 0, tZ = 0, bB = null, bM = null, bG = null, K = null, V2 = [], pas = 3, cao = 14, gai = 6, tro = 9, urb = 0, mato = 0, morro = 0, carros = 0, ch = 0, fora = 0;
-  try { vol = +(localStorage.getItem('5j.ambiente') ?? .8); } catch { }
+  let X = null, geral = null, abafa = null, T = 0, esp = 0, tZ = 0, bB = null, bM = null, bG = null, K = null, V2 = [], pas = 3, cao = 14, gai = 6, tro = 9, urb = 0, mato = 0, morro = 0, carros = 0, ch = 0, fora = 0;
+  // o volume é o do canal dos sons ambientes (canais.js)
   // ---------- matéria-prima: chiado branco, chiado grave e o canto do grilo, em pedaços que emendam sem estalo ----------
   function ruidos() {
     const sr = X.sampleRate, n = sr * 6 | 0, f = sr * .4 | 0, faz = g => { const q = new Float32Array(n + f); g(q); const b = X.createBuffer(1, n, sr), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = i < f ? q[i] * Math.sqrt(i / f) + q[n + i] * Math.sqrt(1 - i / f) : q[i]; return b; };
@@ -13,7 +13,7 @@ var AMBIENTE = (() => {
   const lado = v => { if (!X.createStereoPanner) return null; const p = X.createStereoPanner(); p.pan.value = v; return p; };
   function camada(buf, filtros, pan) { const s = X.createBufferSource(); s.buffer = buf; s.loop = true; let u = s; const F = filtros.map(([t, f, q]) => { const b = X.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; u.connect(b); return u = b; }), g = X.createGain(); g.gain.value = 0; u.connect(g); const p = pan === undefined ? null : lado(pan); if (p) { g.connect(p); p.connect(geral); } else g.connect(geral); s.start(0, random() * buf.duration); return { s, g: g.gain, F, p }; }
   function liga() {
-    X = SOM.ctx; geral = X.createGain(); geral.gain.value = 0; abafa = X.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 20000; geral.connect(abafa); abafa.connect(SOM.saida); ruidos();
+    X = SOM.ctx; geral = X.createGain(); geral.gain.value = 0; abafa = X.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 20000; geral.connect(abafa); abafa.connect(SOM.canal('ambiente')); ruidos();
     K = { mar: camada(bM, [['lowpass', 620, .3]]), espuma: camada(bB, [['bandpass', 2400, .5]]), vento: camada(bM, [['bandpass', 420, .9]]), chuva: camada(bB, [['highpass', 1100, .5], ['lowpass', 7200, .5]]), telhado: camada(bM, [['lowpass', 900, .4]]), cidade: camada(bM, [['bandpass', 170, .5]]), grilo: camada(bG, [], -.5), grilo2: camada(bG, [], .55) }; K.grilo2.s.playbackRate.value = .93;
     V2 = [0, 1].map(() => camada(bB, [['bandpass', 400, .6]], 0));
   }
@@ -29,7 +29,7 @@ var AMBIENTE = (() => {
   function quadro(dt, q) {
     if (!SOM.ctx || SOM.ctx.state != 'running') return; T += dt; esp -= dt; if (esp > 0) return; esp = .12; if (!X) liga(); const n = X.currentTime, p = (o, v, t = .3) => o.setTargetAtTime(v, n, t), { x, y, z, noite } = q, sd = TERRENO.costa(lim(x, 0, TERRENO.L), lim(z, 0, TERRENO.L)), dentro = q.dentro ? 1 : 0, tampa = dentro || q.coberto || q.veic; ch = q.chuva;
     if ((tZ -= .12) < 0) { tZ = .8; urb = exp(-hypot(x - 3263, z - 3230) / 480); mato = lim((y - 8) / 70, 0, 1) * .6 + .4 * (1 - urb); morro = DADOS.comunidades.some(c => hypot(x - c.x, z - c.z) < c.r * 1.25) ? 1 : 0; carros = 0; for (const t of CENA.trafego) for (const c of t.l) if (c.P && c.va > 1.5 && abs(c.P[0] - x) < 110 && abs(c.P[2] - z) < 110) carros++; }
-    p(geral.gain, vol * (dentro ? .42 : q.veic ? .62 : 1), .25); p(abafa.frequency, dentro ? 620 : q.veic ? 2600 : 20000, .15);
+    p(geral.gain, dentro ? .42 : q.veic ? .62 : 1, .25); p(abafa.frequency, dentro ? 620 : q.veic ? 2600 : 20000, .15);
     const ond = max(0, sin(T * .66)) ** 1.6 * .7 + max(0, sin(T * .47 + 1.9)) ** 2 * .5, esc = max(0, sin(T * .66 - .5)) ** 2 * .8 + max(0, sin(T * .47 + 1.4)) ** 2 * .5, perto = (sd < 0 ? max(.45, 1 + sd / 500) : exp(-sd / 75)) * exp(-max(0, y - 6) / 45), alto = lim((y - 35) / 170, 0, 1);
     p(K.mar.g, perto * (.16 + .26 * ond), .5); p(K.espuma.g, perto * perto * .075 * esc, .35);
     p(K.vento.g, (.020 + .15 * alto + .05 * ch + (q.ar ? .22 * lim(q.vel / 30, 0, 1) : 0)) * (.7 + .3 * sin(T * .33 + 1)), .5); p(K.vento.F[0].frequency, 360 + 150 * sin(T * .21) + 80 * sin(T * .57) + 200 * alto, .5);
@@ -44,5 +44,5 @@ var AMBIENTE = (() => {
     if ((cao -= .12) < 0) { cao = al(20, 75); if (sd > 40 && (morro || urb < .35)) cachorro(); }
     if ((tro -= .12) < 0) { tro = al(15, 50); if (ch > .6) trovao(); }
   }
-  return { quadro, get vol() { return vol; }, set vol(v) { vol = v; try { localStorage.setItem('5j.ambiente', v); } catch { } }, get geral() { return geral; }, get camadas() { return K; }, solta: { passaro, gaivota, cachorro, trovao } };
+  return { quadro, get vol() { return SOM.vol('ambiente'); }, set vol(v) { SOM.muda('ambiente', v); }, get geral() { return geral; }, get camadas() { return K; }, solta: { passaro, gaivota, cachorro, trovao } };
 })();
