@@ -448,6 +448,10 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Ficou para depois: tela de primeiros passos, próxima tarefa com E, GPS e textos menores, cabelo e brilho da pele, vielas ainda bloqueadas (63 de 276).
 - Conferido antes de soltar: regras 3716/0, briga 68/0, publicos 1406/0, contas 33/0, guarda 11/0, teclas 40/0, degrau 105/0, pneus 834/0, portas 372/0, rede 50/0, copias 36/0, cofre 16/0, trafego 0, cidade e pracas certas, desenhos faltou 0 (58 programas). No Windows, rede, copias e cofre só passam imitando o SIGTERM (o Windows mata o servidor sem deixar salvar); sem isso falham igual na 1.41.1. Troca da 1.41.1 para a 1.42.0 com a página aberta: avisou, recarregou sozinha e o personagem voltou com tudo. Não testado: duas pessoas de verdade, placa fraca, celular.
 
+## 1.43.1 (28/12)
+- Correção de segurança no servidor: transferência para CPF que não existe é sempre recusada, mesmo com pedido adulterado. Só jogo/nucleo.js.
+- Conferido: regras 3716/0, copias 36/0, cofre 16/0, rede 50/0, contas 33/0.
+
 ## 1.43.0 (27/12) vielas abertas, GPS até a porta, mirantes, som separado e Ilha do Sol
 - Vielas: `vielasDeVerdade` em `cidade/cidade.js` abre o corredor do tamanho do corpo, põe mureta onde há queda e troca a planta das casas que tinham sacada ou escadinha por cima da viela (`P.livre` em `cidade/pecas.js`); chão da escada em `cidade/fisica.js` (`lance`) e `cidade/solidos.js` (`noCorredor`, `restos`). De 4.306 caminhos medidos, 941 falhavam na 1.42.0 e agora 93 (16 deles são novos). Medida: `testes/vielas.js`.
 - GPS: a pé, a rota vai pelas vielas até a porta (`jogo/gps.js`, `jogo/trilha.js`, rede a pé montada em fatias de 3 ms). Avisos por rua, "Retorne" só em meia-volta, "Pare e siga a pé", um aviso só na chegada. Opção no menu para esconder a trilha. O clique no mapa grande marcava longe do cursor em telas menores (`esc_` em `jogo/mapa.js`).

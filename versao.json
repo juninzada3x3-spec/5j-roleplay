@@ -1,6 +1,6 @@
 {
- "n": 1798426701879,
- "nome": "1.43.0",
+ "n": 1798436276641,
+ "nome": "1.43.1",
  "arquivos": {
   "index.html": "edfd262bc157426adc191b980d6c9fa58e7da94e9acbfd08fc04ff4c3c4da09f",
   "cidade/agua.js": "a809d75ea439a5fe704889bf78d026b82541a2cc06daea9f4c3d1e15dfe0299f",
@@ -120,7 +120,7 @@
   "jogo/mundo.js": "7cb79aee9af1a21a97cc2f0e228cc9526bcbdb66c2a26b95a8222a4114f903c9",
   "jogo/musica.js": "24b358f5b695ea23a7ace5f61de699af8ef1dd9f47f1c5e86a8cd7c79608d079",
   "jogo/negocios.js": "08c25082ce9292739219deefa6a32a8fc673bc7b163f8cc267c97be9105fbad1",
-  "jogo/nucleo.js": "5a91a8991713a5c80c78574415fbf80a1b41b9cf7e0febcc7c3d95765adbb742",
+  "jogo/nucleo.js": "37728707eb1560594efe314b2bc7fd697e1cf3be17c0b78223c0559acba8de5e",
   "jogo/oficio.js": "c65bf317c771c9b1b7bdfadb8fbbbe2fd41995a70f4af34f0fbcda4e2b38219d",
   "jogo/olhar.js": "be3b60490c078839c789e8364796bfad4bd4ff27b33bc6a8f0fe33500fdfc96e",
   "jogo/pacote.js": "adf6f43c2d9053c38b9c55bdd26c1711185e08f1246bf75dd9df1f7ee71d0d20",
