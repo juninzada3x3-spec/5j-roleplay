@@ -448,6 +448,19 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Ficou para depois: tela de primeiros passos, próxima tarefa com E, GPS e textos menores, cabelo e brilho da pele, vielas ainda bloqueadas (63 de 276).
 - Conferido antes de soltar: regras 3716/0, briga 68/0, publicos 1406/0, contas 33/0, guarda 11/0, teclas 40/0, degrau 105/0, pneus 834/0, portas 372/0, rede 50/0, copias 36/0, cofre 16/0, trafego 0, cidade e pracas certas, desenhos faltou 0 (58 programas). No Windows, rede, copias e cofre só passam imitando o SIGTERM (o Windows mata o servidor sem deixar salvar); sem isso falham igual na 1.41.1. Troca da 1.41.1 para a 1.42.0 com a página aberta: avisou, recarregou sozinha e o personagem voltou com tudo. Não testado: duas pessoas de verdade, placa fraca, celular.
 
+## 1.44.0 (28/12): primeira parte da atualização geral
+Entrou:
+- Veículo ocupado não some mais para quem está de fora (o desenho parava a 230 m e nunca voltava); porta abre na tela de todos.
+- Vidro comum não segura mais bala: motorista, passageiro, motociclista e garupa levam dano. Porta, motor, coluna, blindagem comprada e colete continuam protegendo.
+- Ligação do celular refeita (chamadas.js no servidor, ligacao.js na tela): atender, recusar, silenciar, viva-voz, minimizar, desligar pelos dois lados, ocupado, perdidas.
+- Menos árvores (cidade/raleia.js): montanhas 63%, parques 45%, periferia 46%, rodovias 41%, urbanas 31%, nobres e orla 26%.
+- Baú de facção com lockpick (arromba.js, arrombaV.js) e portão trancado da base com a tecla U.
+- Donos dos 2 cassinos e das 2 boates, ingresso da boate, painéis e tela de ajustes da administração (empresas.js, empresasV.js, ajustes.js, livro.js). E.emp e E.livro são os campos novos do mundo.
+- Servidor recusa pedido com nome reservado do JavaScript no lugar de CPF, usuário ou item.
+Ficou para a próxima (guardado fora do projeto): uma pessoa por poltrona, área VIP do cassino, mesas de pôquer e vinte e um para seis. assentos.js, mesas.js e mesasV.js estão vazios de propósito; CAS.mesas vazio.
+Conferido: regras 3716/0, copias 36/0, cofre 16/0, rede 50/0, empresas 296/0, baus 556/0, portaoArromba 110/0, blindagem 334/0, chamadas 103/0, veiculos 162/0, arvores 75/0, publicos 1406/0, mirantes 1068/0; mundo da 1.43.0 abre sem perda e volta.
+Não medido: FPS antes e depois. Dano por parte do corpo continua só cabeça e resto. Não existe avião no catálogo.
+
 ## 1.43.1 (28/12)
 - Correção de segurança no servidor: transferência para CPF que não existe é sempre recusada, mesmo com pedido adulterado. Só jogo/nucleo.js.
 - Conferido: regras 3716/0, copias 36/0, cofre 16/0, rede 50/0, contas 33/0.

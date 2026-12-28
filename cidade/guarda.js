@@ -2,7 +2,7 @@
 // A chave é o conteúdo dos arquivos que montam a cidade: mudou um deles, a cópia velha é jogada fora e tudo é montado e guardado outra vez.
 // O trabalho de comprimir e abrir fica com ajudantes (outros núcleos do processador); nada disso para o jogo.
 var GUARDA = (() => {
-  const FONTES = ['cidade/conta', 'cidade/dados', 'jogo/pontos', 'cidade/terreno', 'cidade/malha', 'cidade/fisica', 'cidade/pecas', 'cidade/mansoes', 'cidade/favela', 'cidade/casas', 'cidade/podas', 'cidade/clareiras', 'cidade/pracas', 'cidade/ilhasol', 'cidade/mirantesTema', 'cidade/mirantes', 'cidade/cidade', 'cidade/solidos', 'cidade/texturas', 'cidade/pintura', 'cidade/pilha', 'cidade/guarda'];
+  const FONTES = ['cidade/conta', 'cidade/dados', 'jogo/pontos', 'cidade/terreno', 'cidade/malha', 'cidade/fisica', 'cidade/pecas', 'cidade/mansoes', 'cidade/favela', 'cidade/casas', 'cidade/podas', 'cidade/clareiras', 'cidade/pracas', 'cidade/ilhasol', 'cidade/mirantesTema', 'cidade/mirantes', 'cidade/raleia', 'cidade/cidade', 'cidade/solidos', 'cidade/texturas', 'cidade/pintura', 'cidade/pilha', 'cidade/guarda'];
   const FATIA = 8 << 20, SOLTO = 65536, R = { achou: false, motivo: '', abriu: 0, mb: 0, disco: 0, gravou: 0 }, NAO = '5j.semguarda', MOVEL = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) < 900;
   let bd = null, chave = '', meta = null, quer = true, feitas = 0, total = 0;
 

@@ -27,7 +27,7 @@ var CANAIS = (() => {
     passos: 'passo roupa equip puxa respira gemido respingo bolha pulo pouso agua coracao',
     ambiente: 'mar trovao batePorta chave desmonta lixa',
     radio: 'aparelho',
-    celular: 'recado toque avisoC teclaC foto',
+    celular: 'recado toque avisoC teclaC foto chama ocupa desliga',
     interface: 'clique aviso erro dinheiro msg mexe gazua ficha alavanca rolo trava2 ganhou ganhouG jackpot perdeu bolinha catraca carta'
   })) for (const n of l.split(' ')) S[n] = c;
   // vozR: as vozes do rádio seguiam o volume da voz; quem mexeu nele guarda aqui o quanto, para o rádio não mudar. mus: já escolheu o volume da música (a abertura usa)

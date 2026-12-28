@@ -10,7 +10,7 @@ function abre(b64) { try { const b = Buffer.from(String(b64), 'base64'); if (!li
 
 // junta em A (em uso) o que B tem de mais novo. fora: CPFs que não podem ser trocados agora (estão jogando). Devolve quantos personagens mudaram e quais casas.
 function junta(A, B, fora = new Set()) {
-  let n = 0; const casas = new Set(), rebaixa = (M, u) => { M.contas[u].papel = 'jogador'; for (const c of M.contas[u].pers) if (M.pers[c]) M.pers[c].papel = 'jogador'; }, visto = p => p?.visto || p?.criado || 0;
+  let n = 0; require('../jogo/chamadas.js').junta(A, B); const casas = new Set(), rebaixa = (M, u) => { M.contas[u].papel = 'jogador'; for (const c of M.contas[u].pers) if (M.pers[c]) M.pers[c].papel = 'jogador'; }, visto = p => p?.visto || p?.criado || 0;
   // quem manda é o dono do mundo mais jogado; quem só foi o primeiro a entrar num servidor vazio volta a ser jogador
   const donos = M => Object.keys(M.contas).filter(u => M.contas[u].papel == 'dono'), dA = donos(A), dB = donos(B); if (dA.length && dB.length) { const [M, l, f] = (B.idade || 0) > (A.idade || 0) ? [A, dA, dB] : [B, dB, dA]; for (const u of l) if (!f.includes(u)) rebaixa(M, u); if (M == A) for (const u of f) if (A.contas[u]) { A.contas[u].papel = 'dono'; for (const c of A.contas[u].pers) if (A.pers[c]) A.pers[c].papel = 'dono'; } }
   for (const [u, cb] of Object.entries(B.contas)) {
@@ -18,7 +18,7 @@ function junta(A, B, fora = new Set()) {
     for (const c of cb.pers) { const pb = B.pers[c], pa = A.pers[c]; if (!pb || fora.has(c) || pa && (pa.conta != u || visto(pa) >= visto(pb)) || !pa && ca.pers.length >= 3) continue; passa(A, B, c, ca, casas); n++; }
   }
   A.idade = Math.max(A.idade || 0, B.idade || 0); const r = A.ramos || (A.ramos = {}); for (const [k, t] of Object.entries(B.ramos || {})) r[k] = Math.max(r[k] || 0, t); const velhos = Object.keys(r).sort((a, b) => r[b] - r[a]).slice(60); for (const k of velhos) delete r[k];
-  require('../jogo/social.js').junta(A, B); require('../jogo/zap.js').junta(A, B);
+  require('../jogo/social.js').junta(A, B); require('../jogo/zap.js').junta(A, B); require('../jogo/livro.js').junta(A, B); require('../jogo/empresas.js').junta(A, B);
   return { n, casas };
 }
 // troca um personagem inteiro: ele, os carros, as casas e o lugar na facção
