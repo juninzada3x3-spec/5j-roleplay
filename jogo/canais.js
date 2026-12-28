@@ -28,7 +28,7 @@ var CANAIS = (() => {
     ambiente: 'mar trovao batePorta chave desmonta lixa',
     radio: 'aparelho',
     celular: 'recado toque avisoC teclaC foto chama ocupa desliga',
-    interface: 'clique aviso erro dinheiro msg mexe gazua ficha alavanca rolo trava2 ganhou ganhouG jackpot perdeu bolinha catraca carta'
+    interface: 'clique aviso erro dinheiro msg mexe gazua ficha alavanca rolo trava2 ganhou ganhouG jackpot perdeu bolinha catraca carta cartaM viraM fichasM toqueM vezM'
   })) for (const n of l.split(' ')) S[n] = c;
   // vozR: as vozes do rádio seguiam o volume da voz; quem mexeu nele guarda aqui o quanto, para o rádio não mudar. mus: já escolheu o volume da música (a abertura usa)
   const V = {}, extra = { vozR: 1, mus: 0 }, num = (v, a, b, p) => { if (typeof v == 'string' && !v.trim() || typeof v != 'string' && typeof v != 'number') return p; v = +v; return v !== v ? p : min(b, max(a, v)); };

@@ -448,6 +448,13 @@ Encaixe avisado a ele: carros/batida/pneu na etapa 4; animações numa etapa só
 - Ficou para depois: tela de primeiros passos, próxima tarefa com E, GPS e textos menores, cabelo e brilho da pele, vielas ainda bloqueadas (63 de 276).
 - Conferido antes de soltar: regras 3716/0, briga 68/0, publicos 1406/0, contas 33/0, guarda 11/0, teclas 40/0, degrau 105/0, pneus 834/0, portas 372/0, rede 50/0, copias 36/0, cofre 16/0, trafego 0, cidade e pracas certas, desenhos faltou 0 (58 programas). No Windows, rede, copias e cofre só passam imitando o SIGTERM (o Windows mata o servidor sem deixar salvar); sem isso falham igual na 1.41.1. Troca da 1.41.1 para a 1.42.0 com a página aberta: avisou, recarregou sozinha e o personagem voltou com tudo. Não testado: duas pessoas de verdade, placa fraca, celular.
 
+## 1.45.0 (28/12): resto da atualização geral
+- Uma pessoa por lugar de sentar, decidido pelo servidor (assentos.js, usos.js, sentar.js), em todos os estabelecimentos, mirantes e ilhas. Quem chega depois vai para o lugar livre ao lado ou lê "Este lugar está ocupado".
+- Mezanino com área VIP nos dois cassinos (mezanino.js): sofás, poltronas, mesas de centro, escada, vista para o salão.
+- Quatro mesas de seis lugares por cassino (mesas.js no servidor, mesasV.js na tela): duas de pôquer, uma de vinte e um contra a banca, uma de vinte e um entre jogadores. CAS.mesas em planta.js diz onde ficam.
+Conferido na versão junta: regras 3716/0, mesas 366/0, mesasV 64574/0, assentos 185/0, assentosTela 47/0, salao 4237/0, empresas 296/0, baus 556/0, copias 36/0, cofre 16/0, rede 50/0, publicos 1406/0. Seis pessoas (dois navegadores e quatro robôs) jogaram nas quatro mesas: 281 comparações entre as telas, 0 diferenças. FPS médio 121 antes e 122 depois (oito medidas por versão, 1280x720, gráfico alto, com outro jogo aberto no computador).
+mapa e direcao acusam os mesmos defeitos antigos desde a 1.43.1. carga só roda em Linux.
+
 ## 1.44.0 (28/12): primeira parte da atualização geral
 Entrou:
 - Veículo ocupado não some mais para quem está de fora (o desenho parava a 230 m e nunca voltava); porta abre na tela de todos.
