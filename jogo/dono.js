@@ -4,7 +4,7 @@ var DONO = (() => {
   const PADRAO = { esp: 0, caixa: 1, nome: 1, vida: 1, dist: 1, linha: 0, osso: 0, arma: 1, carros: 0, fundo: 1, alc: 300, corV: '#39ff88', corP: '#ff4a4a',
     aim: 0, aQuando: 'mira', aFov: 12, aSuave: 5, aOnde: 'cabeca', aParede: 0, aAlc: 200, aPrev: 1, sil: 0, sFov: 10, sOnde: 'cabeca', sCh: 100, sParede: 0, circ: 1, equipe: 0 };
   let c = { ...PADRAO }; try { Object.assign(c, JSON.parse(localStorage.getItem('5j.dono') || '{}')); } catch { } const guarda = () => { try { localStorage.setItem('5j.dono', JSON.stringify(c)); } catch { } };
-  const pode = () => ADM.nivel() >= 99, vidas = new Map(); let cv = null, g = null, tV = 0, preso = null, sujo = 0;
+  const pode = () => JOGO.E?.papel === 'dono', vidas = new Map(); let cv = null, g = null, tV = 0, preso = null, sujo = 0;
   // ponto do corpo em que se mira. Quem corre ou dirige: soma o quanto anda até a bala chegar
   const ossos = { cabeca: 'cab', peito: 'col3', quadril: 'quadril' };
   function ponto(o, onde, prev = 0) { const A = o.A; if (!A) return null; A.at.raiz.updateMatrixWorld(true); let p; try { p = ANIMA.osso(A.S, ossos[onde] || 'cab').clone(); } catch { p = V(A.e.x, A.e.y + 1.4, A.e.z); } if (onde == 'cabeca') p.y += .06; if (prev) { const v = A.vei || A.e; p.x += (v.vx || 0) * prev; p.z += (v.vz || 0) * prev; } return p; }
