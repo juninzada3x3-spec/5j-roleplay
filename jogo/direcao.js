@@ -19,6 +19,40 @@ var DIRECAO = (() => {
   };
   const jeito = K => K.jeito_ || (K.jeito_ = { ...J.base, ...(K.pesado ? J.pesado : J[K.cat] || {}), ...(K.serv && !K.pesado && J[K.cat] == undefined ? J.Viatura : {}), ...K.dir });
 
+  // Aceleração e frenagem dividem aderência com a curva. O limite seco
+  // mantém a resposta de teclado do catálogo. No barro a trilha leva vantagem.
+  function tracao(v, a, A, moto) {
+    const solo = lim(A.ade / A.K.ader, .35, 1), freia = a * v.v < 0;
+    const curva = sua(2, 16, abs(v.ay || 0)), ruim = 1 - solo;
+    const carga = moto ? .32 : A.K.pesado ? .26 : .20;
+    const lateral = carga * curva * (freia ? .65 : .30) * (freia ? 1 : ruim);
+    const escala = (1 - ruim * (freia ? .95 : .78)) * (1 - lateral);
+    v.perda = lim((1 - escala) * abs(a) / 9, 0, 1);
+    return a * escala;
+  }
+  // Variação de altura que sobra depois de descontar a inclinação da estrada.
+  // Integra em passos curtos quando o quadro demora. Não injeta ruído no repouso.
+  function suspensao(v, K, dt, altura, subida, rua) {
+    const moto = K.classe == 'moto', trilha = moto && K.terra >= .85;
+    const w = moto ? (trilha ? 13 : 19) : 10 + jeito(K).mola * .55;
+    const z = K.pesado ? .84 : trilha ? .62 : .71;
+    const curso = K.pesado || trilha ? .125 : moto ? .068 : .09;
+    const salto = altura - (v.altRoda ?? altura) - subida * dt;
+    v.altRoda = altura;
+    const move = v.chao ? sua(.5, 6, abs(v.v)) : 0;
+    const degrau = abs(salto) < .65 ? lim(salto, -curso, curso) * move : 0;
+    const piso = rua ? 0 : move * min(1,abs(v.v)/18);
+    const textura = piso * (.006 * Math.sin(v.x*2.7+v.z*1.8) + .004 * Math.sin(v.z*4.1-v.x));
+    v.vsus = lim((v.vsus || 0) - w * degrau * .58, -3, 3);
+    let y = v.sus || 0;
+    for (let t=min(dt,.1); t>0; t-=1/120) {
+      const h=min(t,1/120);
+      v.vsus += ((textura-y)*w*w-2*z*w*v.vsus)*h;
+      y = lim(y+v.vsus*h,-curso,curso*.78);
+    }
+    v.sus = y;
+    v.trepida = apr(v.trepida || 0, min(1,abs(v.vsus)*.9+piso*.19),12,dt);
+  }
   // volante pelo teclado: entra rápido e volta mais rápido ainda; correndo entra com um pouco mais de calma
   function volante(v, alvo, dt, pesado) { const c0 = v.curva || 0, ab = abs(v.v), solta = abs(alvo) < .01, troca = alvo * c0 < 0, taxa = (troca ? 13 : solta ? 10 : mis(8.5, 4.6, min(1, ab / 45))) * (pesado ? .60 : 1); return v.curva = c0 + lim(alvo - c0, -taxa * dt, taxa * dt); }
 
@@ -39,6 +73,7 @@ var DIRECAO = (() => {
     if (para) a = -sign(s) * min(21 * mis(.8, 1, chao) * mis(1, seg, .7), ab / dt); // espaço: freio forte, reto, sem travar roda
     else if (gas > .02 && s > -.6) { const curva = est * est * sua(Q.vc / 3.6 * .62, Q.vc / 3.6 * 1.05, ab); a = A.pot ? motor(v, A.pot, A.vm, gas, Q, dt) * (1 - .97 * curva) : 0; if (A.pot > 9 && ab < 7) patina = .5 * gas; }
     else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas; if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
+    a = tracao(v, a, A, false);
     if (fu) { const lm = limFuro(fu.n); a -= sign(s) * (max(0, ab - lm) * 1.5 + min(ab, 6) * .10 * fu.n); }
     // na curva fechada o carro perde velocidade até chegar na que dá para fazer a esquina
     v.seg = apr(v.seg || 0, abs(est) > .75 ? 1 : 0, abs(est) > .75 ? 4.5 : 9, dt); const passa = ab - Q.vc / 3.6; if (passa > 0 && s > 0 && !para) a -= est * est * min(passa * mis(.6, 3.2, v.seg), mis(3, 15, v.seg)); // toque curto quase não segura; tecla apertada (esquina) segura de verdade
@@ -46,7 +81,7 @@ var DIRECAO = (() => {
     v.wy = apr(v.wy, wT, abs(wT) < abs(v.wy) * .9 || wT * v.wy < 0 ? Q.gira * 1.35 : Q.gira, dt); if (ab < 5) v.wy = apr(v.wy, geo, 26 * (1 - ab / 5), dt);
     v.vl = apr(v.vl, v.wy * L * .5 * (A.K.pesado ? mis(.54, -.1, sua(6, 30, ab)) : .8 - sua(6, 30, ab) * .9), 12, dt); // de lado só o tantinho que faz o carro parecer vivo
     v.est = apr(v.est, ab < 3 ? est * Q.vira : est * mis(Q.vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
-    v.ax = apr(v.ax || 0, a, 14, dt); v.ay = apr(v.ay || 0, v.wy * v.v, 16, dt); v.slip = lim(max((abs(v.ay) / ayM - .86) * 2.6 * sua(9, 18, ab), patina * .9, para && ab > 5 ? .55 : 0), 0, 1) * (abs(est) > .55 || para || patina ? 1 : .3);
+    v.ax = apr(v.ax || 0, a, 14, dt); v.ay = apr(v.ay || 0, v.wy * v.v, 16, dt); v.slip = lim(max(v.perda * sua(3,10,ab), (abs(v.ay) / ayM - .86) * 2.6 * sua(9, 18, ab), patina * .9, para && ab > 5 ? .55 : 0), 0, 1) * (abs(est) > .55 || para || patina ? 1 : .3);
   }
   // velocidade máxima (m/s) com pneu furado: um 72 km/h, dois 50, três ou quatro 32
   const limFuro = n => n <= 1 ? mis(60, 20, n) : n <= 2 ? mis(20, 14, n - 1) : max(9, mis(14, 9, (n - 2) / 2));
@@ -57,18 +92,19 @@ var DIRECAO = (() => {
   function moto(v, c, dt, A) {
     const Q = jeitoM(A.K), L = A.ent, est = volante(v, c.est, dt, 0), s = v.v, ab = abs(s), fuM = A.fu, ayM = A.ade * Q.g * (fuM ? 1 - min(.5, fuM.f * .16 + fuM.t * .09) : 1), hand = c.mao && A.chao ? 1 : 0; v.tomb = v.tomb || 0; v.wt = v.wt || 0;
     if (!A.chao) { v.v += (A.resto || 0) * dt; v.wy *= exp(-.3 * dt); v.ax = 0; v.slip = 0; v.wt *= exp(-2 * dt); v.emp = apr(v.emp || 0, 0, 2, dt); return; }
-    const gas = v.gas; let a = 0; if (gas > .02 && s > -.6) a = A.pot ? min(ayM * .95, motor(v, A.pot, A.vm, gas, Q, dt)) : 0; else if (gas < -.02) a = s > .6 ? -min(A.fre * -gas, ayM * .82) : A.pot * .55 * gas * max(0, 1 - ab / 5); else if (gas > .02) a = A.fre * gas; if (!(gas > .02 && s > -.6)) v.tTr = 0; if (hand) a = -sign(s) * min(18, ab / dt); if (passa_(ab, Q) > 0 && s > 0 && !hand) { const k = v.curva * v.curva; v.seg = apr(v.seg || 0, abs(v.curva) > .75 ? 1 : 0, abs(v.curva) > .75 ? 4.5 : 9, dt); if (a > 0) a *= 1 - .95 * k; a -= k * min(passa_(ab, Q) * mis(.5, 2.8, v.seg), mis(2.5, 13, v.seg)); }
+    const gas = v.gas; let a = 0; if (gas > .02 && s > -.6) a = A.pot ? min(ayM * .95, motor(v, A.pot, A.vm, gas, Q, dt)) : 0; else if (gas < -.02) a = s > .6 ? -min(A.fre * -gas, ayM * .82) : A.pot * .55 * gas * max(0, 1 - ab / 5); else if (gas > .02) a = A.fre * gas; if (!(gas > .02 && s > -.6)) v.tTr = 0; if (hand) a = -sign(s) * min(18, ab / dt); a = tracao(v, a, A, true);
+    if (passa_(ab, Q) > 0 && s > 0 && !hand) { const k = v.curva * v.curva; v.seg = apr(v.seg || 0, abs(v.curva) > .75 ? 1 : 0, abs(v.curva) > .75 ? 4.5 : 9, dt); if (a > 0) a *= 1 - .95 * k; a -= k * min(passa_(ab, Q) * mis(.5, 2.8, v.seg), mis(2.5, 13, v.seg)); }
     if (fuM) a -= sign(s) * (max(0, ab - limFuro(min(4, fuM.f * .8 + fuM.t * .6))) * 1.6 + min(ab, 6) * .08 * fuM.n);
     v.v += (a + (A.resto || 0)) * dt; const kFr = 1 - .35 * min(1, abs(min(0, a)) / (ayM * .8)); // freando forte sobra menos pneu para a curva
     const lat = est * min(ayM * FORCA * kFr, ab * ab * tan(Q.vira) / L), al = atan(lat / (G * FORCA)), w = Q.w * mis(1, .80, min(1, ab / 50)); v.wt += (w * w * (al - v.tomb) - 2 * Q.z * w * v.wt) * dt; v.tomb += v.wt * dt;
     const q = sua(2.2, 7.5, ab), wk = s * tan(est * Q.vira) / L, wb = FORCA * G * tan(lim(v.tomb, -1.06, 1.06)) / max(ab, 3) * (s < 0 ? -1 : 1); v.wy = apr(v.wy, mis(wk, wb, q), 20, dt);
     v.vl = apr(v.vl, 0, 9, dt); v.est = apr(v.est, est * Q.vira * mis(1, .10, q) - v.wt * .035 * q, 18, dt);
     const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
-    v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = hand && ab > 5 ? .5 : 0; }
+    v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar
   function corpo(v, K, dt) { const Q = jeito(K), w = Q.mola, z = Q.am, tz = lim((v.ay || 0) * Q.rola, -.125, .125), tx = lim(-(v.ax || 0) * Q.merg, -.075, .075); v.vZ = (v.vZ || 0) + (w * w * (tz - v.inZ) - 2 * z * w * (v.vZ || 0)) * dt; v.inZ += v.vZ * dt; v.vX = (v.vX || 0) + (w * w * (tx - v.inX) - 2 * z * w * (v.vX || 0)) * dt; v.inX += v.vX * dt; }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
-  return { J, M, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
+  return { J, M, suspensao, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
