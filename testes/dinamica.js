@@ -42,6 +42,7 @@ for(const K of [carro,moto,pesado]){
   assert.ok(Math.abs(ressalto(K,30)-ressalto(K,120))<.006);
   assert.ok(D.tracao({v:9,ay:8},6,{K,ade:6},K===moto)<D.tracao({v:9,ay:8},6,{K,ade:10},K===moto));
 }
+assert.ok(freia(pesado,10,120)>1.15*freia(carro,10,120));
 const { GRAMA }=modulo('cidade/grama',{TERRENO:{L:5800,RIOS:[],sorteio:()=>()=>.4}});
 const cena=new THREE.Scene();
 GRAMA.liga({T3:THREE,cena,material:()=>new THREE.MeshBasicMaterial()});

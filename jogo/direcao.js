@@ -70,7 +70,7 @@ var DIRECAO = (() => {
     const fu = A.fu, seg = fu ? 1 - min(.55, fu.f * .16 + fu.t * .10) : 1, ayP = ayM * seg;
     // o quanto dá para virar nesta velocidade: a roda no fim quando devagar, o limite do pneu quando correndo
     const geo = s * tan(est * Q.vira) / L, lmt = ayP / max(ab, 1), wT = (abs(geo) > lmt ? sign(geo) * lmt * mis(1, pow(abs(est), .35), .6) : geo) + (fu ? fu.puxa * .085 * sua(2, 12, ab) * sign(s) : 0);
-    if (para) a = -sign(s) * min(21 * mis(.8, 1, chao) * mis(1, seg, .7), ab / dt); // espaço: freio forte, reto, sem travar roda
+    if (para) a = -sign(s) * min((A.K.pesado ? 16.5 : 21) * mis(1, seg, .7), ab / dt); // espaço: freio forte, reto, sem travar roda
     else if (gas > .02 && s > -.6) { const curva = est * est * sua(Q.vc / 3.6 * .62, Q.vc / 3.6 * 1.05, ab); a = A.pot ? motor(v, A.pot, A.vm, gas, Q, dt) * (1 - .97 * curva) : 0; if (A.pot > 9 && ab < 7) patina = .5 * gas; }
     else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas; if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
     a = tracao(v, a, A, false);
