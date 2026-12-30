@@ -195,6 +195,24 @@ var NUCLEO = (() => {
       vipCarro(J, a) { if (!ehVip(J.p)) return no('Isso é só para VIP.'); const v = veics[a.placa]; if (!v || v.local != 'rua') return no('Chegue perto do seu veículo.'); if (v.serv || v.teste) return no('Esse veículo não pode ser modificado.'); if (v.dono != J.p.cpf && papel(J) < 80) return no('Só dá para mudar o seu próprio veículo.'); if (J.vei != v.placa && hypot(v.x - J.x, v.z - J.z) > 14) return no('Chegue perto do seu veículo.'); if (a.limpa) { v.vip = null; mudaV(v); return ok('Veículo de volta ao normal.'); } const n = { ...(v.vip || {}) }; for (const k in a.m || {}) { const m = Object.hasOwn(C.MODS_VIP, k) && C.MODS_VIP[k]; if (!m || m.carro && C.veiculos[v.m].classe != 'carro') continue; let x = a.m[k]; if (m.cor) { if (!/^#[0-9a-f]{6}$/i.test(x)) continue; } else if (m.op) x = min(m.op.length - 1, max(0, round(num(x)))); else if (m.txt) x = txt(x, m.txt).toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim(); else x = +min(m.a, max(m.de, num(x))).toFixed(2); n[k] = x; } v.vip = n; mudaV(v); return ok(''); },
       led(J, a) { const k = txt(a.k, 12), l = J.p.leds = J.p.leds || []; if (!k) { J.p.led = ''; mostra(J); return ok('LED desligado.'); } const q = Object.hasOwn(C.LEDS, k) && C.LEDS[k]; if (!q) return no('Esse LED não existe.'); if (!l.includes(k)) { const p = noPt(J, a.pt, 'loja'); if (!p || p.loja != 'armas') return no('Compre esse LED na loja de armas.'); const v = round(q.preco * E.cfg.economia); if (!pagaQ(J, v)) return no('Dinheiro insuficiente. ' + falta(J, v)); l.push(k); log('compra', `LED ${q.n} por ${rs(v)}`, J); } J.p.led = k; mostra(J); return ok(`LED ${q.n} na sua arma.`); },
       venderItem(J, a) { const q = noPt(J, a.pt, 'loja'), n = valor(a.q); if (!q) return no('Chegue perto do balcão.'); const l = C.LOJAS[q.loja], it = C.itens[a.i]; if (!l.compra?.includes(a.i) || !it) return no('Aqui ninguém compra isso.'); if (n < 1 || !tira(J.p.inv, a.i, n)) return no('Você não tem essa quantidade.'); const v = round(it.venda * n * E.cfg.economia); ganha(J.p, v); J.sujo = 1; log('venda', `${n}x ${it.nome} por ${rs(v)} em ${q.lugar}`, J); return ok(`Você recebeu ${rs(v)}.`, { anim: 'entregar' }); },
+      comprarLook(J, a) {
+        const q = noPt(J,a.pt,'roupas',14), p = J.p;
+        const look = R.colecao.find(c=>c.id===a.id && (!c.so || c.so===p.ap.g));
+        if (!q || !look) return no('Conjunto indisponível.');
+        if (J.serv) return no('Saia do serviço antes de trocar de roupa.');
+        const faltam = look.ids.filter(id=>!p.roupas.includes(id));
+        const total = faltam.reduce((s,id)=>s+R.por.get(id).preco,0);
+        const ap = look.ids.reduce((a,id)=>R.veste(a,id),p.ap);
+        if (total) {
+          if (!pagaQ(J,total)) return no('Dinheiro insuficiente. '+falta(J,total));
+          NG.lucro(q,total);
+          p.roupas.push(...faltam);
+          log('compra','Conjunto '+look.nome+' por '+rs(total),J);
+        }
+        p.ap=ap;
+        mostra(J);
+        return ok(look.nome+' vestido.'+(total?' Pago '+rs(total)+'.':''));
+      },
       comprarRoupa(J, a) { const q = noPt(J, a.pt, 'roupas', 14), r = R.por.get(a.id); if (!q || !r) return no('Chegue perto do balcão da loja.'); if (J.serv) return no('Saia do serviço antes de trocar de roupa.'); if (!J.p.roupas.includes(r.id)) { if (!pagaQ(J, r.preco)) return no('Dinheiro insuficiente. ' + falta(J, r.preco)); NG.lucro(q, r.preco); J.p.roupas.push(r.id); log('compra', `roupa ${r.nome} por ${rs(r.preco)}`, J); } J.p.ap = R.veste(J.p.ap, r.id); mostra(J); return ok('Ficou bom! ' + r.nome + '.'); },
       vestir(J, a) { const r = R.por.get(a.id); if (!r || !J.p.roupas.includes(a.id) && r.preco) return no('Você não tem essa roupa.'); if (J.serv) return no('Você está de uniforme.'); if (J.caido || J.alg) return no('Você não consegue agora.'); J.p.ap = R.veste(J.p.ap, a.id); mostra(J); return ok('', { anim: 'mexer' }); },
       // conjuntos salvos: guardam só as roupas, nunca o rosto e o corpo

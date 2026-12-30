@@ -136,6 +136,30 @@ var ROUPAS = (() => {
     poe('longa', 'top', 'Agasalho', { ...top0, top: c[0], corTop: c[1], corTop2: c[2], corTop3: c[3], est: c[4], corTexto: c[2], paisT: P }); poe('calca', 'base', 'Calça', { ...b0, base: 'jogger', corBase: d[0], corBase2: d[1], estBase: d[2] });
     poe('bone', 'cabeca', 'Boné', { ...h0, chapeu: 'aba', corChapeu: bo[0], corChapeu2: bo[1], corChapeu3: bo[1] }); poe('tenis', 'pe', 'Tênis', { pe: 'cano', corPe: te[0], corPe2: te[1] });
     poe('masc', 'mascara', 'Máscara', { mascara: 'balaclava', corMasc: mo[0], corMascE: mo[1], estMasc: 0, paisM: P }); poe('moch', 'costas', 'Mochila', { costas: 'mochila', corCostas: mo[0], corCostas2: mo[1], paisC: P }); });
+  // Cada visual usa os moldes e as zonas de tecido do próprio personagem.
+  const capsula = [
+    ['asfalto', 'Asfalto', 'jqa_1', 'car0', 'can0', '#212731', '#ef7539', '#353b40', '#171b1f'],
+    ['marealta', 'Maré Alta', 'crv_1', 'agz_1', 'mol_1', '#0e4248', '#54e5cb', '#142b35', '#edf2e9'],
+    ['lapa', 'Lapa', 'art_4', 'bag_1', 'cas0', '#f2e1c5', '#b6352a', '#375574', '#8e3026'],
+    ['sereno', 'Sereno', 'mlz_preto', 'jog0', 'ten0', '#554878', '#c8b4fc', '#29253b', '#ece6f6'],
+    ['mirante', 'Mirante', 'puf_preto', 'ras0', 'bot0', '#7c293a', '#d8ad75', '#262328', '#49352c'],
+    ['pista', 'Pista', 'jaq0', 'cgb_preto', 'mol_1', '#222c21', '#c8ed61', '#414833', '#202622'],
+    ['orla', 'Orla', 'abe_1', 'jor_1', 'cas0', '#256198', '#f8d276', '#d2bb92', '#f8f3e1','h'],
+    ['noite', 'Noite', 'pol0', 'car0', 'can0', '#161721', '#6caeff', '#29364b', '#e2ebfb','h'],
+    ['coral', 'Coral', 'cro0', 'ptl_preto', 'cas0', '#f07e6e', '#ffe0ad', '#f4dfca', '#b45641','m'],
+    ['aurora', 'Aurora', 'tpf_preto', 'leg0', 'mol_1', '#962e72', '#f99ccc', '#351932', '#fcf1f9','m']
+  ];
+  const colecao = capsula.map(([id,nome,t,b,p,cor,det,baixo,pe,so])=>{
+    const ids = [t,b,p].map((modelo,i)=>{
+      const molde=L.find(q=>q.id===modelo), codigo='rio_'+id+'_'+i;
+      const tons=[{corTop:cor,corTop2:det,corTexto:det,corArte:det,corArte2:baixo,corTop3:baixo},
+        {corBase:baixo,corBase2:det},{corPe:pe,corPe2:det}][i];
+      add(codigo,molde.cat, ({bomber:'Bomber',cortavento:'Corta-vento',over:'Oversized',moletomz:'Moletom',puffer:'Puffer',jaqueta:'Jaqueta',aberta:'Camisa',polo:'Polo',cropped:'Cropped',topfit:'Top',cargo:'Cargo',corrida:'Agasalho',baggy:'Baggy',jogger:'Jogger',rasgado:'Jeans',cargob:'Bermuda cargo',jort:'Bermuda jeans',pantalona:'Pantalona',legging:'Legging',cano:'Tênis de cano alto',mola:'Tênis de mola',casual:'Tênis casual',tenis:'Tênis',bota:'Bota'}[molde.set[molde.cat]] || molde.nome)+' '+nome,
+        '5J • Rio',molde.preco,{...molde.set,...tons},so);
+      return codigo;
+    });
+    return {id,nome,ids,so,cores:[cor,baixo,pe,det]};
+  });
   // conjuntos prontos de cada país: manga curta, manga comprida, máscara e mochila. Qualquer pessoa compra e usa, em qualquer loja
   const facRoupa = i => ({ curta: ['curta', 'berm', 'tenis', 'bone'], longa: ['longa', 'calca', 'tenis', 'bone'], masc: ['masc'], moch: ['moch'] });
   for (const q of L) if (!q.pais) { if (q.cat == 'mascara') q.set.paisM = 0; if (q.cat == 'costas') q.set.paisC = 0; } // outra máscara ou bolsa não herda a bandeira
@@ -157,6 +181,6 @@ var ROUPAS = (() => {
   const dePe = (i, longa, masc) => Object.assign({}, ...['curta', 'berm', 'tenis', 'bone'].map((k, n) => por.get('fa' + i + '_' + (longa ? ['longa', 'calca', 'tenis', 'bone'][n] : k)).set), masc ? por.get('fa' + i + '_masc').set : {}, por.get('fa' + i + '_moch').set);
   // máscara de cabeça inteira (ou com enfeite em cima) não divide lugar com chapéu
   const ALTA = new Set(['lobo', 'raposa', 'tigre', 'leao', 'pantera', 'gorila', 'urso', 'coelho', 'porco', 'cachorro', 'gato', 'coruja', 'visor', 'robo', 'arlequim', 'carnaval']), choque = (ap, id) => { const q = por.get(id), s = q && q.set; if (!s) return null; if (s.mascara && ALTA.has(s.mascara) && ap.chapeu) return { tira: 'chapeu', o: 'o chapéu', id: 'sem' }; if (s.chapeu && ALTA.has(ap.mascara)) return { tira: 'mascara', o: 'a máscara', id: 'masN' }; return null; };
-  const CAMPOS = [...new Set(L.flatMap(r => Object.keys(r.set)))]; return { CAMPOS, itens: L, loja: L, PAIS, PAISES: PAISES_R, facRoupa, dePe, por, FARDAS, TX, CATS, TIRA, tira, usando, duas, choque, ALTA, veste(ap, id) { const q = por.get(id); if (!q) return ap; const c = choque(ap, id); return { ...ap, ...(c ? { [c.tira]: '' } : {}), ...q.set }; } };
+  const CAMPOS = [...new Set(L.flatMap(r => Object.keys(r.set)))]; return { CAMPOS, colecao, itens: L, loja: L, PAIS, PAISES: PAISES_R, facRoupa, dePe, por, FARDAS, TX, CATS, TIRA, tira, usando, duas, choque, ALTA, veste(ap, id) { const q = por.get(id); if (!q) return ap; const c = choque(ap, id); return { ...ap, ...(c ? { [c.tira]: '' } : {}), ...q.set }; } };
 })();
 if (typeof module !== 'undefined') module.exports = ROUPAS;

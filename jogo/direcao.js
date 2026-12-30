@@ -44,7 +44,7 @@ var DIRECAO = (() => {
     v.seg = apr(v.seg || 0, abs(est) > .75 ? 1 : 0, abs(est) > .75 ? 4.5 : 9, dt); const passa = ab - Q.vc / 3.6; if (passa > 0 && s > 0 && !para) a -= est * est * min(passa * mis(.6, 3.2, v.seg), mis(3, 15, v.seg)); // toque curto quase não segura; tecla apertada (esquina) segura de verdade
     v.v += (a + (A.resto || 0)) * dt; if (para && abs(v.v) < .25) v.v = 0;
     v.wy = apr(v.wy, wT, abs(wT) < abs(v.wy) * .9 || wT * v.wy < 0 ? Q.gira * 1.35 : Q.gira, dt); if (ab < 5) v.wy = apr(v.wy, geo, 26 * (1 - ab / 5), dt);
-    v.vl = apr(v.vl, v.wy * L * .5 * (.8 - sua(6, 30, ab) * .9), 12, dt); // de lado só o tantinho que faz o carro parecer vivo
+    v.vl = apr(v.vl, v.wy * L * .5 * (A.K.pesado ? mis(.54, -.1, sua(6, 30, ab)) : .8 - sua(6, 30, ab) * .9), 12, dt); // de lado só o tantinho que faz o carro parecer vivo
     v.est = apr(v.est, ab < 3 ? est * Q.vira : est * mis(Q.vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = apr(v.ay || 0, v.wy * v.v, 16, dt); v.slip = lim(max((abs(v.ay) / ayM - .86) * 2.6 * sua(9, 18, ab), patina * .9, para && ab > 5 ? .55 : 0), 0, 1) * (abs(est) > .55 || para || patina ? 1 : .3);
   }

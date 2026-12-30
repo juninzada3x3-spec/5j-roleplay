@@ -80,12 +80,36 @@ var IMPACTOS = (() => {
   }
   let disco, material;
   function limpa(V) {
+    let ultimo;
     for (const x of V.danos || []) {
       if (x.originalVidro) {
-        x.geometry.dispose(); x.geometry=x.originalVidro; delete x.originalVidro;
+        if (ultimo!==x.geometry) x.geometry.dispose(); ultimo=x.geometry; x.geometry=x.originalVidro; delete x.originalVidro;
       } else { x.removeFromParent(); x.dispose(); }
     }
     V.danos=[];
+  }
+  // VISUAL.junto concatena as peças na ordem do catálogo. Reutiliza os
+  // índices já filtrados das janelas sem desenhar cada porta à distância.
+  function vidroDistante(V) {
+    const unico=V.inteira?.children.find(x=>x.renderOrder===7);
+    if (!unico || !V.M?.partes) return;
+    let base=0;
+    const indices=[];
+    for (const [k,q] of Object.entries(V.M.partes)) {
+      if (!q.vi || q.gira) continue;
+      const vidro=V.pt[k]?.children.find(x=>x.renderOrder===7);
+      if (!vidro) return;
+      for (const i of vidro.geometry.index.array) indices.push(base+i);
+      base+=q.vi.attributes.position.count;
+    }
+    if (base!==unico.geometry.attributes.position.count) return;
+    const filtrado=unico.geometry.clone();
+    filtrado.setIndex(indices);
+    for (const grupo of [V.inteira,V.longe]) {
+      const x=grupo.children.find(q=>q.renderOrder===7);
+      if (!x) continue;
+      x.originalVidro=x.geometry; x.geometry=filtrado; V.danos.push(x);
+    }
   }
   function aplica(v) {
     const V=v.V, d=v.d, chave=JSON.stringify([d.janelas,d.furos,d.am]);
@@ -118,6 +142,7 @@ var IMPACTOS = (() => {
       });
       manchas.frustumCulled=false; o.add(manchas); V.danos.push(manchas);
     }
+    if (d.janelas?.length) vidroDistante(V);
   }
   return {aplica,pneu,acerto,raio};
 })();
@@ -205,7 +230,7 @@ var VEICULOS = (() => {
   // direção em passo fixo de 1/120 s: o carro anda igual a 30 ou a 300 FPS, e o que se vê é suavizado entre dois passos
   const PV = 1 / 120, CAMPOS = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'lean', 'rot'];
   function fixo(v, dt) { const f = v.fx || (v.fx = { a: 0, p: {}, q: {}, m: {}, tem: 0 }); let ig = f.tem; if (ig) for (const k of CAMPOS) if (v[k] !== f.m[k]) { ig = 0; break; } if (ig) for (const k of CAMPOS) v[k] = f.q[k]; else { f.a = 0; for (const k of CAMPOS) f.p[k] = f.q[k] = v[k]; } f.a = min(f.a + dt, .12); while (f.a >= PV) { for (const k of CAMPOS) f.p[k] = v[k]; anda(v, PV, tempo - f.a); f.a -= PV; for (const k of CAMPOS) f.q[k] = v[k]; } const u = hypot(f.q.x - f.p.x, f.q.z - f.p.z) < 3 ? f.a / PV : 1; for (const k of CAMPOS) f.m[k] = v[k] = k == 'yaw' ? f.p.yaw + ang(f.q.yaw - f.p.yaw) * u : f.p[k] + (f.q[k] - f.p[k]) * u; f.tem = 1; }
-  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { v.V.solta(); v.V = null; v.neon = null; v.aeroM = null; v.plaT = undefined; v.M = null; continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || v.d.janelas?.length || (v.d.furos?.length && d < 75) || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
+  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { v.V.solta(); v.V = null; v.neon = null; v.aeroM = null; v.plaT = undefined; v.M = null; continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || ((v.d.furos?.length || v.d.janelas?.length || v.pr) && d < 28 + folga) || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
       if (v.dirigindo && ATORES.EU.voa) v.chao = 0; else if (v.dirigindo) { const he = v.cat.classe == 'heli'; if (he && v.no) levaNave(v); fixo(v, dt); if (he) trocaNave(v); PNEUS.passa(v); if (d < 160) poeira(v, dt, tempo); } else if (v.alvo) segue(v, dt); else if (v.assenta || abs(v.v) > .05 || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.giraR > .01 || v.vy) { v.cmd = null; v.dormir = (v.dormir || 0) + dt; if (v.cat.classe == 'heli' || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.dormir < 1.4 || abs(v.v) > .05) { anda(v, min(dt, .033), tempo); if (v.emp5 && (v.tMnd = (v.tMnd || 0) + dt) > .5) { v.tMnd = 0; mandaE(v); } } else { v.assenta = 0; v.dormir = 0; v.vy = 0; v.ex = v.ez = v.ew = 0; if (v.emp5) { v.emp5 = 0; mandaE(v); } } } else if (v.cat.classe == 'moto') v.lean = apr(v.lean, .20, 6, dt); if (v.no && !v.dirigindo) levaNave(v); mostra(v, dt, p, noite); }
     if (fc.m) { let viv = 0; for (let i = 0; i < fc.n; i++) { if (fc.T[i * 2 + 1] <= 0) continue; viv = 1; fc.T[i * 2 + 1] -= dt; for (let e = 0; e < 3; e++) fc.P[i * 3 + e] += fc.V[i * 3 + e] * dt; const cl = fc.C[i * 4] > 1.5; fc.V[i * 3 + 1] -= (cl ? 9 : fc.A[i] || fc.C[i * 4 + 2] > .9 ? 6 : -.2) * dt; if (!cl) fc.T[i * 2] += dt * (fc.A[i] ? .02 : .9); fc.C[i * 4 + 3] *= exp(-2.2 * dt); } fc.m.visible = !!viv; if (viv) for (const k of ['position', 'cor', 'tam']) fc.m.geometry.attributes[k].needsUpdate = true; }
     // farol do veículo ligado mais perto de você

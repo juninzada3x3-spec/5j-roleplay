@@ -45,6 +45,7 @@ var VIDEO = (() => {
     extremo: perfil('Desempenho extremo', 'O máximo de FPS possível e a menor demora no mouse.', [2, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 2, 1, 2, 1, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0], { teto: .85, alvo: 180, molha: 0, contato: 0 }),
     competitivo: perfil('Competitivo', 'Imagem limpa, pessoas nítidas de longe e quadros estáveis.', [4, 4, 1, 2, 2, 0, 0, 1, 1, 2, 2, 3, 2, 5, 1, 2, 4, 3, 2, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0], { teto: 1, alvo: 144, molha: 0, contato: 0 }),
     baixo: perfil('Baixo', 'Para computadores mais simples.', [3, 2, 1, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 0, 0, 0, 0, 0, 2, 4, 4, 2, 2], { teto: .9, alvo: 90, molha: 2, contato: 2 }),
+    urbano: perfil('Urbano', 'Texturas nítidas, sombras próximas e menos efeitos. Prioriza fluidez na cidade.', [4, 4, 1, 3, 2, 2, 0, 2, 2, 3, 2, 3, 3, 4, 2, 3, 4, 3, 4, 0, 0, 0, 0, 0, 2, 4, 4, 2, 2], { teto: 1, alvo: 120, molha: 2, contato: 2 }),
     medio: perfil('Médio', 'Equilíbrio entre beleza e FPS.', [4, 4, 3, 4, 3, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 3, 5, 4, 4, 3, 2, 0, 0, 0, 4, 4, 4, 4, 3], { teto: 1, alvo: 90, molha: 4, contato: 4 }),
     alto: perfil('Alto', 'Boa qualidade e luz melhor.', [4, 4, 4, 5, 5, 4, 4, 5, 5, 5, 4, 5, 5, 5, 4, 5, 5, 5, 6, 4, 3, 4, 0, 3, 4, 4, 4, 4, 4], { teto: 1.5, alvo: 60, molha: 4, contato: 4 }),
     ultra: perfil('Ultra', 'Tudo no máximo.', [4, 6, 6, 6, 6, 4, 6, 5, 5, 6, 4, 6, 6, 6, 4, 5, 6, 6, 6, 6, 5, 6, 0, 5, 4, 4, 4, 4, 6], { teto: 2, alvo: 60, molha: 4, contato: 4 }),
