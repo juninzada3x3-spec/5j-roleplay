@@ -1,4 +1,126 @@
 // Veículos no mundo: física por classe, batidas, suspensão, luzes, painel, portas e cópia dos que outros dirigem.
+// Danos visuais por instância. As malhas do catálogo são compartilhadas.
+var IMPACTOS = (() => {
+  const T = THREE, cache = new WeakMap();
+  // Cada ilha de triângulos unida por arestas pertence a uma janela.
+  function paineis(g) {
+    if (cache.has(g)) return cache.get(g);
+    const p = g.attributes.position, I = g.index.array, ids = [], pontos = new Map();
+    const pai = Array.from({length:p.count},(_,i)=>i);
+    function raiz(i) {
+      while (pai[i]!==i) { pai[i]=pai[pai[i]]; i=pai[i]; }
+      return i;
+    }
+    for (let i=0;i<p.count;i++) {
+      const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*10000)).join(',');
+      if (!pontos.has(k)) pontos.set(k,i);
+      ids.push(pontos.get(k));
+    }
+    const arestas = new Map();
+    for (let i=0;i<I.length;i+=3) {
+      for (let j=0;j<3;j++) {
+        const a=ids[I[i+j]], b=ids[I[i+(j+1)%3]], k=a<b?a+':'+b:b+':'+a;
+        if (arestas.has(k)) pai[raiz(I[i])]=raiz(arestas.get(k));
+        else arestas.set(k,I[i]);
+      }
+    }
+    const r=pai.map((_,i)=>raiz(i));
+    cache.set(g,r);
+    return r;
+  }
+  function raio(v,O,D,ate) {
+    const V=v.V, r=new T.Raycaster(O,D,0,ate), hits=[];
+    V.g.updateWorldMatrix(true,true);
+    for (const o of Object.values(V.pt)) {
+      if (o.userData.roda) continue;
+      for (const x of o.children) if (x.isMesh && x.geometry.attributes.aG) x.raycast(r,hits);
+    }
+    return hits.sort((a,b)=>a.distance-b.distance)[0];
+  }
+  function acerto(r) {
+    const V=r.veic.V;
+    if (!V?.pt || !r.dir || !r.fim) return;
+    const distancia=Number.isFinite(r.s) ? r.s : 4;
+    const O=r.fim.clone().addScaledVector(r.dir,-distancia);
+    const h=raio(r.veic,O,r.dir,distancia+(r.sid!=null ? .02:1.5));
+    if (!h) return;
+    const x=h.object, k=Object.keys(V.pt).find(k=>V.pt[k]===x.parent);
+    if (!k) return;
+    const id=x.renderOrder===7?paineis(x.originalVidro || x.geometry)[h.face.a]:-1;
+    const p=x.worldToLocal(h.point.clone()), n=h.face.normal.clone();
+    if (n.clone().transformDirection(x.matrixWorld).dot(r.dir)>0) n.negate();
+    return [k,id,...[...p.toArray(),...n.toArray()].map(a=>+a.toFixed(4))];
+  }
+  function pneu(o,queda,R,rot) {
+    if (!queda && !o.borracha) return;
+    if (!o.borracha) {
+      const x=o.children.find(x=>x.isMesh && x.geometry.attributes.aG);
+      if (!x) return;
+      const g=x.geometry, p=g.attributes.position.array, mat=g.attributes.aG.array, indices=[];
+      for (let i=0;i<p.length;i+=3) {
+        const tipo=mat[i/3*4], raio=Math.hypot(p[i+1],p[i+2]);
+        if (tipo===4 || (tipo===18 && raio>R*.97)) indices.push(i);
+      }
+      o.borracha={x,g,indices};
+      x.geometry=g.clone();
+    }
+    const {x,g,indices}=o.borracha;
+    if (!queda) { x.geometry.dispose(); x.geometry=g; o.borracha=null; return; }
+    const A=g.attributes.position.array, P=x.geometry.attributes.position, B=P.array;
+    const c=Math.cos(rot), s=Math.sin(rot), h=queda/o.scale.y;
+    for (const i of indices) {
+      const y=A[i+1], z=A[i+2], altura=y*c-z*s;
+      const f=Math.max(0,Math.min(1,(Math.hypot(y,z)/R-.77)/.23));
+      const achatado=Math.max(0,h-R-altura)*f;
+      B[i]=A[i]+Math.sign(A[i])*achatado*.36;
+      B[i+1]=y+c*achatado;
+      B[i+2]=z-s*achatado;
+    }
+    P.needsUpdate=true;
+  }
+  let disco, material;
+  function limpa(V) {
+    for (const x of V.danos || []) {
+      if (x.originalVidro) {
+        x.geometry.dispose(); x.geometry=x.originalVidro; delete x.originalVidro;
+      } else { x.removeFromParent(); x.dispose(); }
+    }
+    V.danos=[];
+  }
+  function aplica(v) {
+    const V=v.V, d=v.d, chave=JSON.stringify([d.janelas,d.furos,d.am]);
+    if (V.chDanos===chave) return;
+    if (!V.danos) {
+      const solta=V.solta;
+      V.solta=()=>{ limpa(V); for(const o of V.rodas) pneu(o,0); solta(); };
+    }
+    limpa(V);
+    AMASSA.aplica(v);
+    V.chDanos=chave;
+    if (!d.janelas?.length && !d.furos?.length) return;
+    for (const [k,o] of Object.entries(V.pt)) {
+      const quebra=new Set((d.janelas||[]).filter(m=>m[0]===k).map(m=>m[1]));
+      if (quebra.size) for (const x of o.children) if (x.isMesh && x.renderOrder===7) {
+        const g=x.geometry, I=g.index.array, ids=paineis(g), novo=[];
+        for(let i=0;i<I.length;i+=3) if (!quebra.has(ids[I[i]])) novo.push(I[i],I[i+1],I[i+2]);
+        x.originalVidro=g; x.geometry=g.clone(); x.geometry.setIndex(novo); V.danos.push(x);
+      }
+      const furos=(d.furos||[]).filter(m=>m[0]===k);
+      if (!furos.length) continue;
+      disco ||= new T.CircleGeometry(.034,12);
+      material ||= new T.MeshBasicMaterial({color:0x151214,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+      const manchas=new T.InstancedMesh(disco,material,furos.length), obj=new T.Object3D();
+      furos.forEach((m,i)=>{
+        const n=new T.Vector3(...m.slice(5)).normalize();
+        obj.position.fromArray(m,2).addScaledVector(n,.003);
+        obj.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);
+        obj.updateMatrix(); manchas.setMatrixAt(i,obj.matrix);
+      });
+      manchas.frustumCulled=false; o.add(manchas); V.danos.push(manchas);
+    }
+  }
+  return {aplica,pneu,acerto,raio};
+})();
 var VEICULOS = (() => {
   const T3 = THREE, { sin, cos, tan, min, max, abs, hypot, exp, PI, atan2, sign, floor } = Math, lim = (v, a, b) => v < a ? a : v > b ? b : v, apr = (a, b, k, dt) => a + (b - a) * (1 - exp(-k * dt)), ang = a => atan2(sin(a), cos(a)), mis = (a, b, t) => a + (b - a) * t;
   const L = new Map(); let cena, eu = null, onBatida = () => { }, onda = 0; const PERTO = 48, VE = 230;
@@ -20,9 +142,7 @@ var VEICULOS = (() => {
   const DISCOS = new Map(); let matD = null; function disco(v) { const P = v.M.partes; if (!P.pas) return; if (!DISCOS.has(v.m)) { const p = [], q = [], I = []; for (const [k, eixo] of [['pas', 'y'], ['rotorT', 'x']]) { const { piv, n, r } = P[k], N = 48, R = k == 'pas' ? [.10, .3, .55, .8, .93, 1] : [.12, .6, 1], b = p.length / 3; for (const u of R) for (let i = 0; i <= N; i++) { const a = i / N * PI * 2, c = cos(a) * r * u, s = sin(a) * r * u; p.push(...(eixo == 'y' ? [piv[0] + c, piv[1] + .03 - u * u * .16, piv[2] - s] : [piv[0] + .05, piv[1] + c, piv[2] + s])); q.push(u, a, n); } for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < N; i++) { const o = b + j * (N + 1) + i; I.push(o, o + 1, o + N + 2, o, o + N + 2, o + N + 1); } } const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setAttribute('k', new T3.Float32BufferAttribute(q, 3)); g.setIndex(I); DISCOS.set(v.m, g); }
     matD ||= new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, forceSinglePass: true, uniforms: { noite: CENA.uni.noite, giro: { value: new T3.Vector2() } }, vertexShader: 'attribute vec3 k;varying vec3 q;varying vec3 vp;void main(){q=k;vec4 p=modelViewMatrix*vec4(position,1.);vp=p.xyz;gl_Position=projectionMatrix*p;}', /* visto quase de lado o disco fecha mais, como uma hélice de verdade; as pás viram sombras largas que passeiam devagar */ fragmentShader: 'varying vec3 q;varying vec3 vp;uniform vec2 giro;uniform float noite;void main(){float s=.5+.5*cos((q.y+giro.x)*q.z),c=max(.14,abs(dot(normalize(cross(dFdx(vp),dFdy(vp))),normalize(vp)))),a=1.-exp(-(.060+.30*pow(s,7.)+.10*pow(s,60.))*(1.15-.55*q.x)*smoothstep(.06,.16,q.x)/c),p=smoothstep(.962,.970,q.x)*(1.-smoothstep(.985,.995,q.x));gl_FragColor=vec4(mix(vec3(.060,.062,.070),vec3(.62,.46,.06),p*.8)*mix(1.,.07,noite),(a*(1.-smoothstep(.985,1.,q.x))+p*.07)*giro.y*(1.-smoothstep(500.,900.,-vp.z)));}' });
     const m = v.V.disco = new T3.Mesh(DISCOS.get(v.m), matD); m.renderOrder = 8; m.onBeforeRender = () => { matD.uniforms.giro.value.set(v.rot * .055, lim((v.giraR - .30) / .35, 0, 1)); matD.uniformsNeedUpdate = true; }; v.V.corpo.add(m); }
-  function enfeita(v) { const d = v.d, q = d.vip ? { ...d.mods, ...(d.vip.aro ? { roda: d.vip.aro } : 0), ...(d.vip.alt ? { sf: d.vip.alt, st: d.vip.alt } : 0), ...(d.vip.neon ? { neon: d.mods?.neon || '#ffffff' } : 0) } : d.mods || {}, u = v.V.u; const bits = d.vidros || 0;
-    u.uQuebra.value.set(bits&1,(bits>>1)&1,(bits>>2)&1,(bits>>3)&1);
-    v.modsV = q; vipVeste(v); v.V.pinta({ ...d.cor, texto: v.cat.texto || d.cor?.texto }); u.uEst.value.set(q.vidro ?? .35, d.dano > 85 ? 1 : d.dm > .75 ? .8 : 0, q.fosco ? 1 : 0, d.sujo || 0); u.uEst.value.y = v.cat.classe == 'carro' ? Math.min(.34, (d.dm || 0) * .3 + (d.dano > 85 ? .08 : 0)) : Math.max(u.uEst.value.y > .5 ? 1 : 0, (d.dm || 0) * .9); /* no carro a marca é da lataria (amassa.js): o risco geral fica leve */ AMASSA.aplica(v); const k = q.roda || 1; if (!v.V.dz) for (const o of v.V.rodas) { o.scale.setScalar(k); } ESTAB.pecas(v); if (q.neon) { if (!v.neon) { v.neon = new T3.Mesh(new T3.PlaneGeometry(v.M.W + 1.3, v.M.L + 1.1), matNeon()); v.neon.rotation.x = -PI / 2; v.neon.position.y = .05; v.V.g.add(v.neon); } v.neon.material.uniforms.c.value.set(q.neon); v.neon.visible = true; } else if (v.neon) v.neon.visible = false; }
+  function enfeita(v) { const d = v.d, q = d.vip ? { ...d.mods, ...(d.vip.aro ? { roda: d.vip.aro } : 0), ...(d.vip.alt ? { sf: d.vip.alt, st: d.vip.alt } : 0), ...(d.vip.neon ? { neon: d.mods?.neon || '#ffffff' } : 0) } : d.mods || {}, u = v.V.u; v.modsV = q; vipVeste(v); v.V.pinta({ ...d.cor, texto: v.cat.texto || d.cor?.texto }); u.uEst.value.set(q.vidro ?? .35, d.dano > 85 ? 1 : d.dm > .75 ? .8 : 0, q.fosco ? 1 : 0, d.sujo || 0); u.uEst.value.y = v.cat.classe == 'carro' ? Math.min(.34, (d.dm || 0) * .3 + (d.dano > 85 ? .08 : 0)) : Math.max(u.uEst.value.y > .5 ? 1 : 0, (d.dm || 0) * .9); /* no carro a marca é da lataria (amassa.js): o risco geral fica leve */ IMPACTOS.aplica(v); const k = q.roda || 1; if (!v.V.dz) for (const o of v.V.rodas) { o.scale.setScalar(k); } ESTAB.pecas(v); if (q.neon) { if (!v.neon) { v.neon = new T3.Mesh(new T3.PlaneGeometry(v.M.W + 1.3, v.M.L + 1.1), matNeon()); v.neon.rotation.x = -PI / 2; v.neon.position.y = .05; v.V.g.add(v.neon); } v.neon.material.uniforms.c.value.set(q.neon); v.neon.visible = true; } else if (v.neon) v.neon.visible = false; }
   function veste(v) { v.V = VISUAL.criar(v.m, v.d.cor, v.placa); v.M = v.V.M; v.g = v.V.g; v.corpoG = v.V.corpo; v.g.position.set(v.x, v.y, v.z); cena.add(v.g); v.raioC = v.M.W * .5; const h = v.M.L / 2 - v.raioC, n = max(2, min(5, Math.ceil(v.M.L / v.M.W))); v.circ = Array.from({ length: n }, (_, i) => v.M.zc + mis(-h, h, i / (n - 1))); enfeita(v); v.V.detalhe(false); v.det = false; v.niv = 2; /* o nível guardado era do desenho antigo: ele voltava com a peça de longe mesmo do lado da pessoa */ if (v.cat.classe == 'heli') { disco(v); if (v.d.lig && !v.giraR) v.giraR = 1; /* já estava com o motor ligado quando apareceu: a hélice não começa parada, senão ele despencava só nesta tela */ } ESTEIRA.veste(v); }
   // empurra um círculo para fora das caixas. devolve [dx, dz, nx, nz] ou null
   function bate(x, y, z, r, alto = 1.2, deg = .42, solta, pula) { let X = x, Z = z, nx = 0, nz = 0, ok = 0; for (const k of FISICA.perto(x, z)) { if (k.y1 < y + deg || k.y0 > y + alto) continue; const R = k.r; if (abs(R[4]) < .8) continue; const dx = X - k.x, dz = Z - k.z, a = R[0] * dx + R[6] * dz, b = R[2] * dx + R[8] * dz, ca = lim(a, -k.hx, k.hx), cb = lim(b, -k.hz, k.hz); let da = a - ca, db = b - cb, d = hypot(da, db); if (d >= r || solta && d < r * .5 && min(k.hx, k.hz) < .14 || pula?.has(k)) continue; /* solta: o carro caiu em cima de uma grade e ela ficou no meio dele: não segura mais, ele sai andando; pula: ver atola */ if (d < 1e-5) { const ea = k.hx - abs(a), eb = k.hz - abs(b); if (ea < eb) { da = sign(a) || 1; db = 0; d = -ea; } else { da = 0; db = sign(b) || 1; d = -eb; } const p = r - d; X += (R[0] * da + R[2] * db) * p; Z += (R[6] * da + R[8] * db) * p; nx += R[0] * da + R[2] * db; nz += R[6] * da + R[8] * db; ok = 1; continue; } da /= d; db /= d; const wx = R[0] * da + R[2] * db, wz = R[6] * da + R[8] * db, p = r - d; X += wx * p; Z += wz * p; nx += wx; nz += wz; ok = 1; } if (!ok) return null; const l = hypot(nx, nz) || 1; return [X - x, Z - z, nx / l, nz / l]; }
@@ -69,13 +189,8 @@ var VEICULOS = (() => {
   function voa(v, c, dt, lig, bom) { const K = v.cat; v.giraR = apr(v.giraR, lig ? 1 : 0, lig ? .7 : .35, dt); const p = v.giraR > .92 ? 1 : 0, hN = pisoNave(v.x, v.y + 1.2, v.z), oN = chN.o, hS = max(FISICA.piso(v.x, v.y + 1.2, v.z), 0), chao = max(hS, hN), baixo = v.y - chao; v.nave = oN && hN > hS && baixo < 3.2 ? oN : null; /* perto do convés ele já vai no embalo do iate: dá para pousar com o iate andando */ v.est = apr(v.est, c.est, 5, dt); v.gas = apr(v.gas, c.gas, 3.2, dt); v.ld = apr(v.ld || 0, c.lado, 3.2, dt); const ar = baixo > .25; let sobe = c.sobe * p; const vyA = p ? max(sobe * (sobe > 0 ? 9.5 : 8.5) * bom, sobe < 0 ? -(1.2 + max(0, baixo) * .95) : -9) : -7 * (1 - v.giraR * .6); /* perto do chão a descida amansa sozinha: segurar o C até encostar não quebra o helicóptero */ v.vy = apr(v.vy, ar || vyA > 0 ? vyA : 0, ar ? 1.7 : 1.1, dt); if (baixo > 420) v.vy = min(v.vy, 0); const vm = K.vmax; if (ar) { { const am = v.gas > .05 ? 11 : v.gas < -.05 ? 12 : 5, dv = lim((v.gas * (v.gas > 0 ? vm : 14) * p - v.v) * .42, -am, am); v.v += dv * dt; v.acH = apr(v.acH || 0, dv, 3, dt); } v.vl = apr(v.vl, -v.ld * 15 * p, .8, dt); v.wy = apr(v.wy, v.est * 1.15 / (1 + abs(v.v) * .012), 3, dt); } else { v.v *= exp(-4 * dt); v.vl *= exp(-4 * dt); v.wy = apr(v.wy, 0, 6, dt); } v.yaw = ang(v.yaw + v.wy * dt); const fx = sin(v.yaw), fz = cos(v.yaw); v.x += (fx * v.v + fz * v.vl) * dt; v.z += (fz * v.v - fx * v.vl) * dt; v.y += v.vy * dt; if (v.y <= chao) { const im = -v.vy; v.y = chao; if (im > 4.2 || abs(v.v) > 9) { SOM.toca('batida', 1); onBatida(v, im * 5 + abs(v.v) * .8); CAMERA.treme(1.2); } v.vy = max(0, v.vy); v.v *= .8; } if (baixo < 60) choque(v, dt); const par = ar ? 1 - min(1, abs(v.v) / 20) : 0; /* parado no ar ele respira um pouco */ v.pitch = apr(v.pitch, ar ? lim((v.acH || 0) * .022 + v.v / vm * .10, -.30, .36) + sin(tempo * 1.3) * .010 * par : 0, 2.6, dt); v.roll = apr(v.roll, ar ? v.ld * .24 - v.est * min(1, abs(v.v) / 30) * .34 + sin(tempo * .9 + 1) * .012 * par : 0, 2.6, dt); v.rot += v.giraR * 34 * dt; v.rpm = apr(v.rpm, v.giraR * (.7 + abs(c.sobe) * .3), 3, dt); v.chao = !ar; v.lean = 0; v.freando = 0; }
   // ---------- desenho ----------
   function mostra(v, dt, perto, noite) { const g = v.g, q = v.modsV || v.d.mods || {}, V = v.V, cl = v.cat.classe; g.position.set(v.x, v.y, v.z); const emp = cl == 'moto' ? v.emp || 0 : 0; g.rotation.set(v.pitch - emp, v.yaw, v.roll + v.lean); if (emp) g.position.y += sin(emp) * abs(emp > 0 ? v.M.eixos[0] : v.M.eixos[1]) * (emp > 0 ? 1 : -1); /* empina em cima da roda de trás */ const rd = v.M.R * ((q.roda || 1) - 1), ent = v.M.eixos[v.M.eixos.length - 1] - v.M.eixos[0], sf = q.sf || 0, st = q.st || 0; V.corpo.position.y = v.sus + (cl == 'carro' ? rd + (sf + st) / 2 : 0); V.corpo.rotation.set(v.inX - (cl == 'carro' ? atan2(sf - st, ent) : 0), 0, v.inZ); { const q = PNEUS.inclina(v); if (q) { V.corpo.position.y -= q[0]; V.corpo.rotation.x += q[1]; V.corpo.rotation.z += q[2]; } }
-    if (perto) for (const o of V.rodas) { const u = o.userData, cb = (u.frente ? q.cambf : q.cambt) || 0; if (cl == 'carro') { const h = v.hr && (v.dirigindo || !v.alvo) ? v.hr[(u.frente ? 0 : 2) + (u.lado > 0 ? 0 : 1)] : null, pl = v.y - sin(v.pitch) * u.piv[2] + sin(v.roll) * u.piv[0]; o.su = apr(o.su || 0, !v.chao ? -.09 : h == null ? 0 : lim(h - pl, -.10, .12), 22, dt); } o.position.y = u.piv[1] + (o.su || 0) + rd * (cl == 'moto' ? 0 : 1) - PNEUS.cai(v, u); // Comprime os dois eixos radiais mesmo durante o giro e alarga a lateral.
-      const queda = PNEUS.cai(v,u);
-      if (queda || o.murchou) {
-        const k = q.roda || 1, raio = max(k*.65,k-queda/max(.1,v.M.R));
-        o.scale.set(k*(1+queda*2.7),raio,raio);
-        o.murchou = !!queda;
-      }
+    if (perto) for (const o of V.rodas) { const u = o.userData, cb = (u.frente ? q.cambf : q.cambt) || 0; if (cl == 'carro') { const h = v.hr && (v.dirigindo || !v.alvo) ? v.hr[(u.frente ? 0 : 2) + (u.lado > 0 ? 0 : 1)] : null, pl = v.y - sin(v.pitch) * u.piv[2] + sin(v.roll) * u.piv[0]; o.su = apr(o.su || 0, !v.chao ? -.09 : h == null ? 0 : lim(h - pl, -.10, .12), 22, dt); } o.position.y = u.piv[1] + (o.su || 0) + rd * (cl == 'moto' ? 0 : 1) - PNEUS.cai(v, u); 
+      IMPACTOS.pneu(o,PNEUS.cai(v,u),v.M.R,v.rot);
       o.rotation.set(v.rot * 1, u.frente ? v.est * 1.0 : 0, cb * PI / 180 * u.lado); }
     if (V.disco) { const g = v.giraR; V.disco.visible = g > .31; V.pt.pas.visible = V.pt.rotorT.visible = g < .62; } v.ptAb = 0; for (const k in V.pt) { const o = V.pt[k], u = o.userData; if (u.gira) { o.rotation[u.gira] = v.rot * (u.gira == 'x' ? 1.9 : u.gira == 'z' ? .6 : 1); } if (u.guidao) o.rotation.y = v.est * (cl == 'moto' ? .9 : .45); if (k == 'volante') o.rotation.z = -v.est * (cl == 'carro' ? 5.2 : 2.2); if (u.porta) { const a = v.porta[k] || 0, al = v.portaA?.[k] || v.portaF?.[k] > tempo ? 1 : 0; const n = v.porta[k] = al || a > .004 ? apr(a, al, 7, dt) : 0; if (n) v.ptAb = 1; if (u.corre) { o.position.z = u.piv[2] - n * (cl == 'carro' ? .9 : 1.15); o.position.x = u.piv[0] + u.lado * min(1, n * 5) * .07; } else o.rotation.y = -u.lado * n * 1.08; } }
     const d = v.d, Z = V.u.uLz.value, P = V.u.uPn.value; if (v.cat.grande) v.luzN = apr(v.luzN || 0, noite > .35 ? d.festa ? .40 : 1 : 0, 2.2, dt); /* luz do iate: acende sozinha à noite e baixa quando a festa começa */ Z.set(v.cat.grande ? v.luzN : d.lig && (d.luz || 0) || d.luz ? 1 : 0, v.freando && d.lig ? 1 : 0, d.alarme ? 3 : v.pisca || 0, v.v < -.3 ? 1 : 0); P.set(lim(abs(v.v) * 3.6 / 220, 0, 1.05), v.rpm, d.comb / v.cat.tanque, d.giro || (d.alarme && v.cat.serv) ? 1 : 0); }
@@ -90,7 +205,7 @@ var VEICULOS = (() => {
   // direção em passo fixo de 1/120 s: o carro anda igual a 30 ou a 300 FPS, e o que se vê é suavizado entre dois passos
   const PV = 1 / 120, CAMPOS = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'lean', 'rot'];
   function fixo(v, dt) { const f = v.fx || (v.fx = { a: 0, p: {}, q: {}, m: {}, tem: 0 }); let ig = f.tem; if (ig) for (const k of CAMPOS) if (v[k] !== f.m[k]) { ig = 0; break; } if (ig) for (const k of CAMPOS) v[k] = f.q[k]; else { f.a = 0; for (const k of CAMPOS) f.p[k] = f.q[k] = v[k]; } f.a = min(f.a + dt, .12); while (f.a >= PV) { for (const k of CAMPOS) f.p[k] = v[k]; anda(v, PV, tempo - f.a); f.a -= PV; for (const k of CAMPOS) f.q[k] = v[k]; } const u = hypot(f.q.x - f.p.x, f.q.z - f.p.z) < 3 ? f.a / PV : 1; for (const k of CAMPOS) f.m[k] = v[k] = k == 'yaw' ? f.p.yaw + ang(f.q.yaw - f.p.yaw) * u : f.p[k] + (f.q[k] - f.p[k]) * u; f.tem = 1; }
-  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { v.V.solta(); v.V = null; v.neon = null; v.aeroM = null; v.plaT = undefined; v.M = null; continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
+  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { v.V.solta(); v.V = null; v.neon = null; v.aeroM = null; v.plaT = undefined; v.M = null; continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || v.d.janelas?.length || (v.d.furos?.length && d < 75) || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
       if (v.dirigindo && ATORES.EU.voa) v.chao = 0; else if (v.dirigindo) { const he = v.cat.classe == 'heli'; if (he && v.no) levaNave(v); fixo(v, dt); if (he) trocaNave(v); PNEUS.passa(v); if (d < 160) poeira(v, dt, tempo); } else if (v.alvo) segue(v, dt); else if (v.assenta || abs(v.v) > .05 || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.giraR > .01 || v.vy) { v.cmd = null; v.dormir = (v.dormir || 0) + dt; if (v.cat.classe == 'heli' || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.dormir < 1.4 || abs(v.v) > .05) { anda(v, min(dt, .033), tempo); if (v.emp5 && (v.tMnd = (v.tMnd || 0) + dt) > .5) { v.tMnd = 0; mandaE(v); } } else { v.assenta = 0; v.dormir = 0; v.vy = 0; v.ex = v.ez = v.ew = 0; if (v.emp5) { v.emp5 = 0; mandaE(v); } } } else if (v.cat.classe == 'moto') v.lean = apr(v.lean, .20, 6, dt); if (v.no && !v.dirigindo) levaNave(v); mostra(v, dt, p, noite); }
     if (fc.m) { let viv = 0; for (let i = 0; i < fc.n; i++) { if (fc.T[i * 2 + 1] <= 0) continue; viv = 1; fc.T[i * 2 + 1] -= dt; for (let e = 0; e < 3; e++) fc.P[i * 3 + e] += fc.V[i * 3 + e] * dt; const cl = fc.C[i * 4] > 1.5; fc.V[i * 3 + 1] -= (cl ? 9 : fc.A[i] || fc.C[i * 4 + 2] > .9 ? 6 : -.2) * dt; if (!cl) fc.T[i * 2] += dt * (fc.A[i] ? .02 : .9); fc.C[i * 4 + 3] *= exp(-2.2 * dt); } fc.m.visible = !!viv; if (viv) for (const k of ['position', 'cor', 'tam']) fc.m.geometry.attributes[k].needsUpdate = true; }
     // farol do veículo ligado mais perto de você
@@ -105,20 +220,11 @@ var VEICULOS = (() => {
   function estilhacos(m) {
     const v = L.get(m.placa);
     if (!v?.V) return;
-    vidros(v,[0,0],15);
+    const p=m.ponto, o=v.V.pt[p[0]];
+    if (!o?.isObject3D) return;
+    const a=o.localToWorld(new T3.Vector3().fromArray(p,2));
+    for(let i=0;i<20;i++) solta(a.x,a.y,a.z,Math.random()*4-2,Math.random()*3,Math.random()*4-2,.72,.86,.9,1,.036,.7);
     SOM.toca('vidraca',.7);
   }
-  function explosao({x,y,z}, p) {
-    const d = hypot(x-p[0],y-p[1],z-p[2]);
-    if (d >= 140) return;
-    SOM.toca('explosao', (1-d/140)**2);
-    if (d < 28) CAMERA.treme(.48*(1-d/28));
-    for (let i=0;i<96;i++) {
-      const fogo=i<64, a=Math.random()*6.283, r=Math.random()*(fogo?12:4);
-      solta(x,y+.85,z,cos(a)*r,2+Math.random()*8,sin(a)*r,
-        ...(fogo?[1,.16+Math.random()*.58,.025]:[.08,.07,.06]),
-        .96,fogo?1.4:2.5,fogo ? .35+Math.random()*.38:2.1);
-    }
-  }
-  return { L, estilhacos, explosao, ligar(c, cb) { cena = c; onBatida = cb; particulas(); }, poe, tira, quadro, comando, recebe, estado, solta, bate, bateNave, pisoNave, emNave, matNeon, altAgua, dirige(v) { if (eu) eu.dirigindo = false; eu = v; if (v) { v.dirigindo = true; v.alvo = null; v.assenta = 0; } }, get eu() { return eu; }, enfeita, mostra, limpa() { for (const k of [...L.keys()]) tira(k); }, tempo: () => tempo };
+  return { L, estilhacos, ligar(c, cb) { cena = c; onBatida = cb; particulas(); }, poe, tira, quadro, comando, recebe, estado, solta, bate, bateNave, pisoNave, emNave, matNeon, altAgua, dirige(v) { if (eu) eu.dirigindo = false; eu = v; if (v) { v.dirigindo = true; v.alvo = null; v.assenta = 0; } }, get eu() { return eu; }, enfeita, mostra, limpa() { for (const k of [...L.keys()]) tira(k); }, tempo: () => tempo };
 })();

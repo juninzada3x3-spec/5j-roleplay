@@ -30,20 +30,24 @@ for(const classe of ['carro','heli','moto','barco','jet']){
   const m=classe==='carro'?'faisca':Object.keys(CATALOGO.veiculos).find(k=>CATALOGO.veiculos[k].classe===classe && !CATALOGO.veiculos[k].blindado);
   assert.ok(m,classe);
   const v=w.E.veic[classe]={placa:classe,m,mods:{},local:'rua',x:2902,y:6,z:2160,yaw:0,comb:30,dano:0,oc:{},lig:1,chaves:[]};
-  const tiro=tipo=>age(1,'atacar',{i:'pistola',vl:classe,ate:[v.x,7,v.z,tipo]});
+  const tiro=tipo=>age(1,'atacar',{i:'pistola',vl:classe,impacto:['corpo',tipo===4?12:-1,0,1,0,0,0,1],ate:[v.x,7,v.z,tipo]});
   eventos=[];
   if (classe==='carro'||classe==='heli') {
     assert.ok(tiro(4).ok);
-    assert.equal(v.vidros,1);
+    assert.equal(v.janelas[0][1],12);
+    tiro(4);
+    assert.equal(v.janelas.length,1);
   } else assert.ok(tiro(3).ok);
   assert.ok(!v.explodiu);
   v.dano=99.99;
   tiro(3); tiro(3);
   assert.equal(v.lig,0);
-  assert.equal(v.explodiu,1);
-  assert.equal(eventos.filter(e=>e.t==='explosao').length,1);
+  assert.ok(!v.explodiu);
+  assert.equal(v.dano,100);
+  assert.ok(v.furos.length>=2);
+  assert.equal(eventos.filter(e=>e.t==='explosao').length,0);
   p(2).p.papel='moderador';
   assert.ok(age(2,'admin',{c:'veicPerto',placa:classe,op:'conserta'}).ok);
-  assert.equal(v.vidros+v.explodiu+v.dano,0);
+  assert.equal(v.dano,0); assert.ok(!v.janelas && !v.furos);
 }
-console.log('Vida, cura por proximidade, vidros, explosões e reparos OK');
+console.log('Vida, cura por proximidade, vidros, pane sem explosão e reparos OK');
