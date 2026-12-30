@@ -29,7 +29,22 @@
   float nuv(vec2 p,float l){float w=textureLod(tR,p*.021+tempo*.00012,max(0.,l-5.57)).b-.5;p+=w*.9;return textureLod(tR,p*.047+tempo*.00030,max(0.,l-4.41)).r*.58+textureLod(tR,p*.13+vec2(.3,tempo*.0005),max(0.,l-2.94)).r*.27+textureLod(tR,p*.37,max(0.,l-1.43)).r*.11+textureLod(tR,p*1.1,max(0.,l+.14)).g*.05;}
   vec3 ceu(vec3 d,float nuvem){vec3 c=ceuBase(d);if(nuvem>0.&&qual.x>.5&&d.y>.015){vec2 p=d.xz/(d.y+.20);p.x*=.72;float ln=log2(256.*pxA)-1.35*log2(d.y+.20),a=nuv(p,ln),n=smoothstep(.495,.655,a);float luz=qual.x>1.5?clamp((a-nuv(p+normalize(solD.xz)*.34,ln))*5.5+.42,0.,1.):.55;float s=max(dot(d,solD),0.);vec3 cs=mix(corH[7],corH[8],s*s),cl=mix(corH[9],corH[10],pow(s,2.5));vec3 cn=mix(cs,cl,luz*(1.-.45*smoothstep(.60,.78,a)));cn+=corH[11]*pow(s,14.)*(1.-n);if(noite>0.){vec2 g=d.xz/(d.y+.35)*120.;vec2 id=floor(g);vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(419.2,371.9))))*43758.5453);float br=smoothstep(.34,.0,length(fract(g)-.5-(h.xy-.5)*.45))*step(.90,h.z)*(.12+h.x*h.x*1.1)*smoothstep(.04,.30,d.y);c+=vec3(.80,.88,1.)*br*smoothstep(.55,1.,noite)*(1.-n)*.55*(1.-fat.x);cn=mix(cn,vec3(.020,.024,.038)+vec3(.040,.046,.066)*luz+vec3(.10,.12,.17)*pow(s,10.)*fat.z,noite);}cn=mix(cn,ceuBase(normalize(vec3(d.x,.03,d.z))),smoothstep(.20,.03,d.y)*.7);c=mix(c,cn,n*smoothstep(.015,.10,d.y)*.88*nuvem);}return c;}`;
   // bruma que se acumula embaixo: do alto a ilha fica nítida, só o horizonte some
-  const NEVOA = `vec3 vd=vW-cameraPosition;float dst=length(vd);vd/=dst;float hy=clamp((vW.y-cameraPosition.y)/240.,-60.,60.);float qh=abs(hy)<.01?1.:(1.-exp(-hy))/hy;float nv=1.-exp(-dst*.000108*nevK*exp(-max(cameraPosition.y,0.)/240.)*qh);nv=max(nv,smoothstep(nevD*.48,nevD,dst));nv=max(nv,(1.-exp(-dst*neb*neb*.0105))*min(1.,neb*1.6));vec3 nc=ceuBase(normalize(vec3(vd.x,max(vd.y,0.)*.35+.02,vd.z)));nc=mix(nc,vec3(dot(nc,vec3(.33)))*vec3(1.,.97,.96),.12);gl_FragColor.rgb=mix(gl_FragColor.rgb,nc,clamp(nv,0.,.985));`;
+  const NEVOA = `vec3 vd=vW-cameraPosition;float dst=max(length(vd),.001);vd/=dst;float hy=clamp((vW.y-cameraPosition.y)/240.,-60.,60.);float qh=abs(hy)<.01?1.:(1.-exp(-hy))/hy;float nv=1.-exp(-dst*.000108*nevK*exp(-max(cameraPosition.y,0.)/240.)*qh);nv=max(nv,smoothstep(nevD*.48,nevD,dst));nv=max(nv,(1.-exp(-dst*neb*neb*.0105))*min(1.,neb*1.6));vec3 nc=ceuBase(normalize(vec3(vd.x,max(vd.y,0.)*.35+.02,vd.z)));nc=mix(nc,vec3(dot(nc,vec3(.33)))*vec3(1.,.97,.96),.12);// Integra a densidade da camada baixa ao longo do raio. A bruma base segue comum.
+    if(nevK>=.99 && dst>18. && nv<.975 && semL<.5){
+      float clima=clamp(.10+neb*.84+mol*.34,0.,1.);
+      float trech=min(dst,520.), soma=0.;
+      vec2 ventoBruma=tempo*vec2(.0021,.0008);
+      for(int amostra=0;amostra<3;amostra++){
+        vec3 pBr=cameraPosition+vd*((float(amostra)+.5)*trech/3.);
+        float campo=textureLod(tR,pBr.xz*.0036+ventoBruma+pBr.y*.0007,1.5).g;
+        soma+=exp(-max(0.,pBr.y)*.031)*mix(.32,1.5,smoothstep(.25,.72,campo));
+      }
+      float vol=1.-exp(-soma*trech*clima*nevK*.00029);
+      float frente=max(0.,dot(vd,solD));
+      vec3 espalha=nc+corH[5]*pow(frente,6.)*(1.-noite)*.20;
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,espalha,vol*smoothstep(18.,85.,dst));
+    }
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,nc,clamp(nv,0.,.985));`;
   const LUZ_POSTES = `uniform vec4 farP;uniform vec4 farD;uniform vec3 farC;vec3 postes0(vec3 p,vec3 n){vec2 q=p.xz/5800.;vec4 l=texture2D(tL,q);if(l.a<.004||q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec3(0.);float h=p.y-l.b/l.a;return (l.r*vec3(.98,.62,.31)+l.g*vec3(.47,.56,.64))*fat.w*smoothstep(12.,5.5,h)*smoothstep(-9.,-2.5,h)*(.42+.58*clamp(n.y,0.,1.));}
   vec3 postes(vec3 p,vec3 n){vec3 c=postes0(p,n);if(farP.w>.01){vec3 d=p-farP.xyz;float l=length(d);d/=max(l,.01);float k=smoothstep(.78,.975,dot(d,farD.xyz))*farP.w/(1.+l*l*.0045)*smoothstep(95.,45.,l)*(.22+.78*max(dot(n,-d),0.));c+=farC*k;}return c;}`;
   // chão molhado da chuva: onde vale e quanto é terra. O sol na poça usa a luz direta já com sombra
@@ -58,7 +73,7 @@
         ${fol ? 'float bl=smoothstep(1.,9.,transformed.y);vec2 vt=vec2(sin(tempo*1.1+wq.x*.13),cos(tempo*.9+wq.z*.15))*.11*bl;transformed.xz+=vt;wq.xz+=vt;' : ''}
         vW=(modelMatrix*wq).xyz;vNW=normalize(nq);`);
       if (pil) s.vertexShader = s.vertexShader.replace('attribute float aG;', 'attribute vec4 aN;').replace('vG=aG;', 'vG=aN.w*127.;'); if (pil == 'L') s.vertexShader = PILHA.noVs(s.vertexShader.replace(/#ifdef USE_INSTANCING\s+attribute vec3 iCor;\s+#endif/, '')); if (lam) s.vertexShader = GRAMA.tece(s.vertexShader);
-      let cor = ''; if (lam) cor = 'vec3 nw=normalize(vNW);float dc=distance(cameraPosition,vW);diffuseColor.rgb=vC.rgb*mix(.42,2.45,vC.a);';
+      let cor = ''; if (lam) cor = 'vec3 nw=normalize(vNW);float dc=distance(cameraPosition,vW);if(vC.a<0.){float nivel=-vC.a;vec2 raiz=vW.xz*1.55+vec2(.012,.006)*nivel*sin(tempo*1.7+vW.x);float fibra=textureLod(tR,raiz,0.).r;if(fibra<.32+.33*nivel)discard;diffuseColor.rgb=vC.rgb*(.74+.42*nivel);}else diffuseColor.rgb=vC.rgb*mix(.42,2.45,vC.a);';
       if (arr) cor = `int g=int(vG+.5);vec4 t=texture(tA,vec3(vU,float(g)));vec3 nw=normalize(vNW);float dc=distance(cameraPosition,vW);
         bool gr2=g==${K.cerca}||g==${K.grade};if(gr2&&t.a<.5)discard;
         float mv=(!gr2)?clamp(1.-t.a,0.,1.):0.;bool lj=g==${K.interior}||g==${K.lojaBar}||g==${K.terreo}||g==${K.lojaMerc}||g==${K.vitrine}||g==${K.lojaPad}||g==${K.lojaFar}||g==${K.lojaMod}||g==${K.porcel};float vid=lj?0.:mv;vec2 hv=normalize(vec2(nw.z,-nw.x)+vec2(1e-4,0.));bool deit=abs(nw.y)>.6;vec2 uq=deit?vW.xz:vec2(dot(vW.xz,hv),vW.y),uqx=dFdx(uq),uqy=dFdy(uq),gdt=vec2(0.);vec4 r1=texture2D(tR,uq/11.),rf=texture2D(tR,uq/.93);
