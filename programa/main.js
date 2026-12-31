@@ -18,7 +18,56 @@ let usa = leJson(path.join(NOVO, 'versao.json'), null); if (!usa || !(usa.n > de
 const onde = n => { const h = usa?.arquivos[n]; return h && h != dele.arquivos[n] ? path.join(NOVO, h) : path.join(PASTA, n); };
 async function baixa(u, seg) { const c = new AbortController(), t = setTimeout(() => c.abort(), seg * 1000); try { const r = await net.fetch(u, { signal: c.signal, cache: 'no-store', bypassCustomProtocolHandlers: true }); if (!r.ok) throw new Error(r.status); return Buffer.from(await r.arrayBuffer()); } finally { clearTimeout(t); } }
 // baixa só o que mudou; cada arquivo é conferido antes de valer
-async function atualiza(seg, diz) { const s = servidor(); if (!s) return false; const v = JSON.parse((await baixa(s + '/versao.json', seg)).toString('utf8')); if (!(v.n > versao().n) || typeof v.arquivos != 'object') return false; const falta = Object.entries(v.arquivos).filter(([n, h]) => VALE.test(n) && /^[0-9a-f]{64}$/.test(h) && dele.arquivos[n] != h && !fs.existsSync(path.join(NOVO, h))); let k = 0; for (const [n, h] of falta) { diz?.(`Baixando atualização: ${++k} de ${falta.length}`); const b = await baixa(s + '/' + n + '?v=' + h.slice(0, 8), 180); if (crypto.createHash('sha256').update(b).digest('hex') != h) throw new Error('arquivo diferente: ' + n); fs.writeFileSync(path.join(NOVO, h + '.p'), b); fs.renameSync(path.join(NOVO, h + '.p'), path.join(NOVO, h)); } if (!v.arquivos['index.html']) throw new Error('lista incompleta'); fs.writeFileSync(path.join(NOVO, 'versao.json'), JSON.stringify(v)); const bons = new Set(Object.values(v.arquivos)); for (const f of fs.readdirSync(NOVO)) if (f != 'versao.json' && !bons.has(f)) try { fs.unlinkSync(path.join(NOVO, f)); } catch { } return v; }
+// O jogo aberto continua usando a versão ativa até reiniciar. Uma atualização
+// em segundo plano só troca o manifesto depois de conferir todos os downloads.
+let pronta = versao();
+async function atualiza(seg, diz) {
+  const s = servidor();
+  if (!s) return false;
+  const v = JSON.parse((await baixa(s + '/versao.json', seg)).toString('utf8'));
+  if (!Number.isSafeInteger(v.n) || v.n <= pronta.n) return false;
+  if (!v.arquivos?.['index.html'] || !v.nome) throw new Error('lista incompleta');
+  const arquivos = Object.entries(v.arquivos);
+  if (arquivos.some(([n, h]) => !VALE.test(n) || typeof h !== 'string' || !/^[0-9a-f]{64}$/.test(h)))
+    throw new Error('arquivo inválido na atualização');
+  const falta = arquivos.filter(([n, h]) => dele.arquivos[n] !== h && !fs.existsSync(path.join(NOVO, h)));
+  let k = 0;
+  for (const [n, h] of falta) {
+    diz?.(`Baixando atualização: ${++k} de ${falta.length}`);
+    const b = await baixa(s + '/' + n + '?v=' + h.slice(0, 8), 180);
+    if (crypto.createHash('sha256').update(b).digest('hex') !== h) throw new Error('arquivo diferente: ' + n);
+    fs.writeFileSync(path.join(NOVO, h + '.p'), b);
+    fs.renameSync(path.join(NOVO, h + '.p'), path.join(NOVO, h));
+  }
+  const destino = path.join(NOVO, 'versao.json');
+  fs.writeFileSync(destino + '.p', JSON.stringify(v));
+  fs.renameSync(destino + '.p', destino);
+  pronta = v;
+  return v;
+}
+
+function limpaCache() {
+  const bons = new Set(Object.values(versao().arquivos));
+  for (const f of fs.readdirSync(NOVO)) {
+    if (/^[0-9a-f]{64}(\.p)?$/.test(f) && !bons.has(f)) {
+      try { fs.unlinkSync(path.join(NOVO, f)); } catch { }
+    }
+  }
+}
+
+// Espera a consulta terminar antes de agendar outra, mesmo quando o servidor
+// demora para acordar. Retoma o ciclo normal depois das tentativas rápidas.
+async function acompanha(tentativas) {
+  if (!jan || TESTE) return;
+  let proximas = 0;
+  try {
+    const v = await atualiza(tentativas ? 75 : 30);
+    if (v) jan?.webContents.send('nova', v.nome);
+  } catch {
+    proximas = Math.max(0, tentativas - 1);
+  }
+  if (jan) setTimeout(() => acompanha(proximas), proximas ? 8000 : 15 * 60000);
+}
 
 let jan = null, abertura = null;
 const TELA = t => 'data:text/html;charset=utf-8,' + encodeURIComponent(`<!doctype html><meta charset="utf-8"><body style="margin:0;height:100vh;display:grid;place-content:center;text-align:center;background:#0d1016;color:#f3f5f8;font:600 15px Segoe UI,sans-serif;-webkit-app-region:drag;user-select:none"><div style="font-size:42px;font-weight:900;letter-spacing:-1px">5J <span style="color:#ffb800">Roleplay</span></div><p id="t" style="color:#aab2bf;margin:14px 0 0">${t}</p></body>`);
@@ -31,8 +80,10 @@ async function abre() {
   jan = new BrowserWindow({ ...onde0, width: 1280, height: 760, minWidth: 800, minHeight: 500, title: '5J Roleplay', backgroundColor: '#0d1016', autoHideMenuBar: true, show: false, fullscreen: !TESTE && cfg.cheia, icon: path.join(__dirname, 'icone.ico'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false, v8CacheOptions: 'bypassHeatCheck' } }); jan.removeMenu();
   jan.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; }); jan.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('app5j://jogo/')) e.preventDefault(); }); jan.webContents.on('before-input-event', (e, i) => { if (i.type == 'keyDown' && i.key == 'F11') { e.preventDefault(); cheia(!jan.isFullScreen()); } }); jan.webContents.on('render-process-gone', (e, d) => { if (d.reason != 'clean-exit') jan.reload(); });
   jan.once('ready-to-show', () => { jan.show(); jan.focus(); /* um pouco mais de prioridade que os outros programas abertos */ for (const p of app.getAppMetrics()) try { os.setPriority(p.pid, os.constants.priority.PRIORITY_ABOVE_NORMAL); } catch { } abertura?.destroy(); abertura = null; }); jan.on('closed', () => { jan = null; app.quit(); }); jan.loadURL('app5j://jogo/index.html');
-  // servidor dormindo: continua tentando sem segurar o jogo; o que baixar vale na próxima vez que abrir
-  if (dorme) (async () => { for (let i = 0; i < 4; i++) { try { const v = await atualiza(75); if (v) jan?.webContents.send('nova', v.nome); return; } catch { await new Promise(r => setTimeout(r, 8000)); } } })(); else setInterval(() => atualiza(30).then(v => v && jan?.webContents.send('nova', v.nome)).catch(() => { }), 15 * 60000);
+  // Só descarta a versão anterior ao abrir a nova, nunca durante uma partida.
+  try { limpaCache(); } catch { }
+  if (dorme) acompanha(4);
+  else if (!TESTE) setTimeout(() => acompanha(0), 15 * 60000);
 }
 // monitores ligados no computador, em pontos de verdade da tela, e em qual deles o jogo está
 const monitores = () => { const aqui = jan && screen.getDisplayMatching(jan.getBounds()).id, pri = screen.getPrimaryDisplay().id; return screen.getAllDisplays().map(d => ({ w: Math.round(d.size.width * d.scaleFactor), h: Math.round(d.size.height * d.scaleFactor), hz: Math.round(d.displayFrequency || 0), nome: d.label || '', aqui: d.id == aqui, principal: d.id == pri })); };
