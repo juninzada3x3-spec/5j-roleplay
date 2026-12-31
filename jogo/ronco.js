@@ -9,6 +9,10 @@ var RONCO = (() => {
   // b: nota parado (a de sempre). p: força de cada estouro da volta: desigual é o que dá o jeito do ronco. h: atraso de cada um. r: quanto o cano ressoa. s: chiado do estouro. f: abafado parado e o quanto abre com o giro
   // e: tom do escape em Hz. x: força do escape. v: volume. est: estala ao tirar o pé em giro alto. alc: alcance próprio. O v de cada um foi medido: uma acelerada inteira dá 0,6 da altura da 1.42
   const TIPO = {
+    compacto: { b:36, p:[1,.74,.89], r:2.45, s:.13, f:[285,1850], e:143, x:.69, v:.76 },
+    utilitario: { b:31, p:[1,.72,.85,.76], h:[0,.025,0,-.024], r:1.85, s:.21, f:[236,1330], e:94, x:1.08, v:.8, sopra:1 },
+    mono: { b:32, p:[1,.69], h:[0,-.26], r:2.12, s:.18, f:[385,2120], e:162, x:.96, v:.73 },
+    trilha: { b:38, p:[1,.54], h:[0,.23], r:2.08, s:.19, f:[420,2250], e:145, x:1.15, v:.76, est:1 },
     carro: { b: 40, p: [1, .80, .94, .74], r: 2.1, s: .10, f: [260, 1500], e: 118, x: .8, v: .81 },
     turbo: { b: 42, p: [1, .82, .95, .78], r: 2.2, s: .12, f: [280, 1700], e: 125, x: 1, v: .76, est: 1, sopra: 1 },
     v8: { b: 30, p: [1, .60, .92, 1.06, .52, .98, .70, .90], h: [0, .05, -.03, 0, .06, 0, -.04, .02], r: 1.7, s: .10, f: [300, 1500], e: 84, x: 1.3, v: .88, est: 1 },
@@ -39,7 +43,11 @@ var RONCO = (() => {
     // Ajuste estável por modelo. Compartilha o mesmo buffer de cada família.
     const moto=cat.classe=='moto', pesado=cat.pesado||tipo=='pesado';
     const motor=lim((cat.vmax || 50)/50,.45,1.8);
-    const afinacao=1+(motor-1)*.07+lim(((cat.acel||6)-6)*.007,-.04,.04);
+    let modelo=0;
+    for (const c of cat.id || '') modelo=(modelo*31+c.charCodeAt(0))%997;
+    const perfil=cat.id?modelo/997-.5:0;
+    const afinacao=1+(motor-1)*.07+lim(((cat.acel||6)-6)*.007,-.04,.04)+perfil*.074;
+    const caixa=1+perfil*.34;
     const buzPadrao=moto?[542,671]:pesado?[234,287]:tipo=='v8'?[348,436]:[415,520];
     const ressonancia=moto?1.23:pesado?.71:1;
     const sirene=cat.cat=='Ambulância'?765:moto?1060:pesado?690:950;
@@ -47,7 +55,7 @@ var RONCO = (() => {
     function parte(c, faz) { let q = L[c]; if (q) { q.fim = 0; return q; } q = L[c] = { fim: 0, src: [], g: G(0) }; if (eu) q.g.connect(BUS[c].eu); else { q.lp = F('lowpass', 9000, .5); q.pan = X.createStereoPanner?.(); q.g.connect(q.lp); if (q.pan) { q.lp.connect(q.pan); q.pan.connect(BUS[c].outros); } else q.lp.connect(BUS[c].outros); q.pl = P(q.lp.frequency); q.pp = q.pan && P(q.pan.pan); } q.pg = P(q.g.gain); q.solto = q.lp || BUS[c].eu; faz(q); for (const s of q.src) s.start(0, s.buffer ? random() * s.buffer.duration : undefined); return q; }
     function tira(c, ja) { const q = L[c]; if (!q) return; delete L[c]; q.g.gain.setTargetAtTime(0, X.currentTime, .05); setTimeout(() => { for (const s of q.src) try { s.stop(); } catch { } for (const n of [q.g, q.lp, q.pan]) n?.disconnect(); }, ja ? 60 : 350); }
     const chia = () => { const s = X.createBufferSource(); s.buffer = SOM.ruido; s.loop = true; return s; }, osc = (ty, f) => { const o = X.createOscillator(); o.type = ty; o.frequency.value = f; return o; };
-    const fMotor = q => { const s = X.createBufferSource(), a = F('lowpass', Z.f[0]), e = F('bandpass', Z.e, .9), ge = G(0); s.buffer = onda(tipo in TIPO ? tipo : 'carro', Z); s.loop = true; s.connect(a); a.connect(q.g); s.connect(e); e.connect(ge); ge.connect(q.g); s.playbackRate.value = .72; q.src.push(s); q.taxa = P(s.playbackRate); q.abre = P(a.frequency); q.cano = P(ge.gain);
+    const fMotor = q => { const s = X.createBufferSource(), a = F('lowpass', Z.f[0]), e = F('bandpass', Z.e*caixa, .9+perfil*.42), ge = G(0); s.buffer = onda(tipo in TIPO ? tipo : 'carro', Z); s.loop = true; s.connect(a); a.connect(q.g); s.connect(e); e.connect(ge); ge.connect(q.g); s.playbackRate.value = .72; q.src.push(s); q.taxa = P(s.playbackRate); q.abre = P(a.frequency); q.cano = P(ge.gain); q.ressonancia=P(e.frequency);
       if (Z.pas) { const r = chia(), b = F('bandpass', 180, .5), m = G(.5), o = osc('sine', 5), p = G(.5), g = G(0); r.connect(b); b.connect(m); o.connect(p); p.connect(m.gain); m.connect(g); g.connect(q.g); q.src.push(r, o); q.pa = P(g.gain); q.giro = P(o.frequency); } };
     const fChao = q => { const s = chia(), v = F('bandpass', 700, .5), gv = G(0), p = F('bandpass', 1500, 3), gp = G(0); s.connect(v); v.connect(gv); gv.connect(q.g); s.connect(p); p.connect(gp); gp.connect(q.g); q.src.push(s); q.vento = P(gv.gain); q.tom = P(v.frequency); q.pneu = P(gp.gain); q.banda = P(p.frequency); q.largura = P(p.Q); };
     const fSirene = q => { const s = osc('triangle', sirene * af), o = osc('sine', .4), p = G(330); o.connect(p); p.connect(s.frequency); s.connect(q.g); q.src.push(s, o); q.uiva = o.frequency; q.tomSirene=P(s.frequency); };
@@ -64,7 +72,7 @@ var RONCO = (() => {
         const o = parte('motores', fMotor), c = lim(q.carga, 0, 1); rs = apr(rs, max(.08, q.rpm), 22, dt); cs = apr(cs, c, c > cs ? 13 : 9, dt); if (c > .6) { tC = 0; cA = 1; } else tC += dt; if (q.troca && !Z.tom) { tT = .15; if (rs > .3) tchuf(o, (Z.sopra ? .11 : .060) * aM * Z.v, Z.sopra ? .24 : .13); if ((Z.est || q.esp) && rs > .66) estala(o, .20 * aM * Z.v, 1); }
         if (cA && c < .15 && tC > .02) { cA = 0; if ((Z.est || q.esp) && rs > .58 && tC < .4) { estala(o, .30 * aM * Z.v, 2 + round(random() * 3)); if (Z.sopra) tchuf(o, .10 * aM, .26); } }
         tT = max(0, tT - dt); const para = lim((.32 - rs) / .15, 0, 1) * (1 - cs), dip = tT > 0 ? 1 : 0, tr = 1 + para * (.011 * sin(t * 5.3) + .008 * sin(t * 12.1 + 1)), R = rs + .05 * cs * (1 - rs) - .05 * dip;
-        o.taxa((1 + 3.4 * R) / 2 * tr * dop * afinacao, dip ? .02 : .035); o.abre((Z.f[0] + rs * Z.f[1] + cs * 900) * afinacao * (dip ? .65 : 1), .06); o.cano(Z.x * (.35 + .55 * cs) * (dip ? .5 : 1), .05); const v = (.095 + rs * .095 + cs * .065) * Z.v * (1 + para * .06 * sin(t * 8.7)) * (dip ? .72 : 1); nv.motores = v * aM; o.pg(v * aM, .05); if (o.pa) { o.pa(.5 * rs / max(.02, v), .2); o.giro(4 + rs * 11, .3); } onde(o);
+        o.taxa((1 + 3.4 * R) / 2 * tr * dop * afinacao, dip ? .02 : .035); o.abre((Z.f[0] + rs * Z.f[1] + cs * 900) * (q.cabine?.74:1) * afinacao * (dip ? .65 : 1), .06); o.ressonancia(Z.e*caixa*(.84+rs*.52+cs*.22)*dop,.06); o.cano(Z.x * (.32 + .58 * cs) * (dip ? .5 : 1), .05); const v = (.095 + rs * .095 + cs * .065) * Z.v * (1 + para * .06 * sin(t * 8.7)) * (dip ? .72 : 1); nv.motores = v * aM; o.pg(v * aM, .05); if (o.pa) { o.pa(.5 * rs / max(.02, v), .2); o.giro(4 + rs * 11, .3); } onde(o);
       } else if (L.motores) { L.motores.pg(0, .08); if ((L.motores.fim += dt) > .7) tira('motores'); if (!q.lig) { rs = .13; cs = 0; } }
       // vento e pneu
       const aC = cai(d, ALC.veiculos), ve = Z.pas ? 0 : min(.20, q.vel * .0035), terra=!!q.terra, chuva=lim(+q.chuva||0,0,1),
@@ -80,7 +88,15 @@ var RONCO = (() => {
     }
     return { som, nv, partes: L, fim(ja) { for (const c in L) tira(c, ja); } };
   }
-  const tipoDe = v => v.cat.som || (v.cat.pesado ? 'pesado' : v.cat.classe), esporte = v => /esportivo/i.test(v.cat.cat || '');
+  function tipoDe(v) {
+    const c=v.cat;
+    if (c.som) return c.som;
+    if (c.pesado) return 'pesado';
+    if (c.classe==='moto') return c.id==='moto_trilha'?'trilha':c.vmax>65?'superbike':c.vmax<40?'mono':'moto';
+    if (c.classe==='carro') return c.massa<1.15?'compacto':c.massa>=1.7?'utilitario':'carro';
+    return c.classe;
+  }
+  const esporte = v => /esportivo/i.test(v.cat.cat || '');
   // ---------- quem faz barulho perto de mim ----------
   const VZ = new Map(); let tE = 0;
   const longe = (v, O) => { const a = v.alvo && !v.g?.visible ? v.alvo : v; return [a.x - O.x, a.y + .6 - O.y, a.z - O.z]; };
@@ -91,7 +107,7 @@ var RONCO = (() => {
       for (const [v, z] of VZ) if (z.eu ? v != eu : !fica.has(v)) { z.z.fim(); VZ.delete(v); } for (const v of fica.keys()) { let z = VZ.get(v); if (!z) VZ.set(v, z = { z: voz(tipoDe(v), 0, v.cat), eu: 0, t: 0, n: v.alvo?.n || 0 }); z.mudo = !com.has(v); } }
     if (eu && !VZ.get(eu)?.eu) { VZ.get(eu)?.z.fim(); VZ.set(eu, { z: voz(tipoDe(eu), 1, eu.cat), eu: 1, t: 0, g: eu.mch || 1 }); } for (const [v, z] of VZ) if (z.eu && v != eu) { z.z.fim(); VZ.delete(v); }
     let mexeu = 0; for (const [v, z] of VZ) { z.t += dt; if (z.t < (z.eu ? .015 : .03)) continue; const h = min(.1, z.t); z.t = 0; mexeu = 1;
-      if (z.eu) { const g = v.mch || 1; z.z.som({ rpm: v.rpm, carga: abs(v.gas || 0), vel: abs(v.v), lig: v.d.lig, sirene: v.d.giro, buzina: v.buz ? 1 + (v.d.vip?.buz || 0) : 0, solo: v.chao && (v.cat.classe=='carro'||v.cat.classe=='moto'), terra:v.foraVia, chuva:v.chuva, trepida:v.trepida, pneu: v.cat.classe == 'carro' || v.cat.classe == 'moto' ? max(0, v.slip - .2) : 0, troca: g > z.g && v.tTr > 0, esp: esporte(v) }, h); z.g = g; }
+      if (z.eu) { const g = v.mch || 1; z.z.som({ rpm: v.rpm, carga: abs(v.gas || 0), vel: abs(v.v), cabine: v.cat.classe==='carro' && !v.d.vidrosBaixos && !v.d.janelas?.length, lig: v.d.lig, sirene: v.d.giro, buzina: v.buz ? 1 + (v.d.vip?.buz || 0) : 0, solo: v.chao && (v.cat.classe=='carro'||v.cat.classe=='moto'), terra:v.foraVia, chuva:v.chuva, trepida:v.trepida, pneu: v.cat.classe == 'carro' || v.cat.classe == 'moto' ? max(0, v.slip - .2) : 0, troca: g > z.g && v.tTr > 0, esp: esporte(v) }, h); z.g = g; }
       else { const [x, y, w] = longe(v, O), d = hypot(x, y, w), a = v.alvo, s = sin(O.yaw), c = cos(O.yaw), n = a ? a.n : 0; z.z.som({ rpm: v.d.dir ? v.rpm || .15 : min(v.rpm || .15, .15) /* largaram o carro ligado: marcha lenta */, carga: a && v.d.dir ? abs(a.g) : 0, vel: abs(v.v), lig: v.d.lig && !z.mudo, sirene: v.d.giro, buzina: a && v.buz ? 1 + (v.d.vip?.buz || 0) : 0, solo: a && (v.cat.classe=='carro'||v.cat.classe=='moto'), chuva: globalThis.MUNDO?.chuva, pneu: a && v.slip ? .5 : 0, d, lado: d < .8 ? 0 : (x * c - w * s) / d, tras: d < .8 ? 0 : (x * s + w * c) / d, troca: a && z.n - n > .14 && a.g > .3, esp: esporte(v) }, h); z.n = n; } }
     if (mexeu) junta(VZ.values()); }
   // vários perto: o seu carro fica como está e a soma dos outros baixa até o conjunto passar pouco do mais alto

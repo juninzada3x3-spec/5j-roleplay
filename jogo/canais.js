@@ -21,7 +21,7 @@ var CANAIS = (() => {
   };
   // por onde sai cada som de som.js. Som novo que não estiver aqui faz testes/som.js falhar
   const S = {}; for (const [c, l] of Object.entries({
-    veiculos: 'lataria vidraca raspa cone porta trava furou murcho batida',
+    veiculos: 'vidroEletrico lataria vidraca raspa cone porta trava furou murcho batida',
     sirenes: 'alarme sirene',
     tiros: 'tiro acerto bala corpo seco lata vidro zunido soco golpe saca guarda pente luneta blindado',
     passos: 'passo roupa equip puxa respira gemido respingo bolha pulo pouso agua coracao',

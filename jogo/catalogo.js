@@ -71,13 +71,27 @@ var CATALOGO = (() => {
   // blindagem: chance da bala entrar, quanto do dano passa, quanto a lataria sofre com tiro e com batida. No nível 3 o pneu não fura
   const BLIND = [[1, 1, 1, 1], [.50, .80, .60, .92], [.25, .65, .35, .85], [.08, .50, .15, .78]];
   // VIP: o que a pessoa pode mudar no próprio carro, de graça e em qualquer lugar. cor1 e cor2 valem para tudo que usa cor
-  const EFEITOS = ['Normal', 'Arco-íris', 'Duas cores', 'Pulsando', 'Troca rápida'], MODS_VIP = { rgb: { n: 'Pintura', op: EFEITOS }, liga: { n: 'Rodas', op: EFEITOS }, neon: { n: 'Neon embaixo', op: ['Normal', ...EFEITOS.slice(1), 'Cor parada'] }, cor1: { n: 'Cor 1', cor: 1 }, cor2: { n: 'Cor 2', cor: 1 },
+  // Ordem dos bits compartilhada com o servidor, que não carrega as malhas 3D.
+  const VIDROS = ['porta0E', 'porta0D', 'porta1E', 'porta1D'];
+  const duasPortas = new Set(['zumbi','relampago','kitsune','cometa','vendaval','impeto','quimera','eb_caminhao']);
+  const vidrosDe = m => V[m]?.classe !== 'carro' || m === 'onibus' ? 0 : duasPortas.has(m) || m.startsWith('caminhao_') ? 3 : 15;
+  const vidroBaixo = (d,k) => {
+    const i = VIDROS.indexOf(k);
+    return i >= 0 && !!(d.vidrosBaixos & (1 << i));
+  };
+  // Congela as cores herdadas dos carros antigos na primeira edição.
+  function neonDe(w = {}) {
+    return { neon1: w.neon1 ?? (w.neon && w.cor1 || '#ff1f5a'), neon2: w.neon2 ?? (w.neon && w.cor2 || '#19c8ff'), neonVel: w.neonVel ?? (w.neon && w.vel || 1) };
+  }
+  const EFEITOS = ['Normal', 'Arco-íris', 'Duas cores', 'Pulsando', 'Troca rápida'], MODS_VIP = { black: { n: 'Estilo do carro', op: ['Personalizado', 'All Black'], carro: 1 }, rgb: { n: 'Pintura', op: EFEITOS }, liga: { n: 'Rodas', op: EFEITOS }, neon: { n: 'Efeito do neon', op: ['Da oficina', ...EFEITOS.slice(1), 'Cor fixa', 'Desligado'], carro: 1 },
+    neon1: { n: 'Cor principal', cor: 1, carro: 1 }, neon2: { n: 'Segunda cor', cor: 1, carro: 1 },
+    neonVel: { n: 'Velocidade do neon', de: .2, a: 4, passo: .1, pad: 1, carro: 1 }, cor1: { n: 'Cor 1', cor: 1 }, cor2: { n: 'Cor 2', cor: 1 },
     acab: { n: 'Acabamento da pintura', op: ['Da oficina', 'Perolado', 'Cromado', 'Camaleão', 'Carbono'] }, far: { n: 'Farol personalizado', op: ['Original', 'Colorido', 'Cores mudando', 'Pulsando', 'Estrobo'] }, farC: { n: 'Cor do farol', cor: 1 }, lant: { n: 'Lanterna traseira', op: ['Original', 'Fumê', 'Colorida', 'Cores mudando', 'Cristal'] }, lantC: { n: 'Cor da lanterna', cor: 1 }, seta: { n: 'Setas', op: ['Normal', 'Sequencial', 'Estrobo'] }, filme: { n: 'Cor do insulfilm', op: ['Preto', 'Azul', 'Vermelho', 'Verde', 'Roxo', 'Dourado', 'Espelhado'], carro: 1 }, luzi: { n: 'Luz dentro do carro', op: ['Apagada', 'Cor 1', 'Duas cores', 'Arco-íris'], carro: 1 },
     vel: { n: 'Velocidade das cores', de: .2, a: 4, passo: .1, pad: 1 }, fum: { n: 'Fumaça do pneu', op: ['Normal', 'Cor 1', 'Duas cores', 'Arco-íris'] }, aero: { n: 'Aerofólio', op: ['Original', 'Discreto', 'Esportivo', 'Corrida'] }, aro: { n: 'Tamanho das rodas', de: .90, a: 1.24, passo: .02, pad: 1 }, alt: { n: 'Altura do carro', de: -.14, a: .22, passo: .01, pad: 0 }, buz: { n: 'Buzina', op: ['Normal', 'Caminhão', 'Dois tons', 'Musical'] }, placa: { n: 'Nome na placa', txt: 7 }, blind: { n: 'Blindagem', op: ['Sem', 'Nível 1', 'Nível 2', 'Nível 3'], carro: 1 } }, LED_VIP = [['fixa', 'Cor parada'], ['arco', 'Arco-íris'], ['troca', 'Cores trocando'], ['pulso', 'Pulsando'], ['fogo', 'Fogo'], ['raio', 'Raio']];
   // LEDs da ponta da arma, vendidos na loja de armas
   const led = (n, preco, cor, x) => ({ n, preco, cor, ...x }), LEDS = { branco: led('Branco', 2500, ['#ffffff', '#9fc4ff']), vermelho: led('Vermelho', 2500, ['#ff2a2a', '#c00018']), azul: led('Azul', 2500, ['#2f8bff', '#0a3cff']), verde: led('Verde', 2500, ['#2bff6a', '#00a83a']), ciano: led('Ciano', 2500, ['#28f4ff', '#0091c8']), roxo: led('Roxo', 3000, ['#a63bff', '#5a10e0']), rosa: led('Rosa', 3000, ['#ff4fc3', '#d0108a']), amarelo: led('Amarelo', 3000, ['#ffd52b', '#ff8a00']), laranja: led('Laranja', 3000, ['#ff8a1f', '#e03a00']), dupla: led('Azul e rosa', 6000, ['#2fd0ff', '#ff3fd0'], { vida: 1.25 }), brasil: led('Verde e amarelo', 6000, ['#ffe02b', '#17c94a'], { vida: 1.25 }), fogo: led('Fogo', 9000, ['#ffe28a', '#ff7a12', '#d11a00'], { tipo: 'fogo', vida: 1.1 }), raio: led('Raio', 12000, ['#d6f1ff', '#4aa8ff'], { tipo: 'raio', vida: 1.1 }), arcoiris: led('Arco-íris', 18000, ['#ffffff'], { tipo: 'arco', vida: 1.5, larg: .032 }) };
   // onde o super iate fica: o primeiro lugar encosta a popa na ponta do píer da Marina do Farol; os outros ficam ao largo
   const ANCORA_G = [{ x: 3549.95, y: 0, z: 4679.8, ry: -Math.PI / 2 }, { x: 3466, y: 0, z: 4610, ry: -Math.PI / 2 }, { x: 3466, y: 0, z: 4750, ry: -Math.PI / 2 }, { x: 3440, y: 0, z: 4830, ry: -Math.PI / 2 }, { x: 3440, y: 0, z: 4910, ry: -Math.PI / 2 }];
-  return { VIP_ARMAS, FROTAS, FROTA_FAC, VIP_GARAGEM, PACOTES, PACOTE_DIN, ANCORA_G, GESTOS_NUM, BLIND, MODS_VIP, LED_VIP, LEDS, veiculos: V, itens: I, LOJAS, RECEITAS, FABRICAS, FAB_FAC, precoFac, estoqueFac, EMP, FORCAS, CARGOS_FAC, NOMES_FAC, CORES_FAC, EMOTES, MODS, COMB: 6 };
+  return { VIDROS, vidrosDe, vidroBaixo, neonDe, VIP_ARMAS, FROTAS, FROTA_FAC, VIP_GARAGEM, PACOTES, PACOTE_DIN, ANCORA_G, GESTOS_NUM, BLIND, MODS_VIP, LED_VIP, LEDS, veiculos: V, itens: I, LOJAS, RECEITAS, FABRICAS, FAB_FAC, precoFac, estoqueFac, EMP, FORCAS, CARGOS_FAC, NOMES_FAC, CORES_FAC, EMOTES, MODS, COMB: 6 };
 })();
 if (typeof module !== 'undefined') module.exports = CATALOGO;
