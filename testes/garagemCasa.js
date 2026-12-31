@@ -48,7 +48,22 @@ for(const mansao of [1,0]){
   assert.equal(v.local,'garagem');
   assert.ok(!acao(2,'retirar',{pt,placa}).ok);
   assert.ok(!acao(1,'retirar',{pt,placa}).ok); // pessoa na vaga
-  mover(a,x-2,y,z);ok(1,'retirar',{pt,placa});
+  mover(a,x-2,y,z);
+  // Uma saída bloqueada não consome a taxa nem repara o carro pelo seguro.
+  mover(b,x,y,z);
+  const estado=mansao?'apreendido':'desmanchado',saldo=()=>a.p.banco+a.p.din;
+  const antes=saldo();
+  Object.assign(v,{local:estado,dano:75,pn:1});
+  assert.match(acao(1,'retirar',{pt,placa}).msg,/ocupadas/);
+  assert.equal(saldo(),antes);
+  assert.deepEqual([v.local,v.dano,v.pn],[estado,75,1]);
+  // Um pedestre em outro nível da rua não ocupa a vaga.
+  mover(b,x,y+10,z);
+  ok(1,'retirar',{pt,placa});
+  const taxa=mansao?900:Math.round(require('../jogo/catalogo.js').veiculos.pinhal.preco*.12);
+  assert.equal(antes-saldo(),taxa);
+  assert.deepEqual([v.dano,v.pn],mansao?[75,1]:[0,0]);
+  v.dano=v.pn=0;
   assert.deepEqual([v.x,v.y,v.z,v.yaw],[x,y,z,ry]);
   assert.equal(v.local,'rua');assert.ok(!acao(1,'retirar',{pt,placa}).ok);
   mover(a,x+50,y,z);assert.ok(!acao(1,'guardar',{pt,placa}).ok);

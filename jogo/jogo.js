@@ -102,8 +102,10 @@ var JOGO = (() => {
         return;
       }
       if (modoSalto == 'queda' && k == 'Space') { aperta(k); return; }
-      if ('t' in b.dataset) { tec[k] = tec[k] ? 0 : 1; b.toqueCorre = !!tec[k]; b.style.outline = tec[k] ? '2px solid #ffb800' : ''; return; } dispatchEvent(new KeyboardEvent('keydown', { code: k })); }); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, () => { if (b.voo) { larga(b.voo); b.voo = ''; }
-      else if (!('t' in b.dataset)) tec[k] = 0; }); } }
+      if ('t' in b.dataset) { tec[k] = tec[k] ? 0 : 1; b.toqueCorre = !!tec[k]; b.style.outline = tec[k] ? '2px solid #ffb800' : ''; return; } // Os rótulos do toque representam ações, mesmo com o teclado remapeado.
+      if (J.ativo) aperta(k);
+    }); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, () => { if (b.voo) { larga(b.voo); b.voo = ''; }
+      else if (!('t' in b.dataset)) larga(k); }); } }
   const toque = $('joy').querySelector('i'), joy = () => { const m = toque.style.transform.match(/translate\((-?[\d.]+)px, ?(-?[\d.]+)px\)/); return m ? [m[1] / 34, m[2] / 34] : [0, 0]; };
   // ==================== VEÍCULOS ====================
   const maisPerto = (r = 6.5) => { let b = null, m = r; for (const v of VEICULOS.L.values()) { if (!v.M) continue; const s = sin(v.yaw), c = cos(v.yaw), dx = j.p[0] - v.x, dz = j.p[2] - v.z, a = abs(dx * c - dz * s) - v.M.W / 2, z = abs(dx * s + dz * c - v.M.zc) - v.M.L / 2, d = max(hypot(max(0, a), max(0, z)), v.M.pisos ? min(2.1, r - .01) : 0); /* em cima do iate, o que estiver encostado em você tem vez: helicóptero, jet ski */ if (d < m && abs(v.y - j.p[1]) < (v.M.pisos ? 12 : 3.5)) { m = d; b = v; } } return b; };

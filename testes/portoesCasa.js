@@ -25,7 +25,10 @@ for(const h of CASAS.lista){
   V.casa([id,1,1,1,0]);V.quadro(1.5,[0,0,0]);
   assert.ok(!fechou(gx,gz)&&fechou(sx,sz),id+' abrir garagem');
   let livre=true;
-  for(let d=-1;d<=Math.hypot(x-gx,z-gz)+1.5;d+=.25)
+  // O eixo positivo aponta para a rua. Verifique também todo o trecho no pátio.
+  const fundo=Math.hypot(x-gx,z-gz);
+  assert.ok((x-gx)*s+(z-gz)*c<0,id+' vaga fora do lote');
+  for(let d=-fundo;d<=fundo+1.5;d+=.25)
     for(const a of [-1,0,1]) if(bloqueia(gx+s*d+a*c,y,gz+c*d-a*s)) livre=false;
   if(!livre)falhas.push(id);
   V.casa([id,1,1,0,1]);V.quadro(1.5,[0,0,0]);

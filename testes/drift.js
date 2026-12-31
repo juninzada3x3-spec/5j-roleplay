@@ -43,8 +43,13 @@ const botoes={},tq={children:[],set innerHTML(s){
     this.children.push(b);botoes[k]=b;
   }
 }};
-const tec={},e={preventDefault(){}},ctx={tec,$:()=>tq,tela:{addEventListener(){}},aperta:k=>tec[k]=1,larga:k=>tec[k]=0};
+const tec={},e={preventDefault(){}},ctx={J:{ativo:true},tec,$:()=>tq,tela:{addEventListener(){}},aperta:k=>tec[k]=1,larga:k=>tec[k]=0};
 vm.runInNewContext(fonte.slice(fonte.indexOf('  let modoSalto ='),fonte.indexOf("  const toque = $('joy')")),ctx);
+// O toque não deve sintetizar teclas físicas nem deixar a ação presa.
+for (const k of ['KeyE','KeyF','KeyP','KeyI','Space']) {
+  botoes[k].pointerdown(e); assert.equal(tec[k],1);
+  botoes[k].pointercancel(); assert.equal(tec[k],0);
+}
 const a=botoes.ShiftLeft,p=botoes.Space;
 ctx.botoesSalto('carro');assert.equal(a.textContent,'Drift');
 a.pointerdown(e);assert.equal(tec['a:drift'],1);a.pointercancel();assert.equal(tec['a:drift'],0);
