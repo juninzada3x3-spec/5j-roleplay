@@ -4,7 +4,68 @@ var PORTAOV = (() => {
   const eixo = (g, a, b) => [g.x - g.ax * a + g.nx * b, g.z - g.az * a + g.nz * b]; // a = ao longo do muro (+x do lote), b = para fora
   const caixa = (g, a, y, b, w, h, d) => { const [x, z] = eixo(g, a, b), c = cos(g.ry), s = sin(g.ry); return FISICA.caixa(x, g.y + y + h / 2, z, [c, 0, s, 0, 1, 0, -s, 0, c], w / 2, h / 2, d / 2); };
   function malha(fn) { const K = MODELOS.K, a = new K.Malha(); K.novo(); const o = K.alvo(a); fn(K); K.alvo(o); return VISUAL.geo(a); }
-  function liga(cena) { if (G) return; const mat = PREDIOS.mats()[0], P = PREDIOS, { bx, CORR } = P.F, LI = PORTOES.todos(DADOS.pontos), PT = DADOS.pontos.filter(p => p.t == 'quartel' && p.pos); G = [];
+  // Duas folhas por mansão. As instâncias compartilham geometria e material.
+  const lotes=new Map(), movendo=new Set();
+  let folhas;
+  const auxiliar=new T3.Object3D();
+  function atualizaFolha(f){
+    const u=f.p*f.p*(3-2*f.p), x=f.x+f.dx*u,z=f.z+f.dz*u;
+    f.k.x=x;f.k.z=z;
+    auxiliar.rotation.y=f.ry;
+    for(let j=0;j<3;j++){
+      auxiliar.position.set(x,f.y+(j ? j===1 ? .18 : f.h-.18 : f.h/2),z);
+      auxiliar.scale.set(f.w,j ? .095 : f.h,j ? .15 : .11);
+      auxiliar.updateMatrix();
+      folhas.setMatrixAt(f.i+j,auxiliar.matrix);
+    }
+    folhas.instanceMatrix.needsUpdate=true;
+  }
+  function ligaCasas(cena){
+    const lotesMapa=MANSOES.lista;
+    if(!lotesMapa.length)return;
+    folhas=new T3.InstancedMesh(new T3.BoxGeometry(),new T3.MeshStandardMaterial({roughness:.62,metalness:.24}),lotesMapa.length*6);
+    folhas.layers.set(2); folhas.castShadow=folhas.receiveShadow=true;
+    let i=0;
+    for(const m of lotesMapa){
+      const id='m'+Math.round(m.x)+'_'+Math.round(m.z);
+      const c=cos(m.ry),s=sin(m.ry),b=m.d/2-.15*m.sz-.27;
+      const par=[];
+      for(const social of [false,true]){
+        const a=m.s*(social?3.4:9.4)*m.sx,w=(social?1.42:5.18)*m.sx;
+        const x=m.x+c*a+s*b,z=m.z-s*a+c*b,h=social?2.24:2.38;
+        const curso=(w+.14)*m.s*(social?-1:1),dx=c*curso,dz=-s*curso;
+        // A grade de colisão cobre todo o trilho. Só a folha bloqueia a passagem.
+        const k=FISICA.caixa(x+dx/2,m.y+h/2-.1,z+dz/2,[c,0,s,0,1,0,-s,0,c],(w+abs(curso))/2,h/2+.2,.08);
+        k.hx=w/2;
+        const f={i,k,x,z,dx,dz,w,h,ry:m.ry,y:m.y,p:0,alvo:0};
+        folhas.setColorAt(i,new T3.Color([0,3,5].includes(m.i%6)?0x925c39:0x47505c));
+        for(let j=1;j<=2;j++)folhas.setColorAt(i+j,new T3.Color(0x252932));
+        atualizaFolha(f);par.push(f);i+=3;
+      }
+      lotes.set(id,par);
+    }
+    cena.add(folhas);
+  }
+  function casa(c,imediata=false){
+    const par=lotes.get(c[0]); if(!par)return;
+    par.forEach((f,i)=>{
+      f.alvo=c[i+3]?1:0;
+      if(imediata){f.p=f.alvo;movendo.delete(f);atualizaFolha(f);}
+      else if(f.alvo!==f.p)movendo.add(f);
+    });
+  }
+  function casas(estados){
+    for(const id of lotes.keys())casa(estados.get(id)||[id],true);
+  }
+  function animaCasas(dt){
+    for(const f of movendo){
+      const passo=dt/(f.w>2?1.35:.62);
+      f.p=f.alvo?min(1,f.p+passo):max(0,f.p-passo);
+      atualizaFolha(f);
+      if(f.p===f.alvo)movendo.delete(f);
+    }
+  }
+  function liga(cena) { if (G) return; ligaCasas(cena); const mat = PREDIOS.mats()[0], P = PREDIOS, { bx, CORR } = P.F, LI = PORTOES.todos(DADOS.pontos), PT = DADOS.pontos.filter(p => p.t == 'quartel' && p.pos); G = [];
     for (const g of LI) { if (!g) continue; const p = g.lj ? DADOS.pontos.find(q => q.n == g.lj) : PT.find(q => q.fac == g.i), F = g.lj ? ['#c8202a', '#e9e6dc'] : DADOS.paises[p.pais].fita, c1 = F[0] == '#f7f6f2' ? F[1] : F[0], nobre = p.nobre || g.lj, W = g.w, H = g.h, FE = P.cr('#22252a', .45, .5), CI = P.CONC(nobre ? '#c9bfae' : '#8f8b83'), par = P.PAR(nobre ? '#efe9dc' : '#d8cfbf', .5), dz = -.34;
       const fixa = malha(K => { const { em, cx, haste } = K, nome = g.lj ? 'LAVA JATO' : CATALOGO.NOMES_FAC[g.i].toUpperCase();
         for (const s of [-1, 1]) { bx(s * (W / 2 + .45), -.6, 0, .9, H + 1.5, .9, CI); bx(s * (W / 2 + .45), H + .9, 0, 1.06, .14, 1.06, FE); bx(s * (W / 2 + .45), H + .50, 0, .94, .16, .94, P.LED(c1)); cx(s * (W / 2 + .45), 1.0, .47, .22, .34, .05, FE, { r: .02, n: 1 }); }
@@ -28,10 +89,10 @@ var PORTAOV = (() => {
   // motor e ferro correndo no trilho, mais alto quanto mais perto
   function som(q, liga_) { const X = SOM.ctx; if (!X) return; const j = CENA.estado.j.p, d = hypot(j[0] - q.g.x, j[2] - q.g.z), v = max(0, 1 - d / 60) ** 2 * .5; if (v < .004) return; const t = X.currentTime, dur = SEG * (q.a ? 1 - q.p : q.p) + .15, s = SOM.entra('ambiente'); if (!liga_ || dur < .2) return; const o = X.createOscillator(), o2 = X.createOscillator(), f = X.createBiquadFilter(), k = X.createGain(); o.type = 'sawtooth'; o.frequency.value = 58; o2.type = 'square'; o2.frequency.value = 87; f.type = 'lowpass'; f.frequency.value = 420; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(v * .30, t + .15); k.gain.setValueAtTime(v * .30, t + max(.2, dur - .1)); k.gain.linearRampToValueAtTime(0, t + dur + .05); o.connect(f); o2.connect(f); f.connect(k); k.connect(s); o.start(t); o2.start(t); o.stop(t + dur + .1); o2.stop(t + dur + .1); for (let i = 0; i < dur * 7; i++) bate(X, s, t + i / 7 + Math.random() * .03, v * .14, 1500 + Math.random() * 700, .05); bate(X, s, t + dur, v * .9, 240, .35); bate(X, s, t + dur, v * .5, 1100, .22); }
   function bate(X, s, t, v, f, d) { const o = X.createOscillator(), k = X.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + d); k.gain.setValueAtTime(v, t); k.gain.exponentialRampToValueAtTime(.0006, t + d); o.connect(k); k.connect(s); o.start(t); o.stop(t + d + .02); }
-  function quadro(dt, p) { if (!G) return; const t = performance.now() / 1000; for (const q of G) { if (!q) continue; const d = hypot(p[0] - q.g.x, p[2] - q.g.z); q.o.visible = d < 900; const alvo = q.a ? 1 : 0; if (q.p != alvo) { q.p = alvo ? min(1, q.p + dt / SEG) : max(0, q.p - dt / SEG); poe(q); q.mg.visible = (t * 2.4 % 1) < .5; } else if (q.mg.visible) q.mg.visible = false; } }
+  function quadro(dt, p) { animaCasas(dt); if (!G) return; const t = performance.now() / 1000; for (const q of G) { if (!q) continue; const d = hypot(p[0] - q.g.x, p[2] - q.g.z); q.o.visible = d < 900; const alvo = q.a ? 1 : 0; if (q.p != alvo) { q.p = alvo ? min(1, q.p + dt / SEG) : max(0, q.p - dt / SEG); poe(q); q.mg.visible = (t * 2.4 % 1) < .5; } else if (q.mg.visible) q.mg.visible = false; } }
   async function sincroniza() { const r = await REDE.pede('portoes'); if (!r.ok || !G) return; const ab = new Map(r.l.map(v => [v[0], v])); for (const q of G) if (q) { const v = ab.get(q.g.i) || [q.g.i, 0, 0, 1, q.g.i]; q.a = v[1]; q.p = v[2]; q.tr = v[3]; q.f = v[4]; poe(q); } }
   REDE.quando('portao', m => chega(m.v));
   // meu = membro da facção responsável (ou administrador). Destrancado, o portão serve para todo mundo
   const meu = p => { const q = G?.[p.pg]; return !!q && (JOGO.E?.fac?.i === q.f || (ADM.nivel?.() || 0) >= 80); }, texto = p => { const q = G?.[p.pg]; return !q?.tr || meu(p) ? q?.a ? 'Fechar o portão' : 'Abrir o portão' : 'Tocar o interfone'; }, tranca = p => meu(p) ? G[p.pg].tr ? 'Destrancar o portão' : 'Trancar o portão' : '';
-  return { liga, quadro, sincroniza, texto, tranca, chega, get G() { return G; } };
+  return { liga, quadro, sincroniza, casa, casas, texto, tranca, chega, get G() { return G; } };
 })();

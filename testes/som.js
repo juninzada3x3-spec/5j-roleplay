@@ -30,6 +30,21 @@ for (const t of ['{', '[]', 'null', '7', '"x"', '', '{"geral":"abc","voz":99,"mu
 // ---------- veículos ----------
 { const { RONCO: Q, SOM } = A; Q.prepara(); ve('carros 40% mais baixos', SOM.BAIXO == .6 && ['motores', 'veiculos', 'buzinas', 'sirenes'].every(c => perto(ate(Q.BUS[c].eu), .6 * .7) && perto(ate(Q.BUS[c].outros), .6 * .7)) && perto(ate(SOM.entra('veiculos')), .6 * .7));
   for (const [c, q] of [...Object.entries(Q.ALC), ...Object.entries(Q.TIPO).filter(t => t[1].alc).map(([k, t]) => [k, t.alc])]) { let a = Q.cai(0, q), ok = a == 1, pulo = 0; for (let d = .5; d <= q[0]; d += .5) { const v = Q.cai(d, q); if (!(v < a)) ok = 0; pulo = Math.max(pulo, a - v); a = v; } ve(`distância: ${c} sempre descendo até zero em ${q[0]} m`, ok && Q.cai(q[0], q) === 0 && Q.cai(q[0] + 50, q) === 0 && pulo < .06); }
+  // Diferenças audíveis sem trocar de canal ou criar novas vozes por piso.
+  const timbre=(tipo,cat,terra,chuva)=>{
+    const voz=Q.voz(tipo,1,cat), i=A.X.ligou.length;
+    voz.som({lig:1,vel:20,rpm:.5,carga:.6,solo:true,terra,chuva,buzina:1,sirene:1},.03);
+    const banda=A.X.ligou.slice(i).map(([n])=>n).filter(n=>n.t=='BiquadFilter'&&n.type=='bandpass').map(n=>n.frequency.value);
+    const res={buzina:voz.partes.buzinas.a.value, motor:voz.partes.motores.src[0].playbackRate.value,banda:banda.at(-1)};
+    voz.fim(true);
+    return res;
+  };
+  const seco=timbre('carro',{classe:'carro',vmax:50},0,0);
+  const moto=timbre('moto',{classe:'moto',vmax:38},0,0);
+  ve('buzina de moto',moto.buzina>seco.buzina);
+  ve('afinação por modelo',seco.motor!=timbre('carro',{classe:'carro',vmax:38},0,0).motor);
+  ve('roda no molhado',timbre('carro',{},0,1).banda>seco.banda);
+  ve('roda na terra',timbre('carro',{},1,0).banda<seco.banda);
   const soma = n => { const l = Array.from({ length: n }, () => ({ eu: 0, z: { nv: { motores: .27, veiculos: 0, buzinas: 0, sirenes: 0 } } })); Q.junta(l); return .27 * Math.sqrt(n) * Q.BUS.motores.outros.gain.value / .27; }; ve('1 carro fica inteiro', perto(soma(1), 1)); for (const n of [2, 3, 5, 8, 20]) ve(n + ' carros juntos não passam de 1,5 vez um só', soma(n) <= 1.36 && soma(n) >= 1);
   Q.junta([{ eu: 1, z: { nv: { motores: .2, veiculos: 0, buzinas: 0, sirenes: 0 } } }, ...Array.from({ length: 7 }, () => ({ eu: 0, z: { nv: { motores: .2, veiculos: 0, buzinas: 0, sirenes: 0 } } }))]); const o = Q.BUS.motores.outros.gain.value; ve('o seu motor não baixa por causa dos outros', perto(ate(Q.BUS.motores.eu), .6 * .7) && Math.hypot(1, o * Math.sqrt(7)) <= 1.36);
   const mk = (i, x) => ({ cat: { classe: 'carro', som: ['v8', 'v12', undefined, 'pesado'][i % 4] }, d: { lig: 1, giro: i % 5 ? 0 : 1 }, alvo: { x, y: 0, z: i, n: .6, g: 1 }, x, y: 0, z: i, v: 12, rpm: .6, gas: 1, slip: 0, buz: i % 7 == 0, g: { visible: true } }), L = new Map(Array.from({ length: 30 }, (_, i) => [i, mk(i, 4 + i * 2)])), eu = { cat: { classe: 'carro' }, d: { lig: 1 }, x: 0, y: 0, z: 0, v: 20, rpm: .7, gas: 1, slip: 0, mch: 2, tTr: 0 }; L.set('eu', eu); SOM.ouvinte(0, 1.6, 0, 0); for (let i = 0; i < 40; i++) { A.X.currentTime += .033; Q.quadro(.033, L, eu); }

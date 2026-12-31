@@ -33,10 +33,24 @@ var GRAMA = (() => {
     for (let a = 39; a >= 0; a--) { for (const k of AN[a]) fila.push(k); AN[a].length = 0; } mexeu = 1; } // os mais perto ficam no fim da fila, que é de onde ela anda
   // ---------- desenho ----------
   function geometria(n, fino) { const T = O.T3, g = new T.InstancedBufferGeometry(), B = [], R = [], I = [], r = TERRENO.sorteio(77); for (let i = 0; i < n; i++) { const x = r() - .5, z = r() - .5, a = r(), b = r(), o = B.length / 4; for (const [l, t] of fino ? [[-1, 0], [1, 0], [0, 1]] : [[-1, 0], [1, 0], [-.78, .5], [.78, .5], [0, 1]]) { B.push(x, z, l, t); R.push(a, b, i); } I.push(o, o + 1, fino ? o + 2 : o + 3); if (!fino) I.push(o, o + 3, o + 2, o + 2, o + 3, o + 4); }
+    // Três camadas após a lâmina 200. A máscara 4x4 exclui os obstáculos.
+    // O desenho dos perfis leves termina antes das camadas.
+    if (!fino) {
+      const indices = [];
+      for (let nivel=1; nivel<=3; nivel++) for (let z=0; z<4; z++) for (let x=0; x<4; x++) {
+        const o=B.length/4;
+        for (const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+          B.push((x+.5)/4-.5,(z+.5)/4-.5,u/8,v/8);
+          R.push(.33,.71,-nivel);
+        }
+        indices.push(o,o+1,o+2,o,o+2,o+3);
+      }
+      I.splice(200*9,0,...indices);
+    }
     g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(B.length / 4 * 3), 3)); g.setAttribute('aB', new T.Float32BufferAttribute(B, 4)); g.setAttribute('aR', new T.Float32BufferAttribute(R, 3)); g.setIndex(I); return g; }
   function liga(o) { O = o; rios(); const T = O.T3; U.gra.value = new T.Vector4(0, 1, 0, 0); U.gr2.value = new T.Vector4(0, 0, 0, 0); U.pisa.value = new T.Vector4(0, -99, 0, 0); const m = O.material('lamina', { side: T.DoubleSide }), faz = (n, f) => { const q = new T.Mesh(geometria(n, f), m); q.frustumCulled = false; q.castShadow = false; q.receiveShadow = true; q.visible = false; q.renderOrder = .5; for (const k of ['iP', 'iS']) { const a = new T.InstancedBufferAttribute(new Float32Array(4096 * 4), 4); a.setUsage(T.DynamicDrawUsage); q.geometry.setAttribute(k, a); } O.cena.add(q); return q; }; perto = faz(NP, 0); longe = faz(NL, 1); ligada = 1; const r = raio; raio = -1; perfil(r); }
   function perfil(r, px = .62) { if (U.gra.value) U.gra.value.y = px; if (r == raio) return; raio = r; if (!ligada) return; plano = PLANO[r] || PLANO[16]; perto.visible = longe.visible = false; NG = r ? 2 * Math.ceil(r / CEL) + 4 : 0; const n = NG * NG; [KI, KJ, MA] = [0, 0, 0].map(() => new Int32Array(n).fill(-1e9)); MA.fill(0);[Y, SX, SZ, NA, SE] = [0, 0, 0, 0, 0].map(() => new Float32Array(n)); PE = new Uint8Array(n); ui = 1e9; fila.length = 0; if (!r) return;
-    U.gra.value.x = r; U.gr2.value.set(plano[2] - 1.9, plano[2] - .7, plano[1], 0); for (const [q, v] of [[perto, plano[0] * 9], [longe, plano[1] * 3]]) { q.geometry.setDrawRange(0, v); q.geometry.instanceCount = 0; } }
+    U.gra.value.x = r; U.gr2.value.set(plano[2] - 1.9, plano[2] - .7, plano[1], 0); for (const [q, v] of [[perto, plano[0] * 9 + (plano[0]>200 ? 288 : 0)], [longe, plano[1] * 3]]) { q.geometry.setDrawRange(0, v); q.geometry.instanceCount = 0; } }
   function esconde() { if (perto) perto.visible = longe.visible = false; }
   function quadro(dentro) { if (!ligada || !raio) return; const cam = O.cam, p = cam.position; if (dentro || p.x < 0 || p.z < 0 || p.x > L || p.z > L || p.y - altura(p.x, p.z) > raio + 8) { esconde(); mexeu = 1; return; }
     const ci = floor(p.x / CEL), cj = floor(p.z / CEL); if (ci != ui || cj != uj || SOLIDOS.novos.length) refila(ci, cj, p);
@@ -54,7 +68,19 @@ var GRAMA = (() => {
   const NASCE = `vec3 objectNormal=vec3(0.,1.,0.),pf=iP.xyz;vC=vec4(0.);{float v=floor(iS.z*4.)*1.5708,c=cos(v),s=sin(v);vec2 q=vec2(aB.x*c-aB.y*s,aB.x*s+aB.y*c);int m=int(iS.w+.5);ivec2 u=clamp(ivec2(floor((q+.5)*4.)),0,3);q*=${CEL};vec3 ra=vec3(iP.x+q.x,iP.y+dot(q,iS.xy),iP.z+q.y);pf=ra;float d=distance(ra,cameraPosition);
     if(((m>>(u.x+u.y*4))&1)==1&&d<gra.x){vec4 A=textureLod(tR,ra.xz/13.,0.),B=textureLod(tR,ra.xz/71.+.3,0.),F=textureLod(tR,ra.xz/310.,0.);vec2 op=textureLod(tO,ra.xz/${L}.,0.).rg;vec3 h=fract(vec3(aR.x*7.31+iS.z*3.7,aR.y*5.13+iS.z*2.9,aR.x*3.7+aR.y*2.3+iS.z*5.1));float tufo=smoothstep(.42,.70,A.g*.5+B.r*.5),den=1.,al=.050+.045*h.x+.020*tufo;
       if(m<65536){float eg=textureLod(tR,ra.zx/2.9,0.).g;vec4 mk=textureLod(tM,(ra.xz+(A.gb-.5)*6.+(B.gb-.5)*9.)/${L}.,0.);float w=smoothstep(.12,.62,mk.b+(A.r-.5)*.3);den=(1.-smoothstep(.04,.36,mk.r+(A.r-.5)*.12*step(.02,mk.r)))*(1.-smoothstep(.10,.38,mk.g+(A.r-.5)*.30+(eg-.5)*.12))*(1.-smoothstep(.10,.34,op.g))*smoothstep(1.,1.9,ra.y)*mix(1.,.26,w)*(1.-smoothstep(.5,.85,length(iS.xy)));al=mix(.060,.140,h.x*h.x)+.085*tufo*h.x+.05*w*h.z;}
-      if(h.y<den){float mato=step(aR.z,gr2.z-.5),som=smoothstep(gra.x,gra.x*.68,d)*smoothstep(.20,.60,d)*mix(1.-smoothstep(gr2.x,gr2.y,d),1.,mato),k=clamp((gra.z-iP.w)*2.2,0.,1.);al*=som*k*(2.-k);
+      if(aR.z<0.){
+        float cam=-aR.z/3., fade=1.-smoothstep(2.2,4.2,d);
+        vec2 canto=vec2(aB.z*c-aB.w*s,aB.z*s+aB.w*c)*${CEL};
+        vec2 xy=ra.xz+canto;
+        float toque=(1.-smoothstep(.04,max(.05,pisa.w),distance(xy,pisa.xz)))*step(abs(ra.y-pisa.y),.6);
+        float idade=clamp((gra.z-iP.w)*2.2,0.,1.);
+        float alt=cam*min(.048,al*.43)*fade*idade*(1.-toque*.93);
+        if(den>.32 && fade*idade>.01){
+          pf=ra+vec3(canto.x,dot(canto,iS.xy)+alt,canto.y);
+          objectNormal=normalize(vec3(-iS.x,1.,-iS.y));
+          vC=vec4(relva(A,B,F)*mix(.75,1.12,cam)*mix(1.,op.r,.72),-cam);
+        }
+      }else if(h.y<den){float mato=step(aR.z,gr2.z-.5),som=smoothstep(gra.x,gra.x*.68,d)*smoothstep(.20,.60,d)*mix(1.-smoothstep(gr2.x,gr2.y,d),1.,mato),k=clamp((gra.z-iP.w)*2.2,0.,1.);al*=som*k*(2.-k);
         if(al>.003){float t=aB.w,a=fract(aR.x*7.31+aR.y+iS.z)*6.28318;vec2 di=vec2(cos(a),sin(a)),ol=normalize(ra.xz-cameraPosition.xz),pp=vec2(-ol.y,ol.x),la=vec2(-di.y,di.x);la=normalize(la+pp*sign(dot(la,pp))*.45);
           float cu=(.18+.62*h.z)*al,lg=max((.0042+.0022*h.y)*mix(1.,1.45,smoothstep(gr2.x,gr2.y,d)),d*pxA*gra.y*.5)*aB.z;
           vec2 ve=((textureLod(tR,ra.xz/21.+tempo*vec2(.041,.027),0.).rg-.5)*.75+(textureLod(tR,ra.xz/3.1+tempo*vec2(.13,.09),0.).gr-.5)*.30)*al;

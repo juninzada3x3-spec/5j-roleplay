@@ -72,6 +72,24 @@ function pes(l, g, pe, L) {
       for(const t of [4,5,6])assert.ok(l.some(p=>p.T===t&&p.I.length),q.nome);
       confere(l,q.nome);
     }
+    const casacos=loja.filter(q=>q.set.capuz);
+    assert.equal(casacos.length,6);
+    const mascaras=loja.filter(q=>['eclipse','confete','fantasma','panda','onca','morcego','guaxinim','palhaco','bandana'].includes(q.set.mascara));
+    assert.equal(new Set(mascaras.map(q=>q.set.mascara)).size,9);
+    for(const [i,casaco] of casacos.entries()){
+      const vestido=ROUPAS.veste({...padrao,fone:'pescoco',brinco:1},casaco.id);
+      assert.equal(ROUPAS.veste(vestido,'jqa_1').capuz,0);
+      for(const [j,mascara] of [null,...mascaras].entries()){
+        const a=mascara ? ROUPAS.veste(vestido,mascara.id) : vestido;
+        const l=await CORPO.monta(a,(i+j)%3);
+        const cap=l.find(p=>p.T===19 && p.L[0]===232);
+        assert.ok(cap && cap.I.length && !l.some(p=>p.T===3 || p.T===7));
+        assert.ok(cap.N.every(Number.isFinite));
+        for(let k=0;k<cap.n;k++)assert.equal(cap.W[k*4]+cap.W[k*4+1],255);
+        if(mascara && MASCDURA.dura(a.mascara)) assert.ok(l.some(p=>p.T===19 && p!==cap));
+        confere(l,casaco.nome+' '+a.mascara);
+      }
+    }
     const campos=['top','base','pe','costas','oculos','cordao','brinco','pulseira','fone','luva','meia'];
     const itens=campos.map(modelos), cab=modelos('chapeu'), mas=modelos('mascara');
     for(let i=0;i<cab.length+mas.length;i++){
@@ -83,6 +101,32 @@ function pes(l, g, pe, L) {
       confere(await CORPO.monta(a,i%3),JSON.stringify([g,i,a.top,a.base,a.mascara,a.chapeu]));
     }
   }
+  // Inverte a ordem de carregamento, como ao percorrer a loja rapidamente.
+  globalThis.isolar=false;
+  const original=GENTE.tex;
+  let liberadas=0;
+  GENTE.pele=async ()=>({t:{}, larga(){liberadas++}});
+  GENTE.tex=async nome=>({nome});
+  const padrao=CORPO.padrao('m');
+  const ator=await CORPO.criar(padrao);
+  const cabelo=Object.keys(GENTE.CAB).find(k=>GENTE.CAB[k].px && GENTE.cabDe({...padrao,cabelo:k})===k);
+  assert.ok(cabelo);
+  let liberar;
+  const lento=new Promise(r=>{liberar=r});
+  GENTE.tex=async nome=>nome.startsWith('cab_')?lento:{nome};
+  const antiga=ator.vestir({...padrao,cabelo,top:'bomber'});
+  GENTE.tex=async nome=>nome.startsWith('tec_')?null:{nome};
+  assert.ok(await ator.vestir({...padrao,cabelo:'careca',top:'vestido'}));
+  const atual=ator.u.uCabT.value;
+  liberar({nome:'atrasado'});
+  assert.equal(await antiga,false);
+  assert.equal(ator.u.uCabT.value,atual);
+  assert.equal(ator.u.uTc.value.x,0);
+  assert.equal(ator.u.uTc.value.y,0);
+  assert.equal(ator.ms[1].geometry.attributes.position.count>0,true);
+  ator.solta(); ator.solta();
+  assert.equal(liberadas,3);
+  GENTE.tex=original;
   console.log(pessoas+' montagens e '+amostras+' combinações de calçado e pose OK');
   process.exit(0);
 })().catch(e=>{console.error(e.stack.slice(-800));process.exit(1)});
