@@ -4,6 +4,11 @@ var MASCDURA = (() => {
   const { sin, cos, max, min, abs, hypot, PI, sqrt, atan2, asin, floor, round, exp } = Math, mis = (a, b, t) => a + (b - a) * t, lim = (v, a, b) => v < a ? a : v > b ? b : v, liso = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
   // cabeca = 1 cobre a cabeça inteira (some cabelo, orelha e barba). ale = rosto; alt = altura da testa
   const M = {
+    eclipse: { ko: 7 }, confete: { ko: 10 }, fantasma: { ko: 7 },
+    panda: { cabeca: 1, foc: [.032,.040,.029,.023,.018,-.036,.004], nar: [.015,.010], ore: ['redonda',.073,.093,.044,.037,.5], olho: [.010,10], m: 0 },
+    guaxinim: { cabeca: 1, foc: [.058,.034,.027,.015,.011,-.034,.010], nar: [.011,.007], ore: ['ponta',.064,.090,.048,.032,.36], olho: [.009,14], m: 0 },
+    onca: { cabeca: 1, foc: [.048,.044,.032,.029,.021,-.039,.004], nar: [.014,.009], ore: ['redonda',.069,.090,.039,.029,.42], olho: [.011,14], bigode: 1, m: 0 },
+    morcego: { cabeca: 1, foc: [.021,.027,.021,.017,.012,-.030,.004], nar: [.010,.008], ore: ['ponta',.064,.078,.094,.036,.34], olho: [.009,13], m: 0 },
     palhaco: { ko: 10 }, palhacos: { ko: 15 }, arlequim: { ko: 10 }, palhacot: { ko: 10 },
     lobo: { cabeca: 1, foc: [.088, .040, .034, .020, .017, -.034, .016], nar: [.013, .010], ore: ['ponta', .052, .098, .072, .034, .22], olho: [.0105, 14], m: 0 }, raposa: { cabeca: 1, foc: [.084, .036, .030, .013, .012, -.036, .018], nar: [.010, .008], ore: ['ponta', .054, .096, .078, .038, .28], olho: [.0095, 14], m: 0 },
     tigre: { cabeca: 1, foc: [.044, .044, .034, .032, .024, -.036, .004], nar: [.014, .009, 13], ore: ['redonda', .066, .090, .036, .030, .4], olho: [.0115, 14], m: 0 }, leao: { cabeca: 1, juba: 1, foc: [.052, .044, .036, .033, .026, -.036, .004], nar: [.016, .010], ore: ['redonda', .070, .088, .034, .028, .4], olho: [.0105, 14], m: 0 },
@@ -19,7 +24,7 @@ var MASCDURA = (() => {
   let mem = null; function medida(E, PB) { if (mem && mem.PB === PB) return mem; const C = E.C, NT = 48, NP = 26, G = new Float32Array(NT * NP); for (const b of new Set(GENTE.D.rb)) { const x = PB[b * 3] - C[0], y = PB[b * 3 + 1] - C[1], z = PB[b * 3 + 2] - C[2]; if (y < -.135 * E.ec || abs(x) > .11) continue; const r = hypot(x, y, z); if (r > .19) continue; const i = floor((atan2(x, z) / (2 * PI) + .5) * NT) % NT, j = lim(floor((asin(y / r) + 1.3) / 2.88 * NP), 0, NP - 1); G[j * NT + i] = max(G[j * NT + i], r); }
     for (let v = 0; v < 14; v++) { let f = 0; const H = G.slice(); for (let j = 0; j < NP; j++) for (let i = 0; i < NT; i++) if (!H[j * NT + i]) { let s = 0, n = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = j + b; if (q < 0 || q >= NP) continue; const w = H[q * NT + (i + a + NT) % NT]; if (w) { s += w; n++; } } if (n) { G[j * NT + i] = s / n; } else f = 1; } if (!f) break; }
     const passa = (A, F) => { const B = A.slice(); for (let j = 0; j < NP; j++) for (let i = 0; i < NT; i++) { const l = []; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) l.push(A[lim(j + b, 0, NP - 1) * NT + (i + a + NT) % NT]); B[j * NT + i] = F(l); } return B; }, mx = l => max(...l), md = l => l.reduce((s, v) => s + v) / 9; const justo = passa(passa(passa(G, mx), md), md), folgado = passa(passa(passa(passa(passa(passa(G, mx), mx), mx), md), md), md); return mem = { PB, NT, NP, justo, folgado }; }
-  function faz(tp, E, L, PB) {
+  function faz(tp, E, L, PB, capuz) {
     const o = M[tp], Q = new ADERECO.Peca(19, E.ix.cab), ec = E.ec, C = E.C, D = medida(E, PB), ey = E.olhos[0][1], ex = abs(E.olhos[0][0]), G = o.cabeca ? D.folgado : D.justo, folga = (o.cabeca ? .010 : .0065) * ec, m0 = o.m ?? 4; Q.o = 236;
     const raio = (x, y, z) => { const r = hypot(x, y, z) || 1, a = ((atan2(x, z) / (2 * PI) + .5) * D.NT - .5 + D.NT) % D.NT, b = lim((asin(lim(y / r, -1, 1)) + 1.3) / 2.88 * D.NP - .5, 0, D.NP - 1.001), i = floor(a), j = floor(b), u = a - i, v = b - j, g = (p, q) => G[q * D.NT + p % D.NT]; return mis(mis(g(i, j), g(i + 1, j), u), mis(g(i, j + 1), g(i + 1, j + 1), u), v) + folga; };
     // relevo do rosto: x e y em metros a partir do meio dos olhos
@@ -38,11 +43,32 @@ var MASCDURA = (() => {
     const N1 = L ? 30 : 60, N2 = L ? 22 : 44;
     // ---------- casco ----------
     const kc = o.ko ?? 6; Q.m = m0;
-    if (o.cabeca) grelha(N1, N2, (u, v) => { const t = (u - .5) * 2 * PI, y = mis(-1.02, PI / 2 - .001, v), r = cos(y); return ponto(sin(t) * r, sin(y), cos(t) * r, v < .001 ? -.012 : 0); }, (u, v) => { const t = (u - .5) * 2 * PI, y = mis(-1.02, PI / 2, v), p = ponto(sin(t) * cos(y), sin(y), cos(t) * cos(y)), X = abs(p[0] - C[0]) / ec, Y = sin(y) * .102 + (C[1] - ey) / ec, F = cos(t) > 0; return casco(X, Y, F); }, 1);
+    if (o.cabeca) grelha(N1, N2, (u, v) => { const t = (u - .5) * 2 * PI, y = mis(-1.02, PI / 2 - .001, v), r = cos(y); const p = ponto(sin(t)*r,sin(y),cos(t)*r,v<.001 ? -.012 : 0);
+      // A parte traseira da máscara fica por baixo do tecido, inclusive junto à gola.
+      if(capuz){
+        const k=1-.34*(1-liso(.015,.084,(p[2]-C[2])/ec));
+        for(let i=0;i<3;i++) p[i]=C[i]+(p[i]-C[i])*k;
+      }
+      return p; }, (u, v) => { const t = (u - .5) * 2 * PI, y = mis(-1.02, PI / 2, v), p = ponto(sin(t) * cos(y), sin(y), cos(t) * cos(y)), X = abs(p[0] - C[0]) / ec, Y = sin(y) * .102 + (C[1] - ey) / ec, F = cos(t) > 0; return casco(X, Y, F); }, 1);
     else { const yb = o.meia ? -.036 : tp == 'hoquei' ? -.098 : -.112, yt = o.meia ? .034 : .072, tm = o.meia ? 1.22 : 1.36, dentro = 3; grelha(N1, N2, (u, v, i, j) => { const s = (u - .5) * 2, t = s * tm, q = sqrt(max(0, 1 - abs(s) ** 2.6)), yy = mis(mis(-.022, yb, q), mis(.020, yt, q), v), Y = yy * ec + ey - C[1]; let p = [sin(t) * .09, 0, cos(t) * .09]; for (let k = 0; k < 3; k++) { const w = ponto(p[0], Y, p[2]), h = hypot(w[0] - C[0], w[2] - C[2]) || 1; const R = max(.03, sqrt(max(.0009, (w[0] - C[0]) ** 2 + (w[1] - C[1]) ** 2 + (w[2] - C[2]) ** 2 - Y * Y))); void h; p = [sin(t) * R, 0, cos(t) * R]; } const e = i == 0 || j == 0 || i == N1 || j == N2 ? -.009 : 0; return ponto(p[0], Y, p[2], e); }, (u, v) => { const s = (u - .5) * 2, q = sqrt(max(0, 1 - abs(s) ** 2.6)); return casco(s * .085, mis(mis(-.022, yb, q), mis(.020, yt, q), v), 1, s); }); void dentro; }
     function casco(X, Y, F, s) { if (tp == 'arlequim') return s > 0 ? 6 : 10; if (tp == 'tigre' || tp == 'gato' || tp == 'raposa' || tp == 'lobo' || tp == 'cachorro') return F && Y < -.052 ? 7 : 6; if (tp == 'gorila') return F && X < .062 && Y < .030 && Y > -.105 ? 7 : 6; if (tp == 'robo') return F && Y > -.018 && Y < .020 ? 8 : Y > .062 || Y < -.075 ? 7 : 6; if (tp == 'visor') return F && Y > -.022 && Y < .026 && X < .080 ? 8 : 6; if (tp == 'poli') return kc; return kc; }
     // ---------- olhos ----------
     const E0 = ex / ec, pup = (r, k, fenda) => dois(s => { placa(s * E0, 0, oval(r * 1.55, r * 1.35), 8, .0010); placa(s * E0, 0, oval(r * 1.12, r), k, .0022, k == 14 ? 4 : 4); if (k != 8) placa(s * E0, 0, fenda ? oval(r * .24, r * .82) : oval(r * .50, r * .50), 8, .0034); placa(s * E0 + r * .32, r * .36, oval(r * .20, r * .20), 10, .0044, 4, 8); });
+    if (tp === 'panda' || tp === 'guaxinim') dois(s => {
+      const panda = tp === 'panda';
+      placa(s*E0,-.004,oval(panda ? .021 : .034,panda ? .031 : .018,s*(panda ? .62 : .28)),7,.0007);
+      if (!panda) risco([[s*.008,.018],[s*.032,.023],[s*.061,.016]],.004,10);
+    });
+    if (tp === 'onca') dois(s => {
+      for (const [x,y] of [[.012,.043],[.034,.032],[.055,.017],[.054,-.025],[.046,-.044],[.023,.057]]) {
+        placa(s*x,y,oval(.006,.008,s*.5),8,.001,0,10);
+        if (!L) placa(s*x,y,oval(.003,.004,s*.5),6,.002,0,8);
+      }
+    });
+    if (tp === 'morcego') dois(s => {
+      risco([[s*.01,.009],[s*.032,.018],[s*.061,.035]],.004,7);
+      risco([[s*.018,-.052],[s*.016,-.076]],t=>.005*(1-t)+.0002,10,.012);
+    });
     if (tp == 'coruja') dois(s => placa(s * E0, 0, oval(.0375, .0375), 7, .0006, 0, L ? 16 : 32)); if (o.olho) pup(o.olho[0], o.olho[1], ['gato', 'tigre', 'pantera', 'raposa', 'lobo', 'leao'].includes(tp));
     // ---------- focinho ----------
     let Z = null; if (o.foc) { const [le, w0, h0, w1, h1, y0, cai] = o.foc, b = sup(0, y0, -.014), nf = L ? 14 : 28, nr = L ? 6 : 12, kt = tp == 'pantera' || tp == 'porco' || tp == 'gorila' ? (tp == 'gorila' ? 7 : 6) : 6, kb = tp == 'pantera' || tp == 'porco' ? 6 : 7; Q.m = m0; Z = t => { const f = min(1, t), q = f ** .85; return { c: [C[0], b[1] - cai * f * ec, b[2] + (le + .014) * f * ec], w: mis(w0, w1, q) * ec, h: mis(h0, h1, q) * ec }; }; grelha(nf, nr, (u, v, i, j) => { const a = u * 2 * PI, t = j / nr, k = Z(t), g = t > .72 ? sqrt(max(0, 1 - ((t - .72) / .28) ** 2.2)) : 1, sn = sin(a), cs = cos(a); return [k.c[0] + sn * k.w * g * (cs > .2 ? 1 - .22 * (cs - .2) : 1), k.c[1] + cs * k.h * g, k.c[2]]; }, (u, v) => { const cs = cos(u * 2 * PI); return cs < -.93 && v < .9 ? 8 : cs < (tp == 'tigre' || tp == 'gato' ? .55 : tp == 'cachorro' || tp == 'urso' ? .9 : .12) ? kb : kt; }, 1, Z(.4).c); const tip = Z(.93); if (o.nar) { Q.m = 4; Q.k = o.nar[2] || 8; Q.bola([tip.c[0], tip.c[1] + tip.h * .55, tip.c[2] + .002], o.nar[0] * ec, L ? 5 : 9, [1, o.nar[1] / o.nar[0], .75]); } }
@@ -52,13 +78,34 @@ var MASCDURA = (() => {
     if (o.bigode && L < 2) { const k = Z(.8); Q.m = 4; Q.k = 10; dois(s => { for (let i = 0; i < 3; i++) Q.tubo([[k.c[0] + s * .016 * ec, k.c[1] - .002 + i * .003, k.c[2] - .004], [k.c[0] + s * .050 * ec, k.c[1] + (i - 1) * .010, k.c[2] - .012], [k.c[0] + s * .080 * ec, k.c[1] + (i - 1) * .020 - .004, k.c[2] - .030]], .0007, 4); }); }
     if (o.bico) { const b = sup(0, -.014, -.004); Q.m = 4; Q.k0 = 14; grelha(L ? 10 : 18, 6, (u, v) => { const a = u * 2 * PI, r = 1 - v ** 1.4; return [b[0] + sin(a) * .015 * r * ec, b[1] + (cos(a) * .017 * r - .034 * v * v) * ec, b[2] + (.030 * sin(v * PI / 2 * 1.2)) * ec]; }, () => 14, 1, [b[0], b[1] - .008, b[2] + .008]); dois(s => { for (let i = 0; i < (L ? 9 : 18); i++) { const a = i / (L ? 9 : 18) * 2 * PI; risco([[s * E0 + cos(a) * .026, sin(a) * .026], [s * E0 + cos(a) * .035, sin(a) * .035]], t => .0024 * (1 - t) + .0006, 10, .0016); } }); }
     // ---------- orelhas ----------
-    if (o.ore) { const [t, x, y, h, w, abre] = o.ore; dois(s => { const na = L ? 10 : 18, nl = L ? 5 : 9, base = t == 'lado' || t == 'caida' ? ponto(s * .09, (y + (ey - C[1]) / ec) * ec, -.010, -.006) : ponto(s * x, y, -.004, -.012), up = t == 'caida' ? [s * .42, -.90, .10] : t == 'lado' ? [s, .25, -.2] : [s * abre, 1, t == 'dobra' ? .10 : -.05], ul = hypot(...up), U = up.map(v => v / ul), fr = t == 'caida' ? [s * .86, .40, .32] : [s * .16, .05, 1], d = fr[0] * U[0] + fr[1] * U[1] + fr[2] * U[2], F0 = fr.map((v, i) => v - U[i] * d), fl = hypot(...F0), F = F0.map(v => v / fl), S = [U[1] * F[2] - U[2] * F[1], U[2] * F[0] - U[0] * F[2], U[0] * F[1] - U[1] * F[0]];
+    if (o.ore && !capuz) { const [t, x, y, h, w, abre] = o.ore; dois(s => { const na = L ? 10 : 18, nl = L ? 5 : 9, base = t == 'lado' || t == 'caida' ? ponto(s * .09, (y + (ey - C[1]) / ec) * ec, -.010, -.006) : ponto(s * x, y, -.004, -.012), up = t == 'caida' ? [s * .42, -.90, .10] : t == 'lado' ? [s, .25, -.2] : [s * abre, 1, t == 'dobra' ? .10 : -.05], ul = hypot(...up), U = up.map(v => v / ul), fr = t == 'caida' ? [s * .86, .40, .32] : [s * .16, .05, 1], d = fr[0] * U[0] + fr[1] * U[1] + fr[2] * U[2], F0 = fr.map((v, i) => v - U[i] * d), fl = hypot(...F0), F = F0.map(v => v / fl), S = [U[1] * F[2] - U[2] * F[1], U[2] * F[0] - U[0] * F[2], U[0] * F[1] - U[1] * F[0]];
         const larg = v => t == 'ponta' || t == 'dobra' ? (1 - v) ** .72 * (1 + .25 * sin(PI * v)) : t == 'longa' ? (.55 + .60 * sin(PI * min(1, v * 1.05)) ** .8) * (v > .8 ? sqrt(max(0, 1 - ((v - .8) / .2) ** 2)) : 1) : t == 'caida' ? (.62 + .55 * sin(PI * v)) * (v > .7 ? sqrt(max(0, 1 - ((v - .7) / .3) ** 2)) : 1) : sqrt(max(0, 1 - max(0, (v - .25) / .75) ** 2.2)), curva = v => t == 'dobra' ? .052 * v * v : t == 'caida' ? -.004 * v : t == 'longa' ? -.018 * v * v : -.006 * v;
-        const cam = (sc, q, kx) => { Q.m = m0; Q.k0 = kx; const cen = base.map((b, i) => b + U[i] * h * .4 * ec); grelha(na, nl, (u, v) => { const a = u * 2 * PI, lg = larg(v) * w * sc * ec, es = (.0085 * (1 - v * .6)) * ec * (q ? .5 : 1), hh = v * h * (q ? .86 : 1) + (q ? h * .04 : 0), A = cos(a) * lg, B = sin(a) * es + curva(v) * ec + (q ? .0048 * ec : 0) - (t == 'redonda' || t == 'ponta' ? .010 * ec * (1 - (cos(a)) ** 2) * (sin(a) > 0 ? .8 : .2) * (1 - v) : 0); return base.map((b, i) => b + U[i] * hh * ec + S[i] * A + F[i] * B); }, () => kx, 1, cen); }; cam(1, 0, tp == 'cachorro' ? 7 : 6); if (t != 'caida' && t != 'lado') cam(.62, 1, tp == 'pantera' ? 9 : tp == 'porco' ? 13 : 7); }); }
-    if (o.juba) { Q.m = 0; Q.k = 7; const n = L ? 16 : 30; for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) { const a = (i + c * .5) / n * 2 * PI, d = [sin(a), cos(a) * 1.06], p = ponto(d[0] * .085, d[1] * .10 + .004, c ? -.030 : .012, -.006), le = (.052 + .016 * sin(i * 2.4)) * (cos(a) < -.4 ? 1.35 : 1) * ec, di = [d[0] * .94, d[1] * .9 - .16, c ? -.32 : .14], l = hypot(...di); Q.k = (i + c) % 3 ? 7 : 6; Q.tubo([p, p.map((v, e) => v + di[e] / l * le * .55), p.map((v, e) => v + di[e] / l * le + (e == 1 ? -.010 : 0))], t => (.0165 * (1 - t) ** .7 + .0015) * ec, 6); } }
+        const cam = (sc, q, kx) => { Q.m = m0; Q.k0 = kx; const cen = base.map((b, i) => b + U[i] * h * .4 * ec); grelha(na, nl, (u, v) => { const a = u * 2 * PI, lg = larg(v) * w * sc * ec, es = (.0085 * (1 - v * .6)) * ec * (q ? .5 : 1), hh = v * h * (q ? .86 : 1) + (q ? h * .04 : 0), A = cos(a) * lg, B = sin(a) * es + curva(v) * ec + (q ? .0048 * ec : 0) - (t == 'redonda' || t == 'ponta' ? .010 * ec * (1 - (cos(a)) ** 2) * (sin(a) > 0 ? .8 : .2) * (1 - v) : 0); return base.map((b, i) => b + U[i] * hh * ec + S[i] * A + F[i] * B); }, () => kx, 1, cen); }; cam(1, 0, tp == 'cachorro' || tp == 'panda' ? 7 : 6); if (t != 'caida' && t != 'lado') cam(.62, 1, tp == 'pantera' ? 9 : tp == 'porco' ? 13 : 7); }); }
+    if (o.juba && !capuz) { Q.m = 0; Q.k = 7; const n = L ? 16 : 30; for (let c = 0; c < 2; c++) for (let i = 0; i < n; i++) { const a = (i + c * .5) / n * 2 * PI, d = [sin(a), cos(a) * 1.06], p = ponto(d[0] * .085, d[1] * .10 + .004, c ? -.030 : .012, -.006), le = (.052 + .016 * sin(i * 2.4)) * (cos(a) < -.4 ? 1.35 : 1) * ec, di = [d[0] * .94, d[1] * .9 - .16, c ? -.32 : .14], l = hypot(...di); Q.k = (i + c) % 3 ? 7 : 6; Q.tubo([p, p.map((v, e) => v + di[e] / l * le * .55), p.map((v, e) => v + di[e] / l * le + (e == 1 ? -.010 : 0))], t => (.0165 * (1 - t) ** .7 + .0015) * ec, 6); } }
     if (o.sobr) { Q.m = 0; }
     // ---------- riscos e desenhos de cada uma ----------
     if (tp == 'tigre') { for (const [x, y, g, l] of [[0, .050, 0, .018], [.016, .054, .5, .016], [.050, .030, 1.1, .018], [.062, .004, 1.35, .020], [.064, -.020, 1.5, .018]]) for (const s of x ? [1, -1] : [1]) risco(Array.from({ length: 7 }, (_, i) => { const t = i / 6 - .5; return [s * (x + sin(g) * l * t * 1.6), y + cos(g) * l * t * 1.6 + .003 * sin(t * PI)]; }), t => .0042 * sin(PI * min(1, t * .9 + .1)), 8, .0014, 0); }
+    if (tp === 'eclipse' || tp === 'fantasma' || tp === 'confete') {
+      const fantasma = tp === 'fantasma', festa = tp === 'confete';
+      dois(s => {
+        const k = festa && s < 0 ? 7 : 6;
+        placa(s*E0,.003,t=>[.019*sin(t),.036*cos(t)*(1-.55*abs(sin(t)))],k,.001);
+        placa(s*E0,0,oval(.012,.008),8,.0024);
+        placa(s*E0,0,oval(.004,.005),fantasma ? 6 : 10,.0036);
+        if (festa) for (let i=0;i<3;i++) placa(s*(.034+.008*i),-.042+.006*i,oval(.003,.003),[6,14,7][i],.0012,4,8);
+        else risco([[s*.009,.024],[s*.031,.042],[s*.05,.036]],.003,10,.002);
+      });
+      const p = sup(0,-.032,.008);
+      Q.k = fantasma ? 8 : 6; Q.m = 4;
+      Q.bola(p,(fantasma ? .011 : .019)*ec,L ? 6 : 10,[1,1,1.16]);
+      const sorriso = x => -.079 + x*x*(fantasma ? 5 : 14);
+      risco(arco(-.052,.052,sorriso),t=>.002+.009*sin(PI*t),6,.0014);
+      risco(arco(-.047,.047,sorriso),.003,8,.0027);
+      if (!festa) for (let i=-4;i<=4;i++) {
+        const x=.009*i, y=sorriso(x);
+        risco([[x-.002,y-.007],[x+.002,y+.007]],.0014,fantasma ? 10 : 8,.0038);
+      }
+    }
     if (tp == 'palhaco' || tp == 'palhacot' || tp == 'palhacos') { const mau = tp == 'palhacos'; dois(s => { placa(s * E0, .002, oval(.018, mau ? .015 : .016), mau ? 8 : 7, .0010); if (!mau) { placa(s * E0, .016, t => [sin(t) * .0062, cos(t) * (cos(t) > 0 ? .022 : .010)], 7, .0012); placa(s * E0, -.018, t => [sin(t) * .0055, cos(t) * (cos(t) < 0 ? .018 : .008)], 7, .0012); } placa(s * E0, 0, oval(.0105, .0082), 10, .0022); placa(s * E0, 0, oval(.0048, .0048), 8, .0034); if (mau) risco(arco(0, 1, x => 0, 8).map((_, i, l) => { const t = i / (l.length - 1); return [s * (.012 + .040 * t), .020 + .016 * t * t]; }), t => .0040 * sin(PI * min(1, t + .12)), 8); });
       const pt = sup(0, -.036, .004); Q.m = 4; Q.k = 13; Q.bola([pt[0], pt[1], pt[2] + .006], .0185 * ec, L ? 7 : 12); const tr = tp == 'palhacot', b = x => tr ? -.078 - x * x * 9 : -.082 + x * x * 13; risco(arco(-.046, .046, b), t => .0125 * sin(PI * lim(t * .94 + .03, 0, 1)) ** .7, 13, .0012); risco(arco(-.040, .040, b), t => .0058 * sin(PI * lim(t * .94 + .03, 0, 1)) ** .7, 8, .0024); if (mau) { for (let i = -4; i <= 4; i++) { const x = i * .0085; for (const c of [1, -1]) risco([[x, b(x) + c * .0062], [x, b(x) + c * .0010]], t => .0034 * (1 - t) + .0002, 15, .0034); } risco([[.020, .060], [.028, .040], [.024, .020], [.031, .010]], .0009, 13, .0018); } else if (!tr) placa(0, -.0815, oval(.022, .0020), 10, .0034);
       Q.m = 0; dois(s => { for (let i = 0; i < (L ? 6 : 11); i++) { const a = i * 2.4, k = sqrt(i / 11), p = ponto(s * .088, .030 + cos(a) * .030 * k, -.016 + sin(a) * .036 * k, .012); Q.k = 6; Q.bola([p[0] + s * .010 * (1 - k), p[1], p[2]], (.0225 - k * .004) * ec, L ? 5 : 7); } }); }

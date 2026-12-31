@@ -92,5 +92,48 @@ var ADERECO = (() => {
   // ---------- respirador ----------
   function respirador(E, L, PB) { const Q = new Peca(19, E.ix.cab), ec = E.ec, C = E.C, bx = E.olhos[0][1] - .066 * ec; let zf = 0; for (const b of new Set(GENTE.D.rb)) if (abs(PB[b * 3]) < .03 && abs(PB[b * 3 + 1] - bx) < .035) zf = max(zf, PB[b * 3 + 2]); Q.k = 6; Q.m = 4; const n = L ? 16 : 30; Q.grade(n, 7, (u, v, i, j) => { const t = u * 2 * PI, r = [1.12, 1.08, 1, .86, .66, .42, .2, .01][j], h = [-.060, -.040, -.018, -.004, .006, .011, .013, .014][j], c = cos(t), k = 1 - .42 * max(0, c) ** 1.5; return [-sin(t) * .047 * r * k * ec, bx + .002 + c * .041 * r * ec * (c > 0 ? 1.12 : .95), zf + h * ec + (j < 3 ? abs(c) * .010 - (sin(t) ** 2) * .012 * (3 - j) / 3 : 0) - .010 * (1 - r) * 0]; }, 1, 0); for (const s of [-1, 1]) { const c = [s * .036 * ec, bx - .012 * ec, zf - .004], d = uni([s * .72, -.22, .66]), x = uni(vet([0, 1, 0], d)), y = vet(d, x); Q.k = 7; Q.grade(L ? 12 : 22, 6, (u, v, i, j) => { const t = u * 2 * PI, r = [.0, .018, .0235, .0235, .020, .019, 0][j] * ec, h = [.034, .034, .030, .013, .011, -.004, -.004][j] * ec; return v3(v3(v3(c, d, h), x, cos(t) * r), y, sin(t) * r); }, 1, 0, null, 1); if (L < 2) { Q.k = 8; for (const [r0, r1] of [[.0145, .0115], [.0080, .0050]]) Q.grade(14, 1, (u, v) => { const t = u * 2 * PI, r = (v ? r1 : r0) * ec; return v3(v3(v3(c, d, .0346 * ec), x, cos(t) * r), y, sin(t) * r); }, 1, 0); } }
     Q.k = 8; Q.m = 1; for (const y of [.034, -.012]) { const V = Array.from({ length: L ? 9 : 17 }, (_, i, q = L ? 8 : 16) => { const t = PI + (i / q - .5) * 4.9; return [C[0] + sin(t) * .084 * ec, bx + (y + .035 * (1 - cos(t)) * .5) * ec, C[2] - .006 + cos(t) * .108 * ec]; }); Q.tubo(V, .0042 * ec, 5, 0, .5); } return Q.fim(); }
-  return { costas, chapeu, CHAPEUS, fone, brinco, pulseira, oculos, OCULOS, respirador, casca, laco, Peca };
+  // Anéis da abertura até a costura da nuca, em metros a partir do centro da cabeça.
+  function capuz(a,E,L) {
+    const Q = new Peca(19,E.ix.cab), C = E.C, ec = E.ec;
+    const n=[32,22,14][L], largo=a.capuz===2, alto=MASCDURA.cabeca(a.mascara);
+    const extra=(largo ? .009 : 0)+(alto ? .012 : 0);
+    const pos=(x,y,z)=>[C[0]+x*ec,C[1]+y*ec,C[2]+z*ec];
+    const anel=[
+      [alto ? .096 : .077,alto ? .119 : .104,.106],
+      [.091+extra,.129+extra,.112],
+      [.110+extra,.158+extra,.063],
+      [.120+extra,.174+extra,-.008],
+      [.117+extra,.164+extra,-.082],
+      [.084+extra,.125+extra,-.134],
+      [.042,.074,-.158-extra],
+      [.0001,.0001,-.167-extra]
+    ];
+    Q.peso=p=>{
+      const w=round(255*liso(-.193,-.075,(p[1]-C[1])/ec));
+      return [[E.ix.cab,w],[E.ix.col3,255-w]];
+    };
+    const perfil=(u,i)=>{
+      const t=u*2*PI, [w,h,z]=anel[i], baixo=max(0,-cos(t));
+      const dobra=.004*sin(6*t)*baixo;
+      return pos(sin(t)*(w+dobra),cos(t)*h-.012-.023*baixo,
+        z+(i<2 ? .011*cos(t)-.025*baixo : dobra));
+    };
+    Q.m=7; Q.k=8;
+    Q.grade(n,anel.length-1,(u,v,i,j)=>perfil(u,j),1,0,(_,v)=>v===0?152:229,1);
+    Q.k=9;
+    Q.tubo(Array.from({length:n},(_,i)=>perfil(i/n,0)),largo?.007:.0045,L?4:6,1);
+    // Gola franzida, com a base presa ao tronco durante a rotação da cabeça.
+    Q.k=8;
+    Q.grade(n,5,(u,v)=>{
+      const t=u*2*PI,r=.104+.028*sin(PI*v)+extra+.005*cos(6*t);
+      return pos(r*sin(t),-.219+.105*v+.014*cos(t),r*cos(t)-.027);
+    },1,0,(_,v)=>176+54*v,1);
+    if(L<2 && !largo){
+      Q.k=a.capuz===3 ? 9 : 8;
+      for(const s of [-1,1]) Q.tubo([pos(.042*s,-.116,.090),pos(.046*s,-.155,.108),
+        pos(.040*s,-.212,.086),pos(.033*s,-.256,.102)],.003,5);
+    }
+    return Q.fim();
+  }
+  return { capuz, costas, chapeu, CHAPEUS, fone, brinco, pulseira, oculos, OCULOS, respirador, casca, laco, Peca };
 })();
