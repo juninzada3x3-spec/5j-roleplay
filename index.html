@@ -181,6 +181,72 @@ body:has(#inv:not([hidden])) #avisos{left:50%;top:auto;bottom:14px;transform:tra
 }
 @media (pointer:coarse){#j #menu .ab button,#j #menu button.l{min-height:44px}}
 @media (max-width:420px){#menu .rioGrade{grid-template-columns:1fr}#j #menu{right:12px}#j #menu.meio{right:50%}}
+/* 5J • Painéis de jogo */
+#j{--superficie:linear-gradient(150deg,#192330 0%,#101720 42%,#0c1119 98%);--borda5:#aac6e12b;--linha5:#a5cfff0a;--menta:#7ce2cc}
+#j #menu,#j #cria>div,#j #inv .pn,#j #con>aside,#j #con>main,#mapaJ #mjD{
+  background:var(--superficie,linear-gradient(145deg,#192330,#0c1119));border:1px solid var(--borda5,#aac6e12b);
+  box-shadow:0 14px 42px #0007,inset 0 1px #ffffff0d}
+#j #menu{border-radius:16px;max-height:calc(100cqh - 26px);max-width:calc(100cqw - 24px - env(safe-area-inset-right))}
+#j #menu>header{background:linear-gradient(105deg,#ffbc4210,transparent 65%);padding:15px 16px;border-color:var(--borda5)}
+#j #menu>header h2{letter-spacing:-.5px;font-weight:850;font-size:21px}
+#j #menu>header>div{padding-left:12px}
+#j #menu>header button[data-x]{background:#ffffff08;border-color:var(--borda5);font-size:13px}
+#j #menu>.c{min-height:0;grid-template-columns:minmax(0,1fr);gap:7px;padding:13px;scrollbar-color:#516278 transparent}
+#j #menu>.pm,#j #cria .pe{background:#0b101887;border-color:var(--borda5)}
+#j #menu button.l:not(.p,.m,.on),#j #menu .ab button:not(.p,.m,.on),#j #inv nav button:not(.on),#mapaJ #mjL button:not(.on,.rota){background:var(--linha5,#a5cfff0a);border-color:var(--borda5,#aac6e12b)}
+#j #menu button.l:not(.p,.m) em,#j #menu label output,#mapaJ #mjL em{color:var(--menta,#7ce2cc)}
+#j #menu .ab button,#j #menu button.l,#j #inv nav button,#mapaJ #mjL button{border-radius:9px;line-height:1.22}
+#j #menu .ab{gap:6px}
+#j #menu h3{margin:10px 0 5px;font-size:13px;color:#d9e1ea;font-weight:750}
+#j #menu .l small,#j #menu p.t{line-height:1.42}
+#j #menu .l:not(.p,.m) small,#j #menu p.t{color:#b8c5d6}
+#j #menu .l:disabled{opacity:.62}
+#j #menu input:not([type=range],[type=color],[type=checkbox],[type=radio]),#j #menu select,#j #cria input,#j #con input,#mapaJ #mjB{min-width:0;background-color:#090f17;color:#f4f8ff;border:1px solid #92b3d33d;border-radius:9px}
+#j #menu input[type=range]{max-width:100%;accent-color:var(--ac)}
+#j #menu .cs{gap:8px;align-items:center;padding:4px}
+#j #menu .cs button{border:1px solid #ffffff50;border-radius:9px!important}
+#j #menu .cs button.on{outline:2px solid #fff;outline-offset:2px}
+#j #menu .cs input[type=color]{height:34px;padding:2px;cursor:pointer}
+#j #menu.vip{width:min(570px,calc(100cqw - 24px))}
+#j #menu.vip>header{background:linear-gradient(115deg,#61421e75,transparent 70%),repeating-linear-gradient(118deg,transparent 0 12px,#ffffff03 12px 14px)}
+#j #menu.vip>.c>.ab:first-child{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#0b1018;padding:4px;border-radius:11px;gap:3px}
+#j #menu.vip>.c>.ab:first-child button{padding:6px 3px;min-height:38px;font-size:13px}
+#j #menu.vip>.c>.ab:first-child button:not(.on){background:transparent;border-color:transparent;color:#c8d7e5}
+#j #menu.vip .vipId{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;border:1px solid #76d6c733;border-radius:10px;background:linear-gradient(120deg,#183c40,#14252e 74%)}
+.vipId span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.vipId small{font-size:10px;letter-spacing:1.6px;color:var(--menta);font-weight:800}
+.vipId strong{font-size:18px;color:#fff}
+.vipId b{border:1px solid #a8d5d577;border-radius:5px;padding:5px 9px;font:700 14px monospace;letter-spacing:1.3px;color:#defaf7;background:#14232d}
+#j #menu.vip .c>label,#j #menu.vip .c>div:has(>.vipEscolha){padding:10px 12px;background:#c8ddff06;border:1px solid #aecff418;border-radius:10px;min-width:0}
+#j #menu.vip .c h3{margin:0 0 7px}
+#j #menu.vip .c label>span{display:flex;justify-content:space-between;font-size:13px;color:#dae2ed}
+#j #menu.vip .vipEscolha button{flex:1 0 auto;max-width:100%}
+#j #menu.vip .vipEscolha button.on{color:#a4f6e1;background:#1d413e;border-color:#60c6ad}
+#j #menu.vidros .ab button{flex:1;min-height:42px}
+#j #menu.vidros .l{min-height:44px}
+#j #inv header,#j #cria .cab{padding-bottom:.8em;border-bottom:1px solid var(--borda5)}
+#j #fone .topo{border-bottom:1px solid #ffffff21;background:#0d1421ed;color:#f7f9ff}
+#j #fone .apps i{box-shadow:0 4px 10px #0003,inset 0 1px #ffffff35}
+#j #fone .ln,#j #chat input,#j #radio .rR button{border-radius:10px;border-color:var(--borda5)}
+#j #radio .rLcd{box-shadow:inset 0 2px 7px #0005}
+#j #con .cL button,#mapaJ #mjZ button{border-radius:10px}
+#mapaJ #mjL .gru.on{border-left:3px solid #ffb800}
+#j.forte #menu,#j.forte #inv .pn,#j.forte #cria>div{background:#07090c;border-color:#ffffff9e;--borda5:#ffffff80}
+@media(hover:hover){
+ #j #menu :is(.ab, .vipEscolha) button:not(.on,.p,.m):hover,#j #menu button.l:not(.p,.m,.on):hover,#mapaJ #mjL button:not(.on):hover{background:#243040;border-color:#9bb2ca99}
+ #j #menu .cs button:hover{outline:2px solid white;outline-offset:1px}
+}
+@container(max-width:570px){
+ #j #menu.vip>.c>.ab:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #j #menu>.c{padding:9px}
+ #j #menu>header{padding:11px}
+ #j #menu .l em{white-space:normal;text-align:right}
+}
+@media(pointer:coarse){
+ #j #menu.vip>.c>.ab:first-child button,#j #menu button[data-x],#j #menu .ab button,#j #menu button.l{min-height:44px}
+ #j #menu .cs button{width:38px;height:38px}
+}
+@media(prefers-reduced-motion:reduce){#j #inv,#j #inv .pn,#j #menu,#j #fone{animation:none;transition:none}}
 </style>
 <div id="j"></div>
 <script src="jogo/seta.js"></script><script src="jogo/desenhos.js"></script><script src="cidade/prepara.js"></script><script src="cidade/guarda.js"></script><script src="jogo/escolha.js"></script><script src="cidade/three.min.js"></script><script src="cidade/conta.js"></script><script src="cidade/dados.js"></script><script src="jogo/pontos.js"></script><script src="cidade/terreno.js"></script><script src="cidade/malha.js"></script><script src="cidade/fisica.js"></script><script src="cidade/carrosM.js"></script><script src="cidade/pecas.js"></script><script src="cidade/mansoes.js"></script><script src="cidade/favela.js"></script><script src="cidade/casas.js"></script><script src="cidade/podas.js"></script><script src="cidade/clareiras.js"></script><script src="cidade/pracas.js"></script><script src="cidade/ilhasol.js"></script><script src="cidade/mirantesTema.js"></script><script src="cidade/mirantes.js"></script><script src="cidade/raleia.js"></script><script src="cidade/cidade.js"></script><script src="cidade/solidos.js"></script><script src="cidade/grama.js"></script><script src="cidade/texturas.js"></script><script src="cidade/texturasCasa.js"></script><script src="cidade/moveis.js"></script><script src="cidade/interiores.js"></script><script src="cidade/arteCasa.js"></script><script src="cidade/morada.js"></script><script src="jogo/corpos.js"></script><script src="jogo/gente.js"></script><script src="jogo/panos.js"></script><script src="jogo/panos2.js"></script><script src="jogo/estampas.js"></script><script src="jogo/rosto.js"></script><script src="jogo/aderecos.js"></script><script src="jogo/mascaras.js"></script><script src="jogo/corpo.js"></script><script src="jogo/movimentos.js"></script><script src="jogo/anima.js"></script><script src="jogo/sentar.js"></script><script src="jogo/modelos.js"></script><script src="jogo/frota.js"></script><script src="jogo/frota2.js"></script><script src="jogo/carrosHD.js"></script><script src="jogo/carroHD.js"></script><script src="jogo/frota3.js"></script><script src="jogo/barcos.js"></script><script src="jogo/catalogo.js"></script><script src="jogo/itens.js"></script><script src="jogo/itensImg.js"></script><script src="jogo/armasImg.js"></script><script src="jogo/armas.js"></script><script src="jogo/roupas.js"></script><script src="jogo/minis.js"></script><script src="jogo/visual.js"></script><script src="jogo/planta.js"></script><script src="jogo/apostas.js"></script><script src="jogo/ajustes.js"></script><script src="jogo/livro.js"></script><script src="jogo/assentos.js"></script><script src="jogo/empresas.js"></script><script src="jogo/mesas.js"></script><script src="jogo/arromba.js"></script><script src="jogo/producao.js"></script><script src="jogo/frotas.js"></script><script src="jogo/negocios.js"></script><script src="jogo/social.js"></script><script src="jogo/zap.js"></script><script src="jogo/chamadas.js"></script><script src="jogo/arteSalas.js"></script><script src="jogo/predios.js"></script><script src="jogo/mirante.js"></script><script src="jogo/publicos.js"></script><script src="jogo/quarteis.js"></script><script src="jogo/ilhas.js"></script><script src="jogo/bombas.js"></script><script src="jogo/oficio.js"></script><script src="jogo/veicImg.js"></script><script src="jogo/patio.js"></script><script src="jogo/marcas.js"></script><script src="jogo/usos.js"></script><script src="jogo/estab.js"></script><script src="jogo/conesD.js"></script><script src="jogo/cones.js"></script><script src="jogo/mezanino.js"></script><script src="jogo/salas.js"></script><script src="jogo/lugares.js"></script><script src="jogo/patios.js"></script><script src="jogo/acoes.js"></script><script src="jogo/portoes.js"></script><script src="jogo/nucleo.js"></script><script src="jogo/pacote.js"></script><script src="jogo/rede.js"></script><script src="jogo/teclas.js"></script><script src="jogo/canais.js"></script><script src="jogo/som.js"></script><script src="jogo/ronco.js"></script><script src="jogo/musica.js"></script><script src="jogo/ambiente.js"></script><script src="jogo/voz.js"></script><script src="jogo/camera.js"></script><script src="jogo/olhar.js"></script><script src="jogo/direcao.js"></script><script src="jogo/amassa.js"></script><script src="jogo/veiculos.js"></script><script src="jogo/esteira.js"></script><script src="jogo/farois.js"></script><script src="jogo/salto.js"></script><script src="jogo/passos.js"></script><script src="jogo/cobertura.js"></script><script src="jogo/mole.js"></script><script src="jogo/jogador.js"></script><script src="jogo/contato.js"></script><script src="jogo/rastro.js"></script><script src="jogo/balas.js"></script><script src="jogo/mira.js"></script><script src="jogo/carona.js"></script><script src="jogo/mundo.js"></script><script src="jogo/gps.js"></script><script src="jogo/trilha.js"></script><script src="jogo/hud.js"></script><script src="jogo/mapa.js"></script><script src="jogo/radio.js"></script><script src="jogo/inventario.js"></script><script src="jogo/comandos.js"></script><script src="jogo/tela.js"></script><script src="jogo/fotos.js"></script><script src="jogo/apps.js"></script><script src="jogo/ligacao.js"></script><script src="jogo/acao.js"></script><script src="jogo/paraquedas.js"></script><script src="jogo/portaoV.js"></script><script src="jogo/cassino.js"></script><script src="jogo/empresasV.js"></script><script src="jogo/mesasV.js"></script><script src="jogo/arrombaV.js"></script><script src="jogo/adm.js"></script><script src="jogo/dono.js"></script><script src="jogo/vip.js"></script><script src="jogo/video.js"></script><script src="jogo/config.js"></script><script src="jogo/roda.js"></script><script src="jogo/editor.js"></script><script src="jogo/pneus.js"></script><script src="jogo/festa.js"></script><script src="jogo/briga.js"></script><script src="jogo/jogo.js"></script><script src="cidade/pilha.js"></script><script src="cidade/agua.js"></script><script src="cidade/pintura.js"></script><script src="cidade/app.js"></script>
