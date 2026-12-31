@@ -16,6 +16,42 @@ const V = CIDADE.viario.pier, pesca = []; for (let i = 0; i < 6; i++) pesca.push
 const PLANTA = require(R + 'jogo/planta.js'), pousos = CIDADE.viario.campos.map(q => [r1(q.x), r1(q.y), r1(q.z)]), pr = DADOS.praca.pos.map(r2), bases = DADOS.pontos.filter(p => p.t == 'quartel' && p.pos).sort((a, b) => a.fac - b.fac).map(p => { const f = DADOS.favelas.find(q => q.nome == p.morro), [x, y, z, g] = p.pos, [a, b] = PLANTA.PUB[p.nobre ? 'mansao' : 'quartel'].base; return { n: f ? f.nome : p.n, x: r1(x + a * Math.cos(g) + b * Math.sin(g)), y: r1(y + .15), z: r1(z - a * Math.sin(g) + b * Math.cos(g)), cx: r1(f ? f.x : x), cz: r1(f ? f.z : z), r: f ? r1(f.r) : 40, pais: p.pais, fab: p.fab }; }); // o quartel da facção é a base do território
 // número que muda junto com o mapa: o servidor usa para levar casa, baú e carro guardados para o lugar novo
 const mapa = [...JSON.stringify([casas, bases])].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
-const o = { mapa, pontos: jogo, casas, vagasRua, paradas, lixo, chamados, destinos, boias, pesca, pousos, bases, praca: pr, spawn: [3663, 4, 4500] };
+// Garagens residenciais. Mesmo eixo do portão da mansão. Nas vielas,
+// usa a vaga livre de obstáculos mais próxima na rede de ruas.
+const garagensCasa = {};
+const lotes = new Map(MANSOES.lista.map(m=>['m'+Math.round(m.x)+'_'+Math.round(m.z),m]));
+const opcoes = [];
+for (const e of E) {
+  if (!['rua','av','estrada','ladeira'].includes(e.t)) continue;
+  for (let u=e.ta+4;u<e.L-e.tb-4;u+=9) {
+    const k=corte(e,u);
+    if(e.ponte[k.i]) continue;
+    for(const lado of [-1,1]){
+      const o=lado*Math.max(.3,e.m-1.45);
+      opcoes.push([k.x+k.nx*o,k.y,k.z+k.nz*o,Math.atan2(k.nz*lado,-k.nx*lado)]);
+    }
+  }
+}
+const livre=g=>g.livre ??= !bate(...g,1.18,2.7) && !carros.some(c=>Math.hypot(c[0]-g[0],c[1]-g[2])<5.8);
+for (const h of CASAS.lista){
+  const m=lotes.get(h.id);
+  if(m){
+    const cs=Math.cos(m.ry),sn=Math.sin(m.ry);
+    const ponto=(a,b)=>[m.x+cs*a+sn*b,m.z-sn*a+cs*b];
+    const gx=m.s*9.4*m.sx,frente=m.d/2-.15*m.sz;
+    const [x,z]=ponto(gx,m.d*.32);
+    const y=FISICA.piso(x,m.y+.6,z);
+    garagensCasa[h.id]=[x,y,z,m.ry,...ponto(gx,frente),...ponto(m.s*3.4*m.sx,frente)].map(r2);
+  }else{
+    const [x,y,z]=h.porta;
+    let melhor=Infinity,vaga;
+    for(const g of opcoes){
+      const d=(g[0]-x)**2+(g[2]-z)**2+4*(g[1]-y)**2;
+      if(d<melhor && livre(g)){melhor=d;vaga=g;}
+    }
+    if(vaga) garagensCasa[h.id]=vaga.map(r2);
+  }
+}
+const o = { mapa, pontos: jogo, casas, garagensCasa, vagasRua, paradas, lixo, chamados, destinos, boias, pesca, pousos, bases, praca: pr, spawn: [3663, 4, 4500] };
 require('fs').writeFileSync(R + 'jogo/lugares.js', '// Gerado por ferramentas/lugares.js\nvar LUGARES5J = ' + JSON.stringify(o) + ';\nif (typeof module !== \'undefined\') module.exports = LUGARES5J;\n');
 for (const k in o) console.log(k, Array.isArray(o[k]) ? o[k].length : ''); console.log(bases.map(b => b.n + ' ' + b.x + ' ' + b.z).join(' | '), JSON.stringify(V));

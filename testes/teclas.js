@@ -9,4 +9,12 @@ T.padrao(); T.soma('KeyE', 'KeyF'); ve('E faz os dois', T.des('KeyE').join() == 
 // 20 mil trocas ao acaso: nenhuma tecla fica com duas ações e nada some do lugar
 { let s = 7; const r = n => (s = s * 16807 % 2147483647) % n, K = [...T.PAD, 'F3', 'KeyY', 'F13', 'Numpad1', 'Mouse3', 'KeyY'], A = T.TODAS.map(q => q[0]); let mal = 0; for (let i = 0; i < 20000; i++) { const c = K[r(K.length)], a = A[r(A.length)], q = r(4); if (q == 0) T.prende(c, a); else if (q == 1) T.poe(a, c); else if (q == 2) T.solta(c); else if (!r(20)) T.tira(a); const m = new Map(); for (const o of A) for (const k of T.teclasDe(o)) { if (m.has(k) || T.de(k) !== o) mal++; m.set(k, o); } } ve('20 mil trocas ao acaso', !mal); }
 { /* quem tinha os números nas armas: nada disso volta */ T.carrega(JSON.stringify({ v: 2, mapa: { KeyY: 'Digit1', Digit2: 'Tab', Numpad3: 'a:guardar', F3: 'KeyP', Numpad4: 'KeyM' } })); ve('atalho velho de arma não volta', T.de('KeyY') == 'KeyY' && T.de('Digit2') == 'Digit2' && T.de('Numpad3') == 'Numpad3'); ve('o resto que a pessoa mudou fica', T.de('F3') == 'KeyP' && T.de('Numpad4') == 'KeyM'); ve('número é gesto', T.acao(T.de('Digit1')) == 'Gesto 1' && T.acao(T.de('Digit0')) == 'Parar o gesto'); T.carrega(T.texto()); ve('versão nova guarda o que mudar', T.de('F3') == 'KeyP'); T.poe('Digit1', 'KeyY'); T.carrega(T.texto()); ve('gesto em outra tecla continua', T.de('KeyY') == 'Digit1'); T.padrao(); ve('nenhuma ação de guardar arma', !T.TODAS.some(q => /guardar|atalho/.test(q[2]))); }
+T.padrao();
+ve('segurar correr ativa drift', T.drift({ShiftLeft:1}));
+T.poe(T.codigo('drift'),'F3');
+ve('bind de drift independente', !T.drift({ShiftLeft:1}) && T.drift({[T.de('F3')]:1}));
+T.carrega(T.texto());
+ve('bind de drift salvo', !T.drift({ShiftLeft:1}) && T.de('F3')==='a:drift');
+T.padrao();
+ve('soltar drift',!T.drift({ShiftLeft:0}));
 console.log(bom + ' certos, ' + ruim.length + ' errados'); for (const r of ruim) console.log('- ' + r); process.exit(ruim.length ? 1 : 0);

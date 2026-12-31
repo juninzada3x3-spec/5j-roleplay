@@ -49,6 +49,26 @@ const SOLIDOS = (() => {
   function poe(c, m, id, casa) { let [x, y, z, ux, uy, uz, vx, vy, vz, wx, wy, wz] = c; if (m) { const T = (a, b, d) => [m[0] * a + m[1] * b + m[2] * d, m[4] * a + m[5] * b + m[6] * d, m[8] * a + m[9] * b + m[10] * d]; const p = T(x, y, z);[ux, uy, uz] = T(ux, uy, uz);[vx, vy, vz] = T(vx, vy, vz);[wx, wy, wz] = T(wx, wy, wz); x = p[0] + m[3]; y = p[1] + m[7]; z = p[2] + m[11]; }
     const U = hypot(ux, uy, uz), V = hypot(vx, vy, vz), W = hypot(wx, wy, wz); if (!(U > 0 && V > 0 && W > 0)) return; const nx = wx / W, nz = wz / W, fino = W < .09; if (fino ? coberto(x - nx * .12, y, z - nz * .12, .1) || coberto(x + nx * .02, y, z + nz * .02, .02) : [-.94, 0, .94].every(a => [-.94, 0, .94].every(b => coberto(x + ux * a + vx * .97 + wx * b, y + uy * a + vy * .97 + wy * b, z + uz * a + vz * .97 + wz * b, .03)))) return;
     if (m && abs(vy) > V * .9 && (V < .12 || casa && V < .5 && W < .07) && noCorredor(x, y, z, ux, uz, wx, wz, V)) { for (const [X, Z, a, b, c, d] of V < .12 ? apara(x, y, z, ux, uz, wx, wz) : []) { const k = FISICA.caixa(X, y, Z, [a / hypot(a, b), vx / V, c / hypot(c, d), uy / U, vy / V, wy / W, b / hypot(a, b), vz / V, d / hypot(c, d)], hypot(a, b), V, hypot(c, d)); k.auto = id; FISICA.lista.pop(); } return; }
+    // As laterais de sustentação das calçadas inclinadas geravam paredes
+    // invisíveis sobre a entrada. Recorta só a colisão que cruza cada vão.
+    if(!m && abs(W-.05)<.001 && V>1.1 && V<2.6 && abs(vy)>.99*V && typeof MANSOES!=='undefined'){
+      const n=Math.ceil(U*5),livre=i=>{
+        const t=(i+.5)*2/n-1;
+        return MANSOES.noAcesso(x+ux*t,y+V,z+uz*t,.15);
+      };
+      let a=0;
+      for(let i=0;i<=n;i++){
+        if(i<n && !livre(i))continue;
+        if(i===n && !a)break;
+        if(i>a){
+          const t=(a+i)/n-1;
+          const k=FISICA.caixa(x+ux*t,y,z+uz*t,[ux/U,0,wx/W,0,1,0,uz/U,0,wz/W],U*(i-a)/n,V,W);
+          k.auto=id;FISICA.lista.pop();
+        }
+        a=i+1;
+      }
+      if(a)return;
+    }
     const k = FISICA.caixa(x, y, z, [ux / U, vx / V, wx / W, uy / U, vy / V, wy / W, uz / U, vz / V, wz / W], U, V, W); k.auto = id; FISICA.lista.pop(); }
   // toldo, sacada ou beiral de casa que passa por cima do corredor de uma viela, entre o pé e a cabeça de quem anda ali: é desenho, não barra nem vira piso
   const noCorredor = (x, y, z, ux, uz, wx, wz, V = .08) => { const U = hypot(ux, uz) || 1, W = hypot(wx, wz) || 1, u = 1 + .28 / U, w = 1 + .28 / W, n = min(9, Math.ceil(U * u / .3)), k = min(9, Math.ceil(W * w / .3)), ch = y + max(.7, V), pe = y - V - 1.87; for (let i = -n; i <= n; i++) for (let j = -k; j <= k; j++) { const a = i / n * u, b = j / k * w; if (FISICA.viela(x + ux * a + wx * b, z + uz * a + wz * b, ch) > pe) return true; } return false; };

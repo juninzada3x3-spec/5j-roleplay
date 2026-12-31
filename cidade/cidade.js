@@ -327,6 +327,20 @@ const CIDADE = (() => {
   function leito() { for (let o = 0; o < N * N; o++) { const d = TERRENO.dRio[o]; if (d >= 0 || costa(o % N * PG, Math.floor(o / N) * PG) < -20) continue; const t = TERRENO.yRio[o] - Math.min(2.6, .5 - d * .24); if (H[o] < t) H[o] = t; } }
   // planta e carro parado: põe no chão certo ou tira o que caiu em pista, casa ou debaixo da ponte
   // Reavalia depois de abrir as vielas. Alonga o poste pelo pé para manter a fiação.
+  function liberaAcessos(){
+    // Mantém a ordem dos sorteios do mapa e remove também a malha do obstáculo.
+    for(const [nome,g] of grupos){
+      if(!/^(coq_|arv|led$|luz$|poste$|transformador$)/.test(nome))continue;
+      let n=0;
+      for(let i=0;i<g.n;i++){
+        const o=i*15,d=g.d;
+        if(MANSOES.noAcesso(d[o+3],d[o+7],d[o+11],.27))continue;
+        if(i!==n)d.copyWithin(n*15,o,o+15);
+        n++;
+      }
+      g.n=n;
+    }
+  }
   function apoiaPostes() {
     const g=grupos.get('poste'), d=g.d;
     for (let i=0; i<g.n; i++) {
@@ -780,7 +794,7 @@ const CIDADE = (() => {
     yield ['Asfaltando as ruas', .42]; malharRuas();
     let i = 0; fase = 0; praiaReserva(); yield ['Reservando os pontos da cidade', .46]; MANSOES.praca(ctx); pontos(); DADOS.comunidades.forEach(delimita); for (const f of DADOS.favelas) FAVELA.mirante(ctx, f); for (const c of DADOS.comunidades) { yield ['Subindo ' + c.favela.nome, .48 + .02 * i++]; comunidade(c); }
     yield ['Pichando os muros', .69]; for (const f of DADOS.favelas) { FAVELA.portais(ctx, f); FAVELA.barreiras(ctx, f); cinturao(f); } for (const c of DADOS.comunidades) { FAVELA.pichar(ctx, c); CASAS.anota(c); FAVELA.bandeiras(ctx, c); if (c.festa) FAVELA.bandeirinhas(ctx, c); relato.comunidades[c.favela.nome].pichacoes += c.pichos; c.lista = c.muros = null; }
-    yield ['Erguendo as mansões', .7]; MANSOES.lotear(ctx); yield ['Construindo os bairros', .71]; lotear(); amplia(); yield ['Montando a Praia do Farol', .75]; praia(); yield ['Acendendo os postes', .78]; acertaChao(); iluminacao(); yield ['Plantando a mata', .8]; const RAL = typeof RALEIA == 'undefined' ? null : RALEIA; if (RAL) RAL.anota(grupos, 'c'); mata(); if (RAL) RAL.anota(grupos, 'm'); assenta(); yield ['Abrindo as casas', .82]; CASAS.escolher(ctx); soltaReserva(); vielasDeVerdade(); if (CLAR) { yield ['Abrindo praças e matas', .83]; const MIR = typeof MIRANTES == 'undefined' ? null : MIRANTES; retira(); tiraFios(); if (MIR) MIR.reserva(ctx); if (typeof PRACAS != 'undefined') PRACAS.abrir(ctx); if (MIR) MIR.abrir(ctx); } abreAlas(); podar(); leito(); if (CLAR && typeof ILHASOL != 'undefined') ILHASOL.abrir(ctx); if (RAL) RAL.abrir(ctx); apoiaPostes(); }
+    yield ['Erguendo as mansões', .7]; MANSOES.lotear(ctx); yield ['Construindo os bairros', .71]; lotear(); amplia(); yield ['Montando a Praia do Farol', .75]; praia(); yield ['Acendendo os postes', .78]; acertaChao(); iluminacao(); yield ['Plantando a mata', .8]; const RAL = typeof RALEIA == 'undefined' ? null : RALEIA; if (RAL) RAL.anota(grupos, 'c'); mata(); if (RAL) RAL.anota(grupos, 'm'); assenta(); yield ['Abrindo as casas', .82]; CASAS.escolher(ctx); liberaAcessos(); soltaReserva(); vielasDeVerdade(); if (CLAR) { yield ['Abrindo praças e matas', .83]; const MIR = typeof MIRANTES == 'undefined' ? null : MIRANTES; retira(); tiraFios(); if (MIR) MIR.reserva(ctx); if (typeof PRACAS != 'undefined') PRACAS.abrir(ctx); if (MIR) MIR.abrir(ctx); } abreAlas(); podar(); leito(); if (CLAR && typeof ILHASOL != 'undefined') ILHASOL.abrir(ctx); if (RAL) RAL.abrir(ctx); apoiaPostes(); }
   // vias de antes dos bairros novos, como se nenhuma rua nova encostasse nelas: os trechos que uma rua nova cortou voltam a ser um só. É por elas que passa o sorteio dos bairros antigos
   let antigas = null; const viasDe = fa => { if (fa) return topo; if (antigas) return antigas; const em = new Map(), L0 = topo.filter(e => !e.novo), nov = new Set(), prox = new Map(), tem = new Set(); for (const e of topo) if (e.novo) { nov.add(e.a); nov.add(e.b); } for (const e of L0) for (const n of [e.a, e.b]) { let l = em.get(n); if (!l) em.set(n, l = []); l.push(e); }
     for (const n of nov) { const l = em.get(n); if (!l || l.length != 2) continue; const [a, b] = l[0].b == n ? l : [l[1], l[0]]; if (a == b || a.b != n || b.a != n || a.n != b.n || a.t != b.t || a.com != b.com || a.camada != b.camada) continue; prox.set(a, b); tem.add(b); }
