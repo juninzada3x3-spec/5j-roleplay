@@ -77,7 +77,7 @@ var EMISSORAV = (() => {
   addEventListener('wheel', e => { if (!cam || !TELA.livre() || TABLET.on) return; e.stopImmediatePropagation(); const m = { ombro: 6, est: 5, heli: 12, pulp: 1.8 }[cam.k]; if (e.deltaY) { cam.zA = lim(cam.zA * (e.deltaY < 0 ? 1.14 : 1 / 1.14), cam.k == 'pulp' ? .7 : 1, m); pinta(); } }, { capture: true, passive: true });
 
   // ==================== MICROFONE E ENTREVISTA ====================
-  async function micAberto() { const on = await VOZ.deixa(!VOZ.aberto); SOM.toca('radio'); TELA.aviso(on ? 'Microfone aberto: a sua voz está saindo.' : 'Microfone fechado.'); pinta(); }
+  async function micAberto() { const on = await VOZ.deixa(!VOZ.aberto); SOM.toca('clique'); TELA.aviso(on ? 'Microfone aberto: a sua voz está saindo.' : 'Microfone fechado.'); pinta(); }
   async function micro() { const t = TV(); if (t.m == 1) return guardaMic(); if (JOGO.arma) JOGO.equipa('', 1); await pede('tvMic', { on: 1 }); }
   const guardaMic = async () => { VOZ.deixa(0); await pede('tvMic', { on: 0 }); };
   function pertinho(d) { let m = null, k = d; for (const o of ATORES.outros.values()) { if (!o.A || o.d.caido) continue; const q = dist(o); if (q < k) { k = q; m = o; } } return m; }
