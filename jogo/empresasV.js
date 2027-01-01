@@ -1,4 +1,4 @@
-// Telas do dono do cassino e da boate, a bilheteria e a cancela na porta da boate. Nenhuma conta é feita aqui: tudo vem do servidor.
+// Telas do dono do cassino e da boate, a bilheteria e as portas dos salões. Nenhuma conta é feita aqui: tudo vem do servidor.
 var EMPRESASV = (() => {
   const { hypot, abs, max, min } = Math, rs = v => TELA.rs(v), esc = v => TELA.esc(v), pede = (op, d) => REDE.pede('emp', { op, ...d }), ch = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8), T3 = THREE, EST = {}, G = [];
   const hora = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), num = v => (+v || 0).toLocaleString('pt-BR'), quer = v => { let s = String(v ?? '').trim(); if (/,/.test(s) || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); const n = s === '' ? NaN : +s; return Number.isFinite(n) ? n : NaN; };
@@ -14,27 +14,38 @@ var EMPRESASV = (() => {
     TELA.menu({ id: 'ingresso', t: 'Ingresso da boate', sub: r.u, itens: [{ html: topo(r.u, `<small>Valor do ingresso</small><b>${rs(r.v)}</b>`, `Vale por ${tempo(r.val * 60)}, com entrada na área VIP. Dá para sair e voltar.`) }, { h: 'Forma de pagamento' },
       { html: `<div class="eN"><button data-m="banco">Banco<small>Saldo: ${rs(r.banco)}</small></button><button data-m="din">Dinheiro<small>Em mãos: ${rs(r.din)}</small></button></div>`, liga: e => { const poe = () => { for (const b of e.querySelectorAll('button')) b.classList.toggle('on', b.dataset.m == meio), b.style.background = b.dataset.m == meio ? 'var(--ac)' : '', b.style.color = b.dataset.m == meio ? '#1a1200' : ''; }; poe(); e.onclick = q => { const b = q.target.closest('button'); if (!b) return; SOM.toca('clique'); meio = b.dataset.m; diz(''); poe(); }; } }, { html: '<p class="eM" role="alert"></p>' },
       { n: 'Comprar ingresso', k: 'p', v: rs(r.v), f: async () => { if (indo) return; indo = 1; const q = await REDE.pede('ingresso', { op: 'compra', pt: p.id, v: r.v, meio, ch: k }); indo = 0; if (q.ok) { TELA.menu(); SOM.toca('dinheiro'); return TELA.resp(q); } SOM.toca('erro'); if (q.v && q.v != r.v) { TELA.resp(q); return bilheteria(p); } diz(q.msg); } }, { n: 'Cancelar', f: () => TELA.menu() },
-      r.livre && { h: 'Esta boate está à venda' }, r.livre && { n: 'Comprar a boate', d: 'Os ingressos passam a ser seus', v: rs(r.livre), f: () => compra({ u: r.u, t: 'boa', valor: r.livre, tem: r.banco + r.din }, () => bilheteria(p)) }].filter(Boolean) }); }
+      r.livre && { h: 'Esta boate está à venda' }, r.livre && { n: 'Comprar a boate', d: 'Receba pelos ingressos e pelas vendas do bar', v: rs(r.livre), f: () => compra({ u: r.u, t: 'boa', valor: r.livre, tem: r.banco + r.din }, () => bilheteria(p)) }].filter(Boolean) }); }
   const tempo = s => { const m = max(1, Math.ceil(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + m % 60 + ' min' : ''}`; };
   // ---------- compra ----------
-  function compra(m, volta) { const k = ch(); let indo = 0; TELA.menu({ id: 'empCompra', t: m.t == 'cas' ? 'Comprar o cassino' : 'Comprar a boate', sub: m.u, volta, itens: [{ html: topo(m.u, `<b>${rs(m.valor)}</b>`, '') }, { p: m.t == 'cas' ? 'O cassino ganha quando os clientes perdem. O lucro é fechado por período, e uma parte vai para a sua conta da empresa.' : 'A boate ganha só com os ingressos vendidos. Sem visitante, não rende nada.' }, { p: `Você tem ${rs(m.tem)} contando banco e dinheiro.` }, { n: 'Confirmar a compra', k: 'p', v: rs(m.valor), f: async () => { if (indo) return; indo = 1; const r = await pede('compra', { u: m.u, v: m.valor, ch: k }); indo = 0; TELA.resp(r); if (r.ok) { SOM.toca('dinheiro'); abre(m.u); } } }, { n: 'Cancelar', f: volta }] }); }
+  function compra(m, volta) { const k = ch(); let indo = 0; TELA.menu({ id: 'empCompra', t: m.t == 'cas' ? 'Comprar o cassino' : 'Comprar a boate', sub: m.u, volta, itens: [{ html: topo(m.u, `<b>${rs(m.valor)}</b>`, '') }, { p: m.t == 'cas' ? 'A conta recebe uma parte do resultado das apostas, descontados os prêmios. Se houver prejuízo, a reserva cobre as perdas e precisa ser recomposta antes de novos repasses.' : 'A boate recebe pelos ingressos e pela venda de bebidas e porções no bar. O salário sai do caixa da boate.' }, { p: `Você tem ${rs(m.tem)} contando banco e dinheiro.` }, { n: 'Confirmar a compra', k: 'p', v: rs(m.valor), f: async () => { if (indo) return; indo = 1; const r = await pede('compra', { u: m.u, v: m.valor, ch: k }); indo = 0; TELA.resp(r); if (r.ok) { SOM.toca('dinheiro'); abre(m.u); } } }, { n: 'Cancelar', f: volta }] }); }
   // balcão da gerência: o dono vê o painel; os outros, só se está à venda
   async function painel(p) { const r = await pede('ver', { pt: p.id }); if (!r.ok) return TELA.resp(r); estilo(); if (r.m.meu) return pinta(r.m); const m = r.m, casa = m.t == 'cas' ? 'cassino' : 'boate', art = m.t == 'cas' ? 'O' : 'A'; TELA.menu({ id: 'empPub', t: m.u, sub: 'Gerência', itens: [{ html: topo(m.u, `<b style="font-size:26px">${m.donoN ? esc(m.donoN) : rs(m.valor)}</b>`, m.donoN ? `Dono ${m.t == 'cas' ? 'do cassino' : 'da boate'}` : 'À venda') }, m.t == 'cas' && { p: `Nas mesas entre jogadores, a casa fica com ${num(m.rake)}% de cada pote.` }, m.donoN ? { p: `${art} ${casa} já tem dono. Só essa pessoa abre o painel e pode vender.` } : { n: `Comprar ${art.toLowerCase()} ${casa}`, k: 'p', v: rs(m.valor), f: () => compra(m, () => painel(p)) }].filter(Boolean) }); }
   // ---------- painel do dono ----------
   async function abre(u, adm) { const r = await pede('ver', { u, adm: adm ? 1 : 0 }); if (!r.ok) return TELA.resp(r); estilo(); if (!r.m.meu && !r.m.adm) return TELA.aviso('Só o dono abre este painel.', 'mau'); pinta(r.m); }
-  const cor = v => `<span class="${v < 0 ? 'mau' : v > 0 ? 'bom' : ''}">${v < 0 ? '-' : ''}${rs(abs(v))}</span>`, lucro = (m, q) => m.t == 'cas' ? q.ap - q.pr + q.rake : q.iv - q.it, cartao = (n, v, d) => `<div><small>${n}</small><b>${v}</b>${d ? `<small>${d}</small>` : ''}</div>`, histo = (l, vazio) => `<div class="eH">${l.length ? l.map(q => `<div><i>${hora(q.t)}</i><span>${esc(q.n)}${q.d ? `<small>${esc(q.d)}</small>` : ''}</span><b>${q.v}</b></div>`).join('') : `<div><i></i><span>${vazio}</span><b></b></div>`}</div>`;
+  const cor = v => `<span class="${v < 0 ? 'mau' : v > 0 ? 'bom' : ''}">${v < 0 ? '-' : ''}${rs(abs(v))}</span>`, lucro = (m, q) => m.t == 'cas' ? q.ap - q.pr + q.rake : q.resultado, cartao = (n, v, d) => `<div><small>${n}</small><b>${v}</b>${d ? `<small>${d}</small>` : ''}</div>`, histo = (l, vazio) => `<div class="eH">${l.length ? l.map(q => `<div><i>${hora(q.t)}</i><span>${esc(q.n)}${q.d ? `<small>${esc(q.d)}</small>` : ''}</span><b>${q.v}</b></div>`).join('') : `<div><i></i><span>${vazio}</span><b></b></div>`}</div>`;
   const SECOES = { topo: m => `<div class="eS"><div><small>Saldo disponível</small><b>${rs(m.disp)}</b></div><div class="r"><small>${m.preso ? `Na conta: ${rs(m.conta)}. ${rs(m.preso)} ficam presos enquanto há partida aberta ou prejuízo no período.` : !m.meu ? 'Conta da empresa.' : m.t == 'cas' ? 'Conta da empresa. O que você retira vai para o seu banco.' : 'Conta da boate. O que você retira vai para o seu banco.'}</small></div></div>`,
-    tot: m => { const L = [['Hoje', m.hoje], ['Esta semana', m.sem], ['Este mês', m.mes], ['Desde o começo', m.ger]]; return `<h3>Faturamento</h3><div class="eT"><table>` + (m.t == 'cas' ? `<tr><th></th><th>Faturamento</th><th>Apostas</th><th>Prêmios pagos</th><th>Comissão</th><th>Lucro líquido</th><th>Partidas</th></tr>` + L.map(([n, q]) => `<tr><td>${n}</td><td>${rs(q.ap + q.rake)}</td><td>${rs(q.ap)}</td><td>${rs(q.pr)}</td><td>${rs(q.rake)}</td><td>${cor(lucro(m, q))}</td><td>${num(q.n)}</td></tr>`).join('') : `<tr><th></th><th>Ingressos</th><th>Faturamento</th><th>Taxa da cidade</th><th>Lucro</th></tr>` + L.map(([n, q]) => `<tr><td>${n}</td><td>${num(q.iq)}</td><td>${rs(q.iv)}</td><td>${rs(q.it)}</td><td>${cor(lucro(m, q))}</td></tr>`).join('')) + '</table></div>'; },
+    tot: m => { const L = [['Hoje', m.hoje], ['Esta semana', m.sem], ['Este mês', m.mes], ['Desde o começo', m.ger]]; return `<h3>Faturamento</h3><div class="eT"><table>` + (m.t == 'cas' ? `<tr><th></th><th>Faturamento</th><th>Apostas</th><th>Prêmios pagos</th><th>Comissão</th><th>Lucro líquido</th><th>Partidas</th></tr>` + L.map(([n, q]) => `<tr><td>${n}</td><td>${rs(q.ap + q.rake)}</td><td>${rs(q.ap)}</td><td>${rs(q.pr)}</td><td>${rs(q.rake)}</td><td>${cor(lucro(m, q))}</td><td>${num(q.n)}</td></tr>`).join('') : `<tr><th></th><th>Entradas</th><th>Bilheteria</th><th>Parte do bar</th><th>Despesas e taxas</th><th>Resultado</th></tr>` + L.map(([n, q]) => `<tr><td>${n}</td><td>${num(q.iq)}</td><td>${rs(q.iv)}</td><td>${rs(q.bar)}</td><td>${rs(q.despesas)}</td><td>${cor(lucro(m, q))}</td></tr>`).join('')) + '</table></div>'; },
+    renda: m => '<div class="eC">' +
+      cartao('Salário do dono', rs(m.salDono), 'A cada 10 min em serviço, se houver saldo disponível na empresa') +
+      (m.t == 'cas' ? cartao('Repasse de hoje', rs(m.hoje.par), 'A reserva cobre as perdas antes de novos repasses')
+        : cartao('Bilheteria líquida hoje', rs(m.hoje.iv - m.hoje.it), num(100 - m.taxa) + '% de cada ingresso') +
+          cartao('Bar hoje', rs(m.hoje.bar), num(m.bar) + '% das vendas antes do imposto')) + '</div>',
     per: m => { if (m.t != 'cas') return ''; const p = m.per; return `<h3>Período em andamento</h3><div class="eC">${p.ini ? cartao('Resultado até agora', cor(p.liq), 'Fecha às ' + new Date(Date.now() + p.falta * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) + cartao('Apostas', rs(p.ap)) + cartao('Prêmios', rs(p.pr)) + cartao('Comissão das mesas', rs(p.rake)) : cartao('Resultado até agora', rs(0), `Começa na próxima partida e fecha em ${num(p.min)} min`)}</div>`; },
     car: m => `<h3>${m.t == 'cas' ? 'Contas da casa' : 'A casa agora'}</h3><div class="eC">` + (m.t == 'cas' ? cartao('Reserva financeira', rs(m.res), `Mínimo: ${rs(m.resMin)}`) + cartao('Prejuízo a cobrir', m.prej ? `<span class="mau">${rs(m.prej)}</span>` : rs(0), 'Sai do próximo lucro') + cartao(m.meu ? 'Sua participação' : 'Participação do dono', num(m.parte) + '%', `Do lucro, até somar ${rs(m.cred)}. Esse limite sobe a cada partida`) + cartao('Comissão das mesas', num(m.rake) + '%', 'De cada pote entre jogadores') + cartao('Já recebido pelos donos', rs(m.ger.par)) + cartao('Jogadores presentes', num(m.gente)) : cartao('Valor do ingresso', rs(m.preco), `De ${rs(m.min)} a ${rs(m.max)}`) + cartao('Clientes presentes', num(m.gente)) + cartao('Ingressos valendo agora', num(m.ativos), `Cada um vale ${tempo(m.val * 60)}`) + cartao('Lucro disponível', rs(m.disp), `Taxa da cidade: ${num(m.taxa)}%`)) + '</div>',
     ven: m => m.t == 'boa' ? '<h3>Ingressos vendidos</h3>' + histo(m.vendas.map(q => ({ t: q.t, n: q.n, d: 'Pago com ' + q.obs, v: rs(q.v) })), 'Nenhum ingresso vendido ainda.') : '',
     his: m => `<h3>${m.t == 'cas' ? 'Histórico de movimentações' : 'Histórico de retiradas e negócios'}</h3>` + histo(m.hist.map(q => ({ t: q.t, n: q.n + (q.k == 'transf' || q.k == 'venda' ? (q.para ? ' para ' + q.para : '') : q.k == 'compra' ? ' por ' + q.de : ''), d: q.k == 'fecho' ? q.obs : q.k == 'retirada' ? 'Para o banco de ' + q.para : q.obs, v: q.k == 'fecho' ? cor(q.v) : rs(q.v) })), 'Nada aconteceu ainda.') };
   function atual(m) { D = m; if (!raiz) return; for (const k in SECOES) { const e = raiz.querySelector(`[data-s=${k}]`), h = SECOES[k](m); if (e && e._h !== h) { e._h = h; e.innerHTML = h; e.hidden = !h; } } }
-  function pinta(m) { D = m; TELA.menu({ id: 'empresa', larga: 1, t: m.u, sub: m.dono ? 'De ' + m.donoN : 'Sem dono', aoFechar: fechou, itens: [{ html: '<div class="eP">' + Object.keys(SECOES).map(k => `<div data-s="${k}"></div>`).join('') + '</div>', liga: e => { raiz = e; atual(m); } }], pe: m.meu ? [{ html: `<div class="eB"><button class="p" data-b="retirar">Retirar lucros</button><button data-b="tablet">Equipe e contas</button>${m.t == 'boa' ? '<button data-b="preco">Mudar o ingresso</button>' : ''}<button data-b="vender">Vender</button><button data-b="passar">Transferir</button></div>`, liga: e => e.onclick = q => { const b = q.target.closest('[data-b]'); if (!b) return; SOM.toca('clique'); BOT[b.dataset.b](D); } }] : null }); }
+  function pinta(m) { D = m; TELA.menu({ id: 'empresa', larga: 1, t: m.u, sub: m.dono ? 'De ' + m.donoN : 'Sem dono', aoFechar: fechou, itens: [{ html: '<div class="eP">' + Object.keys(SECOES).map(k => `<div data-s="${k}"></div>`).join('') + '</div>', liga: e => { raiz = e; atual(m); } }], pe: m.meu ? [{ html: `<div class="eB"><button class="p" data-b="retirar">Retirar lucros</button><button data-b="turno">${JOGO.E.serv?.u === m.u ? 'Encerrar serviço' : 'Entrar em serviço'}</button><button data-b="tablet">Equipe e contas</button>${m.t == 'boa' ? '<button data-b="preco">Mudar o ingresso</button>' : ''}<button data-b="vender">Vender</button><button data-b="passar">Transferir</button></div>`, liga: e => e.onclick = q => { const b = q.target.closest('[data-b]'); if (!b) return; SOM.toca('clique'); BOT[b.dataset.b](D); } }] : null }); }
   const fechou = () => { raiz = null; pede('fim'); };
   // confirmação que manda uma vez só, mesmo com clique duplo
   function confirma(m, t, txt, bot, op, d, k = 'p') { const n = ch(); let indo = 0; TELA.menu({ id: 'empConf', t, sub: m.u, volta: () => abre(m.u), itens: [...txt.map(p => ({ p })), { n: bot, k, f: async () => { if (indo) return; indo = 1; const r = await pede(op, { u: m.u, ch: n, ...d }); indo = 0; TELA.resp(r); if (r.ok && op == 'retira') SOM.toca('dinheiro'); if (r.ok && op == 'vende') { SOM.toca('dinheiro'); return TELA.menu(); } if (r.ok || op != 'oferta') abre(m.u); } }, { n: 'Cancelar', f: () => abre(m.u) }] }); }
   const BOT = {
+    async turno(m) {
+      if (JOGO.E.serv && JOGO.E.serv.u !== m.u) return TELA.aviso('Encerre o expediente anterior primeiro.', 'mau');
+      const r = await REDE.pede('negServico', { u: m.u });
+      if (r.ok) TELA.menu();
+      TELA.resp(r);
+    },
     tablet(m) { TELA.menu(); FIRMAV.abre(m.u); },
     async retirar(m) { if (m.disp < 1) return TELA.aviso(m.preso ? 'O dinheiro da conta está preso enquanto há partida aberta.' : 'A conta está vazia.', 'mau'); const q = await TELA.pede('Retirar lucros', [['v', 'Quanto retirar', String(m.disp), { tipo: 'number' }]], 'Continuar', `Disponível: ${rs(m.disp)}`); if (!q) return abre(m.u); const v = quer(q.v); if (!(v >= 1)) { TELA.aviso('Digite um valor.', 'mau'); return abre(m.u); } confirma(m, 'Retirar lucros', [`${rs(v)} saem da conta da empresa e vão para o seu banco.`], 'Retirar ' + rs(v), 'retira', { v }); },
     async preco(m) { const q = await TELA.pede('Valor do ingresso', [['v', `De ${rs(m.min)} a ${rs(m.max)}`, String(m.preco), { tipo: 'number' }]], 'Salvar', `Hoje: ${rs(m.preco)}`); if (!q) return abre(m.u); const r = await pede('preco', { u: m.u, v: quer(q.v) }); TELA.resp(r); abre(m.u); },
@@ -46,19 +57,117 @@ var EMPRESASV = (() => {
   // ---------- celular ----------
   async function minhas() { const r = await pede('minhas'); return r.ok ? r.l.map(q => ({ n: q.u, d: `Você é dono. Conta da empresa: ${rs(q.conta)}`, f: () => abre(q.u) })) : []; }
   // ---------- administração ----------
+  async function nomear(p, volta) {
+    const r = await pede('adm');
+    if (!r.ok) return TELA.resp(r);
+    const lista = () => nomear(p, volta);
+    function confirma(u) {
+      const retirar = u.dono === p.cpf;
+      const aviso = u.dono ? 'O saldo disponível será transferido para o banco de ' + u.donoN + '.' : 'A casa está sem dono.';
+      let enviando = false;
+      TELA.menu({ t: u.u, sub: p.nome, volta: lista, itens: [
+        { p: aviso }, { n: retirar ? 'Retirar a posse' : 'Nomear ' + p.nome, k: u.dono ? 'm' : 'p', f: async () => {
+          if (enviando) return;
+          enviando = true;
+          const q = await pede('adm', { k: retirar ? 'livre' : 'posse', cpf: p.cpf, u: u.u, anterior: u.dono });
+          TELA.resp(q);
+          if (q.ok) TELA.aviso(retirar ? 'Posse retirada.' : p.nome + ' assumiu ' + u.u + '.', 'bom');
+          lista();
+        } }, { n: 'Cancelar', f: lista }
+      ] });
+    }
+    TELA.menu({ t: 'Cassinos e boates', sub: p.nome, volta, itens: r.l.map(u => ({
+      n: u.u, d: u.dono ? 'Dono atual • ' + u.donoN : 'Sem dono', v: u.dono === p.cpf ? 'Retirar' : u.dono ? 'Transferir' : 'Nomear', f: () => confirma(u)
+    })) });
+  }
   async function adm(volta) { const r = await pede('adm'); if (!r.ok) return TELA.resp(r); TELA.menu({ id: 'admEmp', larga: 1, t: 'Cassinos e boates', sub: 'Preços, parte do dono e limites ficam em Ajustes', volta, itens: r.l.map(u => ({ n: u.u, d: u.dono ? 'De ' + u.donoN : 'Sem dono', v: u.dono ? rs(u.conta) : '', f: () => TELA.menu({ id: 'admEmp1', t: u.u, sub: u.dono ? 'De ' + u.donoN : 'Sem dono', volta: () => adm(volta), itens: [{ n: 'Ver as contas', k: 'p', f: () => abre(u.u, 1) }, { n: 'Passar a posse', d: 'Pelo CPF', f: async () => { const q = await TELA.pede('Passar a posse', [['cpf', 'CPF do novo dono']], 'Passar', u.u); if (q) TELA.resp(await pede('adm', { k: 'posse', u: u.u, cpf: q.cpf })); adm(volta); } }, u.dono && { n: 'Tirar o dono', k: 'm', d: 'O saldo da conta vai para o banco dele', f: async () => { TELA.resp(await pede('adm', { k: 'livre', u: u.u })); adm(volta); } }, { n: 'Marcar no mapa', f: () => { TELA.menu(); JOGO.marcar(u.x, u.z, u.u); } }].filter(Boolean) }) })) }); }
   // todos os ajustes numa tela só: escreveu e saiu do campo (ou Enter), está gravado
   function ajustes(l) { estilo(); const uni = q => q.un == 'R$' ? 'R$' : q.un || '', val = (q, v) => q.un == 'R$' ? rs(v) : num(v) + (q.un ? (q.un == '%' ? '' : ' ') + q.un : ''); return l.flatMap(g => [{ h: g.n }, ...g.l.map(q => ({ html: `<label class="aJ"><span><b>${esc(q.n)}</b><small>${q.d ? esc(q.d) + ' ' : ''}De ${val(q, q.de)} a ${val(q, q.a)}. De fábrica: ${val(q, q.v)}.</small></span><span class="cx"><span>${esc(uni(q))}</span><input inputmode="decimal" value="${num(q.at)}" aria-label="${esc(q.n)}"><button type="button" title="Voltar ao valor de fábrica">Fábrica</button></span><span class="es" role="status"></span></label>`, liga: e => { const x = e.querySelector('input'), s = e.querySelector('.es'), b = e.querySelector('button'); let at = q.at; const ve = () => { b.style.visibility = at == q.v ? 'hidden' : ''; }, grava = async v => { if (v === at) { x.value = num(at); return; } const r = await REDE.pede('ajustes', { op: 'muda', g: g.g, k: q.k, v }); s.className = 'es' + (r.ok ? '' : ' mau'); s.textContent = r.ok ? 'Salvo. Já está valendo.' : r.msg || 'Não deu para salvar.'; if (r.ok) at = v; x.value = num(at); ve(); SOM.toca(r.ok ? 'clique' : 'erro'); }; ve(); x.onkeydown = k => { k.stopPropagation(); if (k.key == 'Enter') x.blur(); if (k.key == 'Escape') { x.value = num(at); x.blur(); } }; x.onkeyup = k => k.stopPropagation(); x.onchange = () => { const v = quer(x.value); if (x.value.trim() === '' || !Number.isFinite(v)) { s.className = 'es mau'; s.textContent = 'Digite um número.'; x.value = num(at); return; } grava(v); }; b.onclick = k => { k.preventDefault(); grava(q.v); }; } }))]); }
   // ---------- porta da boate: balcão da bilheteria e cancela que desce para o chão quando a pessoa pode entrar ----------
   function malha(fn) { const K = MODELOS.K, a = new K.Malha(); K.novo(); const o = K.alvo(a); fn(K); K.alvo(o); return VISUAL.geo(a); }
-  const Z = 10.78; function liga(cena) { if (G.length) return; const P = PREDIOS, mat = P.mats()[0], { bx } = P.F, FE = P.cr('#17181d', .4, .5), OU = P.cr('#c9a24a', .3, .9), feitas = {};
-    for (const p of DADOS.pontos) { if (p.k != 'boate' || !p.pos) continue; const [x, y, z, ry] = p.pos, c = Math.cos(ry), s = Math.sin(ry), cs = { 'Boate Cais 9': ['#ff5a14', '#1e8aff'] }[p.n] || ['#ff1e9a', '#14c8ff'], mundo = (a, b) => [x + a * c + b * s, z - a * s + b * c], caixa = (a, h, b, hx, hy, hz) => { const [X, W] = mundo(a, b); return FISICA.caixa(X, y + .12 + h, W, [c, 0, s, 0, 1, 0, -s, 0, c], hx, hy, hz); };
-      const [fixa, cancela] = feitas[cs[0]] || (feitas[cs[0]] = [malha(({ em, cx, haste }) => { em(2.02, 0, 11.55, 0, () => { bx(0, 0, 0, 1.0, .08, .56, FE); cx(0, .08, 0, .92, .96, .46, P.cr('#101116', .3, .3), { r: .03, n: 1 }); bx(0, .16, .235, .80, .04, .015, P.LED(cs[0])); bx(0, .92, .235, .80, .04, .015, P.LED(cs[1])); cx(0, 1.04, .02, 1.08, .05, .60, OU, { r: .015, n: 1 }); for (const q of [-.47, .47]) haste([q, 1.09, -.16], [q, 2.05, -.16], .022, OU, 8); cx(0, 2.0, -.16, 1.12, .34, .10, P.cr('#101116', .5, .1), { r: .02, n: 1 }); P.letra('Ingressos', 0, 2.09, -.105, .16, '#ffffff', { max: .98 }); em(0, 1.09, .06, 0, () => { bx(-.12, 0, 0, .30, .20, .03, FE); bx(-.12, .02, .017, .26, .15, .006, P.LED(cs[1])); }); }); for (const q of [-2.06, 2.06]) { cx(q, 0, Z, .14, 1.16, .20, FE, { r: .02, n: 1 }); bx(q, 1.16, Z, .17, .03, .23, OU); bx(q, .1, Z + .102, .03, .96, .01, P.LED(cs[0])); } }),
-        malha(({ cx }) => { for (const q of [-1, 1]) { cx(q * 1.0, .10, 0, 1.94, .94, .05, P.cr('#0d0e13', .25, .4), { r: .012, n: 1 }); bx(q * 1.0, 1.04, 0, 1.94, .035, .07, OU); bx(q * 1.0, .30, .028, 1.70, .025, .008, P.LED(cs[0])); bx(q * 1.0, .30, -.028, 1.70, .025, .008, P.LED(cs[0])); P.letra('Só com ingresso', q * 1.0, .56, .032, .15, '#ffffff', { max: 1.7 }); } })]);
-      const o = new T3.Group(), mf = new T3.Mesh(fixa, mat), mc = new T3.Mesh(cancela, mat); o.position.set(x, y + .12, z); o.rotation.y = ry; mf.castShadow = mf.receiveShadow = mc.receiveShadow = true; mc.position.z = Z; o.add(mf, mc); o.traverse(q => q.layers.set(2)); cena.add(o); o.updateMatrixWorld(true); mf.matrixAutoUpdate = mc.matrixAutoUpdate = false; caixa(2.02, .55, 11.55, .54, .55, .30); const k = caixa(0, 1.7, Z, 2.2, 1.7, .07); G.push({ n: p.n, x, y, z, c, s, o, mc, k, kx: k.x, p: 0, fora: 0 }); } }
-  // aberta para quem pode entrar. fechando, espera a pessoa sair do vão para não prender nem empurrar
-  function quadro(dt, P) { for (const g of G) { const a = P[0] - g.x, b = P[2] - g.z, d = a * a + b * b, v = d < 40000; if (g.o.visible != v) g.o.visible = v; if (d > 3600) continue; const ok = EST[g.n]?.ok, la = a * g.c - b * g.s, lb = a * g.s + b * g.c, vao = abs(la) < 11 && lb < Z + (g.fora ? .5 : -.2) && lb > -12.5, alvo = ok || vao ? 1 : 0; if (g.fora != alvo) { g.fora = alvo; g.k.x = alvo ? g.kx + 5000 : g.kx; if (hypot(a, b) < 30) SOM.toca?.('trava', .5); } if (g.p != alvo) { g.p = alvo ? min(1, g.p + dt * 2.6) : max(0, g.p - dt * 2.6); g.mc.position.y = -1.14 * g.p * g.p * (3 - 2 * g.p); g.mc.visible = g.p < 1; g.mc.updateMatrix(); g.mc.updateMatrixWorld(true); } } }
+  // Portas duplas de correr. Cada folha ocupa só o trecho ainda fechado do vão na grade de colisão.
+  function liga(cena) {
+    if (G.length) return;
+    const P = PREDIOS, mat = P.mats()[0], { bx } = P.F, FE = P.cr('#17181d', .4, .5), OU = P.cr('#d7ab5c', .27, .88);
+    for (const p of DADOS.pontos) {
+      if (!p.pos || !['cassino', 'boate'].includes(p.k)) continue;
+      const cas = p.k === 'cassino', [x, y, z, ry] = p.pos, c = Math.cos(ry), s = Math.sin(ry);
+      const Z = cas ? 6.89 : 10.72, L = cas ? 2.80 : 2.2, H = cas ? 4.35 : 3.56;
+      const cs = cas ? ['#ffd489', '#fff3cd'] : p.n === 'Boate Cais 9' ? ['#ff773f', '#4cdcff'] : ['#ea4bb2', '#89eaff'];
+      const metal = cas ? OU : P.cr('#9e92ba', .21, .82), vidro = P.cr(cas ? '#19282b' : '#141227', .14, .55);
+      const caixa = (a, h, b, hx, hy, hz) => FISICA.caixa(x + a*c + b*s, y + .12 + h, z - a*s + b*c, [c,0,s,0,1,0,-s,0,c], hx,hy,hz);
+      const o = new T3.Group();
+      o.position.set(x, y + .12, z);
+      o.rotation.y = ry;
+      if (!cas) {
+        const fixa = malha(({ em, cx, haste }) => {
+          em(2.02, 0, 11.55, 0, () => { bx(0, 0, 0, 1.0, .08, .56, FE); cx(0, .08, 0, .92, .96, .46, P.cr('#101116', .3, .3), { r: .03, n: 1 }); bx(0, .16, .235, .80, .04, .015, P.LED(cs[0])); bx(0, .92, .235, .80, .04, .015, P.LED(cs[1])); cx(0, 1.04, .02, 1.08, .05, .60, OU, { r: .015, n: 1 }); for (const q of [-.47, .47]) haste([q, 1.09, -.16], [q, 2.05, -.16], .022, OU, 8); cx(0, 2.0, -.16, 1.12, .34, .10, P.cr('#101116', .5, .1), { r: .02, n: 1 }); P.letra('Ingressos', 0, 2.09, -.105, .16, '#ffffff', { max: .98 }); em(0, 1.09, .06, 0, () => { bx(-.12, 0, 0, .30, .20, .03, FE); bx(-.12, .02, .017, .26, .15, .006, P.LED(cs[1])); }); });
+        });
+        const guiche = new T3.Mesh(fixa, mat);
+        guiche.castShadow = guiche.receiveShadow = true;
+        o.add(guiche);
+        caixa(2.02, .55, 11.55, .54, .55, .30);
+      }
+      const folhas = [-1, 1].map(lado => {
+        const geo = malha(({ haste }) => {
+          bx(0, 0, 0, L, H, .075, vidro);
+          for (const face of [-1, 1]) {
+            const b = face * .046;
+            for (const i of [-1, 1]) {
+              bx(i*(L/2-.035), 0, b, .068, H, .018, metal);
+              bx(0, i < 0 ? .04 : H-.15, b, L-.14, .11, .018, metal);
+              bx(i*(L/2-.16), .24, b, .018, H-.48, .012, P.LED(cs[0]));
+              // Diamante bicolor no fumê, com o puxador junto ao encontro das folhas.
+              for (const j of [-1, 1]) haste([0, H*.55 + i*H*.29, b], [j*L*.32, H*.55, b], .017, cas ? OU : P.LED(cs[j>0?1:0]), 6);
+            }
+            bx(-lado*(L/2-.27), .88, face*.084, .055, 1.18, .10, metal);
+            bx(0, .22, b, L-.30, .024, .012, P.LED(cs[1]));
+          }
+        });
+        const mesh = new T3.Mesh(geo, mat);
+        mesh.position.set(lado * L/2, 0, Z);
+        mesh.receiveShadow = true;
+        mesh.matrixAutoUpdate = false;
+        mesh.updateMatrix();
+        o.add(mesh);
+        return { mesh, lado, k: caixa(lado*L/2, H/2, Z, L/2, H/2, .071) };
+      });
+      o.traverse(q => q.layers.set(2));
+      cena.add(o);
+      o.updateMatrixWorld(true);
+      G.push({ n: p.n, cas, x, y, z, c, s, o, folhas, Z, L, H, p: 0, aberta: false });
+    }
+  }
+  function quadro(dt, P) {
+    for (const g of G) {
+      const a = P[0]-g.x, b = P[2]-g.z, d = a*a + b*b;
+      g.o.visible = d < 40000;
+      if (d > 3600 && !g.p && !g.aberta) continue;
+      const x = a*g.c - b*g.s, z = a*g.s + b*g.c - g.Z, y = P[1]-g.y;
+      const perto = y > -1 && y < g.H && abs(x) < g.L+.15 && abs(z) < (g.aberta ? 4.1 : 3.15);
+      const livre = g.cas || EST[g.n]?.ok || z < -.18 || (g.aberta && z < .62);
+      const abrir = !!(perto && livre);
+      if (abrir !== g.aberta) {
+        g.aberta = abrir;
+        if (d < 900) SOM.toca?.('trava', .35);
+      }
+      const p = abrir ? min(1, g.p + dt*3.6) : max(0, g.p - dt*2.4);
+      if (g.p === p) continue;
+      g.p = p;
+      const curso = g.L*p*p*(3-2*p);
+      for (const { mesh, lado, k } of g.folhas) {
+        mesh.position.x = lado*(g.L/2 + curso);
+        mesh.visible = p < 1;
+        mesh.updateMatrix();
+        mesh.updateMatrixWorld(true);
+        const meio = lado*(g.L + curso)/2;
+        k.hx = (g.L-curso)/2;
+        k.x = g.x + meio*g.c + g.Z*g.s;
+        k.z = g.z - meio*g.s + g.Z*g.c;
+      }
+    }
+  }
   REDE.quando('porta', m => { EST[m.u] = m; });
   const txt = p => EST[p.lugar]?.ok ? 'Bilheteria da boate' : 'Comprar ingresso';
-  return { liga, quadro, bilheteria, painel, abre, minhas, adm, ajustes, txt, EST, G };
+  return { liga, quadro, bilheteria, painel, abre, minhas, adm, nomear, ajustes, txt, EST, G };
 })();

@@ -46,7 +46,7 @@ sec = '92 volta com ingresso'; { const v0 = bolso(c); W.sai(3); passa(5); W.cone
 sec = '90 e 91 retirada da boate, dono fora'; { W.sai(2); const c0 = F(BA).conta; vai(3, fora); sim('venda com o dono fora do jogo', f(3, 'ingresso', { op: 'compra', pt: bil.id, meio: 'banco', v: 400, ch: ch() })); ve('91 creditou a boate', F(BA).conta == c0 + 360); W.conecta(2); f(2, 'entrar', { usuario: 'user2', senha: 'segredo1' }); f(2, 'jogar', { cpf: b }); const v0 = W.E.pers[b].banco, t = F(BA).conta; sim('Beto retira tudo', f(2, 'emp', { op: 'retira', u: BA, v: t, ch: ch() })); ve('caiu no banco e zerou', W.E.pers[b].banco == v0 + t && F(BA).conta == 0); nao('retirar de novo', f(2, 'emp', { op: 'retira', u: BA, v: t, ch: ch() })); ve('histórico de retiradas', EM().painel(BA).hist[0].v == t); }
 sec = '76 cassino com dono fora'; { rico(b, 6e6); vai(2, pA); sim('Beto compra de novo', f(2, 'emp', { op: 'compra', u: CA, v: 5e6, ch: ch() })); W.sai(2); EM().aposta(CA, { id: 'off', j: 'roleta', ap: 60000, pr: 20000 }); passa(3605, 5); ve('recebeu a parte com o dono fora', F(CA).conta == 20000, F(CA).conta); W.conecta(2); f(2, 'entrar', { usuario: 'user2', senha: 'segredo1' }); f(2, 'jogar', { cpf: b }); }
 sec = 'tempo real'; { f(2, 'emp', { op: 'ver', u: CA }); passa(2); ev = []; EM().aposta(CA, { id: 'tr', j: 'roleta', ap: 100, pr: 0 }); passa(1.1, .1); ve('painel aberto recebe a mudança em 1 segundo', ev.some(e => e[0] == 2 && e[1].t == 'emp' && e[1].m.per.ap >= 100)); ev = []; passa(5, .1); ve('parado não manda nada', !viu(2, 'emp')); f(2, 'emp', { op: 'fim' }); EM().aposta(CA, { id: 'tr2', j: 'roleta', ap: 100, pr: 0 }); ev = []; passa(3, .1); ve('fechado não recebe', !viu(2, 'emp')); ve('outros não recebem', !ev.some(e => e[0] != 2 && e[1].t == 'emp')); f(1, 'emp', { op: 'ver', u: CA, adm: 1 }); ve('administração vê', f(1, 'emp', { op: 'ver', u: CA, adm: 1 }).m.adm == 1); ve('jogador pedindo como administração não vê', f(3, 'emp', { op: 'ver', u: CA, adm: 1 }).m === undefined || !f(3, 'emp', { op: 'ver', u: CA, adm: 1 }).m.adm); nao('lista da administração', f(3, 'emp', { op: 'adm' })); ve('lista com 4', f(1, 'emp', { op: 'adm' }).l.length == 4); ve('meus lugares', f(2, 'emp', { op: 'minhas' }).l.length == 2 && f(3, 'emp', { op: 'minhas' }).l.length == 0); }
-sec = 'ajustes'; { nao('jogador muda ajuste', f(3, 'ajustes', { op: 'muda', g: 'cas', k: 'parte', v: 100 })); nao('fora do limite', f(1, 'ajustes', { op: 'muda', g: 'cas', k: 'parte', v: 101 })); const l = f(1, 'ajustes', {}).l; ve('grupos na tela', l.find(g => g.g == 'cas').l.length == 6 && l.find(g => g.g == 'boa').l.length == 7); aj('boa', 'max', 350); ve('preço do dono passa a respeitar o novo máximo', EM().painel(BA).preco == 350); aj('boa', 'max', 2000); ve('e volta ao dele', EM().painel(BA).preco == 400); aj('cas', 'preco', 7e6); aj('cas', 'preco', 5e6); }
+sec = 'ajustes'; { nao('jogador muda ajuste', f(3, 'ajustes', { op: 'muda', g: 'cas', k: 'parte', v: 100 })); nao('fora do limite', f(1, 'ajustes', { op: 'muda', g: 'cas', k: 'parte', v: 101 })); const l = f(1, 'ajustes', {}).l; ve('grupos na tela', l.find(g => g.g == 'cas').l.length == 7 && l.find(g => g.g == 'boa').l.length == 9); aj('boa', 'max', 350); ve('preço do dono passa a respeitar o novo máximo', EM().painel(BA).preco == 350); aj('boa', 'max', 2000); ve('e volta ao dele', EM().painel(BA).preco == 400); aj('cas', 'preco', 7e6); aj('cas', 'preco', 5e6); }
 
 sec = '77 e 93 a 96 reinício'; { rico(c, 5e5); W.E.pers[c].din = 700; f(3, 'ingresso', { op: 'compra', pt: bil.id, meio: 'din', v: 400, ch: ch() }); const q = PT().find(q => q.lugar == CB && q.t == 'roleta'); vai(1, q, 1.2); W.E.pers[a].banco = 90000; W.E.pers[a].din = 0; sim('Ana aposta e o servidor cai', f(1, 'roleta', { pt: q.id, l: [['verm', 20000]] })); EM().aposta(CA, { id: 'fim', j: 'roleta', ap: 5000, pr: 1000 }); const bens = E => JSON.stringify(Object.values(E.pers).map(p => [p.cpf, p.inv, p.roupa, p.armas]).concat([E.casas, Object.keys(E.veic).length])); const inv = bens(W.E), antes = JSON.stringify(W.E.emp), ban = [b, c, d].map(bolso), txt = JSON.stringify(W.E), k = ch(); W = cria(JSON.parse(txt)); ve('94 empresas iguais', JSON.stringify(W.E.emp) == antes); ve('95 mochila de todos, casas e veículos iguais', bens(W.E) == inv && Object.values(W.E.pers).some(p => p.inv && JSON.stringify(p.inv).length > 10), inv.slice(0, 200)); ve('96 bancos iguais', JSON.stringify([b, c, d].map(bolso)) == JSON.stringify(ban)); for (const [s, cpf] of [[1, a], [2, b], [3, c], [4, d]]) { W.conecta(s); f(s, 'entrar', { usuario: 'user' + s, senha: 'segredo1' }); sim('volta ' + s, f(s, 'jogar', { cpf })); } ve('aposta aberta voltou uma vez', bolso(a) == 90000, bolso(a)); W.sai(1); W.conecta(1); f(1, 'entrar', { usuario: 'user1', senha: 'segredo1' }); f(1, 'jogar', { cpf: a }); ve('e só uma', bolso(a) == 90000); vai(3, fora); ve('ingresso continua valendo', anda(3, sala) && dentro(BA, 3)); sim('dono continua dono', f(2, 'emp', { op: 'ver', u: CA })); ve('período em andamento continuou', EM().painel(CA).per.ap >= 5000); passa(3605, 5); ve('e fechou depois do reinício', EM().painel(CA).per.ap == 0); void k; }
 
@@ -66,6 +66,59 @@ sec = 'duas cópias'; { const novoM = () => JSON.parse(JSON.stringify(W.E)), cop
 
 // ---------- mundo antigo (1.43.0): sem os campos novos ----------
 sec = 'mundo antigo'; { const V = process.env.ANTIGO ? JSON.parse(require('fs').readFileSync(process.env.ANTIGO, 'utf8')) : JSON.parse(JSON.stringify(W.E)); delete V.emp; delete V.livro; if (V.cfg) delete V.cfg.aj; const p0 = JSON.stringify(Object.values(V.pers).map(p => [p.cpf, p.din, p.banco, p.inv])), v0 = V.versao; const W1 = cria(JSON.parse(JSON.stringify(V))); ve('abre com as 4 empresas sem dono', Object.keys(W1.E.emp).length == 4 && Object.values(W1.E.emp).every(q => !q.dono && !q.conta)); ve('ninguém ganhou nem perdeu nada', JSON.stringify(Object.values(W1.E.pers).filter(p => !p.bot).map(p => [p.cpf, p.din, p.banco, p.inv])) == p0); ve('versão do mundo continua 1', W1.E.versao == 1 && v0 == 1); W1.tique(.1); if (process.env.ANTIGO) console.log('  mundo antigo aberto:', process.env.ANTIGO); }
+
+sec = 'proprietários e caixa'; {
+  const anterior = W;
+  W = cria(null);
+  const adm = novo(1, 'Ana Souza'), dono = novo(2, 'Beto Lima'), cli = novo(3, 'Caio Reis');
+  W.E.pers[adm].papel = 'dono';
+  const posse = (id, u, cpf, anterior = '') => f(id, 'emp', { op: 'adm', k: 'posse', cpf, u, anterior });
+  nao('cliente não se nomeia', posse(3, CA, cli));
+  sim('nomear no cassino', posse(1, CA, dono));
+  sim('nomear na boate', posse(1, BA, dono));
+  nao('não atropela uma nomeação recente', posse(1, CA, cli));
+  ve('uma conta para cada local', W.FI.get(CA).dono == dono && W.FI.get(BA).dono == dono && !F(BB).dono && !F(CB).dono);
+  EM().aposta(CA, { id: 'ganho', j: 'roleta', ap: 5000, pr: 1000 });
+  ve('primeiro repasse de 50% na nomeação', EM().fecha(CA) == 2000 && F(CA).conta == 2000);
+  EM().aposta(CA, { id: 'perda', j: 'roleta', ap: 100, pr: 4100 });
+  ve('prejuízo sai da reserva sem novo repasse', EM().fecha(CA) == 0 && F(CA).res == 998000);
+  EM().aposta(CA, { id: 'recupera', j: 'roleta', ap: 2000, pr: 0 });
+  ve('recompõe a reserva primeiro', EM().fecha(CA) == 0 && F(CA).res == 1000000);
+  rico(cli, 10000);
+  const guiche = ponto(BA,'bilheteria'), bar = ponto(BA,'loja');
+  vai(3, guiche);
+  const ingresso = { op: 'compra', pt: guiche.id, meio: 'banco', v: 300, ch: ch() };
+  sim('ingresso', f(3,'ingresso',ingresso));
+  sim('reentrada', f(3,'ingresso',ingresso));
+  ve('um ingresso, taxa única', F(BA).conta == 270 && bolso(cli) == 9700);
+  vai(3,bar);
+  const antes = bolso(cli);
+  sim('venda real de bebidas', f(3,'comprar',{ pt: bar.id, i: 'drink', q: 2 }));
+  const painel = EM().painel(BA), parte = Math.floor((antes-bolso(cli))*.65);
+  ve('parte do bar no relatório', parte > 0 && painel.hoje.bar == parte && painel.hoje.iv == 300, painel.hoje);
+  ve('caixa único após impostos', painel.hoje.resultado == painel.conta && painel.conta == 300+parte-painel.hoje.despesas && !F(BB).conta, painel.hoje);
+  vai(2,ponto(BA,'painel'));
+  sim('expediente com caixa baixo', f(2,'negServico',{u:BA}));
+  const caixa = F(BA).conta, banco = bolso(dono);
+  passa(605,1);
+  ve('não emite dinheiro se o caixa não cobre o salário', caixa < 500 && F(BA).conta == caixa && bolso(dono) == banco);
+  sim('fim do expediente', f(2,'negServico',{u:BA}));
+  const outro = novo(4,'Duda Melo');
+  rico(outro,1000);
+  vai(4,guiche);
+  sim('segunda entrada', f(4,'ingresso',{...ingresso, ch:ch()}));
+  for (const [u, sal] of [[CA,800],[BA,500]]) {
+    vai(2,ponto(u,'painel'));
+    sim('inicia serviço '+u, f(2,'negServico',{u}));
+    const c0 = F(u).conta, b0 = bolso(dono);
+    passa(605,1);
+    const pago = sal;
+    ve('salário limitado ao disponível '+u, EM().painel(u).salDono == sal && bolso(dono) == b0+pago && F(u).conta == c0-pago, [c0, F(u).conta, bolso(dono)-b0]);
+    sim('transfere '+u, posse(1,u,cli,dono));
+    ve('encerra turno e liquida saldo do antigo dono', !J(2).serv && !F(u).conta && bolso(dono) == b0+c0);
+  }
+  W = anterior;
+}
 
 // ---------- dono e amigo combinados: simulação longa ----------
 sec = 'combinado'; { let s = 987654321; const r01 = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; };
