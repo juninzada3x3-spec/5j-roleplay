@@ -20,7 +20,7 @@ var ICONES = (() => {
     policia: 'M12 3l8 3v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6zM12 8l1.200 2.600 2.800.4-2 2 .5 2.800-2.500-1.300-2.500 1.300.5-2.800-2-2 2.800-.4z', maleta: 'M3 8h18v12H3zM8.500 8V4.500h7V8M3 13h18',
     barco: 'M3 15h18l-3 5H6zM12 3v12M12 4l6 8h-6M12 6l-4.500 6H12', aviao: 'M21 12.500l-7-2V5a2 2 0 0 0-4 0v5.500l-7 2v2.5l7-1v4l-2.500 2v1.500L12 21l4.500.5V20L14 18v-4l7 1z', info: c(12, 12, 9) + 'M12 11v6M12 7.500v0',
     olho: 'M2 12s3.500-6.500 10-6.500S22 12 22 12s-3.500 6.500-10 6.500S2 12 2 12z' + c(12, 12, 3), fechado: 'M3 3l18 18M10 6c6.500-1.500 12 6 12 6a18 18 0 0 1-3 3.500M14 17.800C7 20 2 12 2 12a18 18 0 0 1 4-4.500',
-    mais: 'M12 5v14M5 12h14', raio: 'M13 2L5 14h6l-1 8 9-13h-6z', roda: c(12, 12, 9) + c(12, 12, 3) + 'M12 3v6M12 15v6M3 12h6M15 12h6', grafico: 'M4 20V4M4 20h16M8 16v-4M12.5 16V8M17 16v-7'
+    mais: 'M12 5v14M5 12h14', farol: 'M11 6a6 6 0 0 0 0 12zM14 8l7-1M14 12h7M14 16l7 1', raio: 'M13 2L5 14h6l-1 8 9-13h-6z', roda: c(12, 12, 9) + c(12, 12, 3) + 'M12 3v6M12 15v6M3 12h6M15 12h6', grafico: 'M4 20V4M4 20h16M8 16v-4M12.5 16V8M17 16v-7'
   };
   const svg = (k, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${D[k] || D.info}"/></svg>`;
   // qual ícone combina com o título de um menu (quem quiser outro passa o: { ic })
