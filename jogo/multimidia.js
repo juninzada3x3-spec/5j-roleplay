@@ -14,7 +14,7 @@ var MIDIA5J = (() => {
     if (picapes.includes(m) || c.cacamba) return {espaco,nome:'Paredão de caçamba',tipo:'picape',col:4,max:18};
     if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {espaco,nome:'Módulo de cabine',tipo:'pesado',col:4,max:18};
     if (altos.includes(m)) return {espaco,nome:'Rack traseiro',tipo:'alto',col:3,max:15};
-    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio'].includes(m))
+    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio','lince','andorinha'].includes(m))
       return {espaco,nome:'Caixa slim',tipo:'baixo',col:2,max:10};
     return {espaco,nome:'Caixa de porta-malas',tipo:'normal',col:2,max:15};
   }
