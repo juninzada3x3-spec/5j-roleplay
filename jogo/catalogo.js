@@ -72,6 +72,13 @@ var CATALOGO = (() => {
   // blindagem: chance da bala entrar, quanto do dano passa, quanto a lataria sofre com tiro e com batida. No nível 3 o pneu não fura
   const BLIND = [[1, 1, 1, 1], [.50, .80, .60, .92], [.25, .65, .35, .85], [.08, .50, .15, .78]];
   // VIP: o que a pessoa pode mudar no próprio carro, de graça e em qualquer lugar. cor1 e cor2 valem para tudo que usa cor
+  // ---------- governo municipal: equipe de segurança e frota oficial ----------
+  // pintura preta, vidro escuro, blindagem de fábrica e luz de escolta por dentro do vidro. O salário da equipe sai do cofre da cidade (governo.js)
+  EMP.seguranca = { n: 'Segurança do governo', cargos: ['Agente', 'Agente sênior', 'Subchefe', 'Chefe da segurança'], oculto: 1, sal: 0, farda: 'gov' };
+  { const OF = (id, nome, b, ms, mala, o) => v(id, nome, 'Veículo oficial', 'carro', 0, V[b].vmax * 3.6 * 1.06, V[b].acel * 1.08, V[b].freio * 1.04, V[b].ader, V[b].massa + ms, V[b].tanque, mala, () => MODELOS.carro(FROTA.oficial(b)), { serv: 'gov', cor: '#0b0c0e', liga: '#2a2c30', vidro: .88, blindado: 1, ...(V[b].terra ? { terra: V[b].terra } : {}), ...(V[b].som ? { som: V[b].som } : {}), ...(V[b].cacamba ? { cacamba: 1 } : {}), ...o });
+    OF('gov_suv', 'SUV oficial blindado', 'fortaleza', .5, 30); OF('gov_seda', 'Sedã executivo blindado', 'imperador', .4, 24, { liga: '#c3c7cc', lug: 4 }); OF('gov_picape', 'Caminhonete de segurança', 'amazonas', .4, 40);
+    mt('gov_moto', 'Moto de escolta', 'escolta', 0, 246, 10.8, 9.9, { serv: 'gov', cor: '#0b0c0e', seg: '#0b0c0e', liga: '#2a2c30' }); hl('heli_gov', 'Helicóptero do governo', 'medio', 0, 262, { faixa: 1, int: '#cfc2a8', giro: 1 }, '#0b0c0e', { serv: 'gov', seg: '#c9a23a' });
+    FROTAS.gov = { n: 'Governo municipal', emp: 'seguranca', tb: 'prefeito', l: [['gov_suv', 3], ['gov_seda', 2], ['gov_picape', 2], ['gov_moto', 3], ['heli_gov', 1]] }; }
   // Ordem dos bits compartilhada com o servidor, que não carrega as malhas 3D.
   const VIDROS = ['porta0E', 'porta0D', 'porta1E', 'porta1D'];
   const duasPortas = new Set(['zumbi','relampago','kitsune','cometa','vendaval','impeto','quimera','eb_caminhao']);
