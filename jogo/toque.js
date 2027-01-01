@@ -36,6 +36,7 @@ body.tq-fora #tq,body.jogo.tq-fora #joy,body.jogo.tq-fora #j #joy,body.tq-fora #
 #j #mapaJ button{min-height:40px!important}#j #mapaJ .olho,#j #mapaJ button[aria-label]{min-width:40px}
 #j #menu button,#j #menu .cs button,#j #menu.lado .nav button,#j #tabl button,#j #cria button,#j #rad button,#j #con button,#j #cas button{min-height:40px!important;min-width:40px}
 #j #menu input,#j #menu select,#j #tabl input,#j #tabl select{min-height:40px}
+body.tq-fora #j #avisos{top:auto;bottom:calc(6px + env(safe-area-inset-bottom));left:8px;transform:none;width:min(300px,38%)}
 #vire5j{display:none;position:fixed;inset:0;z-index:40;background:#0c1119;color:#eef2f7;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:600 18px/1.4 Overpass,"Segoe UI",sans-serif;pointer-events:auto}
 #vire5j svg{width:72px;height:72px;fill:none;stroke:#f5b932;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #vire5j button{min-height:48px;padding:12px 20px;border-radius:12px;border:1px solid #ffffff30;background:transparent;color:inherit;font:600 15px Overpass,"Segoe UI",sans-serif}
