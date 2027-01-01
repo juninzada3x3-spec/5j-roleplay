@@ -13,3 +13,7 @@ def anjos():
 if __name__=='__main__':
     for n,f in (('ceia',ceia),('anjos',anjos)):
         T=f();np.save(f'/tmp/tt/{n}.npy',T);grava(T,f'/tmp/tt/{n}.jpg');sobre_pele(T).save(f'/tmp/tt/{n}_p.jpg');print(n,T.shape)
+# O Anjo Caído (Alexandre Cabanel, 1847): domínio público, Wikimedia Commons
+CAIDO='mcp-remote-browser-blob-1798839714328-r00ydx-2bc04a66.jpg'
+def recorte(f,cx,g):
+    L=nivel(abre(f,cx),1,99)**g;h,w=L.shape;return tatua(L,borda(h,w,.07,.12,9),1024,1.1,.05,.5,.4)

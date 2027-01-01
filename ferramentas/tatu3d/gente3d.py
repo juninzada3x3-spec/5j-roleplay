@@ -146,3 +146,75 @@ def dado(pos,rot,t=.62):
         for a,b_ in L[n]:
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.1,location=f(a*.25,b_*.25));q=bpy.context.object;q.data.materials.append(pr);q.parent=o
     o.location=pos;o.scale=(t,)*3;o.rotation_euler=[math.radians(a) for a in rot];return o
+def parado(o,V0r,F):
+    """guarda no corpo a posição parada (x para o lado, y altura, z frente), para pintar maquiagem e máscara sem depender da pose"""
+    a=o.data.attributes.new('par','FLOAT_VECTOR','POINT');a.data.foreach_set('vector',V0r[:len(o.data.vertices)].ravel())
+def pinta(m,formas,liso=None):
+    """formas: [(tipo, cx, cy, rx, ry, cor, zmin)], na posição parada; tipo 'd' losango, 'o' oval, 'O' fora do oval"""
+    n=m.node_tree.nodes;l=m.node_tree.links;b=n['Principled BSDF'];at=n.new('ShaderNodeAttribute');at.attribute_name='par';s=n.new('ShaderNodeSeparateXYZ');l.new(at.outputs['Vector'],s.inputs[0])
+    def mt(op,a,c=None):
+        q=n.new('ShaderNodeMath');q.operation=op
+        for i,v in enumerate((a,c)):
+            if v is None:continue
+            if isinstance(v,(int,float)):q.inputs[i].default_value=v
+            else:l.new(v,q.inputs[i])
+        return q.outputs[0]
+    k=b.inputs['Base Color'];cor=k.links[0].from_socket if k.links else None;X,Y,Z=s.outputs
+    for t,cx,cy,rx,ry,c,zm in formas:
+        dx=mt('DIVIDE',mt('SUBTRACT',X,cx),rx);dy=mt('DIVIDE',mt('SUBTRACT',Y,cy),ry)
+        d=mt('ADD',mt('ABSOLUTE',dx),mt('ABSOLUTE',dy)) if t=='d' else mt('SQRT',mt('ADD',mt('MULTIPLY',dx,dx),mt('MULTIPLY',dy,dy)))
+        f=mt('MINIMUM',mt('MAXIMUM',mt('MULTIPLY',mt('SUBTRACT',1.0,d),14),0),1);f=mt('MULTIPLY',f,mt('GREATER_THAN',Z,zm))
+        x=n.new('ShaderNodeMix');x.data_type='RGBA';l.new(f,x.inputs['Factor'])
+        if cor:l.new(cor,x.inputs['A'])
+        x.inputs['B'].default_value=(c,c,c,1);cor=x.outputs['Result']
+    l.new(cor,k)
+def pistola(pos,eixo,cima,m1,m2,t=1):
+    """pistola simples: ferrolho, cano, cabo, guarda-mato. eixo = para onde o cano aponta"""
+    import mathutils;e=mathutils.Vector(eixo).normalized();u=mathutils.Vector(cima);u=(u-e*u.dot(e)).normalized();s=e.cross(u);M=mathutils.Matrix((e,s,u)).transposed().to_4x4();M.translation=pos;P=bpy.data.objects.new('pist',None);bpy.context.collection.objects.link(P)
+    def cx(a,d,m,r=(0,0,0),b=.03):
+        o=objeto(lambda:bpy.ops.mesh.primitive_cube_add(size=1),m,a,r,d,liso=False,bisel=b);o.parent=P
+    cx((.55,0,.22),(1.75,.26,.30),m1);cx((.50,0,.02),(1.5,.22,.14),m2);cx((-.14,0,-.42),(.44,.24,.85),m2,(0,14,0),.07)
+    for i in range(6):cx((-.18+i*.055,0,.22),(.018,.27,.24),m2,b=.002)
+    cx((1.36,0,.40),(.10,.05,.08),m2,b=.01);cx((-.22,0,.40),(.10,.18,.08),m2,b=.01);o=tubo((1.38,0,.24),(1.45,0,.24),.085,mat('boca',0,1));o.parent=P
+    bpy.ops.mesh.primitive_torus_add(major_radius=.21,minor_radius=.028,location=(.30,0,-.18),rotation=(math.pi/2,0,0));o=bpy.context.object;o.data.materials.append(m2);o.parent=P
+    P.matrix_world=M@mathutils.Matrix.Scale(t,4);return P
+def fio_contas(P,r,m,k=.0):
+    for p in P:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=p,segments=16,ring_count=10);o=bpy.context.object;o.data.materials.append(m);[setattr(q,'use_smooth',True) for q in o.data.polygons]
+def cruz3(p,t,m,rot=(0,0,0)):
+    for d in ((.22,.12,1.0),(.66,.12,.22)):
+        objeto(lambda:bpy.ops.mesh.primitive_cube_add(size=1),m,(p[0],p[1],p[2]+(0 if d[0]<.5 else .17*t)),rot,tuple(a*t for a in d),liso=False,bisel=.03)
+def cedula(pos,rot,t=1.2):
+    from PIL import Image,ImageDraw,ImageFont
+    p='/tmp/tt/cedula.png'
+    if not os.path.exists(p):
+        im=Image.new('RGB',(1000,430),(206,)*3);d=ImageDraw.Draw(im);f=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',s);d.rectangle((18,18,982,412),outline=(50,)*3,width=10);d.rectangle((36,36,964,394),outline=(90,)*3,width=3)
+        for i in range(60):d.arc((300-i*3,20-i,700+i*3,410+i),0,360,fill=(150,)*3)
+        d.ellipse((380,55,620,375),fill=(120,)*3,outline=(40,)*3,width=8);d.text((500,215),'5J',font=f(130),fill=(235,)*3,anchor='mm')
+        for x,y in((110,85),(890,85),(110,345),(890,345)):d.text((x,y),'100',font=f(64),fill=(40,)*3,anchor='mm')
+        im.save(p)
+    bpy.ops.mesh.primitive_grid_add(size=1,x_subdivisions=24,y_subdivisions=8);o=bpy.context.object
+    for v in o.data.vertices:v.co.z=.05*math.sin(v.co.x*7)
+    o.data.materials.append(mat('cedula',.8,.7,p,escala=.9));o.scale=(t,t*.43,t);o.location=pos;o.rotation_euler=[math.radians(a) for a in rot];[setattr(q,'use_smooth',True) for q in o.data.polygons];return o
+def rosa3d(pos,t,m,mf=None,giro=0):
+    """rosa aberta virada para quem olha (eixo -Y), pétala por pétala"""
+    rn=np.random.default_rng(int(abs(pos[0]*100+pos[2]*37)));V=[];F=[]
+    for i in range(30):
+        k=i/29;a0=giro+i*2.39996;ab=.10+1.28*k**1.1;L=.30+.72*k;la=.34+.42*k;nu,nv=11,9;b=len(V)
+        for v in range(nv):
+            q=v/(nv-1)
+            for u in range(nu):
+                s=(u/(nu-1)*2-1);w=la*math.sin(math.pi*min(1,.18+q*.74))**.7;an=s*w/(.16+.34*k+.25*q);ang=ab*q**.8*(1+.05*math.sin(s*5+i));r=.05+.11*k+L*q*math.sin(ang);z=.42-.30*k+L*q*math.cos(ang)*.62;cur=(q**4)*.13*k;r+=cur+.02*math.sin(s*7+i*2)*q*q;z-=cur*.9+.06*s*s*q
+                V.append((r*math.cos(a0+an)*t+pos[0],-z*t+pos[1],r*math.sin(a0+an)*t+pos[2]))
+        for v in range(nv-1):
+            for u in range(nu-1):F.append((b+v*nu+u,b+v*nu+u+1,b+(v+1)*nu+u+1,b+(v+1)*nu+u))
+    me=bpy.data.meshes.new('rosa');me.from_pydata(V,[],F);o=bpy.data.objects.new('rosa',me);bpy.context.collection.objects.link(o);me.materials.append(m);[setattr(f,'use_smooth',True) for f in me.polygons];s=o.modifiers.new('e','SOLIDIFY');s.thickness=.012*t;s=o.modifiers.new('s','SUBSURF');s.levels=s.render_levels=1
+    if mf:
+        for j in range(4):
+            a=giro+.6+j*1.57+rn.random()*.5;V=[];F=[]
+            for v in range(9):
+                q=v/8;w=.27*math.sin(math.pi*q)**.8
+                for u in(-1,-.5,0,.5,1):V.append(((( .75+q*.85)*math.cos(a)-u*w*math.sin(a))*t+pos[0],(.12+.10*abs(u)*-1+.1*q)*t+pos[1],((.75+q*.85)*math.sin(a)+u*w*math.cos(a))*t+pos[2]))
+            for v in range(8):
+                for u in range(4):F.append((v*5+u,v*5+u+1,v*5+u+6,v*5+u+5))
+            me=bpy.data.meshes.new('f');me.from_pydata(V,[],F);o=bpy.data.objects.new('f',me);bpy.context.collection.objects.link(o);me.materials.append(mf);[setattr(f,'use_smooth',True) for f in me.polygons]
