@@ -35,6 +35,8 @@ var MULTIMIDIA = (() => {
     if(Math.abs(a.currentTime-s)>.42 && s<o.q.d) a.currentTime=s;
     if(!o.q.pausa && s<o.q.d-.04) toca(o);
   }
+  const FAIXAS=[60,230,910,3600,12000];
+  const PREDEF=[['Funk / grave',[7,4,-1,0,2],2],['Voz',[-3,-1,4,3,0],0],['Equilibrado',[0,0,0,0,0],0],['Agudo',[-2,-1,0,4,6],0],['Paredão',[8,5,1,3,4],3]];
   function inicia(q) {
     const x=SOM.ctx, a=new Audio();
     a.crossOrigin='anonymous'; a.preload='auto'; a.playsInline=true;
@@ -45,11 +47,14 @@ var MULTIMIDIA = (() => {
     low.type='lowshelf'; low.frequency.value=125;
     high.type='highshelf'; high.frequency.value=4500;
     lp.type='lowpass'; lp.Q.value=.4;
+    const eq=FAIXAS.map(f=>{const n=x.createBiquadFilter();n.type='peaking';n.frequency.value=f;n.Q.value=1;return n;});
+    // limitador: módulo, reforço e equalizador nunca estouram o alto-falante de quem ouve
+    const teto=x.createDynamicsCompressor(); teto.threshold.value=-6; teto.knee.value=4; teto.ratio.value=14; teto.attack.value=.004; teto.release.value=.18;
     const analise=x.createAnalyser(),g=x.createGain(),pan=x.createStereoPanner?.();
     g.gain.value=0; analise.fftSize=512; analise.smoothingTimeConstant=.45;
-    const nodes=[x.createMediaElementSource(a),low,high,lp,analise,pan,g].filter(Boolean);
+    const nodes=[x.createMediaElementSource(a),low,...eq,high,lp,teto,analise,pan,g].filter(Boolean);
     nodes.reduce((a,b)=>{a.connect(b); return b;}).connect(SOM.canal(q.placa ? 'somauto' : 'festas'));
-    const o={q,a,nodes,local,g,low,high,lp,analise,pan,bins:new Uint8Array(16),t:agora(),pulso:0};
+    const o={q,a,nodes,local,g,low,eq,high,lp,analise,pan,bins:new Uint8Array(16),t:agora(),pulso:0};
     ativos.set(q.k,o);
     a.onloadedmetadata=()=>sincroniza(o);
     a.onerror=()=>{ o.falhou=true; if(sessao?.k===q.k) sessao.aviso('Falha na leitura. Tente outro arquivo ou avance.'); };
@@ -67,8 +72,9 @@ var MULTIMIDIA = (() => {
       o.t=ultimo; o.q=q;
       // Cones grandes estendem o grave. Sem cornetas o conjunto realça menos os agudos.
       o.low.frequency.setTargetAtTime(q.pol ? 185-6*q.pol : 125,SOM.ctx.currentTime,.06);
-      o.low.gain.setTargetAtTime(q.grave+((q.pol||10)-10)*.4,SOM.ctx.currentTime,.06);
-      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:Math.min(3,Math.max(0,(q.cornetas||2)-2)*.75)),SOM.ctx.currentTime,.06);
+      o.low.gain.setTargetAtTime(limite(q.grave+((q.pol||10)-10)*.4+(q.modulo||0)*1.5+(q.reforco||0)*2.5,-12,14),SOM.ctx.currentTime,.06);
+      o.eq.forEach((n,i)=>n.gain.setTargetAtTime(q.eq?.[i]||0,SOM.ctx.currentTime,.06));
+      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:Math.min(3,Math.max(0,(q.cornetas||2)-2)*.75))+(q.tweeters||0)*.8,SOM.ctx.currentTime,.06);
       sincroniza(o);
     }
   });
@@ -290,11 +296,19 @@ var MULTIMIDIA = (() => {
       <div class="grade dois"><button class="main" data-todas>▶ Tocar todas</button><button data-mistura>Aleatório</button></div>
       <div data-minhas style="max-height:230px;overflow:auto"></div>
       ${sliders.map(([k,n,de,ate])=>'<label><span>'+n+'</span><input type="range" data-som="'+k+'" min="'+de+'" max="'+ate+'"><output></output></label>').join('')}
-      ${p?`<details><summary>Caixa de som · ${p.nome}</summary><div class="kit">
+      <details data-equalizador><summary>Equalizador</summary><div class="kit">
+        <label><span>Pronto</span><select data-predef><option value="">Do meu jeito</option>${PREDEF.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join('')}</select></label>
+        ${FAIXAS.map((f,i)=>'<label><span>'+(f<1000?f+' Hz':f/1000+' kHz')+'</span><input type="range" data-eq="'+i+'" min="-8" max="8" value="0"><output></output></label>').join('')}
+        <label><span>Reforço</span><select data-reforco>${['Sem reforço de grave','Grave +','Grave ++','Grave +++'].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select></label>
+      </div></details>
+      ${p?`<details data-caixa><summary>Caixa de som · ${p.nome}</summary><div class="kit">
         <div class="previa" aria-hidden="true"></div><small data-medida></small>
-        ${escolha('pol','Falante',[8,10,12,15].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
-        ${escolha('qtd','Unidades',[1,2,3,4,5,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
+        ${escolha('pol','Falante',[8,10,12,15,18].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
+        ${escolha('qtd','Unidades',[1,2,3,4,5,6,7,8].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
         ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
+        ${escolha('tweeters','Tweeters',[[0,'Sem tweeters'],[2,'1 par'],[4,'2 pares']])}
+        ${escolha('modulo','Potência',MIDIA5J.modulos.map((s,i)=>[i,s]))}
+        ${escolha('modoLed','Luz LED',MIDIA5J.modosLed.map((s,i)=>[i,s]))}
         ${escolha('modelo','Modelo',MIDIA5J.modelos.map((s,i)=>[i,s]))}
         ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
         ${escolha('textura','Textura',MIDIA5J.texturas.map((s,i)=>[i,s]))}
@@ -302,6 +316,7 @@ var MULTIMIDIA = (() => {
         <label><span>Cor da caixa</span><input type="color" data-kit="pintura" value="#282a33"></label>
         <label><span>Cor do LED</span><input type="color" data-kit="led" value="#1bdac3"></label>
         <div class="grade dois"><button class="main" data-instalar>Instalar</button><button data-remover>Remover</button></div>
+        <div class="grade dois"><button data-guardar>Guardar projeto</button><select data-projetos aria-label="Meus projetos"></select></div>
         <div class="grade dois"><button data-salvar>Exportar projeto</button><button data-abrir>Importar projeto</button></div>
         <input hidden type="file" accept=".json" data-projeto>
       </div></details>`:''}
@@ -312,7 +327,7 @@ var MULTIMIDIA = (() => {
   const mm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
   function monta(s,e,r,p,v) {
     const $=sel=>e.querySelector(sel), todos=sel=>[...e.querySelectorAll(sel)];
-    const caixa=$('details'), arq=$('[data-arquivos]'), tempo=$('[data-tempo]'), info=$('[data-info]');
+    const caixa=$('[data-caixa]'), arq=$('[data-arquivos]'), tempo=$('[data-tempo]'), info=$('[data-info]');
     const tela=$('canvas').getContext('2d'), faixa=$('[data-fila]');
     const barras=todos('[data-som]'), comandos=todos('[data-cmd]');
     let arrasta=false, marca=0, estado=null, lista='', envio=false, ocupado=false;
@@ -329,7 +344,14 @@ var MULTIMIDIA = (() => {
         tela.fillStyle=d && i/70<=n/d?'#55ebc5':'#5a7189'; tela.fillRect(i*7,(36-h)/2,4,h);
       }
     }
+    const faixasEq=todos('[data-eq]'), predef=$('[data-predef]'), reforco=$('[data-reforco]');
+    const som=()=>({...Object.fromEntries(barras.map(x=>[x.dataset.som,+x.value])),eq:faixasEq.map(x=>+x.value),reforco:+reforco.value});
+    const manda5=()=>acao('ajuste',som());
+    for(const b of faixasEq) { b.oninput=()=>{predef.value='';mostraValores();}; b.onchange=manda5; }
+    reforco.onchange=manda5;
+    predef.onchange=()=>{ const x=PREDEF[predef.value]; if(!x) return; x[1].forEach((n,i)=>faixasEq[i].value=n); reforco.value=x[2]; mostraValores(); manda5(); };
     function mostraValores() {
+      for(const b of faixasEq) b.nextElementSibling.textContent=b.value+' dB';
       for(const b of barras) b.nextElementSibling.textContent=b.value+(b.dataset.som==='volume'?'%':' dB');
     }
     s.atualiza=a=>{
@@ -349,6 +371,11 @@ var MULTIMIDIA = (() => {
         b.disabled=!f&&!a.caixa;
         if(document.activeElement!==b) b.value=a.ajuste[b.dataset.som];
       }
+      for(const b of [...faixasEq,predef,reforco]) {
+        b.disabled=!f&&!a.caixa;
+        if(b.dataset.eq!==undefined && document.activeElement!==b) b.value=a.ajuste.eq?.[+b.dataset.eq]||0;
+      }
+      if(document.activeElement!==reforco) reforco.value=a.ajuste.reforco||0;
       mostraValores();
       if(p) { $('[data-remover]').disabled=!a.caixa; $('[data-instalar]').textContent=a.caixa?'Aplicar':'Instalar'; }
       const chave=JSON.stringify(a.fila);
@@ -392,7 +419,7 @@ var MULTIMIDIA = (() => {
     tempo.onchange=()=>{arrasta=false; acao('buscar',{seg:+tempo.value});};
     for(const b of barras) {
       b.oninput=mostraValores;
-      b.onchange=()=>acao('ajuste',Object.fromEntries(barras.map(x=>[x.dataset.som,+x.value])));
+      b.onchange=manda5;
     }
     const liberado=()=>!p||estado?.caixa;
     function lista5() {
@@ -473,7 +500,7 @@ var MULTIMIDIA = (() => {
           }
           descarte3();
           const p=preview3, kit=CAIXAS.fabrica({...a,base:0,z:0},g,false);
-          mesh3=kit.obj;mesh3.position.set(0,-a.altura/2,-a.fundo/2);mesh3.rotation.y=angulo;p.cena.add(mesh3);
+          mesh3=kit.obj;mesh3.position.set(0,-a.altura/2,-a.fundo/2);mesh3.rotation.y=angulo;p.cena.add(mesh3); if(mesh3.children[1]) CAIXAS.pinta(mesh3.children[1].material.color,g.modoLed,.35);
           const d=Math.max(a.largura*.80,a.altura,a.fundo)*2.25;
           p.camera.position.set(0,d*.23,-d);p.camera.lookAt(0,0,0);
           el.append(p.canvas);p.renderer.render(p.cena,p.camera);return true;
@@ -490,11 +517,12 @@ var MULTIMIDIA = (() => {
         frente.style.gridTemplateColumns='repeat('+a.col+',minmax(0,1fr))';
         const px=Math.min(58,Math.floor(210/a.col));
         for(let i=0;i<g.qtd;i++) {
-          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/15)+'px';frente.append(f);
+          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/18)+'px';frente.append(f);
         }
         if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
         }
         $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.slim?' - gabinete slim':'')+(a.escala<.99?' - falantes adaptados: '+Math.round(a.d*100)+' cm':'');
+        $('[data-medida]').textContent+=' · alcance de '+MIDIA5J.alcance(g)+' m';
         $('[data-instalar]').disabled=false;
       }
       function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
@@ -505,6 +533,17 @@ var MULTIMIDIA = (() => {
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
       $('[data-salvar]').onclick=()=>baixar(new Blob([JSON.stringify(config())],{type:'application/json'}),'5J-caixa.json');
       $('[data-abrir]').onclick=()=>projeto.click();
+      // projetos guardados neste aparelho, por conta: valem em qualquer carro em que couberem
+      const CHAVE='5j-caixas-'+conta(), meus=$('[data-projetos]');
+      const guardados=()=>{ try { const l=JSON.parse(localStorage.getItem(CHAVE)); return Array.isArray(l)?l:[]; } catch { return []; } };
+      const mostraProjetos=()=>{ const l=guardados(); meus.replaceChildren(new Option(l.length?'Carregar projeto…':'Nenhum projeto guardado',''),...l.map((x,i)=>new Option(x.n,i))); };
+      $('[data-guardar]').onclick=()=>{
+        const l=guardados(), g=config(), n=(l.length?+(/\d+$/.exec(l.at(-1).n)?.[0]||l.length):0)+1;
+        l.push({n:g.qtd+'× '+g.pol+'" '+MIDIA5J.modelos[g.modelo]+' '+n,g}); while(l.length>8) l.shift();
+        try { localStorage.setItem(CHAVE,JSON.stringify(l)); mostraProjetos(); s.aviso('Projeto guardado.'); } catch { s.aviso('Este aparelho não deixou guardar o projeto.'); }
+      };
+      meus.onchange=()=>{ const x=guardados()[meus.value]; meus.value=''; if(!x) return; if(!MIDIA5J.aceita(p,x.g)) return s.aviso('Esse projeto não cabe neste veículo.'); edita(x.g); s.aviso('Projeto carregado. Toque em Aplicar.'); };
+      mostraProjetos();
       projeto.onchange=async()=>{
         const f=projeto.files[0]; projeto.value=''; if(!f) return;
         try {

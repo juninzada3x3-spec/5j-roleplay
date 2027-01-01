@@ -76,6 +76,27 @@ async function testa() {
   assert(!JSON.stringify(w.E).includes(prox.importada));
   assert(!som(k,'proxima',{faixa:f.faixa}).ok);
   sim(som(k,'parar'));ti();assert(!ultimo(1).length);
+  importa(k,20);
+  // 1.50.x: equalizador, reforço, módulo, tweeters, LED e os limites
+  const eq=[7,4,-1,0,2];
+  sim(som(k,'ajuste',{volume:72,grave:4,agudo:-2,eq,reforco:2}));ti();
+  assert.deepEqual(ultimo(2)[0].eq,eq);assert.equal(ultimo(2)[0].reforco,2);
+  sim(som(k,'ajuste',{volume:60,grave:0,agudo:0}));assert.deepEqual(v.caixa.ajuste.eq,eq);assert.equal(v.caixa.ajuste.reforco,2);
+  for(const ruimEq of [[9,0,0,0,0],[0,0,0,0],'alto',[0.5,0,0,0,0]]) assert(!som(k,'ajuste',{volume:60,grave:0,agudo:0,eq:ruimEq}).ok);
+  assert(!som(k,'ajuste',{volume:60,grave:0,agudo:0,reforco:9}).ok);
+  sim(som(k,'ajuste',{volume:72,grave:4,agudo:-2}));
+  sim(som(k,'caixa',{g:{...g,pol:15,qtd:4,modulo:3,tweeters:4,modoLed:2,textura:5}}));ti();
+  assert.equal(ultimo(2)[0].raio,76);assert.equal(ultimo(2)[0].modulo,3);assert.equal(ultimo(2)[0].tweeters,4);
+  assert.equal(M.alcance({pol:18,qtd:8,modulo:3,tweeters:4}),90);
+  for(const ruimG of [{modulo:4},{tweeters:3},{modoLed:4},{qtd:9},{pol:20}]) assert(!som(k,'caixa',{g:{...g,...ruimG}}).ok);
+  sim(som(k,'caixa',{g:{...g,pol:12,qtd:4,agudos:0}}));ti();
+  // paredão ligado abre a tampa; os outros modelos não mexem nela
+  const toca=()=>{sim(som(k,'parar'));importa(k,20);};
+  v.malaAberta=0;toca();assert(!v.malaAberta);
+  sim(som(k,'caixa',{g:{...g,modelo:1}}));toca();assert.equal(v.malaAberta,1);
+  v.malaAberta=0;v.tr=1;toca();assert(!v.malaAberta);v.tr=0;
+  sim(som(k,'caixa',{g:{...g,pol:12,qtd:4,agudos:0}}));
+  sim(som(k,'parar'));ti();
   sim(faz(1,'entrarVeic',{placa:v.placa,as:0}));
   v.e={vx:4};assert(!som(k,'caixa',{g}).ok);
   sim(faz(1,'sairVeic'));

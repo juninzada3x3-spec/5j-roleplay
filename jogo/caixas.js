@@ -7,11 +7,15 @@ var CAIXAS = (()=>{
     g=MIDIA5J.normaliza(g);
     // Usa o compartimento do próprio modelo, e reserva espaço para a tampa e a forração.
     const pick=!!M.bagagem?.pick, traseira=M.zc-M.L/2;
-    const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+.80,larg:M.W*.62};
+    const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+1.4,larg:M.W*.62};
     const preferida=g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
     const borda=.025,d0=g.pol*.0254,p0=d0+.022,cornetas=g.cornetas;
+    // tweeters no alto e módulo no rodapé ocupam uma faixa da frente
+    const tw=g.tweeters?.06:0, rodape=g.modulo?.07:0, extra=tw+rodape;
     const f0=g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
-    const esp=H.frente-H.tras-.085, alturaMax=H.teto-H.piso-.025, larguraMax=H.larg-.024;
+    const esp=H.frente-H.tras-.085, borda_=H.teto-H.piso-.025, larguraMax=H.larg-.024;
+    // Só o Paredão na caçamba pode passar da borda, quando os falantes não couberem abaixo dela.
+    const alturaMax=pick&&g.modelo===1?Math.max(borda_,M.H-.08-H.piso-.025):borda_;
     if(![esp,alturaMax,larguraMax].every(n=>Number.isFinite(n)&&n>0)) return null;
     // A profundidade do gabinete nao deve encolher a frente: em hatchs e SUVs
     // com pouco espaco atras do banco, use uma caixa slim, com cones de tamanho real.
@@ -22,7 +26,7 @@ var CAIXAS = (()=>{
       for(let hc=cornetas?1:0;hc<=Math.min(3,cornetas);hc++) {
         const hr=hc?Math.ceil(cornetas/hc):0, hw=hc*.165, hh=hr*.105;
         for(const lado of cornetas?[false,true]:[false]) {
-          const w0=lado?sw+hw+borda:Math.max(sw,hw+2*borda),h0=lado?Math.max(sh,hh+2*borda):sh+hh;
+          const w0=Math.max(lado?sw+hw+borda:Math.max(sw,hw+2*borda),g.tweeters*.07+2*borda),h0=(lado?Math.max(sh,hh+2*borda):sh+hh)+extra;
           const escala=Math.min(1,larguraMax/w0,alturaMax/h0);
           const nota=escala-.009*Math.abs(col-preferida)-.003*(lado?1:0)-.001*(hr>2?hr-2:0);
           if(!melhor||nota>melhor.nota) melhor={nota,escala,col,lin,hornCols:hc,hornRows:hr,hw,hh,sw,sh,w0,h0,lado};
@@ -31,13 +35,13 @@ var CAIXAS = (()=>{
     }
     const {escala,col,lin,hornCols,hornRows,sw,sh,hw,hh,w0,h0,lado}=melhor;
     const largura=Math.min(larguraMax,Math.max(w0*escala,larguraMax*(g.modelo===1?.96:g.modelo===3?.90:g.modelo===2?.90:g.qtd===1?.62:.82)));
-    const altura=Math.min(alturaMax,Math.max(h0*escala,g.modelo===1?alturaMax*.9:0)),fundo=Math.min(f0,esp);
+    const altura=Math.min(alturaMax,Math.max(h0*escala,g.modelo===1?borda_*.9:0)),fundo=Math.min(f0,esp);
     const falantesX=lado?(-w0/2+sw/2)*escala:0;
-    const falantesY=lado?(altura-sh*escala)/2:(altura-h0*escala)/2;
+    const falantesY=(altura-(lado?(sh+extra)*escala:h0*escala))/2+rodape*escala;
     const cornetasX=lado?(w0/2-hw/2)*escala:0;
-    const cornetasY=lado?(altura-hh*escala)/2:falantesY+sh*escala;
+    const cornetasY=lado?(altura-(hh+extra)*escala)/2+rodape*escala:falantesY+sh*escala;
     return {col,lin,d:d0*escala,passo:p0*escala,largura,altura,fundo,borda:borda*escala,
-      falantesX,falantesY,cornetasX,cornetasY,passoCornetaX:.165*escala,corneta:.105*escala,hornCols,hornRows,escala,
+      falantesX,falantesY,cornetasX,cornetasY,passoCornetaX:.165*escala,corneta:.105*escala,tw:tw*escala,rodape:rodape*escala,hornCols,hornRows,escala,
       base:H.piso,z:H.tras+.065,pick,agudos:cornetas,slim:fundo<f0-.005};
   }
   // Junta as peças do gabinete. A iluminação de cada superfície já é gravada nos vértices.
@@ -75,7 +79,7 @@ var CAIXAS = (()=>{
   function fabrica(a,g,black) {
     g=MIDIA5J.normaliza(g);
     const {largura:w,altura:h,fundo:f,d,passo,col,lin,borda,escala}=a, corpo=lote(), led=lote();
-    const cor=black?'#16181b':g.led, grafite=black?'#101114':g.pintura, cinza='#555968', preto='#0b0d14',
+    const cor=black?'#16181b':g.modoLed===3?'#23252c':g.modoLed===2?'#ffffff':g.led, grafite=black?'#101114':g.pintura, cinza='#555968', preto='#0b0d14',
       moldura=['#343641','#71523a','#26282f','#323944','#747c88'][g.textura];
     corpo.box(0,h/2,f/2,w,h,f,grafite,g.textura+1);
     corpo.box(0,h/2,-.003,w-.025*escala,h-.025*escala,.010*escala,g.textura===1?'#34261c':preto);
@@ -110,6 +114,19 @@ var CAIXAS = (()=>{
       led.anel(x,y,-.036,.023*escala,.004*escala,cor);
       corpo.cone(x,y,-.038,.012*escala,.018*escala,.008,cinza);
     }
+    // tweeters no alto e o módulo de potência no rodapé
+    for(let i=0;i<g.tweeters;i++) {
+      const x=(i-(g.tweeters-1)/2)*w/Math.max(g.tweeters,3), y=h-borda-a.tw/2;
+      corpo.cone(x,y,-.018,.024*escala,.026*escala,.012,cinza);
+      corpo.cone(x,y,-.029,.006*escala,.018*escala,.012,'#c9ced8');
+      led.anel(x,y,-.028,.026*escala,.003*escala,cor);
+    }
+    if(g.modulo) {
+      const y=borda*.6+a.rodape/2, mw=w*(.34+.16*g.modulo);
+      corpo.box(0,y,-.020,mw,a.rodape*.82,.030,'#8a909c');
+      for(let i=0;i<9;i++) corpo.box((i-4)*mw*.1,y,-.038,mw*.035,a.rodape*.66,.006,'#3b3f49');
+      for(let i=0;i<g.modulo;i++) led.box(mw*.5+(.014+.016*i)*escala,y,-.026,.008*escala,.020*escala,.006,cor);
+    }
     const obj=new T.Group(), luz=led.malha();
     obj.add(corpo.malha(),luz);
     obj.position.set(0,a.base,a.z);
@@ -134,14 +151,19 @@ var CAIXAS = (()=>{
       const solta=V.solta;
       V.solta=()=>{remove(V);solta();}; V.limpaCaixa=true;
     }
-    V.caixa={...fabrica(a,g,black),id,pick:a.pick};
+    V.caixa={...fabrica(a,g,black),id,pick:a.pick,modo:black?1:g.modoLed??1};
     V.corpo.add(V.caixa.obj);
     V.caixa.obj.visible=a.pick || !!v.d.malaAberta;
+  }
+  // LED: 0 fixo, 1 no ritmo, 2 arco-íris, 3 apagado (a cor escura já vem na malha)
+  function pinta(cor,modo,pulso) {
+    if(modo===2) cor.setHSL((performance.now()/5000)%1,1,.5).multiplyScalar(1.2+1.6*pulso);
+    else cor.setScalar(modo===3?1:modo===0?1.5:.6+1.8*pulso);
   }
   function quadro(v,d) {
     const c=v.V.caixa;
     c.obj.visible=d<48 && (c.pick || (v.malaV||0)>.22);
-    if(c.obj.visible) c.luz.material.color.setScalar(.6+1.8*(globalThis.MULTIMIDIA?.pulso('v:'+v.placa)||0));
+    if(c.obj.visible) pinta(c.luz.material.color,c.modo,globalThis.MULTIMIDIA?.pulso('v:'+v.placa)||0);
   }
-  return {medidas,veste,quadro,fabrica};
+  return {medidas,veste,quadro,fabrica,pinta};
 })();

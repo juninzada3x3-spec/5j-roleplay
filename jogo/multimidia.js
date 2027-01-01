@@ -6,28 +6,33 @@ var MIDIA5J = (() => {
   const altos = ['jacaranda','serrano','estancia','fortaleza','sangria','pm_suv','prf_suv','eb_jipe','gov_suv','combate','samu','tv_furgao'];
   function perfil(m,c) {
     if (c.classe !== 'carro') return null;
-    if (picapes.includes(m) || c.cacamba) return {nome:'Paredão de caçamba',tipo:'picape',col:3,max:15};
-    if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {nome:'Módulo de cabine',tipo:'pesado',col:2,max:12};
-    if (altos.includes(m)) return {nome:'Rack traseiro',tipo:'alto',col:3,max:12};
+    if (picapes.includes(m) || c.cacamba) return {nome:'Paredão de caçamba',tipo:'picape',col:4,max:18};
+    if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {nome:'Módulo de cabine',tipo:'pesado',col:4,max:18};
+    if (altos.includes(m)) return {nome:'Rack traseiro',tipo:'alto',col:3,max:15};
     if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio'].includes(m))
       return {nome:'Caixa slim',tipo:'baixo',col:2,max:10};
-    return {nome:'Caixa de porta-malas',tipo:'normal',col:2,max:12};
+    return {nome:'Caixa de porta-malas',tipo:'normal',col:2,max:15};
   }
-  const modelos=['Compacta','Paredão','Horizontal','Rack premium'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado'], falantes=['Woofer','Subwoofer','Médio grave'];
+  const modelos=['Compacta','Paredão','Horizontal','Rack premium'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado','Acrílico'], falantes=['Woofer','Subwoofer','Médio grave'];
   const hex=v=>typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
   const inteiro=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
   const normaliza=g=>({pol:g.pol,qtd:g.qtd,cor:g.cor,agudos:g.cornetas==null?g.agudos:+(g.cornetas>0),
     cornetas:g.cornetas??(g.agudos?2:0),modelo:g.modelo??0,textura:g.textura??0,falante:g.falante??0,
-    pintura:g.pintura??'#282a33',led:g.led??cores[g.cor]});
-  const aceita = (p,g) => !!p && !!g && [8,10,12,15].includes(g.pol) && g.pol<=p.max &&
-    [1,2,3,4,5,6].includes(g.qtd) && g.qtd<=p.col*2 && inteiro(g.cor,cores.length) &&
+    pintura:g.pintura??'#282a33',led:g.led??cores[g.cor],
+    tweeters:g.tweeters??0,modulo:g.modulo??0,modoLed:g.modoLed??1});
+  const modulos=['Sem módulo','Módulo 800 W','Módulo 1600 W','Módulo 3200 W'], modosLed=['Fixo','No ritmo','Arco-íris','Apagado'];
+  const aceita = (p,g) => !!p && !!g && [8,10,12,15,18].includes(g.pol) && g.pol<=p.max &&
+    [1,2,3,4,5,6,7,8].includes(g.qtd) && g.qtd<=p.col*2 && inteiro(g.cor,cores.length) &&
     [0,1].includes(g.agudos) && (g.cornetas===undefined || inteiro(g.cornetas,7)) &&
     (g.modelo===undefined || inteiro(g.modelo,modelos.length)) &&
     (g.textura===undefined || inteiro(g.textura,texturas.length)) &&
     (g.falante===undefined || inteiro(g.falante,falantes.length)) &&
+    (g.tweeters===undefined || [0,2,4].includes(g.tweeters)) &&
+    (g.modulo===undefined || inteiro(g.modulo,modulos.length)) &&
+    (g.modoLed===undefined || inteiro(g.modoLed,modosLed.length)) &&
     (g.pintura===undefined || hex(g.pintura)) && (g.led===undefined || hex(g.led));
-  // Aumentar a área dos cones projeta o som mais longe, sem elevar o volume interno.
-  const alcance = g => g ? 16 + g.pol + 5*g.qtd : 0;
+  // Cones, módulo e tweeters projetam o som mais longe, sem elevar o volume interno. O teto evita incomodar a cidade.
+  const alcance = g => g ? Math.min(90, 16 + g.pol + 5*g.qtd + 7*(g.modulo||0) + (g.tweeters||0)) : 0;
   const padrao = () => ({volume:55,grave:0,agudo:0});
   function tipo(b) {
     const le = (p,t) => [...t].every((c,i)=>b[p+i]===c.charCodeAt(0));
@@ -133,7 +138,13 @@ var MIDIA5J = (() => {
         const {volume,grave,agudo}=a;
         if(![volume,grave,agudo].every(Number.isInteger)||volume<0||volume>100||Math.abs(grave)>8||Math.abs(agudo)>8)
           return no('Ajuste fora do limite.');
+        const eq=a.eq===undefined?undefined:a.eq, reforco=a.reforco;
+        if(eq!==undefined && !(Array.isArray(eq)&&eq.length===5&&eq.every(n=>Number.isInteger(n)&&Math.abs(n)<=8)) || reforco!==undefined && !inteiro(reforco,4))
+          return no('Ajuste fora do limite.');
+        const antes=m?.ajuste||f.v?.caixa?.ajuste;
         const ajuste={volume,grave,agudo};
+        if(eq||antes?.eq) ajuste.eq=[...(eq||antes.eq)];
+        if(reforco!==undefined||antes?.reforco!==undefined) ajuste.reforco=reforco??antes.reforco;
         if(m) m.ajuste=ajuste;
         if(p) { v.caixa.ajuste=ajuste; mudaV(v); }
       } else if(a.op==='parar') limpar(k);
@@ -162,6 +173,8 @@ var MIDIA5J = (() => {
       if(!m) {
         m={...f,dj:J,cpf:q.cpf,fila:[],ajuste:f.v?.caixa?.ajuste||padrao(),inicio:t,ponto:0,pausa:false};
         mesas.set(q.k,m); luz(m,true);
+        // paredão ligado abre a tampa, quando o carro deixa: parado, destrancado e com porta-malas
+        if(f.p && f.v.caixa.modelo===1 && !['picape','pesado'].includes(f.p.tipo) && !f.v.tr && !f.v.malaAberta && Math.hypot(f.v.e?.vx||0,f.v.e?.vz||0)<=1) { f.v.malaAberta=1; mudaV(f.v); }
       }
       const faixa={...q,dados,id:id(),tipo:tipo(dados)};
       arquivos.set(faixa.id,faixa); m.fila.push(faixa); proximo=0;
@@ -192,7 +205,7 @@ var MIDIA5J = (() => {
           if(d>raio+6) continue;
           const a=m.fila[0];
           l.push({k,x:pos.x,y:pos.y,z:pos.z,raio,sala,id:a.id,d:a.d,s:tempo(m,t),pausa:m.pausa,...ajuste,
-            peso:d/raio,placa:m.v?.placa,pol:m.v?.caixa?.pol,cornetas:m.v?.caixa ? normaliza(m.v.caixa).cornetas : undefined, mala:m.v?.malaAberta?1:0, fechada:!!(m.p&&m.p.tipo!=='picape'&&!m.v.malaAberta)});
+            peso:d/raio,placa:m.v?.placa,pol:m.v?.caixa?.pol,cornetas:m.v?.caixa ? normaliza(m.v.caixa).cornetas : undefined, modulo:m.v?.caixa?.modulo||0, tweeters:m.v?.caixa?.tweeters||0, mala:m.v?.malaAberta?1:0, fechada:!!(m.p&&m.p.tipo!=='picape'&&!m.v.malaAberta)});
         }
         if(!l.length && !ouvindo.has(J)) continue;
         if(l.length) ouvindo.set(J,1); else ouvindo.delete(J);
@@ -206,6 +219,6 @@ var MIDIA5J = (() => {
     }
     return {acao,tique,sai,limpar,reserva,recebe,arquivo:k=>arquivos.get(k)};
   }
-  return {criar,perfil,cores,modelos,texturas,falantes,normaliza,aceita,tipo,LIMITE,MAX};
+  return {criar,perfil,cores,modelos,texturas,falantes,modulos,modosLed,alcance,normaliza,aceita,tipo,LIMITE,MAX};
 })();
 if(typeof module!=='undefined') module.exports=MIDIA5J;
