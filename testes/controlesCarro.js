@@ -1,0 +1,43 @@
+// Permissão da tampa, personalização persistida e atrito do assoalho.
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const N=require('../jogo/nucleo'), MIDIA=require('../jogo/multimidia');
+let t=1700000000000;const w=N.criar({agora:()=>t,civis:0,enviar(){},erro:e=>{throw e;}});
+const age=(id,k,a={})=>{t+=1000;return w.age(id,k,a);};
+function jogador(id,nome) {
+  w.conecta(id);assert(age(id,'registrar',{usuario:'somcontrole'+id,senha:'segredo1'}).ok);
+  const r=age(id,'criarPers',{nome,ap:{g:'h'}});assert(age(id,'jogar',{cpf:r.cpf}).ok);return w.on.get(id);
+}
+const j=jogador(1,'Ana Lima'), p=jogador(2,'Pedro Dias');
+j.p.papel=p.p.papel='jogador';
+const placa='AAA',v=w.E.veic[placa]={placa,m:'faisca',mods:{},local:'rua',x:j.x,y:j.y,z:j.z,yaw:0,comb:30,dano:0,oc:{},lig:1,chaves:[p.p.cpf],dono:j.p.cpf};
+const tampa=(id,aberta)=>age(id,'tampaMala',{placa,aberta});
+assert(tampa(1,1).ok);assert.equal(v.malaAberta,1);
+assert(!tampa(2,0).ok);assert(!tampa(1,'1').ok);
+j.x+=20;assert(!tampa(1,0).ok);j.x=v.x;
+assert(age(1,'trancar',{placa}).ok);assert.equal(v.malaAberta,0);
+assert(!tampa(1,1).ok);assert(age(1,'trancar',{placa}).ok);
+assert(age(1,'entrarVeic',{placa,as:0}).ok);assert(tampa(1,1).ok);
+assert(age(1,'vidros',{placa,baixos:15}).ok);assert(age(1,'vidros',{placa,baixos:0}).ok);
+assert(tampa(1,0).ok);assert.equal(v.malaAberta,0);
+const cfg={pol:10,qtd:4,cor:1,agudos:1,cornetas:6,modelo:3,textura:4,falante:2,pintura:'#5213fe',led:'#12ddaf'};
+const som=g=>age(1,'multimidia',{k:'v:'+placa,op:'caixa',g});
+for(const invalido of [{cornetas:7},{modelo:4},{textura:-1},{falante:'2'},{led:'red'},{pintura:'#fff'}]) assert(!som({...cfg,...invalido}).ok);
+assert(som(cfg).ok);for(const [k,x] of Object.entries(cfg)) assert.equal(v.caixa[k],x,k);
+assert.equal(MIDIA.normaliza({pol:10,qtd:2,cor:0,agudos:1}).cornetas,2);
+const salvo=N.criar({estado:JSON.parse(JSON.stringify(w.E)),enviar(){}}).E.veic[placa];
+assert.equal(salvo.caixa.pintura,cfg.pintura);assert.equal(salvo.caixa.cornetas,6);
+assert(age(1,'sairVeic').ok);Object.assign(p,{x:v.x,y:v.y,z:v.z});
+assert(age(2,'entrarVeic',{placa,as:0}).ok);assert(!tampa(2,1).ok);
+Object.assign(j,{x:v.x,y:v.y,z:v.z});assert(age(1,'entrarVeic',{placa,as:1}).ok);assert(!tampa(1,1).ok);
+// O sistema reutiliza o emissor de partículas e a simulação do jogo.
+let sons=0,piso=0,via=0;
+const ctx=vm.createContext({console,CENA:{VID:{kPar:1}},SOM:{onde(){sons++;}},ILHAS5J:{poca(){return null;}},FISICA:{piso(){return piso;},via(){return via;}}});
+for(const f of ['cidade/three.min','jogo/veiculos'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'),ctx,{filename:f});
+const VEI=ctx.VEICULOS, cena=new ctx.THREE.Scene();VEI.ligar(cena,()=>{});
+const car={cat:{classe:'carro'},M:{W:1.8,R:.32,alturaChao:.15,eixos:[-1.3,1.3]},d:{mods:{}},v:12,vl:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,inX:0,inZ:0,sus:0,vsus:0,chao:true};
+assert.equal(VEI.contatoAssoalho(car),null); VEI.raspaSolo(car,.01,true);assert.equal(car.v,12);assert.equal(sons,0);
+car.d.mods={sf:-.25,st:-.25};assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
+car.sus=0;car.tAssoalho=0;via=-10;VEI.raspaSolo(car,.01,true);assert.equal(sons,1);
+car.chao=false;const vel=car.v;VEI.raspaSolo(car,.02,true);assert.equal(car.v,vel);
+car.chao=true;car.sus=0;car.d.mods={};piso=.25;via=.25;assert(VEI.contatoAssoalho(car).prof>0);
+console.log('Controles da tampa, permissões, personalização, migração e contato do assoalho OK');

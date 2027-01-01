@@ -68,7 +68,7 @@ var MULTIMIDIA = (() => {
       // Cones grandes estendem o grave. Sem cornetas o conjunto realça menos os agudos.
       o.low.frequency.setTargetAtTime(q.pol ? 185-6*q.pol : 125,SOM.ctx.currentTime,.06);
       o.low.gain.setTargetAtTime(q.grave+((q.pol||10)-10)*.4,SOM.ctx.currentTime,.06);
-      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:0),SOM.ctx.currentTime,.06);
+      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:Math.min(3,Math.max(0,(q.cornetas||2)-2)*.75)),SOM.ctx.currentTime,.06);
       sincroniza(o);
     }
   });
@@ -90,9 +90,10 @@ var MULTIMIDIA = (() => {
       const sala=!!q.sala && dentro===q.sala, carro=v && JOGO.E?.vei===q.placa;
       const fora=(!sala && !!(q.sala||dentro)), k=sala||carro?1:Math.max(0,1-d/q.raio);
       const s=pos(o), fade=limite(Math.min(s*4,(q.d-s)*3),0,1);
-      const ganho=k*k*fade*(fora?.31:.76)*q.volume/100;
+      const abafado=!carro&&q.fechada;
+      const ganho=k*k*fade*(fora?.31:abafado?.52:.76)*q.volume/100;
       o.g.gain.setTargetAtTime(ganho,t,.055);
-      o.lp.frequency.setTargetAtTime(fora?640:1200+16500*k,t,.09);
+      o.lp.frequency.setTargetAtTime(fora?640:abafado?650+2400*k:1200+16500*k,t,.09);
       const r=cam?.matrixWorld?.elements;
       if(o.pan && r) o.pan.pan.setTargetAtTime(carro||sala?0:limite((dx*r[0]+dz*r[2])/Math.max(4,d),-.86,.86),t,.07);
       o.analise.getByteFrequencyData(o.bins);
@@ -198,7 +199,14 @@ var MULTIMIDIA = (() => {
   #menu .mix5 details{padding:10px;border:1px solid #374459;border-radius:11px}
   #menu .mix5 summary{cursor:pointer;font-weight:700;list-style:revert}
   #menu .mix5 .kit{display:grid;gap:9px;margin-top:10px}
-  #menu .mix5 .kit select{flex:1}
+  #menu .mix5 .kit select{flex:1;min-width:0}
+  #menu .mix5 .kit input[type=color]{flex:1;min-width:65px;height:36px;border:1px solid #38445b;border-radius:8px;background:#202938;padding:4px;cursor:pointer}
+  #menu .mix5 .cabine{border:1px solid #566174;border-radius:10px;padding:12px;box-shadow:inset 0 2px 12px #0a0b10,0 8px 0 #11141b;display:grid;place-content:center;gap:5px;max-width:100%}
+  #menu .mix5 .horn{height:17px;width:30px;background:radial-gradient(ellipse,#050608 24%,#4c5260 27%,#181b21 58%,#07080b 66%);border:1px solid currentColor;border-radius:5px}
+  #menu .mix5 .horns{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+  #menu .mix5 .previa{overflow:hidden;min-height:120px;padding:16px 8px 20px}
+  #menu .mix5 .previa canvas{display:block;width:100%;height:156px;touch-action:pan-y;cursor:grab}
+  #menu .mix5 .previa canvas:active{cursor:grabbing}
   #menu .mix5 .previa{display:flex;align-items:center;justify-content:center;min-height:60px;gap:6px;background:repeating-linear-gradient(45deg,#10131a,#10131a 2px,#151a21 2px,#151a21 4px);border-radius:8px;padding:8px}
   #menu .mix5 .previa i{border:2px solid currentColor;border-radius:100%;background:radial-gradient(circle,#20202a 18%,#06070b 23%,#3c4351 48%,#0a0b10 58%,#222631 68%,black 70%);box-shadow:0 0 9px #000}
   #menu .mix5 [data-info]{color:var(--ac);overflow-wrap:anywhere}
@@ -224,11 +232,16 @@ var MULTIMIDIA = (() => {
       <div data-minhas style="max-height:230px;overflow:auto"></div>
       ${sliders.map(([k,n,de,ate])=>'<label><span>'+n+'</span><input type="range" data-som="'+k+'" min="'+de+'" max="'+ate+'"><output></output></label>').join('')}
       ${p?`<details><summary>Caixa de som · ${p.nome}</summary><div class="kit">
-        <div class="previa" aria-hidden="true"></div>
+        <div class="previa" aria-hidden="true"></div><small data-medida></small>
         ${escolha('pol','Falante',[8,10,12,15].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
-        ${escolha('qtd','Unidades',[1,2,4,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
-        ${escolha('agudos','Cornetas',[[1,'Com par de cornetas'],[0,'Só woofers']])}
-        ${escolha('cor','Acabamento',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
+        ${escolha('qtd','Unidades',[1,2,3,4,5,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
+        ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
+        ${escolha('modelo','Modelo',MIDIA5J.modelos.map((s,i)=>[i,s]))}
+        ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
+        ${escolha('textura','Textura',MIDIA5J.texturas.map((s,i)=>[i,s]))}
+        ${escolha('cor','LED pronto',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
+        <label><span>Cor da caixa</span><input type="color" data-kit="pintura" value="#282a33"></label>
+        <label><span>Cor do LED</span><input type="color" data-kit="led" value="#1bdac3"></label>
         <div class="grade dois"><button class="main" data-instalar>Instalar</button><button data-remover>Remover</button></div>
         <div class="grade dois"><button data-salvar>Exportar projeto</button><button data-abrir>Importar projeto</button></div>
         <input hidden type="file" accept=".json" data-projeto>
@@ -238,7 +251,7 @@ var MULTIMIDIA = (() => {
     </section>`;
   }
   const mm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-  function monta(s,e,r,p) {
+  function monta(s,e,r,p,v) {
     const $=sel=>e.querySelector(sel), todos=sel=>[...e.querySelectorAll(sel)];
     const caixa=$('details'), arq=$('[data-arquivos]'), tempo=$('[data-tempo]'), info=$('[data-info]');
     const tela=$('canvas').getContext('2d'), faixa=$('[data-fila]');
@@ -361,18 +374,63 @@ var MULTIMIDIA = (() => {
     };
     if(p) {
       const campos=todos('[data-kit]'), projeto=$('[data-projeto]');
-      const config=()=>Object.fromEntries(campos.map(b=>[b.dataset.kit,+b.value]));
-      function previa() {
-        const g=config(), el=$('.previa');
-        el.replaceChildren(); el.style.color=MIDIA5J.cores[g.cor];
-        el.style.display='grid'; el.style.gridTemplateColumns='repeat('+Math.min(g.qtd,g.qtd>2?g.qtd/2:2)+',max-content)';
-        for(let i=0;i<g.qtd;i++) {
-          const a=document.createElement('i'); a.style.width=a.style.height=(g.pol*3.2)+'px';el.append(a);
-        }
+      const config=()=>{
+        const g=Object.fromEntries(campos.map(b=>[b.dataset.kit,b.type==='color'?b.value:+b.value]));
+        return {...g,agudos:+(g.cornetas>0)};
+      };
+      // Prévia 3D da mesma malha instalada no carro. Sem loop de renderização:
+      // redesenha só quando muda a configuração ou o usuário gira o gabinete.
+      let preview3,mesh3,angulo=-.34,drag=null,previewFalhou=false;
+      function descarte3() {
+        if(mesh3){mesh3.parent?.remove(mesh3);for(const o of mesh3.children){o.geometry.dispose();o.material.dispose();}mesh3=null;}
       }
-      function edita(g) { for(const b of campos) b.value=g[b.dataset.kit]; previa(); }
-      edita(r.caixa||{pol:10,qtd:2,cor:0,agudos:1});
-      campos.forEach(b=>b.onchange=previa);
+      s.limpaPrev=()=>{
+        descarte3();
+        if(preview3){preview3.renderer.dispose();preview3.renderer.forceContextLoss?.();preview3=null;}
+      };
+      function desenha3(el,a,g) {
+        if(previewFalhou) return false;
+        try {
+          if(!preview3){
+            const canvas=document.createElement('canvas'), renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(320,156,false);
+            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,320/156,.01,30);
+            preview3={canvas,renderer,cena,camera};
+            const render=()=>{ if(!mesh3)return;mesh3.rotation.y=angulo;renderer.render(cena,camera);};
+            canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
+            canvas.onpointermove=e=>{if(drag===null)return;angulo+=(e.clientX-drag)*.012;drag=e.clientX;render();};
+            canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
+            canvas.onwebglcontextlost=()=>{previewFalhou=true;};
+          }
+          descarte3();
+          const p=preview3, kit=CAIXAS.fabrica({...a,base:0,z:0},g,false);
+          mesh3=kit.obj;mesh3.position.set(0,-a.altura/2,-a.fundo/2);mesh3.rotation.y=angulo;p.cena.add(mesh3);
+          const d=Math.max(a.largura*.80,a.altura,a.fundo)*2.25;
+          p.camera.position.set(0,d*.23,-d);p.camera.lookAt(0,0,0);
+          el.append(p.canvas);p.renderer.render(p.cena,p.camera);return true;
+        } catch { s.limpaPrev();previewFalhou=true;return false; }
+      }
+      function previa() {
+        const g=config(), el=$('.previa'), a=CAIXAS.medidas(v.m,v.cat,v.M,g);
+        el.replaceChildren(); el.style.color=g.led;
+        if(!a) { $('[data-medida]').textContent='Configuração incompatível.';return; }
+        if(!desenha3(el,a,g)){
+        const frente=document.createElement('div');frente.className='cabine';el.append(frente);
+        frente.style.backgroundColor=g.pintura;
+        frente.style.backgroundImage=['none','repeating-linear-gradient(4deg,#0002 0 2px,transparent 3px 7px)','radial-gradient(circle at 25% 20%,#fff2,transparent 70%)','repeating-linear-gradient(45deg,#0003 0 3px,transparent 3px 6px)','repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 4px)'][g.textura];
+        frente.style.gridTemplateColumns='repeat('+a.col+',minmax(0,1fr))';
+        const px=Math.min(58,Math.floor(210/a.col));
+        for(let i=0;i<g.qtd;i++) {
+          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/15)+'px';frente.append(f);
+        }
+        if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
+        }
+        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.escala<.99?' · gabinete compacto adaptado':'');
+        $('[data-instalar]').disabled=false;
+      }
+      function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
+      edita(r.caixa||{pol:Math.min(10,p.max),qtd:2,cor:0,agudos:1});
+      campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];previa();};b.onchange=previa;});
       caixa.open=!r.caixa;
       $('[data-instalar]').onclick=()=>acao('caixa',{g:config()});
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
@@ -398,11 +456,11 @@ var MULTIMIDIA = (() => {
     const p=v && MIDIA5J.perfil(v.m,v.cat);
     const s={k,cancelar:new AbortController()};
     TELA.menu({id:'mix5'+k,t:p?'Som automotivo':'Multimídia',sub:n,
-      aoFechar:()=>{ clearInterval(s.anim); clearInterval(s.refresh); s.cancelar.abort(); if(sessao===s) sessao=null; },
-      itens:[{html:html(p),liga:e=>{sessao=s;monta(s,e,r,p);}}]});
+      aoFechar:()=>{ clearInterval(s.anim); clearInterval(s.refresh); s.limpaPrev?.(); s.cancelar.abort(); if(sessao===s) sessao=null; },
+      itens:[{html:html(p),liga:e=>{sessao=s;monta(s,e,r,p,v);}}]});
   }
   function item(v) {
-    if(!v || v.cat.classe!=='carro') return null;
+    if(!v?.M || v.cat.classe!=='carro') return null;
     const c=JOGO.E?.cpf;
     if(!c || ![v.d.dono,v.d.operador].includes(c) && v.d.dono!=='serv:'+c) return null;
     return {n:'Som automotivo',d:v.d.caixa?'Multimídia e configuração':'Instalar caixa e escolher falantes',f:()=>abre('v:'+v.placa,v.cat.nome,v)};
