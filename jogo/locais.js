@@ -36,7 +36,7 @@ var LOCAIS5J = (() => {
     { z: 'seguranca', n: 'Sala de segurança', x0: -17.6, z0: -15.6, x1: -8.15, z1: -10.3, y0: -.3, y1: 4.4 },
     { z: 'armario', n: 'Armário da segurança', x0: -24.7, z0: -15.6, x1: -17.8, z1: -10.3, y0: -.3, y1: 4.4 },
     { z: 'garagem', n: 'Garagem oficial', x0: -21.3, z0: -26.7, x1: -8.15, z1: -15.8, y0: -.3, y1: 4.4 },
-    { z: 'gabinete', n: 'Gabinete do prefeito', x0: -22.6, z0: -20.4, x1: -10.2, z1: -10.3, y0: 4.4, y1: 9 },
+    { z: 'gabinete', n: 'Gabinete do prefeito', x0: -22.6, z0: -20.4, x1: -8.15, z1: -10.3, y0: 4.4, y1: 9 },
     { z: 'reuniao', n: 'Sala de reuniões', x0: 8.15, z0: -20, x1: 24.7, z1: -10.3, y0: 4.4, y1: 9 },
     { z: 'admin', n: 'Salas administrativas', x0: 8.15, z0: -20, x1: 24.7, z1: -10.3, y0: 9, y1: 13.7 },
     { z: 'heliponto', n: 'Heliponto do palácio', x0: -25.3, z0: -27.4, x1: -10, z1: -17.1, y0: 14.2, y1: 20 }
