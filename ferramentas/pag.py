@@ -8,9 +8,13 @@ with sync_playwright() as p:
     ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info','--js-flags=--max-old-space-size=1100 --expose-gc']+(['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'] if os.environ.get('MIC') else []);PERFIL=os.environ.get('PERFIL') # com PERFIL o navegador guarda a cidade montada de uma abertura para a outra
     b=p.chromium.launch_persistent_context(PERFIL,args=ARGS) if PERFIL else p.chromium.launch(args=ARGS);W,H=(int(v) for v in sys.argv[2].split('x'));pg=b.new_page() if PERFIL else b.new_page(viewport={'width':W,'height':H});pg.set_viewport_size({'width':W,'height':H});pg.add_init_script(os.environ.get('INIT','0'));pg.add_init_script('0' if os.environ.get('TRAVA') else TRAVA);log=open(D+'/log','a',buffering=1)
     pg.on('console',lambda m:log.write('C '+m.type+' '+m.text[:1500]+'\n') if m.type in('error','warning') and 'GPU stall' not in m.text and 'ERR_FAILED' not in m.text else None);pg.on('pageerror',lambda e:log.write('ERR '+str(e)[:900]+'\n'));pg.route('**fonts.g**',lambda r:r.abort());pg.goto(os.environ.get('BASE','http://localhost:8125/')+sys.argv[1]);log.write('aberta\n')
+    ocio=time.time();LIM=float(os.environ.get('OCIOSO','0')) # com OCIOSO a página se fecha sozinha depois desse tempo parada (s)
     while True:
         f=D+'/p.json'
-        if not os.path.exists(f): time.sleep(.1);continue
+        if not os.path.exists(f):
+            if LIM and time.time()-ocio>LIM: break
+            time.sleep(.1);continue
+        ocio=time.time()
         time.sleep(.05);q=json.load(open(f));os.remove(f)
         if q=='fim':break
         try:
