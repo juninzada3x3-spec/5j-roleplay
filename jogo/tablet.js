@@ -33,7 +33,7 @@ var TABLET = (() => {
   const esc = () => { const c = D.querySelector('.tCf'); c ? c.fim(false) : fecha(); };
   D.addEventListener('keydown', e => { if (e.code == 'Escape') { e.preventDefault(); esc(); } e.stopPropagation(); }); D.addEventListener('keyup', e => e.stopPropagation());
   // pede ao servidor, mostra a resposta e repinta a página quando deu certo
-  const pede = async (a, d, repinta = 1) => { const r = await REDE.pede(a, d); if (r.msg) TELA.aviso(r.msg, r.ok ? 'bom' : 'mau'); if (r.ok && repinta) await pinta(1); return r; };
+  const pede = async (a, d, repinta = 1) => { const r = await REDE.pede(a, d); if (r.msg) TELA.aviso(r.msg, r.ok ? 'bom' : 'mau'); /* decisão recusada também redesenha: o preço do pedido pode ter mudado */ if ((r.ok || d?.c == 'decide') && repinta) await pinta(1); return r; };
   const T = { h, rs, quando, botao, cartoes, selo, linha, painel, tabela, campos, confirma, pede };
   return { ...T, abre, fecha, esc, repinta: () => pinta(1), vai: a => { aba = a; return pinta(); }, get on() { return on; }, get aba() { return aba; }, get el() { return D; } };
 })();

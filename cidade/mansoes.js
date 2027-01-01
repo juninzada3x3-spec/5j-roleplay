@@ -119,11 +119,14 @@ const MANSOES = (() => {
         if(y||s>0) faixa(a,y,-27.11,17.36,.30,.22,marfim); else for(const [c,d] of [[-7.82,GD+.26],[GA-.26,-25.18]]) faixa((c+d)/2,0,-27.11,c-d,.30,.22,marfim);
       }
       // telhado. na ala oeste fica o heliponto, com a saída da escada reservada
-      if(s>0){ bloco(a,13.85,-18.5,17.64,.52,17.8,verde); faixa(a,14.37,-18.5,17.8,.13,18,ouro); }
+      // laje de concreto por cima da moldura dourada, que fica só na beirada
+      const laje=(c,d,e,f)=>{ const y=14.51; Q([c,y,f],[d,y,f],[d,y,e],[c,y,e],K.liso,'#a9a59b',[0,0,(d-c)/3,(f-e)/3],0,.95); };
+      if(s>0){ bloco(a,13.85,-18.5,17.64,.52,17.8,verde); faixa(a,14.37,-18.5,17.8,.13,18,ouro); laje(a-8.55,a+8.55,-27.15,-9.85); }
       else {
         const X0=-25.32,X1=-7.68,Z0=-27.4,Z1=-9.6,hx0=-24.7,hx1=-21.5,hz0=-26.7,hz1=-20.2;
         for(const [c,d,e,f] of [[X0,X1,hz1,Z1],[hx1,X1,Z0,hz1],[X0,hx0,Z0,hz1],[hx0,hx1,Z0,hz0]]){ bloco((c+d)/2,13.85,(e+f)/2,d-c,.52,f-e,verde); }
         for(const [c,d,e,f] of [[X0-.08,X1+.08,hz1,Z1+.1],[hx1,X1+.08,Z0-.1,hz1],[X0-.08,hx0,Z0-.1,hz1],[hx0,hx1,Z0-.1,hz0]]){ faixa((c+d)/2,14.37,(e+f)/2,d-c,.13,f-e,ouro); }
+        laje(-25.05,-7.95,hz1,-9.85); laje(hx1,-7.95,-27.15,hz1); laje(-25.05,hx0,-27.15,hz1); laje(hx0,hx1,-27.15,hz0);
       }
       for(let i=0;i<4;i++) {
         const x=s*(10.3+i*4.12);
