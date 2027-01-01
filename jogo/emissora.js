@@ -32,7 +32,7 @@ var EMISSORA = (() => {
 
     // ---------- quem é da emissora ----------
     const FI = () => x.FI?.cargo ? x.FI : null;
-    function funcao(cpf) { if (!cpf) return ''; const F = FI(); if (F) { const c = F.cargo(cpf, EMP); return c == 'dono' ? 'dono' : !c ? '' : SABE[c] ? c : tem1(T.cg, cpf) && SABE[T.cg[cpf]] ? T.cg[cpf] : 'reporter'; } return T.dono == cpf ? 'dono' : tem1(T.cg, cpf) ? T.cg[cpf] : ''; }
+    function funcao(cpf) { if (!cpf) return ''; const F = FI(); if (F) { registra(); const c = F.cargo(cpf, EMP); return c == 'dono' ? 'dono' : !c ? '' : SABE[c] ? c : tem1(T.cg, cpf) && SABE[T.cg[cpf]] ? T.cg[cpf] : 'reporter'; } return T.dono == cpf ? 'dono' : tem1(T.cg, cpf) ? T.cg[cpf] : ''; }
     const chefe = J => papel(J) >= 80, serve = J => J.serv?.emp == 'tv', pode = (J, q) => !!J.p && serve(J) && !!SABE[funcao(J.p.cpf)]?.has(q), podeJa = (J, q) => pode(J, q) || chefe(J); // podeJa: a administração também
     const semPode = J => no(funcao(J.p.cpf) ? serve(J) ? 'O seu cargo na TV 5J não faz isso.' : 'Entre em serviço na recepção da TV 5J.' : 'Só a equipe da TV 5J faz isso.');
     const registra = () => { const F = FI(); if (!F?.registra || nReg) return; nReg = 1; const q = [...pts.values()].find(p => p.t == 'tvRecepcao'); F.registra({ id: EMP, n: EMP, tipo: 'tv', tn: 'Emissora de TV', classe: 'priv', titulo: 'Proprietário', cargos: CARGOS, x: q?.x ?? 0, y: q?.y ?? 0, z: q?.z ?? 0 }); };
