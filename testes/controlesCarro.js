@@ -23,6 +23,8 @@ const cfg={pol:10,qtd:4,cor:1,agudos:1,cornetas:6,modelo:3,textura:4,falante:2,p
 const som=g=>age(1,'multimidia',{k:'v:'+placa,op:'caixa',g});
 for(const invalido of [{cornetas:7},{modelo:4},{textura:-1},{falante:'2'},{led:'red'},{pintura:'#fff'}]) assert(!som({...cfg,...invalido}).ok);
 assert(som(cfg).ok);for(const [k,x] of Object.entries(cfg)) assert.equal(v.caixa[k],x,k);
+j.p.papel='dono';assert(age(1,'vipCarro',{placa,m:{alt:-.20}}).ok);assert.equal(v.vip.alt,-.20);
+assert(age(1,'vipCarro',{placa,m:{alt:-.28}}).ok);assert.equal(v.vip.alt,-.20);j.p.papel='jogador';
 assert.equal(MIDIA.normaliza({pol:10,qtd:2,cor:0,agudos:1}).cornetas,2);
 const salvo=N.criar({estado:JSON.parse(JSON.stringify(w.E)),enviar(){}}).E.veic[placa];
 assert.equal(salvo.caixa.pintura,cfg.pintura);assert.equal(salvo.caixa.cornetas,6);
@@ -36,8 +38,18 @@ for(const f of ['cidade/three.min','jogo/veiculos'])vm.runInContext(fs.readFileS
 const VEI=ctx.VEICULOS, cena=new ctx.THREE.Scene();VEI.ligar(cena,()=>{});
 const car={cat:{classe:'carro'},M:{W:1.8,R:.32,alturaChao:.15,eixos:[-1.3,1.3]},d:{mods:{}},v:12,vl:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,inX:0,inZ:0,sus:0,vsus:0,chao:true};
 assert.equal(VEI.contatoAssoalho(car),null); VEI.raspaSolo(car,.01,true);assert.equal(car.v,12);assert.equal(sons,0);
-car.d.mods={sf:-.25,st:-.25};assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
+car.d.mods={sf:-.20,st:-.20};assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
 car.sus=0;car.tAssoalho=0;via=-10;VEI.raspaSolo(car,.01,true);assert.equal(sons,1);
 car.chao=false;const vel=car.v;VEI.raspaSolo(car,.02,true);assert.equal(car.v,vel);
 car.chao=true;car.sus=0;car.d.mods={};piso=.25;via=.25;assert(VEI.contatoAssoalho(car).prof>0);
+const DIR=require('../jogo/direcao'),CAT=require('../jogo/catalogo');
+assert.equal(CAT.MODS.sf.de,-.20);assert.equal(CAT.MODS.st.de,-.20);assert.equal(CAT.MODS_VIP.alt.de,-.20);
+// Frenagem forte: nao ultrapassa 0,034 rad e nao da rebote ao soltar.
+for(const K of Object.values(CAT.veiculos).filter(k=>k.classe==='carro'))for(const dt of [1/120,1/30,.10]) {
+  const o={ax:-21,ay:0,inX:0,inZ:0};let pico=0;
+  for(let t=0;t<1;t+=dt){DIR.corpo(o,K,dt);pico=Math.max(pico,o.inX);}
+  assert(pico<=.034&&pico>.005,K.nome+' mergulho '+pico);
+  o.ax=0;for(let t=0;t<2;t+=dt){DIR.corpo(o,K,dt);assert(o.inX>-.004,K.nome+' rebote');}
+  assert(Math.abs(o.inX)<.002,K.nome+' oscilacao residual');
+}
 console.log('Controles da tampa, permissões, personalização, migração e contato do assoalho OK');

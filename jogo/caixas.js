@@ -8,17 +8,37 @@ var CAIXAS = (()=>{
     // Usa o compartimento do próprio modelo, e reserva espaço para a tampa e a forração.
     const pick=!!M.bagagem?.pick, traseira=M.zc-M.L/2;
     const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+.80,larg:M.W*.62};
-    const col=g.modelo===2?g.qtd:g.qtd===1?1:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
-    const lin=Math.ceil(g.qtd/col), borda=.038, d0=g.pol*.0254, p0=d0+.028;
-    const cornetas=g.cornetas, hornCols=Math.min(3,cornetas), hornRows=cornetas?Math.ceil(cornetas/hornCols):0;
-    const w0=Math.max(col*p0+2*borda,hornCols*.165+2*borda,.27), h0=lin*p0+2*borda+hornRows*.105;
+    const preferida=g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
+    const borda=.025,d0=g.pol*.0254,p0=d0+.022,cornetas=g.cornetas;
     const f0=g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
-    const esp=H.frente-H.tras-.085, alturaMax=H.teto-H.piso-.025;
-    const escala=Math.min(1,H.larg/w0,alturaMax/h0,esp/f0);
-    if(!Number.isFinite(escala)||escala<=0) return null;
-    const largura=w0*escala, altura=h0*escala, fundo=f0*escala;
+    const esp=H.frente-H.tras-.085, alturaMax=H.teto-H.piso-.025, larguraMax=H.larg-.024;
+    if(![esp,alturaMax,larguraMax].every(n=>Number.isFinite(n)&&n>0)) return null;
+    // A profundidade do gabinete nao deve encolher a frente: em hatchs e SUVs
+    // com pouco espaco atras do banco, use uma caixa slim, com cones de tamanho real.
+    // Escolha a disposicao que preserva os maiores diametros; cornetas podem ir ao lado.
+    let melhor=null;
+    for(let col=1;col<=g.qtd;col++) {
+      const lin=Math.ceil(g.qtd/col), sw=col*p0+2*borda, sh=lin*p0+2*borda;
+      for(let hc=cornetas?1:0;hc<=Math.min(3,cornetas);hc++) {
+        const hr=hc?Math.ceil(cornetas/hc):0, hw=hc*.165, hh=hr*.105;
+        for(const lado of cornetas?[false,true]:[false]) {
+          const w0=lado?sw+hw+borda:Math.max(sw,hw+2*borda),h0=lado?Math.max(sh,hh+2*borda):sh+hh;
+          const escala=Math.min(1,larguraMax/w0,alturaMax/h0);
+          const nota=escala-.009*Math.abs(col-preferida)-.003*(lado?1:0)-.001*(hr>2?hr-2:0);
+          if(!melhor||nota>melhor.nota) melhor={nota,escala,col,lin,hornCols:hc,hornRows:hr,hw,hh,sw,sh,w0,h0,lado};
+        }
+      }
+    }
+    const {escala,col,lin,hornCols,hornRows,sw,sh,hw,hh,w0,h0,lado}=melhor;
+    const largura=Math.min(larguraMax,Math.max(w0*escala,larguraMax*(g.modelo===1?.96:g.modelo===3?.90:g.modelo===2?.90:g.qtd===1?.62:.82)));
+    const altura=Math.min(alturaMax,Math.max(h0*escala,g.modelo===1?alturaMax*.9:0)),fundo=Math.min(f0,esp);
+    const falantesX=lado?(-w0/2+sw/2)*escala:0;
+    const falantesY=lado?(altura-sh*escala)/2:(altura-h0*escala)/2;
+    const cornetasX=lado?(w0/2-hw/2)*escala:0;
+    const cornetasY=lado?(altura-hh*escala)/2:falantesY+sh*escala;
     return {col,lin,d:d0*escala,passo:p0*escala,largura,altura,fundo,borda:borda*escala,
-      corneta:.105*escala,hornCols,hornRows,escala,base:H.piso,z:H.tras+.065,pick,agudos:cornetas};
+      falantesX,falantesY,cornetasX,cornetasY,passoCornetaX:.165*escala,corneta:.105*escala,hornCols,hornRows,escala,
+      base:H.piso,z:H.tras+.065,pick,agudos:cornetas,slim:fundo<f0-.005};
   }
   // Junta as peças do gabinete. A iluminação de cada superfície já é gravada nos vértices.
   function lote() {
@@ -70,13 +90,10 @@ var CAIXAS = (()=>{
       for(const y of [.021*escala,h-.021*escala]) corpo.cone(s*(w/2-.014*escala),y,-.023,.005*escala,.005*escala,.004,cinza);
     }
     if(g.modelo===1||g.modelo===3) {
-      for(const xf of [-1,1]) {
-        corpo.box(xf*w*.40,h*.51,-.012,.022*escala,h*.90,.016,moldura);
-        led.box(xf*w*.35,h-.009*escala,-.019,w*.25,.006*escala,.004,cor);
-      }
-    } else if(g.modelo===2) corpo.box(0,h*.09,-.013,w*.88,.014*escala,.015,moldura);
+      for(const xf of [-1,1]) led.box(xf*w*.25,h-.009*escala,-.019,w*.42,.006*escala,.004,cor);
+    } else if(g.modelo===2) corpo.box(0,.009*escala,-.013,w*.88,.012*escala,.015,moldura);
     for(let j=0;j<lin;j++) for(let i=0;i<Math.min(col,g.qtd-j*col);i++) {
-      const n=Math.min(col,g.qtd-j*col),x=(i-(n-1)/2)*passo, y=borda+passo*(.5+j);
+      const n=Math.min(col,g.qtd-j*col),x=a.falantesX+(i-(n-1)/2)*passo, y=a.falantesY+borda+passo*(.5+j);
       corpo.cone(x,y,-.016,d*.5,d*.5,.013,cinza);
       corpo.cone(x,y,-.024,d*.47,d*.47,.012,preto);
       led.anel(x,y,-.031,d*.461,.005,cor);
@@ -86,8 +103,8 @@ var CAIXAS = (()=>{
       corpo.anel(x,y,-.05,d*.143,.003,preto);
     }
     for(let j=0;j<a.hornRows;j++) for(let i=0;i<Math.min(a.hornCols,a.agudos-j*a.hornCols);i++) {
-      const n=Math.min(a.hornCols,a.agudos-j*a.hornCols), x=(i-(n-1)/2)*w/Math.max(n,3), y=h-borda-a.corneta*(j+.5);
-      const hw=Math.min(w/Math.max(n,3)*.90,.145*escala);
+      const n=Math.min(a.hornCols,a.agudos-j*a.hornCols), x=a.cornetasX+(i-(n-1)/2)*a.passoCornetaX, y=a.cornetasY+a.corneta*(j+.5);
+      const hw=.145*escala;
       corpo.box(x,y,-.016,hw,.085*escala,.023,cinza);
       corpo.box(x,y,-.027,hw*.86,.067*escala,.012,preto);
       led.anel(x,y,-.036,.023*escala,.004*escala,cor);

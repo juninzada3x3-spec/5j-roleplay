@@ -13,15 +13,40 @@ var MODELOS = (() => {
   const fecho = d => ({ partes: P, ...vidros(d) });
   // Mantém a pele e os materiais originais. Recorta a tampa da malha traseira
   // e coloca os vértices no eixo da dobradiça, sem alterar os vidros laterais.
-  function recortaMala(origem,destino,piv,seleciona) {
-    const fora=[],mapa=new Map();
-    for(let i=0;i<origem.I.length;i+=3) {
-      const a=origem.I[i],b=origem.I[i+1],c=origem.I[i+2];
-      const x=(origem.P[a*3]+origem.P[b*3]+origem.P[c*3])/3,
-        y=(origem.P[a*3+1]+origem.P[b*3+1]+origem.P[c*3+1])/3,
-        z=(origem.P[a*3+2]+origem.P[b*3+2]+origem.P[c*3+2])/3;
-      if(!seleciona(x,y,z,[a,b,c],origem)) { fora.push(a,b,c); continue; }
-      for(const i of [a,b,c]) {
+  const luzFixa = new Set([ID.lant,ID.seta,ID.re,ID.farol,ID.luz,ID.placa,ID.giroA,ID.giroB]);
+  const TAMPA_ALTA=new Set(['pinhal','faisca','jacaranda','combate','caicara','nimbo','serrano','estancia','fortaleza','gaivota','sangria']);
+  // Recorte exato por planos: a aresta da tampa fica continua, sem triangulos
+  // serrilhados. Os conjuntos opticos e a placa nunca sao divididos entre partes.
+  function recortaMala(origem,destino,piv,planos,lanternas) {
+    const fora=[],mapa=new Map(), P=origem.P, I=origem.I;
+    const dist=(i,p)=>p[0]*P[i*3]+p[1]*P[i*3+1]+p[2]*P[i*3+2]+p[3];
+    function inter(a,b,t) {
+      if(t<1e-8)return a; if(t>1-1e-8)return b;
+      const j=origem.n++;
+      for(const [k,n] of [['P',3],['N',3],['U',2],['C',3],['G',4]]) for(let e=0;e<n;e++)
+        origem[k].push(k==='G'&&e===0?origem[k][a*n]:mis(origem[k][a*n+e],origem[k][b*n+e],t));
+      origem.D.push(origem.D[a]||0); return j;
+    }
+    function corte(pol,p) {
+      if(!pol.length)return [[],[]];
+      const ds=pol.map(i=>dist(i,p));
+      if(ds.every(d=>d>=0))return [pol,[]]; if(ds.every(d=>d<=0))return [[],pol];
+      const sim=[],nao=[];
+      for(let i=0;i<pol.length;i++) {
+        const j=(i+1)%pol.length,a=pol[i],b=pol[j],d=ds[i],e=ds[j];
+        if(d>=0)sim.push(a); if(d<=0)nao.push(a);
+        if(d*e<0){const k=inter(a,b,d/(d-e));sim.push(k);nao.push(k);}
+      }
+      return [sim,nao];
+    }
+    function triangula(pol,saida,indice=i=>i) {
+      for(let i=1;i+1<pol.length;i++) {
+        const a=pol[0],b=pol[i],c=pol[i+1];
+        if(a!==b&&b!==c&&a!==c)saida.push(indice(a),indice(b),indice(c));
+      }
+    }
+    function move(pol) {
+      triangula(pol,destino.I,i=>{
         let j=mapa.get(i);
         if(j===undefined) {
           j=destino.n++; mapa.set(i,j);
@@ -29,10 +54,54 @@ var MODELOS = (() => {
             destino[k].push(origem[k][i*n+e]-(k==='P'?piv[e]:0));
           destino.D.push(origem.D[i]||0);
         }
-        destino.I.push(j);
+        return j;
+      });
+    }
+    function aplica(pol,lista) { for(const p of lista) {const [sim,nao]=corte(pol,p);triangula(nao,fora);pol=sim;if(pol.length<3)break;}return pol; }
+    for(let i=0;i<I.length;i+=3) {
+      const tri=[I[i],I[i+1],I[i+2]];
+      if(tri.some(j=>luzFixa.has(origem.G[j*4]))) {
+        if(lanternas?.move?.has(i))move(tri);else fora.push(...tri);continue;
       }
+      if(planos.some(p=>tri.every(j=>dist(j,p)<0))) {fora.push(...tri);continue;}
+      let pol=aplica(tri,planos); if(pol.length<3)continue;
+      if(!lanternas||!Number.isFinite(lanternas.topo)){move(pol);continue;}
+      // A lataria que sustenta as lentes fica fixa junto com elas. A tampa
+      // ganha largura progressivamente acima das lanternas, sem rasgar as quinas.
+      const {topo,centro}=lanternas;
+      const [cima,baixo]=corte(pol,[0,1,0,-topo]);
+      if(baixo.length>=3) {
+        if(centro>0.025)move(aplica(baixo,[[-1,0,0,centro],[1,0,0,centro]]));
+        else triangula(baixo,fora);
+      }
+      if(cima.length>=3)move(aplica(cima,[[-1,3,0,centro-3*topo],[1,3,0,centro-3*topo]]));
     }
     origem.I=fora;
+  }
+  function limiteLanternas(A,z0,limX,yMin,zMax) {
+    let centro=limX,topo=-Infinity;
+    // Componentes inteiros, inclusive o terceiro freio e faixas centrais.
+    // O arquivo HD agrupa as lentes por material; a conectividade espacial
+    // recupera cada conjunto sem depender da triangulacao de cada modelo.
+    const tris=[],pais=[],pontos=new Map(),move=new Set();
+    function raiz(i){while(pais[i]!==i){pais[i]=pais[pais[i]];i=pais[i];}return i;}
+    for(let i=0;i<A.I.length;i+=3) {
+      const v=[A.I[i],A.I[i+1],A.I[i+2]],mat=A.G[v[0]*4];
+      if(![ID.lant,ID.seta,ID.re,ID.placa].includes(mat))continue;
+      const j=tris.length;tris.push({i,v,mat});pais.push(j);
+      for(const k of v){const p=k*3,key=mat+':'+[A.P[p],A.P[p+1],A.P[p+2]].map(x=>Math.round(x*1000)).join(',');
+        if(pontos.has(key))pais[raiz(j)]=raiz(pontos.get(key));else pontos.set(key,j);}
+    }
+    const grupos=new Map();
+    for(let j=0;j<tris.length;j++) {const k=raiz(j),t=tris[j];let g=grupos.get(k);if(!g)grupos.set(k,g={l:[],lo:Infinity,hi:0,y0:Infinity,y1:-Infinity,z0:Infinity,z1:-Infinity,mat:t.mat});g.l.push(t.i);
+      for(const i of t.v){const x=abs(A.P[i*3]),y=A.P[i*3+1],z=A.P[i*3+2];g.lo=min(g.lo,x);g.hi=max(g.hi,x);g.y0=min(g.y0,y);g.y1=max(g.y1,y);g.z0=min(g.z0,z);g.z1=max(g.z1,z);}}
+    for(const g of grupos.values()) {
+      if(g.z0>z0+.75)continue;
+      if(g.lo<limX*.48&&g.hi<=limX+.025&&g.y0>=yMin-.025&&g.z1<=zMax+.10){for(const i of g.l)move.add(i);continue;}
+      if(g.mat===ID.placa||g.lo>limX+.035)continue;
+      centro=min(centro,g.lo-.035);topo=max(topo,g.y1+.035);
+    }
+    return {centro:max(0,centro),topo,move};
   }
   // faixa fina sobre a superfície (fresta de porta, vinco de capô)
   function risco(ps, n, w, mat) { for (let i = 0; i < ps.length - 1; i++) { const a = ps[i], b = ps[i + 1], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], N = typeof n == 'function' ? n(a) : n, s = [d[1] * N[2] - d[2] * N[1], d[2] * N[0] - d[0] * N[2], d[0] * N[1] - d[1] * N[0]], l = hypot(...s) || 1, k = w / 2 / l, q = (p, e) => [p[0] + s[0] * k * e + N[0] * .002, p[1] + s[1] * k * e + N[1] * .002, p[2] + s[2] * k * e + N[2] * .002]; Q(q(a, -1), q(b, -1), q(b, 1), q(a, 1), mat, null, { dois: 1 }); } }
@@ -109,7 +178,8 @@ var MODELOS = (() => {
     if (s.hd) (globalThis.CARROHD = globalThis.CARROHD || require('./carroHD.js')).casca(P, s.hd);
     // Compartimento traseiro dentro da carroceria. O volume respeita a última
     // fileira de bancos e, nas picapes, o comprimento e a borda da caçamba.
-    const hatch=!caçamba && v3-z0<.95, traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
+    // Sedas e esportivos com traseira curta nao levantam o vidro traseiro.
+    const hatch=!caçamba && (s.hd?TAMPA_ALTA.has(s.hd):v3-z0<.50 || t>1.60&&v3-z0<.95), traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
     const fimCarga=caçamba?(s.cama?.[1]??v3-.12):min(v3+.10,...s.assentos.map(a=>a[2]-.38));
     const pisoCarga=caçamba?(s.hd==='amazonas'?.75:.75):max(b+.12,min(s.tr-.25,R+.10));
     const topoCarga=caçamba?s.tr-.045:hatch?min(t-.18,s.c+.32):min(s.tr-.035,cinta(v3)-.035);
@@ -119,16 +189,15 @@ var MODELOS = (() => {
     const eixoMalaZ=caçamba?z0+.12:hatch?v2+.025:v3-.005;
     const tm=parte('tampaMala',[0,yT,eixoMalaZ],{mala:1,angulo:caçamba?-1.46:1.28});
     const limiteX=W*(caçamba?.82:hatch?.77:.78);
-    const selec=(x,y,z,ids,A)=>{
-      if(abs(x)>limiteX) return false;
-      if(caçamba) return z<z0+.18 && y>pisoCarga-.055 && y<s.tr+.035;
-      if(hatch) return z<=mis(v3,v2,lim((y-cinta(v3))/max(.05,t-cinta(v3))))+.02 &&
-        y>max(b+.25,(s.tr||s.c)*.60) && (z<z0+.30 || y>cinta(v3)-.03);
-      return z<v3+.02 && y>min(s.tr,cinta(v3))-.17 &&
-        (z>z0+.13 || abs(x)<limiteX*.86);
-    };
-    recortaMala(P.corpo.op,tm.op,tm.piv,selec);
-    if(hatch) recortaMala(P.corpo.vi,tm.vi,tm.piv,(x,y,z)=>abs(x)<W*.88 && z<=v3+.02+(v2-v3)*lim((y-cinta(v3))/max(.05,t-cinta(v3)))+.09);
+    const laterais=[[-1,0,0,limiteX],[1,0,0,limiteX]];
+    const rampa=(v2-v3)/max(.05,t-cinta(v3));
+    const planos=caçamba?[...laterais,[0,0,-1,z0+.18],[0,1,0,-pisoCarga+.055],[0,-1,0,s.tr+.035]]:
+      hatch?[...laterais,[0,1,0,-max(b+.25,(s.tr||s.c)*.60)],[0,0,-1,v2+.025],[0,rampa,-1,v3+.045-rampa*cinta(v3)]]:
+      [...laterais,[0,0,-1,v3+.02],[0,1,0,-min(s.tr,cinta(v3))+.17]];
+    const yMin=caçamba?pisoCarga-.055:hatch?max(b+.25,(s.tr||s.c)*.60):min(s.tr,cinta(v3))-.17;
+    const lanternas=limiteLanternas(P.corpo.op,z0,limiteX,yMin,caçamba?z0+.18:hatch?v2+.025:v3+.02);
+    recortaMala(P.corpo.op,tm.op,tm.piv,planos,lanternas);
+    if(hatch) recortaMala(P.corpo.vi,tm.vi,tm.piv,planos,{...lanternas,move:null});
     // piso e forração do porta-malas ficam fixos quando a tampa se abre.
     if(!caçamba) dentro('corpo',()=>{
       const d=bagagem.frente-bagagem.tras, z=(bagagem.frente+bagagem.tras)/2;

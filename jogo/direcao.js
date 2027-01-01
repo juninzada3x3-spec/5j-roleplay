@@ -40,7 +40,7 @@ var DIRECAO = (() => {
   function suspensao(v, K, dt, altura, subida, rua) {
     const moto = K.classe == 'moto', trilha = moto && K.terra >= .85;
     const w = moto ? (trilha ? 13 : 19) : 10 + jeito(K).mola * .55;
-    const z = K.pesado ? .84 : trilha ? .62 : .71;
+    const z = K.pesado ? .94 : trilha ? .62 : moto ? .71 : .96;
     const curso = K.pesado || trilha ? .125 : moto ? .068 : .09;
     const salto = altura - (v.altRoda ?? altura) - subida * dt;
     v.altRoda = altura;
@@ -146,9 +146,22 @@ var DIRECAO = (() => {
     const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar
-  function corpo(v, K, dt) { const Q = jeito(K), w = Q.mola, z = Q.am, tz = lim((v.ay || 0) * Q.rola, -.125, .125), tx = lim(-(v.ax || 0) * Q.merg, -.075, .075); v.vZ = (v.vZ || 0) + (w * w * (tz - v.inZ) - 2 * z * w * (v.vZ || 0)) * dt; v.inZ += v.vZ * dt; v.vX = (v.vX || 0) + (w * w * (tx - v.inX) - 2 * z * w * (v.vX || 0)) * dt; v.inX += v.vX * dt; }
+  function corpo(v,K,dt) {
+    const Q=jeito(K),w=Q.mola,z=Math.max(.94,Q.am),tz=lim((v.ay||0)*Q.rola*.72,-.085,.085),
+      tx=lim(-(v.ax||0)*Q.merg*.40,-.032,.032);
+    let x=v.inX||0,y=v.inZ||0,vx=v.vX||0,vy=v.vZ||0;
+    // Amortecimento quase critico, em passos curtos: sem cabecada ou rebote
+    // depois de frear, mesmo num quadro demorado. Mantem a resposta a impactos.
+    for(let t=min(dt,.1);t>0;t-=1/120){const h=min(t,1/120);
+      vx+=(w*w*(tx-x)-2*z*w*vx)*h;vy+=(w*w*(tz-y)-2*z*w*vy)*h;
+      x+=vx*h;y+=vy*h;
+    }
+    v.inX=lim(x,-.055,.055);v.inZ=lim(y,-.11,.11);
+    v.vX=v.inX!==x?0:vx;v.vZ=v.inZ!==y?0:vy;
+  }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
   return { J, M, TR, TRACAO, tracaoDe, suspensao, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
+

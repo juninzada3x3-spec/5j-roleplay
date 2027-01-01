@@ -13,6 +13,11 @@ for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
   if(cat.classe!=='carro') {assert(!p);continue;}
   n++;
   const V=g.VISUAL.criar(m), M=V.M, v={cat,V,M,m,d:{}};
+  const padrao=g.CAIXAS.medidas(m,cat,M,{pol:10,qtd:2,agudos:1,cor:0});
+  // Em porta-malas rasos, a profundidade nao pode miniaturizar os falantes.
+  if(M.bagagem && M.bagagem.teto-M.bagagem.piso>=.46) assert(padrao.d>=.25,m+' falantes de 10 pol miniaturizados');
+  if(M.bagagem)assert(padrao.largura>=M.bagagem.larg*.78,m+' gabinete pequeno demais');
+  if(['aurora','vila','cordial','imperador','relampago','zumbi'].includes(m))assert(!M.bagagem.hatch,m+' vidro traseiro nao pode abrir junto com a tampa');
   const anterior=V.corpo.children.length;
   for(const pol of [8,10,12,15]) for(const qtd of [1,2,3,4,5,6]) for(const agudos of [0,1]) {
     const config={pol,qtd,agudos,cor:2};
@@ -58,6 +63,15 @@ for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
   if(M.bagagem){
     assert(V.pt.tampaMala && M.partes.tampaMala.op?.index.count>0,m+' tampa sem malha');
     assert(M.partes.corpo.op.index.count>0,m+' lataria');
+      const fixa=M.partes.corpo.op,movel=M.partes.tampaMala.op,pivos=M.partes.tampaMala.piv;
+      let area=0;
+      const pts=movel.attributes.position, mat=movel.attributes.aG.array, v3=(i)=>new g.THREE.Vector3().fromBufferAttribute(pts,i);
+      for(let i=0;i<movel.index.count;i+=3){const a=movel.index.array[i],b=movel.index.array[i+1],c=movel.index.array[i+2];if([1,2].includes(mat[a*4]))area+=v3(b).sub(v3(a)).cross(v3(c).sub(v3(a))).length()*.5;}
+      assert(area>.045,m+' tampa deve conter lataria, nao apenas luzes: '+area);
+      // Uma lente conectada nao pode ter vertices coincidentes em grupos
+      // separados: quando a dobradica girar ela se rasgaria novamente.
+      const juntas=(geo,piv)=>{const s=new Set(),p=geo.attributes.position.array,mat=geo.attributes.aG.array;for(const i of geo.index.array){const t=mat[i*4];if([8,9,12,19].includes(t))s.add(t+':'+[0,1,2].map(k=>Math.round((p[i*3+k]+piv[k])*1000)).join(','));}return s;};
+      const estaticas=juntas(fixa,[0,0,0]);for(const k of juntas(movel,pivos))assert(!estaticas.has(k),m+' lente dividida '+k);
     const pos=V.pt.tampaMala.position.clone(), ang=V.pt.tampaMala.userData.angulo;
     V.pt.tampaMala.rotation.x=ang;assert.equal(V.pt.tampaMala.rotation.x,ang);assert(pos.equals(V.pt.tampaMala.position));
   }
