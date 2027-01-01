@@ -79,4 +79,6 @@
   lote('barbearia', 'Barbearia do Alto, Santa Rita', 1691.1, 72.17, 3012.99, 0.2618, 5.6, 5.2, { topo: 1, mir: 'Complexo Santa Rita', nome: 'Barbearia do Alto', cor: ['#4a2a6e','#c88aff','#f1e4ff'] });
   lote('roupas', 'Moda do Alto, Pescadores', 1470.83, 62.16, 4354.84, 6.545, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Moda do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
   lote('barbearia', 'Barbearia do Alto, Pescadores', 1475.39, 62.16, 4360.94, 10.472, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Barbearia do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
+  // a oficina principal da cidade (1.50): mesmo lote e mesmos boxes, prédio de dois andares com portão (predios.js, oficinaLux.js)
+  Object.assign(P.find(p => p.n == 'Oficina do Vale'), { luxo: 1, alto: 12 });
 }
