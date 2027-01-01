@@ -66,7 +66,7 @@ var TATUV = (() => {
     const l = [...T.CAT.values()].filter(d => d.est == est.estilo);
     return [{ abas: T.ESTILOS.map(([k, n]) => [k, n]), v: est.estilo, f: k => { est.estilo = k; pinta(); } },
       ...(est.estilo == 'com' ? T.PACOTES.map(p => ({ n: p[1], v: rs(p[2]), d: p[3].length + ' peças de uma vez', f: () => { est.pc = p[0]; est.semRoupa = 1; est.giro = 0; prova(1); pinta(); } })) : []),
-      ...l.map(d => ({ html: `<button class="l"><img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px"><span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = d.est == 'pcz' ? d.regs[0] : d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]; est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } }))];
+      ...l.map(d => ({ html: `<button class="l"><img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px"><span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = ['pcz', 'bar', 'pes', 'rst'].includes(d.est) ? d.regs[0] : d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]; est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } }))];
   }
   function minhas() {
     const l = T.lista(JOGO.E.ap);

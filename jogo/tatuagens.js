@@ -63,7 +63,7 @@ var TATUAGENS = (() => {
   const largura = t => { const d = CAT.get(t[0]); return min(d.w, d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
   const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
   const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
-  const padrao = (d, r) => [d, r, 0, 0, 100, 0, 90, 0];
+  const padrao = (d, r) => [d, r, 0, r == 11 && String(d).startsWith('bar') ? 60 : 0, 100, 0, 90, 0];
   const pacote = id => { const p = PACOTES.find(q => q[0] == id); return p && { id, nome: p[1], preco: p[2], itens: p[3].map(([d, r]) => padrao(d, r)) }; };
   // cabe junto com o que a pessoa já tem?
   function cabe(l, novas) {
