@@ -26,6 +26,14 @@ ve('opção aparece no menu certa', R.tira({ top: 'camiseta' }, 'top').map(q => 
 { const ap = { g: 'h', top: '' }; ve('sem camisa guardada entra a básica', R.veste(ap, 'camP').top === R.por.get('bas0').set.top); }
 
 // ---------- tatuagens ----------
+// capuz: abaixa e levanta só quando o casaco tem capuz; casaco novo vem levantado
+{ const j = J(1); sim('vestir sem ter capuz não muda nada', f(1, 'vestir', { id: 'capB' })); ve('sem capuz', !j.p.ap.capuzB);
+  j.p.roupas.push('rio_breu_0'); sim('casaco', f(1, 'vestir', { id: 'rio_breu_0' })); ve('vem levantado', j.p.ap.capuz === 1 && !j.p.ap.capuzB);
+  sim('abaixa', f(1, 'vestir', { id: 'capB' })); ve('abaixado', j.p.ap.capuzB === 1 && j.p.ap.capuz === 1);
+  ve('menu oferece levantar', R.tira(j.p.ap, 'top').some(q => q.id === 'capL') && !R.tira(j.p.ap, 'top').some(q => q.id === 'capB'));
+  sim('tira a camisa', f(1, 'vestir', { id: 'camN' })); ve('sem capuz sem camisa', !j.p.ap.capuz && !j.p.ap.capuzB);
+  sim('veste de volta', f(1, 'vestir', { id: 'camP' })); ve('volta abaixado', j.p.ap.capuz === 1 && j.p.ap.capuzB === 1);
+  sim('levanta', f(1, 'vestir', { id: 'capL' })); ve('levantado', j.p.ap.capuzB === 0); }
 const pt = { id: 'teste:tatu', t: 'tatuagem', x: 100, y: 0, z: 100, lugar: 'Estúdio de teste' }; W.pts.set(pt.id, pt);
 const perto = s => { const j = J(s); j.x = 100; j.y = 0; j.z = 100; j.livre = T0 + 1e5; };
 const t1 = ['ani_lobo', 1, 0, 0, 100, 0, 90, 0];
