@@ -4,34 +4,43 @@ var CAIXAS = (()=>{
   function medidas(m,c,M,g) {
     const p=MIDIA5J.perfil(m,c);
     if(!MIDIA5J.aceita(p,g)) return null;
-    const pick=p.tipo==='picape', alto=p.tipo==='alto', carga=p.tipo==='pesado';
-    const col=g.qtd<3?g.qtd:g.qtd/2, lin=g.qtd/col;
-    const d=g.pol*.0254, borda=.045, passo=d+.036, corneta=g.agudos?.122:0;
-    const largura=Math.min(M.W*.84,Math.max(g.agudos?.55:.38,col*passo+2*borda));
-    const altura=lin*passo+2*borda+corneta;
-    const fundo=pick?.32:p.tipo==='baixo'?.15:alto?.23:.19;
-    const lanterna=M.tras?.[0], fim=M.zc-M.L/2;
-    const zTras=Math.min(fim,lanterna?.[2]??fim);
-    // Na picape o painel olha para trás por cima da tampa, livre dos bancos da caçamba.
-    // Nos fechados o suporte vai entre as lanternas, acima da placa, sem cobrir o aerofólio.
-    const base=pick?(m==='bravo'||m==='bope_picape'?1.17:1.22):
-      carga?(m==='onibus'?1.34:1.06):Math.min(M.H*.76,(lanterna?.[1]??M.H*.52)+.145);
-    const z=pick?zTras+.095:zTras-.042;
-    return {col,lin,d,passo,largura,altura,fundo,base,z,pick,agudos:g.agudos};
+    g=MIDIA5J.normaliza(g);
+    // Usa o compartimento do próprio modelo, e reserva espaço para a tampa e a forração.
+    const pick=!!M.bagagem?.pick, traseira=M.zc-M.L/2;
+    const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+.80,larg:M.W*.62};
+    const col=g.modelo===2?g.qtd:g.qtd===1?1:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
+    const lin=Math.ceil(g.qtd/col), borda=.038, d0=g.pol*.0254, p0=d0+.028;
+    const cornetas=g.cornetas, hornCols=Math.min(3,cornetas), hornRows=cornetas?Math.ceil(cornetas/hornCols):0;
+    const w0=Math.max(col*p0+2*borda,hornCols*.165+2*borda,.27), h0=lin*p0+2*borda+hornRows*.105;
+    const f0=g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
+    const esp=H.frente-H.tras-.085, alturaMax=H.teto-H.piso-.025;
+    const escala=Math.min(1,H.larg/w0,alturaMax/h0,esp/f0);
+    if(!Number.isFinite(escala)||escala<=0) return null;
+    const largura=w0*escala, altura=h0*escala, fundo=f0*escala;
+    return {col,lin,d:d0*escala,passo:p0*escala,largura,altura,fundo,borda:borda*escala,
+      corneta:.105*escala,hornCols,hornRows,escala,base:H.piso,z:H.tras+.065,pick,agudos:cornetas};
   }
   // Junta as peças do gabinete. A iluminação de cada superfície já é gravada nos vértices.
   function lote() {
     const xyz=[],rgb=[];
-    function add(geo,cor,x,y,z) {
+    function add(geo,cor,x,y,z,acab=0) {
       const pos=geo.attributes.position,n=geo.attributes.normal,idx=geo.index, c=new T.Color(cor);
       for(let i=0;i<(idx?idx.count:pos.count);i++) {
-        const j=idx?idx.getX(i):i, k=.77+.19*n.getY(j)-.13*n.getX(j)-.07*n.getZ(j);
+        const j=idx?idx.getX(i):i, px=pos.getX(j),py=pos.getY(j),pz=pos.getZ(j);
+        let k=.77+.19*n.getY(j)-.13*n.getX(j)-.07*n.getZ(j);
+        // Texturas procedurais nos vértices, sem imagens ou materiais extras.
+        if(acab) {
+          const u=px+pz*.43, v=py+pz*.61, hash=Math.sin(u*163+v*297)*Math.cos(v*189-u*73);
+          k*=acab===1?1+.07*hash:acab===2?.92+.11*Math.sin(v*82+2*Math.sin(u*17)):
+            acab===3?1+.06*Math.sin(u*104)*Math.sin(v*98):
+            acab===4?.91+.12*Math.sin((u+v)*95)*Math.sin((u-v)*91):.94+.085*Math.sin(v*215);
+        }
         xyz.push(x+pos.getX(j),y+pos.getY(j),z+pos.getZ(j));
         rgb.push(c.r*k,c.g*k,c.b*k);
       }
       geo.dispose();
     }
-    const box=(x,y,z,w,h,d,c)=>add(new T.BoxGeometry(w,h,d),c,x,y,z);
+    const box=(x,y,z,w,h,d,c,acab=0)=>add(new T.BoxGeometry(w,h,d,acab?16:1,acab?12:1,acab?6:1),c,x,y,z,acab);
     const anel=(x,y,z,r,t,c)=>add(new T.TorusGeometry(r,t,5,24),c,x,y,z);
     const cone=(x,y,z,r,R,d,c)=>add(new T.CylinderGeometry(r,R,d,24).rotateX(-Math.PI/2),c,x,y,z);
     function malha() {
@@ -44,32 +53,45 @@ var CAIXAS = (()=>{
     return {box,anel,cone,malha};
   }
   function fabrica(a,g,black) {
-    const {largura:w,altura:h,fundo:f,d,passo,col,lin}=a, corpo=lote(), led=lote();
-    const cor=MIDIA5J.cores[black?5:g.cor], grafite='#282a33', cinza='#555968', preto='#0b0d14';
-    corpo.box(0,h/2,f/2,w,h,f,grafite);
-    corpo.box(0,h/2,-.004,w-.032,h-.032,.012,preto);
-    for(const s of [-1,1]) {
-      corpo.box(s*(w/2-.018),h/2,-.015,.036,h,.038,'#373b48');
-      led.box(s*(w/2-.024),h/2,-.036,.009,h-.05,.005,cor);
-      corpo.box(s*w*.34,-.034,f*.62,.045,.09,f*.76,preto);
-      for(const y of [.023,h-.023]) corpo.cone(s*(w/2-.018),y,-.038,.006,.006,.004,cinza);
+    g=MIDIA5J.normaliza(g);
+    const {largura:w,altura:h,fundo:f,d,passo,col,lin,borda,escala}=a, corpo=lote(), led=lote();
+    const cor=black?'#16181b':g.led, grafite=black?'#101114':g.pintura, cinza='#555968', preto='#0b0d14',
+      moldura=['#343641','#71523a','#26282f','#323944','#747c88'][g.textura];
+    corpo.box(0,h/2,f/2,w,h,f,grafite,g.textura+1);
+    corpo.box(0,h/2,-.003,w-.025*escala,h-.025*escala,.010*escala,g.textura===1?'#34261c':preto);
+    // padrão geométrico de fibra, madeira ou metal: poucas peças, sem textura externa.
+    if(g.textura!==0) for(let i=0;i<Math.min(10,Math.ceil(w/.06));i++){
+      const x=(i/Math.max(1,Math.min(10,Math.ceil(w/.06))-1)-.5)*w*.88;
+      corpo.box(x,h-.012*escala,f*.54,.007*escala,.008*escala,f*.82,moldura);
     }
-    for(let i=0;i<col;i++) for(let j=0;j<lin;j++) {
-      const x=(i-(col-1)/2)*passo, y=.045+passo*(.5+j);
+    for(const s of [-1,1]) {
+      corpo.box(s*(w/2-.014*escala),h/2,-.011,.028*escala,h,.026*escala,moldura);
+      led.box(s*(w/2-.020*escala),h/2,-.020,.006*escala,Math.max(.02,h-.04*escala),.005,cor);
+      for(const y of [.021*escala,h-.021*escala]) corpo.cone(s*(w/2-.014*escala),y,-.023,.005*escala,.005*escala,.004,cinza);
+    }
+    if(g.modelo===1||g.modelo===3) {
+      for(const xf of [-1,1]) {
+        corpo.box(xf*w*.40,h*.51,-.012,.022*escala,h*.90,.016,moldura);
+        led.box(xf*w*.35,h-.009*escala,-.019,w*.25,.006*escala,.004,cor);
+      }
+    } else if(g.modelo===2) corpo.box(0,h*.09,-.013,w*.88,.014*escala,.015,moldura);
+    for(let j=0;j<lin;j++) for(let i=0;i<Math.min(col,g.qtd-j*col);i++) {
+      const n=Math.min(col,g.qtd-j*col),x=(i-(n-1)/2)*passo, y=borda+passo*(.5+j);
       corpo.cone(x,y,-.016,d*.5,d*.5,.013,cinza);
       corpo.cone(x,y,-.024,d*.47,d*.47,.012,preto);
       led.anel(x,y,-.031,d*.461,.005,cor);
       corpo.anel(x,y,-.033,d*.38,d*.058,'#343744');
-      corpo.cone(x,y,-.034,d*.175,d*.34,.016,'#22242f');
+      corpo.cone(x,y,-.034,d*(g.falante===1?.22:.175),d*.34,.016, g.falante===2?'#655d52':'#22242f');
       corpo.cone(x,y,-.044,d*.16,d*.18,.012,'#494e5a');
       corpo.anel(x,y,-.05,d*.143,.003,preto);
     }
-    if(a.agudos) for(const s of [-1,1]) {
-      const x=s*w*.235,y=h-.093;
-      corpo.box(x,y,-.019,w*.38,.091,.025,cinza);
-      corpo.box(x,y,-.035,w*.36,.075,.014,preto);
-      corpo.anel(x,y,-.044,.027,.005,cor);
-      corpo.cone(x,y,-.045,.014,.02,.01,cinza);
+    for(let j=0;j<a.hornRows;j++) for(let i=0;i<Math.min(a.hornCols,a.agudos-j*a.hornCols);i++) {
+      const n=Math.min(a.hornCols,a.agudos-j*a.hornCols), x=(i-(n-1)/2)*w/Math.max(n,3), y=h-borda-a.corneta*(j+.5);
+      const hw=Math.min(w/Math.max(n,3)*.90,.145*escala);
+      corpo.box(x,y,-.016,hw,.085*escala,.023,cinza);
+      corpo.box(x,y,-.027,hw*.86,.067*escala,.012,preto);
+      led.anel(x,y,-.036,.023*escala,.004*escala,cor);
+      corpo.cone(x,y,-.038,.012*escala,.018*escala,.008,cinza);
     }
     const obj=new T.Group(), luz=led.malha();
     obj.add(corpo.malha(),luz);
@@ -85,7 +107,7 @@ var CAIXAS = (()=>{
   }
   function veste(v) {
     const V=v.V,g=v.d.caixa, black=!!v.d.vip?.black;
-    const id=g && [g.qtd,g.pol,g.agudos,g.cor,black].join('/');
+    const id=g && JSON.stringify([MIDIA5J.normaliza(g),black]);
     if(!V || V.caixa?.id===id) return;
     remove(V);
     if(!g) return;
@@ -95,13 +117,14 @@ var CAIXAS = (()=>{
       const solta=V.solta;
       V.solta=()=>{remove(V);solta();}; V.limpaCaixa=true;
     }
-    V.caixa={...fabrica(a,g,black),id};
+    V.caixa={...fabrica(a,g,black),id,pick:a.pick};
     V.corpo.add(V.caixa.obj);
+    V.caixa.obj.visible=a.pick || !!v.d.malaAberta;
   }
   function quadro(v,d) {
     const c=v.V.caixa;
-    c.obj.visible=d<48;
+    c.obj.visible=d<48 && (c.pick || (v.malaV||0)>.22);
     if(c.obj.visible) c.luz.material.color.setScalar(.6+1.8*(globalThis.MULTIMIDIA?.pulso('v:'+v.placa)||0));
   }
-  return {medidas,veste,quadro};
+  return {medidas,veste,quadro,fabrica};
 })();

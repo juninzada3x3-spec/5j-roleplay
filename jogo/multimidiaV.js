@@ -68,7 +68,7 @@ var MULTIMIDIA = (() => {
       // Cones grandes estendem o grave. Sem cornetas o conjunto realça menos os agudos.
       o.low.frequency.setTargetAtTime(q.pol ? 185-6*q.pol : 125,SOM.ctx.currentTime,.06);
       o.low.gain.setTargetAtTime(q.grave+((q.pol||10)-10)*.4,SOM.ctx.currentTime,.06);
-      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:0),SOM.ctx.currentTime,.06);
+      o.high.gain.setTargetAtTime(q.agudo+(q.cornetas===0?-4:Math.min(3,Math.max(0,(q.cornetas||2)-2)*.75)),SOM.ctx.currentTime,.06);
       sincroniza(o);
     }
   });
@@ -90,9 +90,10 @@ var MULTIMIDIA = (() => {
       const sala=!!q.sala && dentro===q.sala, carro=v && JOGO.E?.vei===q.placa;
       const fora=(!sala && !!(q.sala||dentro)), k=sala||carro?1:Math.max(0,1-d/q.raio);
       const s=pos(o), fade=limite(Math.min(s*4,(q.d-s)*3),0,1);
-      const ganho=k*k*fade*(fora?.31:.76)*q.volume/100;
+      const abafado=!carro&&q.fechada;
+      const ganho=k*k*fade*(fora?.31:abafado?.52:.76)*q.volume/100;
       o.g.gain.setTargetAtTime(ganho,t,.055);
-      o.lp.frequency.setTargetAtTime(fora?640:1200+16500*k,t,.09);
+      o.lp.frequency.setTargetAtTime(fora?640:abafado?650+2400*k:1200+16500*k,t,.09);
       const r=cam?.matrixWorld?.elements;
       if(o.pan && r) o.pan.pan.setTargetAtTime(carro||sala?0:limite((dx*r[0]+dz*r[2])/Math.max(4,d),-.86,.86),t,.07);
       o.analise.getByteFrequencyData(o.bins);
@@ -106,8 +107,9 @@ var MULTIMIDIA = (() => {
     setTimeout(()=>URL.revokeObjectURL(u),30000);
   }
   async function duracao(file) {
-    if(file.size<32 || file.size>MIDIA5J.LIMITE) throw Error('Escolha um áudio de até 12 MB.');
-    if(!MIDIA5J.tipo(new Uint8Array(await file.slice(0,64).arrayBuffer()))) throw Error('Formato inválido. Use MP3, OGG ou WAV.');
+    if(file.size<32) throw Error('Esse arquivo está vazio.');
+    if(file.size>MIDIA5J.LIMITE) throw Error('Essa música passa de 20 MB. Use uma menor, em MP3 ou M4A.');
+    if(!MIDIA5J.tipo(new Uint8Array(await file.slice(0,64).arrayBuffer()))) throw Error('Esse arquivo não é música. Use MP3, M4A, MP4, WAV, OGG, FLAC ou WEBM.');
     const a=new Audio(), url=URL.createObjectURL(file);
     try {
       return await new Promise((resolve,reject)=>{
@@ -120,22 +122,58 @@ var MULTIMIDIA = (() => {
     } finally { a.removeAttribute('src'); URL.revokeObjectURL(url); }
   }
   const pedir=(k,op,d)=>REDE.pede('multimidia',{k,op,...d});
+  // ---------- Minhas músicas: o pendrive do jogador. Fica neste aparelho e vale em todo som que ele puder mexer ----------
+  const CHEIO=600*1024*1024;
+  let banco=null, minhas=[], lidas=false, toca5=null, enchendo=false;
+  const conta=()=>String(JOGO.E?.cpf||'eu');
+  const abreBanco=()=>banco||(banco=new Promise((ok,erro)=>{
+    const q=indexedDB.open('5j-musicas',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('m',{keyPath:'id',autoIncrement:true});
+    q.onsuccess=()=>ok(q.result); q.onerror=()=>{banco=null;erro(Error('Este aparelho não deixou salvar músicas.'));};
+  }));
+  const faz=async(modo,f)=>{const b=await abreBanco();return new Promise((ok,erro)=>{const t=b.transaction('m',modo),q=f(t.objectStore('m'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>erro(Error('Sem espaço para salvar a música neste aparelho.'));});};
+  async function leMinhas() { const l=await faz('readonly',o=>o.getAll()); minhas=l.filter(m=>m.c===conta()).map(({id,n,d,t})=>({id,n,d,t})); lidas=true; return minhas; }
+  async function salva(file) {
+    const d=await duracao(file);
+    await leMinhas();
+    const ja=minhas.find(m=>m.n===file.name&&m.t===file.size); if(ja) return ja;
+    if(minhas.reduce((a,m)=>a+m.t,0)+file.size>CHEIO) throw Error('Minhas músicas está cheio. Remova alguma.');
+    const dados=await file.arrayBuffer();
+    const id=await faz('readwrite',o=>o.add({c:conta(),n:file.name,d,t:file.size,dados}));
+    navigator.storage?.persist?.().catch(()=>{});
+    await leMinhas(); return minhas.find(m=>m.id===id);
+  }
+  async function arquivoDe(id) { const m=await faz('readonly',o=>o.get(id)); if(!m) throw Error('Essa música não está mais salva.'); return new File([m.dados],m.n); }
+  const apaga=async id=>{ await faz('readwrite',o=>o.delete(id)); if(toca5) toca5.l=toca5.l.filter(x=>x!==id); await leMinhas(); };
+  // tocar todas: a fila do carro tem seis vagas, então vai repondo sozinho, com a tela aberta ou fechada
+  async function enche() {
+    if(!toca5||enchendo) return;
+    enchendo=true; const p=toca5;
+    try {
+      const a=await pedir(p.k,'ver');
+      if(toca5!==p) return;
+      if(!a.ok) { if(++p.erros>4) toca5=null; return; }
+      p.erros=0;
+      if(a.fila.length<2) { if(!p.l.length) { toca5=null; return; } const id=p.l.shift(); p.l.push(id); await importa({k:p.k},await arquivoDe(id)); }
+    } catch(e) { if(++p.erros>4) { toca5=null; TELA.aviso(e.message,'mau'); } }
+    finally { enchendo=false; }
+  }
+  setInterval(enche,5000);
   async function importa(s,file) {
     const d=await duracao(file);
-    if(sessao!==s) return;
     const r=await pedir(s.k,'enviar',{bytes:file.size,n:file.name,d});
     if(!r.ok) throw Error(r.msg);
     let fim;
     if(REDE.modo==='local') fim=REDE.nucleo.midia.recebe(r.token,new Uint8Array(await file.arrayBuffer()));
     else {
-      const resp=await fetch(endereco(r.token),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file,signal:s.cancelar.signal});
-      if(!resp.headers.get('content-type')?.includes('application/json')) throw Error('Envio interrompido. Confirme o tamanho e a conexão.');
+      const resp=await fetch(endereco(r.token),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
+      if(!resp.headers.get('content-type')?.includes('application/json')) throw Error('O envio caiu no meio ('+resp.status+'). Tente de novo.');
       fim=await resp.json();
     }
     if(!fim.ok) throw Error(fim.msg);
     pasta.set(fim.importada,{k:s.k,file});
     while(pasta.size>18) pasta.delete(pasta.keys().next().value);
-    if(sessao===s) s.atualiza(fim);
+    if(sessao?.k===s.k) sessao.atualiza(fim);
   }
   const estilo=`
   #menu .mix5{--ac:#55ebc5;display:grid;gap:12px;color:#f1f6fa;background:#0d111a;border:1px solid #333d4e;border-radius:16px;padding:14px;text-align:left;min-width:0;font:14px system-ui}
@@ -161,7 +199,14 @@ var MULTIMIDIA = (() => {
   #menu .mix5 details{padding:10px;border:1px solid #374459;border-radius:11px}
   #menu .mix5 summary{cursor:pointer;font-weight:700;list-style:revert}
   #menu .mix5 .kit{display:grid;gap:9px;margin-top:10px}
-  #menu .mix5 .kit select{flex:1}
+  #menu .mix5 .kit select{flex:1;min-width:0}
+  #menu .mix5 .kit input[type=color]{flex:1;min-width:65px;height:36px;border:1px solid #38445b;border-radius:8px;background:#202938;padding:4px;cursor:pointer}
+  #menu .mix5 .cabine{border:1px solid #566174;border-radius:10px;padding:12px;box-shadow:inset 0 2px 12px #0a0b10,0 8px 0 #11141b;display:grid;place-content:center;gap:5px;max-width:100%}
+  #menu .mix5 .horn{height:17px;width:30px;background:radial-gradient(ellipse,#050608 24%,#4c5260 27%,#181b21 58%,#07080b 66%);border:1px solid currentColor;border-radius:5px}
+  #menu .mix5 .horns{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+  #menu .mix5 .previa{overflow:hidden;min-height:120px;padding:16px 8px 20px}
+  #menu .mix5 .previa canvas{display:block;width:100%;height:156px;touch-action:pan-y;cursor:grab}
+  #menu .mix5 .previa canvas:active{cursor:grabbing}
   #menu .mix5 .previa{display:flex;align-items:center;justify-content:center;min-height:60px;gap:6px;background:repeating-linear-gradient(45deg,#10131a,#10131a 2px,#151a21 2px,#151a21 4px);border-radius:8px;padding:8px}
   #menu .mix5 .previa i{border:2px solid currentColor;border-radius:100%;background:radial-gradient(circle,#20202a 18%,#06070b 23%,#3c4351 48%,#0a0b10 58%,#222631 68%,black 70%);box-shadow:0 0 9px #000}
   #menu .mix5 [data-info]{color:var(--ac);overflow-wrap:anywhere}
@@ -179,26 +224,34 @@ var MULTIMIDIA = (() => {
         <div class="meta"><span data-corrido>0:00</span><span data-duracao>0:00</span></div>
       </div>
       <div class="grade"><button data-cmd="pausa">Pausar</button><button data-cmd="proxima">Próxima</button><button class="vermelho" data-cmd="parar">Limpar fila</button></div>
-      <button class="main" data-importar>＋ Importar áudio</button>
-      <input type="file" accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav" multiple hidden data-arquivos>
+      <button class="main" data-importar>＋ Importar música</button>
+      <input type="file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.mp4,.aac,.ogg,.opus,.wav,.flac,.webm" multiple hidden data-arquivos>
       <small data-info role="status"></small>
+      <div class="meta">MINHAS MÚSICAS <span data-salvas></span></div>
+      <div class="grade dois"><button class="main" data-todas>▶ Tocar todas</button><button data-mistura>Aleatório</button></div>
+      <div data-minhas style="max-height:230px;overflow:auto"></div>
       ${sliders.map(([k,n,de,ate])=>'<label><span>'+n+'</span><input type="range" data-som="'+k+'" min="'+de+'" max="'+ate+'"><output></output></label>').join('')}
       ${p?`<details><summary>Caixa de som · ${p.nome}</summary><div class="kit">
-        <div class="previa" aria-hidden="true"></div>
+        <div class="previa" aria-hidden="true"></div><small data-medida></small>
         ${escolha('pol','Falante',[8,10,12,15].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
-        ${escolha('qtd','Unidades',[1,2,4,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
-        ${escolha('agudos','Cornetas',[[1,'Com par de cornetas'],[0,'Só woofers']])}
-        ${escolha('cor','Acabamento',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
+        ${escolha('qtd','Unidades',[1,2,3,4,5,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
+        ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
+        ${escolha('modelo','Modelo',MIDIA5J.modelos.map((s,i)=>[i,s]))}
+        ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
+        ${escolha('textura','Textura',MIDIA5J.texturas.map((s,i)=>[i,s]))}
+        ${escolha('cor','LED pronto',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
+        <label><span>Cor da caixa</span><input type="color" data-kit="pintura" value="#282a33"></label>
+        <label><span>Cor do LED</span><input type="color" data-kit="led" value="#1bdac3"></label>
         <div class="grade dois"><button class="main" data-instalar>Instalar</button><button data-remover>Remover</button></div>
         <div class="grade dois"><button data-salvar>Exportar projeto</button><button data-abrir>Importar projeto</button></div>
         <input hidden type="file" accept=".json" data-projeto>
       </div></details>`:''}
       <div class="meta">FILA <span data-total></span></div><div data-fila></div>
-      <small>MP3, WAV ou OGG · 12 MB e 15 min por faixa · 32 MB por jogador. Use apenas áudio que você pode compartilhar. A fila é temporária e termina ao sair ou se afastar. Exporte seus originais antes de limpar.</small>
+      <small>Aceita MP3, M4A, MP4, WAV, OGG, FLAC e WEBM, até 20 MB e 15 min cada. O que você importa fica salvo neste aparelho e aparece em todo carro com som. Use apenas música que você pode compartilhar.</small>
     </section>`;
   }
   const mm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-  function monta(s,e,r,p) {
+  function monta(s,e,r,p,v) {
     const $=sel=>e.querySelector(sel), todos=sel=>[...e.querySelectorAll(sel)];
     const caixa=$('details'), arq=$('[data-arquivos]'), tempo=$('[data-tempo]'), info=$('[data-info]');
     const tela=$('canvas').getContext('2d'), faixa=$('[data-fila]');
@@ -232,7 +285,7 @@ var MULTIMIDIA = (() => {
       tempo.disabled=!f; tempo.max=f?.d||1;
       comandos.forEach(b=>b.disabled=!f);
       comandos[0].textContent=a.pausa?'Retomar':'Pausar';
-      $('[data-importar]').disabled=!liberado||envio||a.fila.length>=MIDIA5J.MAX;
+      $('[data-importar]').disabled=envio;
       for(const b of barras) {
         b.disabled=!f&&!a.caixa;
         if(document.activeElement!==b) b.value=a.ajuste[b.dataset.som];
@@ -256,6 +309,7 @@ var MULTIMIDIA = (() => {
       desenha();
     };
     async function acao(op,d={}) {
+      if(op==='parar') toca5=null;
       if(ocupado || sessao!==s) return;
       ocupado=true;
       try {
@@ -273,36 +327,110 @@ var MULTIMIDIA = (() => {
       b.oninput=mostraValores;
       b.onchange=()=>acao('ajuste',Object.fromEntries(barras.map(x=>[x.dataset.som,+x.value])));
     }
+    const liberado=()=>!p||estado?.caixa;
+    function lista5() {
+      const el=$('[data-minhas]'); el.replaceChildren();
+      $('[data-salvas]').textContent=minhas.length+' · '+Math.round(minhas.reduce((a,m)=>a+m.t,0)/1048576)+' MB';
+      for(const b of todos('[data-todas],[data-mistura]')) b.disabled=!minhas.length;
+      if(!minhas.length) { el.textContent='Nada salvo ainda. Importe uma vez e ela fica aqui.'; return; }
+      for(const m of minhas) {
+        const l=document.createElement('div'),n=document.createElement('span'),t=document.createElement('button'),x=document.createElement('button');
+        l.className='trilha'; n.textContent=m.n; t.textContent='Tocar'; x.textContent='Remover'; x.className='vermelho';
+        t.onclick=()=>tocaJa(m.id); x.onclick=async()=>{ try { await apaga(m.id); } catch(e) { s.aviso(e.message); } lista5(); };
+        l.append(n,mm(m.d),t,x); el.append(l);
+      }
+    }
+    async function manda(file) { if((estado?.fila.length||0)>=MIDIA5J.MAX) throw Error('A fila do carro está cheia.'); await importa(s,file); }
+    async function tocaJa(id) {
+      if(envio) return; if(!liberado()) return s.aviso('Primeiro instale a caixa de som neste carro, aqui embaixo.');
+      SOM.liga(); envio=true; toca5=null; s.aviso('Colocando a música no carro…');
+      try { await manda(await arquivoDe(id)); s.aviso(estado.fila.length>1?'Entrou na fila.':'Tocando.'); } catch(e) { s.aviso(e.message); } finally { envio=false; }
+    }
+    async function todas(mistura) {
+      if(!liberado()) return s.aviso('Primeiro instale a caixa de som neste carro, aqui embaixo.');
+      SOM.liga(); const l=minhas.map(m=>m.id); if(mistura) for(let i=l.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; }
+      toca5={k:s.k,l,erros:0}; s.aviso('Tocando suas músicas em sequência.'); enche();
+    }
+    $('[data-todas]').onclick=()=>todas(false); $('[data-mistura]').onclick=()=>todas(true);
+    lista5(); leMinhas().then(lista5,e=>s.aviso(e.message));
     $('[data-importar]').onclick=()=>{SOM.liga();arq.click();};
     arq.onchange=async()=>{
       const itens=Array.from(arq.files); arq.value='';
       if(!itens.length || envio) return;
-      if(itens.length+estado.fila.length>MIDIA5J.MAX) return s.aviso('A fila comporta até seis faixas.');
       envio=true; $('[data-importar]').disabled=true;
+      const diz=(t,mau)=>{ s.aviso(t); if(sessao!==s) TELA.aviso(t,mau?'mau':'bom'); };
+      let salvas=0; const ruins=[];
       try {
         for(const [i,file] of itens.entries()) {
-          if(sessao!==s) return;
-          s.aviso('Enviando '+(i+1)+' de '+itens.length+' · '+file.name);
-          await importa(s,file);
+          s.aviso('Salvando '+(i+1)+' de '+itens.length+' · '+file.name);
+          try { await salva(file); salvas++; } catch(err) { ruins.push(file.name+': '+(err.message||'falhou')); continue; }
+          if(liberado() && (estado?.fila.length||0)<MIDIA5J.MAX) {
+            s.aviso('Enviando '+(i+1)+' de '+itens.length+' · '+file.name);
+            try { await importa(s,file); } catch(err) { ruins.push(file.name+' ficou salva, mas não tocou: '+(err.message||'falhou')); }
+          }
         }
-        s.aviso('Importação concluída.');
-      } catch(err) { s.aviso(err.message||'Falha ao enviar.'); }
-      finally { envio=false; $('[data-importar]').disabled=estado.fila.length>=MIDIA5J.MAX; }
+        diz(ruins.length?ruins.join(' | '):salvas+(salvas>1?' músicas salvas':' música salva')+' em Minhas músicas.'+(liberado()?'':' Instale a caixa de som para tocar.'),ruins.length>0);
+      } finally { envio=false; $('[data-importar]').disabled=false; lista5(); }
     };
     if(p) {
       const campos=todos('[data-kit]'), projeto=$('[data-projeto]');
-      const config=()=>Object.fromEntries(campos.map(b=>[b.dataset.kit,+b.value]));
-      function previa() {
-        const g=config(), el=$('.previa');
-        el.replaceChildren(); el.style.color=MIDIA5J.cores[g.cor];
-        el.style.display='grid'; el.style.gridTemplateColumns='repeat('+Math.min(g.qtd,g.qtd>2?g.qtd/2:2)+',max-content)';
-        for(let i=0;i<g.qtd;i++) {
-          const a=document.createElement('i'); a.style.width=a.style.height=(g.pol*3.2)+'px';el.append(a);
-        }
+      const config=()=>{
+        const g=Object.fromEntries(campos.map(b=>[b.dataset.kit,b.type==='color'?b.value:+b.value]));
+        return {...g,agudos:+(g.cornetas>0)};
+      };
+      // Prévia 3D da mesma malha instalada no carro. Sem loop de renderização:
+      // redesenha só quando muda a configuração ou o usuário gira o gabinete.
+      let preview3,mesh3,angulo=-.34,drag=null,previewFalhou=false;
+      function descarte3() {
+        if(mesh3){mesh3.parent?.remove(mesh3);for(const o of mesh3.children){o.geometry.dispose();o.material.dispose();}mesh3=null;}
       }
-      function edita(g) { for(const b of campos) b.value=g[b.dataset.kit]; previa(); }
-      edita(r.caixa||{pol:10,qtd:2,cor:0,agudos:1});
-      campos.forEach(b=>b.onchange=previa);
+      s.limpaPrev=()=>{
+        descarte3();
+        if(preview3){preview3.renderer.dispose();preview3.renderer.forceContextLoss?.();preview3=null;}
+      };
+      function desenha3(el,a,g) {
+        if(previewFalhou) return false;
+        try {
+          if(!preview3){
+            const canvas=document.createElement('canvas'), renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(320,156,false);
+            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,320/156,.01,30);
+            preview3={canvas,renderer,cena,camera};
+            const render=()=>{ if(!mesh3)return;mesh3.rotation.y=angulo;renderer.render(cena,camera);};
+            canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
+            canvas.onpointermove=e=>{if(drag===null)return;angulo+=(e.clientX-drag)*.012;drag=e.clientX;render();};
+            canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
+            canvas.onwebglcontextlost=()=>{previewFalhou=true;};
+          }
+          descarte3();
+          const p=preview3, kit=CAIXAS.fabrica({...a,base:0,z:0},g,false);
+          mesh3=kit.obj;mesh3.position.set(0,-a.altura/2,-a.fundo/2);mesh3.rotation.y=angulo;p.cena.add(mesh3);
+          const d=Math.max(a.largura*.80,a.altura,a.fundo)*2.25;
+          p.camera.position.set(0,d*.23,-d);p.camera.lookAt(0,0,0);
+          el.append(p.canvas);p.renderer.render(p.cena,p.camera);return true;
+        } catch { s.limpaPrev();previewFalhou=true;return false; }
+      }
+      function previa() {
+        const g=config(), el=$('.previa'), a=CAIXAS.medidas(v.m,v.cat,v.M,g);
+        el.replaceChildren(); el.style.color=g.led;
+        if(!a) { $('[data-medida]').textContent='Configuração incompatível.';return; }
+        if(!desenha3(el,a,g)){
+        const frente=document.createElement('div');frente.className='cabine';el.append(frente);
+        frente.style.backgroundColor=g.pintura;
+        frente.style.backgroundImage=['none','repeating-linear-gradient(4deg,#0002 0 2px,transparent 3px 7px)','radial-gradient(circle at 25% 20%,#fff2,transparent 70%)','repeating-linear-gradient(45deg,#0003 0 3px,transparent 3px 6px)','repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 4px)'][g.textura];
+        frente.style.gridTemplateColumns='repeat('+a.col+',minmax(0,1fr))';
+        const px=Math.min(58,Math.floor(210/a.col));
+        for(let i=0;i<g.qtd;i++) {
+          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/15)+'px';frente.append(f);
+        }
+        if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
+        }
+        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.escala<.99?' · gabinete compacto adaptado':'');
+        $('[data-instalar]').disabled=false;
+      }
+      function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
+      edita(r.caixa||{pol:Math.min(10,p.max),qtd:2,cor:0,agudos:1});
+      campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];previa();};b.onchange=previa;});
       caixa.open=!r.caixa;
       $('[data-instalar]').onclick=()=>acao('caixa',{g:config()});
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
@@ -328,11 +456,11 @@ var MULTIMIDIA = (() => {
     const p=v && MIDIA5J.perfil(v.m,v.cat);
     const s={k,cancelar:new AbortController()};
     TELA.menu({id:'mix5'+k,t:p?'Som automotivo':'Multimídia',sub:n,
-      aoFechar:()=>{ clearInterval(s.anim); clearInterval(s.refresh); s.cancelar.abort(); if(sessao===s) sessao=null; },
-      itens:[{html:html(p),liga:e=>{sessao=s;monta(s,e,r,p);}}]});
+      aoFechar:()=>{ clearInterval(s.anim); clearInterval(s.refresh); s.limpaPrev?.(); s.cancelar.abort(); if(sessao===s) sessao=null; },
+      itens:[{html:html(p),liga:e=>{sessao=s;monta(s,e,r,p,v);}}]});
   }
   function item(v) {
-    if(!v || v.cat.classe!=='carro') return null;
+    if(!v?.M || v.cat.classe!=='carro') return null;
     const c=JOGO.E?.cpf;
     if(!c || ![v.d.dono,v.d.operador].includes(c) && v.d.dono!=='serv:'+c) return null;
     return {n:'Som automotivo',d:v.d.caixa?'Multimídia e configuração':'Instalar caixa e escolher falantes',f:()=>abre('v:'+v.placa,v.cat.nome,v)};

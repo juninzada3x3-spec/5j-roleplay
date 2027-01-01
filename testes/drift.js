@@ -56,3 +56,22 @@ a.pointerdown(e);assert.equal(tec['a:drift'],1);a.pointercancel();assert.equal(t
 a.pointerdown(e);p.pointerdown(e);assert.equal(tec.Space,1);
 ctx.botoesSalto('');assert.equal(tec.Space,0);assert.equal(tec['a:drift'],0);assert.equal(a.textContent,'Correr');
 console.log(carros.length+' carros, 3 pisos, ambos os lados, 30/60/120 Hz e comandos de toque OK');
+
+// Os quatro de drift: tração traseira, mais volante, ângulo maior que um esportivo comum; o Kit de drift aumenta mais; sem o drift, Espaço só freia e para reto.
+{
+  const angulo = (K, kit, drift) => {
+    const v={v:16,vl:0,wy:0,est:0,gas:1,ax:0,ay:0}, A={K,ent:2.7,ade:K.ader,pot:K.acel,vm:K.vmax,fre:K.freio,resto:0,chao:true,kit};
+    for(let i=0;i<60;i++) D.carro(v,{gas:1,est:1,mao:0,drift},1/60,A);
+    return { a:Math.abs(Math.atan2(v.vl,v.v)), v, A };
+  };
+  for (const id of ['lince','tufao','andorinha','xogum']) {
+    const K=C.veiculos[id];
+    assert.equal(D.tracaoDe(K),'R',id); assert.equal(K.som,'seis',id); assert.ok(D.jeito(K).vira>D.jeito(C.veiculos.zumbi).vira,id+' mais volante');
+    const com=angulo(K,0,true), kit=angulo(K,1,true), comum=angulo(C.veiculos.zumbi,0,true);
+    assert.ok(com.a>comum.a*1.1,id+' drift mais aberto '+com.a+' '+comum.a); assert.ok(kit.a>com.a*1.05,id+' kit');
+    const s=angulo(K,1,false); assert.ok(!s.v.drift && !s.v.patina,id+' sem comando não derrapa');
+    let antes=s.v.v; for(let i=0;i<240;i++){ D.carro(s.v,{gas:0,est:0,mao:1,drift:false},1/60,s.A); assert.ok(s.v.v<=antes+1e-9 && !s.v.drift,id+' Espaço só freia'); antes=s.v.v; }
+    assert.equal(s.v.v,0,id+' parou');
+  }
+  console.log('Carros de drift e kit OK');
+}
