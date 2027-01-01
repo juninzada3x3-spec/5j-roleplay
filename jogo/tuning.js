@@ -5,7 +5,7 @@ var TUNING = (() => {
   const G = MODELOS, { m, ID } = G, { em, cx, Q, pano, torno, cil, disco, haste, tubo, Malha } = G.K, { PI, sin, cos, min, max, abs, pow } = Math, TAU = PI * 2, mis = (a, b, t) => a + (b - a) * t, lim = (v, a, b) => v < a ? a : v > b ? b : v;
   const { PINT, PRETO, PRETOB, CROMO, ACO, LIGA, PNEU, FRESTA, INT, LANT } = G.mats;
   // campos que mudam o desenho (os outros, como pintura e desempenho, não precisam de modelo novo)
-  const CAMPOS = ['rodaM', 'perfil', 'pchF', 'pchT', 'saia', 'difusor', 'capo', 'wide', 'escape', 'banco', 'volante'];
+  const CAMPOS = ['rodaM', 'perfil', 'pchF', 'pchT', 'saia', 'difusor', 'capo', 'wide', 'escape', 'banco', 'volante', 'pol'];
   const serve = id => { const c = (typeof CATALOGO !== 'undefined' ? CATALOGO : require('./catalogo.js')).veiculos[id]; return !!c && c.classe === 'carro' && !c.pesado; };
   // nome do modelo com as peças: "faisca~rodaM3,saia1". Sem peça nenhuma é o próprio nome
   function chave(id, q) { if (!q || !serve(id)) return id; const l = []; for (const k of CAMPOS) if (q[k] > 0) l.push(k + (q[k] | 0)); return l.length ? id + '~' + l.join(',') : id; }
@@ -71,6 +71,8 @@ var TUNING = (() => {
     const T = G.tune; if (!T) return; const { s, P, z0, z1, zr, zf, R, b, W } = o, Ra = R + (s.folga || .075);
     // rodas: modelo e perfil novos no mesmo raio (o pneu não muda de diâmetro)
     if (T.rodaM || T.perfil) { const aro = ARO[T.perfil] || s.aro || .66, est = T.rodaM || ({ aco: 5, liga: 1, esporte: 2, luxo: 2, bruta: 6 }[s.liga] || 1); for (const q of ['T', 'F']) for (const sx of [1, -1]) { const nm = 'roda' + q + (sx > 0 ? 'E' : 'D'); P[nm].op = new Malha(); G.dentro(nm, () => em(0, 0, 0, sx > 0 ? 0 : PI, () => roda(R, s.pneu, aro, est))); } }
+    // aro maior ou menor no mesmo desenho da roda: o miolo cresce e o pneu fica mais fino (o diâmetro é o BAIXO.pose que muda)
+    if (T.pol) { const a0 = R * .70, a1 = R * lim(.70 + (T.pol - 17) * .024, .60, .87); for (const q of ['T', 'F']) for (const sx of [1, -1]) { const A = P['roda' + q + (sx > 0 ? 'E' : 'D')].op; for (let i = 0; i < A.n; i++) { const y = A.P[i * 3 + 1], z = A.P[i * 3 + 2], r = Math.hypot(y, z); if (r < 1e-6) continue; const n = r <= a0 ? r * a1 / a0 : a1 + (r - a0) * (R - a1) / max(1e-6, R - a0), f = n / r; A.P[i * 3 + 1] = y * f; A.P[i * 3 + 2] = z * f; } } }
     if (!(T.pchF || T.pchT || T.saia || T.difusor || T.capo || T.wide || T.escape)) return;
     const sup = medidor(P), N = 30;
     // linha da frente (d = 1) ou de trás (d = -1) da lataria numa altura

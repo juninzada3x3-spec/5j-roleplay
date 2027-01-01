@@ -4,9 +4,9 @@ globalThis.THREE = require('../cidade/three.min.js');
 for (const f of ['modelos', 'frota', 'frota2', 'frota3']) { const M = require('../jogo/' + f + '.js'); globalThis[f.toUpperCase()] = M; }
 const T = globalThis.TUNING = require('../jogo/tuning.js');
 let bom = 0; const ruim = [], ve = (n, c, x) => { if (c) bom++; else ruim.push(n + (x !== undefined ? ' => ' + JSON.stringify(x)?.slice(0, 200) : '')); };
-const OPC = Object.fromEntries(T.CAMPOS.map(k => [k, C.MODS[k].op.length - 1]));
+const OPC = Object.fromEntries(T.CAMPOS.map(k => [k, C.MODS[k].op ? C.MODS[k].op.length - 1 : C.MODS[k].a]));
 ve('pelo menos 6 modelos de roda novos', OPC.rodaM >= 6); ve('aerofólios: pelo menos 3', C.MODS.aero.op.length >= 4);
-for (const k of [...T.CAMPOS, 'ar', 'aero', 'acab', 'lant', 'cambio']) ve(`${k}: um preço por opção`, C.MODS[k].ps?.length === C.MODS[k].op.length && C.MODS[k].ps[0] === 0 && C.MODS[k].carro);
+for (const k of [...T.CAMPOS, 'ar', 'aero', 'acab', 'lant', 'cambio']) ve(`${k}: um preço por opção`, (C.MODS[k].op ? C.MODS[k].ps?.length === C.MODS[k].op.length && C.MODS[k].ps[0] === 0 : C.MODS[k].p > 0) && C.MODS[k].carro);
 ve('moto e caminhão não mudam de forma', T.chave('moto_popular', { saia: 1 }) === 'moto_popular' && T.chave('onibus', { saia: 1 }) === 'onibus');
 ve('sem peça é o próprio modelo', T.chave('faisca', { saia: 0, motor: 3 }) === 'faisca');
 const carros = Object.keys(C.veiculos).filter(T.serve), caixa = M => { const b = [9, 9, 9, -9, -9, -9]; let nan = 0, n = 0; for (const p of Object.values(M.partes)) for (const q of [p.op, p.vi]) for (let i = 0; i < q.P.length; i++) { const x = q.P[i] + p.piv[i % 3]; if (!Number.isFinite(x)) nan++; const e = i % 3; if (x < b[e]) b[e] = x; if (x > b[e + 3]) b[e + 3] = x; } for (const p of Object.values(M.partes)) n += p.op.I.length / 3; return { b, nan, n }; };
