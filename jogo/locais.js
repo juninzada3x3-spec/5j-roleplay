@@ -25,7 +25,7 @@ var LOCAIS5J = (() => {
     ['segCentral', -13.2, -12.5, 0, PI],
     ['govArmario', -21.3, -12.9, 0, 0],
     ['govPatio', -14.73, -18, 0, PI],
-    ['patioVaga', -19.66, -23.1, 0, PI, { vg: 1 }], ['patioVaga', -16.38, -23.1, 0, PI, { vg: 2 }], ['patioVaga', -13.09, -23.1, 0, PI, { vg: 3 }], ['patioVaga', -9.8, -23.1, 0, PI, { vg: 4 }],
+    ['patioVaga', -19.66, -23.1, 0, PI, { vg: 1 }], ['patioVaga', -16.38, -23.1, 0, PI, { vg: 2 }], ['patioVaga', -13.09, -23.1, 0, PI, { vg: 3 }], ['patioVaga', -10.1, -23.1, 0, PI, { vg: 4 }],
     ['gabinete', -15.1, -11.95, A1, PI],
     ['reuniao', 10.2, -15.2, A1, MP],
     ['admGov', 12.2, -15.2, A2, 0], ['admGov', 20.7, -15.2, A2, 0],
@@ -39,7 +39,7 @@ var LOCAIS5J = (() => {
     { z: 'gabinete', n: 'Gabinete do prefeito', x0: -22.6, z0: -20.4, x1: -10.2, z1: -10.3, y0: 4.4, y1: 9 },
     { z: 'reuniao', n: 'Sala de reuniões', x0: 8.15, z0: -20, x1: 24.7, z1: -10.3, y0: 4.4, y1: 9 },
     { z: 'admin', n: 'Salas administrativas', x0: 8.15, z0: -20, x1: 24.7, z1: -10.3, y0: 9, y1: 13.7 },
-    { z: 'heliponto', n: 'Heliponto do palácio', x0: -25.3, z0: -27.4, x1: -10, z1: -9.6, y0: 14.2, y1: 20 }
+    { z: 'heliponto', n: 'Heliponto do palácio', x0: -25.3, z0: -27.4, x1: -10, z1: -17.1, y0: 14.2, y1: 20 }
   ];
   // emissora: pos = [x, y do piso, z, giro] no mundo
   const EMI = { pos: [3518.3, 6.36, 3092.5, .1], pts: [
@@ -53,7 +53,7 @@ var LOCAIS5J = (() => {
   ] };
   // televisores e telões. x, y, z = meio da imagem (já na frente da moldura); ry = para onde a imagem olha (0 = +z); w × h em metros, sempre 16:9.
   // p: 'pal' e 'emi' no espaço do prédio; 'rua' no mundo. A moldura é de quem fez o prédio; a imagem é de jogo/telas.js.
-  const tela = (id, p, x, y, z, ry, w, tipo = 'tv') => ({ id, p, x, y, z, ry, w, h: +(w * 9 / 16).toFixed(3), tipo });
+  const tela = (id, p, x, y, z, ry, w, tipo = 'tv', n) => ({ id, p, x, y, z, ry, w, h: +(w * 9 / 16).toFixed(3), tipo, ...(n ? { n } : {}) });
   const TELAS_ = [
     tela('pal-imprensa1', 'pal', 24.58, 2.35, -19.0, -MP, 1.6), tela('pal-imprensa2', 'pal', 24.58, 2.35, -11.2, -MP, 1.6),
     tela('pal-atendimento', 'pal', 14.2, 2.45, -26.6, 0, 2.2),
@@ -65,9 +65,9 @@ var LOCAIS5J = (() => {
     tela('emi-controle', 'emi', 6.25, 2.05, -10.18, 0, 2.6), tela('emi-controle2', 'emi', 3.5, 2.05, -10.18, 0, 1.7), tela('emi-controle3', 'emi', 9, 2.05, -10.18, 0, 1.7),
     tela('emi-cenario', 'emi', 6.25, 2.3, 8.05, PI, 3.6),
     tela('emi-fachada', 'emi', 6.25, 3.1, 9.62, 0, 6.4, 'telao'),
-    tela('rua-praca', 'rua', 3221.81, 10.92, 3267.98, .1 + MP, 8, 'telao'),
-    tela('rua-orla', 'rua', 3681, 8.4, 4365.5, MP, 7.2, 'telao'),
-    tela('rua-shopping', 'rua', 3456.6, 11.28, 3194.41, .09, 6.4, 'telao')
+    tela('rua-praca', 'rua', 3221.81, 10.92, 3267.98, .1 + MP, 8, 'telao', 'Praça central'),
+    tela('rua-orla', 'rua', 3681, 8.4, 4365.5, MP, 7.2, 'telao', 'Orla'),
+    tela('rua-shopping', 'rua', 3456.6, 11.28, 3194.41, .09, 6.4, 'telao', 'Centro comercial')
   ];
   const pts = praca => { const r = [], n = {}; const poe = (o, pre, lugar, l) => { for (const [t, a, b, h = 0, g = 0, e = {}] of l) { const [x, y, z] = noMundo(o, a, h, b); n[pre + t] = (n[pre + t] || 0) + 1; r.push({ ...e, id: pre + ':' + t + n[pre + t], n: -1, k: pre, t, lugar, x, y: y + .12, z, ry: o[3] + g }); } }; poe(palacio(praca), 'pal', 'Prefeitura', PAL); if (EMI.pos) poe(EMI.pos, 'emi', 'TV 5J', EMI.pts); return r; };
   return { noMundo, noLote, palacio, PAL, ZONAS, EMI, TELAS: TELAS_, pts };
