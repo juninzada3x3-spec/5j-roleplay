@@ -1,0 +1,21 @@
+// node testes/oficinaPortao.js — portão da oficina de luxo no servidor: começa aberto, cliente não fica de fora sem mecânico, mecânico tranca, cliente toca o interfone.
+const N = require('../jogo/nucleo.js'); let sem = 777; const sorte = () => (sem = (sem * 16807) % 2147483647) / 2147483647; let T0 = 1.7e12, ev = [], bom = 0, ruim = [];
+const W = N.criar({ agora: () => T0, sorte, enviar: (sid, m) => ev.push([sid, m]), erro: (e, a) => ruim.push(a + ': ' + e) });
+const f = (sid, a, x) => { T0 += 800; return W.age(sid, a, x); }, passa = s => { for (let t = 0; t < s; t += .1) { T0 += 100; W.tique(.1); } }, ve = (n, c, x) => c ? bom++ : ruim.push(n + ' => ' + JSON.stringify(x));
+const J = s => W.on.get(s), G = globalThis.PORTOES.todos(globalThis.LUGARES5J.pontos), g = G[30];
+ve('portão da oficina existe', g && g.of == 'Oficina do Vale' && g.w > 20, g);
+const P = [...W.pts.values()].find(q => q.t == 'portao' && q.pg == 30); ve('ponto do portão', P, null);
+const novo = (sid, nome) => { W.conecta(sid); f(sid, 'registrar', { usuario: 'of' + sid, senha: 'segredo1' }); const r = f(sid, 'criarPers', { nome, ap: { g: 'h' } }); f(sid, 'jogar', { cpf: r.cpf }); J(sid).p.papel = 'jogador'; };
+novo(1, 'Caio Cliente'); novo(2, 'Mara Mecanica');
+const poe = (s, d) => { const j = J(s); j.x = g.x + g.nx * d; j.y = g.y; j.z = g.z + g.nz * d; j.vei = null; }, est = () => f(1, 'portoes').l.find(v => v[0] == 30);
+ve('começa aberto e destrancado', est()[1] == 1 && est()[2] == 1 && est()[3] == 0, est());
+poe(1, 3); poe(2, -3);
+let r = f(1, 'portaoTranca', { pt: P.id }); ve('cliente não tranca', !r.ok, r);
+J(2).serv = { emp: 'mecanico' };
+r = f(2, 'portaoTranca', { pt: P.id }); ve('mecânico tranca e o portão fecha', r.ok, r); passa(5); ve('fechado e trancado', est()[1] == 0 && est()[2] == 0 && est()[3] == 1, est());
+ev = []; r = f(1, 'portao', { pt: P.id }); ve('cliente toca o interfone', r.ok && /mecânico/.test(r.msg), r); ve('mecânico avisado', ev.some(e => e[0] == 2 && /está no portão/.test(JSON.stringify(e[1]))), ev.length); ve('continua fechado', est()[1] == 0, est());
+r = f(2, 'portao', { pt: P.id }); ve('mecânico abre', r.ok, r); passa(5); ve('aberto para a visita', est()[2] == 1, est());
+passa(30); ve('depois da visita fecha sozinho', est()[1] == 0, est());
+J(2).serv = null; passa(1); ve('sem mecânico destranca', est()[3] == 0, est()); r = f(1, 'portao', { pt: P.id }); ve('cliente abre sozinho', r.ok, r); passa(5); ve('abriu', est()[2] == 1, est());
+J(2).serv = { emp: 'mecanico' }; passa(1); poe(1, 0); r = f(2, 'portao', { pt: P.id }); ve('não fecha em cima de gente', !r.ok, r);
+if (ruim.length) { console.log(ruim.join('\n')); process.exitCode = 1; } console.log('portão da oficina:', bom, 'ok,', ruim.length, 'falhas'); process.exit(ruim.length ? 1 : 0);
