@@ -1,5 +1,6 @@
 // Construtor de malhas e todas as peças que se repetem: casas, árvores, carros, postes, móveis de praia.
-if (typeof CARROSM === 'undefined') globalThis.CARROSM = require('./carrosM.js');
+// carrosM.js (2,7 MB) só servia aos carros parados e ao trânsito, que saíram: o jogo não carrega mais. Os testes com trânsito pedem pelo Node.
+if (typeof CARROSM === 'undefined') globalThis.CARROSM = typeof document === 'undefined' && typeof require === 'function' ? require('./carrosM.js') : {};
 const PECAS = (() => {
   const Math = CONTA; // contas iguais em todo lugar (cidade/conta.js)
   const { lim, mis, sua, sorteio } = TERRENO, PI = Math.PI;
