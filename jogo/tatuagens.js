@@ -9,12 +9,17 @@ var TATUAGENS = (() => {
   const R = { braD: 0, braE: 1, antD: 2, antE: 3, maoD: 4, maoE: 5, dedD: 6, dedE: 7, ombD: 8, ombE: 9, peito: 10, abdome: 11, costas: 12, pescoco: 13, rosto: 14, pernaD: 15, pernaE: 16, pantD: 17, pantE: 18, fechD: 19, fechE: 20, tronco: 21 };
   // onde cada tipo de desenho pode ir
   const MEMBRO = [0, 1, 2, 3, 15, 16, 17, 18], MEDIO = [...MEMBRO, 4, 5, 8, 9, 10, 11, 12, 13], GRANDE = [0, 1, 8, 9, 10, 11, 12, 15, 16], PEQ = [...MEDIO, 6, 7, 14];
-  const ONDE = { p: PEQ, m: MEDIO, g: GRANDE, braco: [19, 20], perna: [15, 16, 17, 18, 2, 3], costas: [12], tronco: [21], peito: [10, 12], faixa: [0, 1, 2, 3, 15, 16, 17, 18, 13, 11] };
-  const ESTILOS = [['pcz', 'Realismo preto e cinza'], ['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
+  const ONDE = { largo: [10, 12, 11, 0, 1, 2, 3, 15, 16, 13], barriga: [11, 10, 12], pesc: [13, 4, 5, 2, 3], rosto: [14, 13, 4, 5], p: PEQ, m: MEDIO, g: GRANDE, braco: [19, 20], perna: [15, 16, 17, 18, 2, 3], costas: [12], tronco: [21], peito: [10, 12], faixa: [0, 1, 2, 3, 15, 16, 17, 18, 13, 11] };
+  const ESTILOS = [['pcz', 'Realismo preto e cinza'], ['bar', 'Barriga'], ['pes', 'Pescoço'], ['rst', 'Rosto'], ['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
   // [id, nome, preço, onde, largura em metros, altura / largura]. O id nunca muda: é o que fica salvo.
   const L = [
     // realismo preto e cinza (1.51): figura pronta em jogo/tatu_<id>.jpg, feita em ferramentas/tatu3d. Só saem em tinta preta.
     ['pcz_chefao', 'O Chefão e a roleta', 8500, 'costas', .30, 1.35], ['pcz_atirador', 'Atirador maluco', 7200, 'peito', .31, .702], ['pcz_ceia', 'Santa Ceia', 7800, 'peito', .38, .298], ['pcz_anjos', 'Os três anjos', 7600, 'peito', .28, .93],
+    ['pcz_freira', 'Freira armada', 7400, 'peito', .27, 1.2], ['pcz_palhaca', 'Palhaça do dinheiro', 7400, 'peito', .27, 1.2], ['pcz_bandido', 'Bandido de touca', 7200, 'peito', .27, 1.2], ['pcz_ninja', 'Menina de touca ninja', 7400, 'peito', .27, 1.2], ['pcz_catrina', 'Catrina das rosas', 7600, 'peito', .27, 1.2], ['pcz_santa', 'Santa em oração', 7800, 'peito', .27, 1.2], ['pcz_caido', 'O anjo caído', 7900, 'peito', .36, .569], ['pcz_olhar', 'Olhar do anjo caído', 3200, 'largo', .20, .5],
+    // barriga, pescoço e rosto
+    ['bar_gotica', 'Barriga: Família acima de tudo', 3800, 'barriga', .30, .42], ['bar_rosas', 'Barriga: rosas e espinhos', 3600, 'barriga', .30, .6], ['bar_asas', 'Barriga: asas e cruz', 3900, 'barriga', .30, .62],
+    ['pes_chamas', 'Chamas subindo', 900, 'pesc', .075, .9], ['pes_morcego', 'Morcego', 850, 'pesc', .075, .62], ['pes_aranha', 'Aranha na teia', 900, 'pesc', .07, 1.05], ['pes_rosa', 'Rosa no pescoço', 950, 'pesc', .065, 1.1], ['pes_olho', 'Olho que tudo vê', 880, 'pesc', .07, .8], ['pes_sigilo', 'Sigilo', 820, 'pesc', .07, 1.1],
+    ['rst_lagrima', 'Lágrima', 250, 'rosto', .008, 1.5], ['rst_lagrimas', 'Três lágrimas', 380, 'rosto', .013, 1.9], ['rst_cruz', 'Cruz fina', 260, 'rosto', .011, 1.6], ['rst_frase', 'Frase na sobrancelha', 420, 'rosto', .036, .26], ['rst_teia', 'Teia', 480, 'rosto', .034, 1], ['rst_espinho', 'Espinhos', 420, 'rosto', .036, .4], ['rst_raio', 'Raio', 240, 'rosto', .012, 1.7], ['rst_coracao', 'Coração partido', 260, 'rosto', .012, 1], ['rst_sigilo', 'Sigilo no rosto', 460, 'rosto', .030, 1.1],
     ['pcz_fe', 'Costas: Santa Ceia e os três anjos', 9800, 'costas', .33, 1.3],
     ['rea_olho', 'Olho realista', 900, 'm', .11, .62], ['rea_leao', 'Leão realista', 1400, 'g', .16, 1.15], ['rea_pena', 'Pena ao vento', 650, 'm', .09, 1.9], ['rea_bussola', 'Bússola antiga', 950, 'm', .12, 1], ['rea_ampulheta', 'Ampulheta', 800, 'm', .09, 1.5],
     ['bla_mandala', 'Lua cheia pontilhada', 700, 'm', .11, 1], ['bla_floresta', 'Floresta em faixa', 850, 'faixa', .16, .6], ['bla_serpente', 'Serpente negra', 900, 'm', .09, 2.1], ['bla_mao', 'Mão e olho', 750, 'm', .10, 1.4],
@@ -55,7 +60,7 @@ var TATUAGENS = (() => {
   }
   const lista = ap => Array.isArray(ap?.tats) ? ap.tats.map(valida).filter(Boolean).slice(0, LIMITE) : [];
   // largura final em metros (o que a região aceita vezes o tamanho escolhido)
-  const largura = t => { const d = CAT.get(t[0]); return min(d.w, d.est == 'pcz' ? .38 : REGIOES[t[1]][1]) * t[4] / 100; };
+  const largura = t => { const d = CAT.get(t[0]); return min(d.w, d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
   const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
   const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
   const padrao = (d, r) => [d, r, 0, 0, 100, 0, 90, 0];
