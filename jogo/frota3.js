@@ -140,6 +140,8 @@ var FROTA3 = (() => {
     const pz = pista ? -.26 : av ? -.08 : -.14, py = pista ? Rt + .06 : Rt - .02; const HD = globalThis.CARROHD || (globalThis.CARROHD = require('./carroHD.js')), hd = HD.tem(nome); if (hd) HD.moto(G.P, nome), G.dentro('corpo', () => G.placa(0, .690, -1.012, -1, .20, .17)); return G.fecho({ leve: hd ? HD.leve(nome) : null, classe: 'moto', L: zf - zr + 2 * R, zc: 0, W: av ? .92 : .80, H: 1.15, R, eixos: [zr, zf], guidao: { p: [gui[0], gui[1], gui[2] - .04], piv: pv }, assentos: [{ p: [0, yb + .012, pista ? -.16 : -.14], pose: s.pose || 'moto', ry: 0 }, { p: [0, yb + (pista ? .10 : rua ? .045 : av ? .04 : .07), -.52], pose: 'garupa', ry: 0 }], pes: [[.175, py + .0, pz], [.175, py + .145, -.50]], farois: [[0, .88, .74]], tras: [[0, yb - .02, -.95]], olho: [0, yb + (pista ? .56 : .66), pista ? .12 : .08], esc: [[ex_(tipo), Rt + .05, -.80]] });
   }
   const ex_ = t => t == 'aventura' ? .20 : .165;
+  // carros esculpidos: a casca vem de hd_<nome>.js; do desenho antigo ficam só as placas (e a farda, em FROTA.serv)
+  for (const k of 'pinhal faisca aurora jacaranda bravo zumbi relampago imperador combate vila cordial caicara nimbo serrano estancia fortaleza kitsune raio cometa vendaval impeto quimera sangria'.split(' ')) if (C[k]) { const velho = C[k].extra; C[k].hd = k; C[k].extra = o => { if (!o.hd) return velho?.(o); const p = o.hd.T.pl; G.placa(0, p[0], p[1], -1); G.placa(0, p[2], p[3], 1, .40, .125); }; }
   return { moto, viga, chapa, lado, asa, difusor, cano, laminas, redondo, estribo, estepe };
 })();
 if (typeof module !== 'undefined') module.exports = FROTA3;

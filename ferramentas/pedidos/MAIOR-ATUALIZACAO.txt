@@ -1,0 +1,1292 @@
+Claude, quero que você realize a maior atualização gráfica, mecânica, sonora, estrutural e funcional da história do 5J ROLEPLAY.
+
+O objetivo principal desta atualização é o REALISMO EXTREMO, mantendo uma jogabilidade leve, fluida, responsiva e otimizada.
+
+Quero que você analise profundamente o projeto inteiro, desde a engine até os menores detalhes dos objetos existentes no mapa.
+
+Quero uma evolução significativa na qualidade do jogo, utilizando como referência visual e de jogabilidade os grandes jogos de mundo aberto e servidores profissionais de Roleplay, mantendo a identidade própria do 5J ROLEPLAY.
+
+══════════════════════════════════════
+01. ORGANIZAÇÃO DOS AGENTES
+══════════════════════════════════════
+
+Dispare pelo menos 6 agentes especializados, trabalhando simultaneamente, de maneira organizada e controlada.
+
+Utilize preferencialmente Opus 5.6 para coordenação, planejamento, decisões complexas e auditoria final, e Sonnet 5.6 para agentes auxiliares, caso o ambiente permita.
+
+Distribua as responsabilidades da seguinte maneira:
+
+AGENTE 1 — Engine, gráficos, iluminação e realismo.
+AGENTE 2 — Física, movimentação, veículos e mecânicas.
+AGENTE 3 — Mapa, arquitetura, interiores e estabelecimentos.
+AGENTE 4 — Personagens, roupas, tatuagens e armas.
+AGENTE 5 — Interfaces, painéis, áudio e sistemas.
+AGENTE 6 — Otimização, multiplayer, testes e correções.
+
+Organize as tarefas por etapas, evitando que diferentes agentes alterem simultaneamente os mesmos arquivos sem coordenação.
+
+Cada agente deverá analisar, implementar, testar e revisar suas alterações.
+
+Antes de começar, crie um ponto de restauração do projeto e registre a situação atual do desempenho.
+
+══════════════════════════════════════
+02. PRIORIDADE MÁXIMA — REALISMO GRÁFICO
+══════════════════════════════════════
+
+Quero uma revisão profunda de toda a renderização do jogo.
+
+Avalie a engine atual e implemente as melhores técnicas compatíveis com o projeto e com sua execução no navegador.
+
+ILUMINAÇÃO
+
+- Iluminação natural e artificial mais realista.
+- Iluminação indireta simulada.
+- Sombras suaves e proporcionais.
+- Sombras dinâmicas dos personagens e veículos.
+- Iluminação interna independente dos estabelecimentos.
+- Luzes volumétricas quando viáveis.
+- Fachos de luz atravessando ambientes.
+- Iluminação urbana noturna.
+- Faróis iluminando efetivamente o chão e os objetos.
+- Lanternas traseiras e luzes de freio realistas.
+- Iluminação ambiente variável conforme o horário.
+- Transição gradual entre dia, tarde, noite e amanhecer.
+- Exposição automática equilibrada entre interiores e exteriores.
+
+REFLEXOS — PRIORIDADE ESPECIAL
+
+Quero uma atenção extremamente detalhada aos reflexos.
+
+- Reflexos realistas nas pinturas dos veículos.
+- Reflexos nos vidros dos carros.
+- Reflexos em vitrines.
+- Reflexos em prédios comerciais.
+- Reflexos em pisos de porcelanato.
+- Reflexos em mármore e superfícies polidas.
+- Reflexos em superfícies metálicas e cromadas.
+- Reflexos na água.
+- Reflexos em poças de chuva.
+- Reflexos das luzes urbanas no asfalto molhado.
+- Reflexos de neon nas superfícies próximas.
+- Espelhos funcionais onde forem necessários.
+- Reflexos dinâmicos conforme a movimentação da câmera.
+
+Avalie técnicas como PBR, Environment Mapping, Reflection Probes, SSR, Cube Maps e reflexos planares, utilizando cada técnica onde apresentar o melhor resultado visual e desempenho.
+
+Evite superfícies excessivamente brilhantes ou com aparência de plástico.
+
+MATERIAIS E TEXTURAS
+
+- Materiais PBR.
+- Normal Maps.
+- Roughness Maps.
+- Metallic Maps.
+- Ambient Occlusion.
+- Texturas com variações naturais.
+- Imperfeições discretas nas superfícies.
+- Madeira com acabamento realista.
+- Couro com textura detalhada.
+- Mármore com veios naturais.
+- Metais com acabamento adequado.
+- Vidros com transparência e espessura visual.
+- Tecidos com aparência natural.
+- Asfalto com pequenas irregularidades.
+- Concreto, tijolos e paredes detalhadas.
+
+Revise a geometria procedural, utilize técnicas de texturização adequadas e elimine a aparência excessivamente quadrada e artificial dos objetos.
+
+EFEITOS VISUAIS
+
+- Anti-aliasing de qualidade.
+- Bloom moderado.
+- Correção de cores cinematográfica e natural.
+- Oclusão ambiental.
+- Neblina atmosférica dinâmica.
+- Partículas de poeira.
+- Fumaça realista.
+- Efeitos de chuva.
+- Respingos de água.
+- Marcas de pneus.
+- Marcas de impactos.
+- Vegetação reagindo suavemente ao vento.
+- Efeitos de profundidade atmosférica.
+
+Não exagere nos efeitos. Quero uma imagem limpa, nítida, natural e realista.
+
+══════════════════════════════════════
+03. PRIORIDADE MÁXIMA — MECÂNICA E FÍSICA
+══════════════════════════════════════
+
+Reestruture e aperfeiçoe toda a mecânica de movimentação do jogo.
+
+Quero que o personagem seja extremamente responsivo, leve e fluido, preservando o peso natural dos movimentos.
+
+MOVIMENTAÇÃO
+
+- Caminhada natural.
+- Corrida mais fluida.
+- Corrida acelerada.
+- Agachamento.
+- Rolamento em diferentes direções.
+- Saltos naturais.
+- Movimentação lateral.
+- Mudanças rápidas de direção.
+- Escalada de obstáculos.
+- Movimentação em escadas.
+- Transposição de pequenos muros.
+- Animações ao cair.
+- Sistema de equilíbrio corporal.
+- Movimentação na água.
+- Natação.
+- Paraquedas com controle aprimorado.
+- Animações de ferimentos.
+- Transições suaves entre todas as ações.
+
+Melhorar o posicionamento dos pés conforme o terreno, utilizando IK quando tecnicamente viável.
+
+Eliminar personagens deslizando pelo chão, atravessando objetos, flutuando ou realizando movimentos robóticos.
+
+CÂMERA
+
+- Câmera em terceira pessoa mais natural.
+- Primeira pessoa aprimorada.
+- Suavização inteligente.
+- Correção de colisões com paredes.
+- Câmera dinâmica dentro dos veículos.
+- Camera shake suave e contextual.
+- Pequenas vibrações durante impactos.
+- Melhorar a câmera de selfie.
+- Controle de distância e ângulo.
+- Evitar movimentos desconfortáveis.
+- Opção para desativar vibrações.
+
+COMANDOS
+
+- Reduzir ao máximo o atraso entre comando e ação.
+- Melhorar a resposta do teclado e mouse.
+- Revisar todos os atalhos.
+- Preservar e ampliar o sistema de binds.
+- Permitir personalização dos comandos.
+- Garantir que as ações simultâneas funcionem corretamente.
+
+══════════════════════════════════════
+04. VEÍCULOS E FÍSICA AUTOMOTIVA
+══════════════════════════════════════
+
+Revise absolutamente todos os veículos do jogo.
+
+Quero que cada categoria possua comportamento próprio, acabamento detalhado e sensação de condução diferenciada.
+
+FÍSICA
+
+- Suspensão independente.
+- Compressão e retorno dos amortecedores.
+- Transferência de peso.
+- Inclinação da carroceria nas curvas.
+- Aderência individual dos pneus.
+- Frenagem progressiva.
+- Aceleração proporcional.
+- Torque e potência diferenciados.
+- Trocas de marcha naturais.
+- Comportamento diferenciado em terrenos.
+- Perda de aderência na chuva.
+- Sistema de drift aprimorado.
+- Controle de derrapagem.
+- Física de colisão.
+- Impactos proporcionais à velocidade.
+- Diferenciação entre tração dianteira, traseira e integral.
+
+Corrija definitivamente o problema de veículos perderem aceleração indevidamente ao virar.
+
+VISUAL DOS VEÍCULOS
+
+- Carrocerias mais detalhadas.
+- Curvas e acabamentos suaves.
+- Interiores completos.
+- Painéis internos iluminados.
+- Volantes acompanhando a direção.
+- Bancos detalhados.
+- Retrovisores.
+- Escapamentos.
+- Discos de freio e pinças.
+- Rodas mais realistas.
+- Pneus com textura.
+- Vidros com reflexos.
+- Limpadores de para-brisa.
+- Portas, capôs e porta-malas funcionais.
+- Vidros elétricos.
+- Setas e pisca-alerta funcionais.
+
+DANOS
+
+- Apenas o pneu atingido deverá murchar.
+- A roda deverá preservar o tamanho original.
+- Apenas o vidro atingido deverá quebrar.
+- Marcas de tiros individualizadas.
+- Danos visuais progressivos.
+- Falhas mecânicas proporcionais aos danos.
+- Fumaça saindo do motor danificado.
+- Veículos extremamente danificados deverão parar de funcionar, sem explosão automática.
+- Veículos sem blindagem deverão permitir danos aos ocupantes conforme a trajetória do disparo.
+- Sincronizar todos os danos entre os jogadores.
+
+Aplicar melhorias específicas também em motos, caminhonetes, caminhões, helicópteros, aviões, barcos, lanchas e jet skis.
+
+══════════════════════════════════════
+05. NOVA OFICINA MECÂNICA DE LUXO
+══════════════════════════════════════
+
+Quero que a oficina mecânica seja um dos estabelecimentos mais impressionantes de toda a cidade.
+
+Refaça completamente sua arquitetura externa e interna.
+
+REFERÊNCIA VISUAL
+
+Uma grande preparadora automotiva de luxo, moderna, tecnológica e sofisticada.
+
+ESTRUTURA EXTERNA
+
+- Galpão gigantesco e totalmente fechado.
+- Dois andares completos e funcionais.
+- Fachada moderna em preto, vidro e metal.
+- Identidade visual própria.
+- Letreiro iluminado.
+- Portão gigante automatizado.
+- Animação realista de abertura e fechamento.
+- Sons mecânicos do portão.
+- Controle de acesso pelos funcionários autorizados.
+- Estacionamento organizado.
+- Iluminação externa premium.
+- Entrada para veículos grandes.
+
+PRIMEIRO ANDAR
+
+- Piso preto polido e altamente reflexivo.
+- Reflexos dos carros e das luzes no chão.
+- Iluminação em LED geométrica no teto.
+- Elevadores automotivos funcionais.
+- Pontes elevatórias individuais.
+- Bancadas profissionais.
+- Armários de ferramentas.
+- Ferramentas detalhadas.
+- Compressores e equipamentos.
+- Máquinas de balanceamento.
+- Área de alinhamento.
+- Cabine de pintura fechada.
+- Área de preparação de motores.
+- Área de instalação de som automotivo.
+- Espaço para personalização estética.
+- Recepção luxuosa.
+- Sala de espera com sofás.
+
+SEGUNDO ANDAR
+
+- Escritório luxuoso do proprietário.
+- Sala administrativa.
+- Sala de reuniões.
+- Sala de descanso.
+- Lounge para clientes.
+- Sofás de couro.
+- Mesas modernas.
+- Televisores.
+- Frigobar.
+- Decoração automotiva.
+- Paredes de vidro com vista para a oficina.
+- Sacada interna com guarda-corpo de vidro.
+- Escadaria moderna e iluminada.
+
+FUNCIONAMENTO
+
+- Mecânico podendo levantar o veículo.
+- Animações de reparo.
+- Animações utilizando ferramentas.
+- Inspeção individual das peças.
+- Diagnóstico de danos.
+- Orçamento para o cliente.
+- Aprovação do serviço.
+- Cobrança automática autorizada.
+- Histórico de manutenção.
+- Administração de funcionários.
+- Controle financeiro do estabelecimento.
+
+Preserve o funcionamento da oficina através de jogadores reais.
+
+══════════════════════════════════════
+06. PERSONALIZAÇÃO AUTOMOTIVA AVANÇADA
+══════════════════════════════════════
+
+Amplie consideravelmente as opções de modificações.
+
+- Rodas de diferentes modelos.
+- Regulagem de tamanho das rodas.
+- Pneus de diferentes perfis.
+- Suspensão regulável.
+- Suspensão a ar.
+- Aerofólios.
+- Para-choques.
+- Difusores.
+- Saias laterais.
+- Capôs esportivos.
+- Entradas de ar.
+- Kits de carroceria.
+- Widebody.
+- Escapamentos personalizados.
+- Bancos esportivos.
+- Volantes.
+- Acabamentos internos.
+- Pinturas metálicas.
+- Pinturas perolizadas.
+- Pinturas foscas.
+- Pinturas cromadas.
+- Fibra de carbono.
+- Envelopamentos.
+- Adesivos.
+- Películas de diferentes intensidades.
+- Lanternas fumê.
+- Faróis personalizados.
+- Neon RGB independente.
+- Personalização All Black completa.
+- Turbo.
+- Motor.
+- Transmissão.
+- Freios.
+- Preparação de desempenho.
+
+SOM AUTOMOTIVO
+
+- Diferentes modelos de caixas de som.
+- Alto-falantes personalizáveis.
+- Subwoofers.
+- Cornetas.
+- Módulos.
+- LEDs nas caixas.
+- Instalação no porta-malas.
+- Instalação em carrocerias de caminhonetes.
+- Projetos específicos para SUVs.
+- Controle multimídia.
+- Importação de arquivos de áudio autorizados.
+- Controle de volume e equalização.
+- Áudio espacial sincronizado.
+
+Cada modificação deverá ser adaptada individualmente à geometria do veículo.
+
+Criar uma interface de personalização com câmera 360 graus, aproximação, prévia das peças, comparação antes e depois e confirmação de compra.
+
+══════════════════════════════════════
+07. PREFEITURA E GABINETE PRESIDENCIAL
+══════════════════════════════════════
+
+Quero transformar a prefeitura em uma das construções mais bonitas, luxuosas e imponentes do jogo.
+
+A arquitetura deverá transmitir poder, riqueza, autoridade e elegância, com inspiração em grandes palácios governamentais.
+
+EXTERIOR
+
+- Fachada monumental.
+- Colunas arquitetônicas.
+- Escadaria central.
+- Portas gigantes.
+- Jardins bem cuidados.
+- Fontes de água.
+- Bandeiras animadas.
+- Iluminação arquitetônica noturna.
+- Estacionamento reservado.
+- Entrada exclusiva para autoridades.
+- Área para veículos de segurança.
+
+INTERIOR
+
+- Hall de entrada gigantesco.
+- Piso de mármore com reflexos realistas.
+- Lustres sofisticados.
+- Escadarias luxuosas.
+- Tapetes elegantes.
+- Obras de arte.
+- Recepção.
+- Salas administrativas.
+- Sala de reuniões.
+- Salão de eventos.
+- Sala de imprensa.
+- Sala de segurança.
+- Elevadores funcionais.
+
+GABINETE DO PREFEITO — ATENÇÃO ESPECIAL
+
+Quero que o gabinete do prefeito seja um dos interiores mais luxuosos de todo o jogo.
+
+Inspire-se em grandes gabinetes presidenciais, incluindo o estilo arquitetônico do Salão Oval da Casa Branca.
+
+- Ambiente extremamente espaçoso.
+- Pé-direito alto.
+- Mesa presidencial gigantesca de madeira nobre.
+- Cadeira executiva de couro.
+- Sofás luxuosos.
+- Poltronas para visitantes.
+- Mesa de centro.
+- Tapete personalizado com o brasão da cidade.
+- Bandeiras.
+- Cortinas sofisticadas.
+- Grandes janelas panorâmicas.
+- Vista privilegiada para a cidade.
+- Estantes com livros.
+- Decoração dourada discreta.
+- Quadros e esculturas.
+- Luminárias de mesa.
+- Computador funcional.
+- Telefone.
+- Documentos decorativos.
+- Iluminação indireta.
+- Mármore e madeira com reflexos naturais.
+- Sala de reuniões privativa.
+- Banheiro privativo.
+- Sala de descanso.
+- Varanda exclusiva, caso a arquitetura permita.
+- Portas com controle de acesso.
+
+Disponibilizar interações para sentar nas cadeiras e sofás, utilizar o computador administrativo e realizar reuniões.
+
+Preservar e aperfeiçoar os sistemas do prefeito, incluindo aprovações, nomeações, administração pública, contratação de seguranças e gerenciamento da frota.
+
+══════════════════════════════════════
+08. BOATE DE LUXO — DOIS ANDARES
+══════════════════════════════════════
+
+Refaça completamente a boate, transformando-a em um ambiente de festa de alto padrão.
+
+PRIMEIRO ANDAR — ÁREA PRINCIPAL
+
+- Fachada moderna com neon.
+- Entrada sofisticada.
+- Bilheteria.
+- Controle de ingressos.
+- Pista de dança ampla.
+- Palco profissional.
+- Estrutura de DJ.
+- Painéis de LED.
+- Telões.
+- Iluminação sincronizada com o áudio.
+- Lasers.
+- Fumaça volumétrica controlada.
+- Efeitos de iluminação dinâmica.
+- Sistema de som profissional.
+- Bar completo.
+- Mesas e sofás.
+- Banheiros.
+- Área de convivência.
+- Escadas iluminadas para o segundo andar.
+
+SEGUNDO ANDAR — ÁREA VIP E CAMARIM
+
+Quero que essa seja a área mais luxuosa da boate.
+
+- Acesso exclusivo e controlado.
+- Camarotes individuais.
+- Camarote principal do proprietário.
+- Sofás de couro premium.
+- Mesas de vidro.
+- Iluminação indireta.
+- Acabamentos em preto, dourado e mármore.
+- Bar exclusivo.
+- Frigobares.
+- Garrafas e decoração detalhada.
+- Guarda-corpo de vidro.
+- Vista panorâmica para a pista de dança.
+- Área reservada para convidados.
+- Banheiros exclusivos.
+- Sala administrativa.
+- Ambientes privados.
+- Camarim profissional para artistas.
+- Espelhos iluminados.
+- Poltronas.
+- Guarda-roupas.
+- Área de preparação.
+- Acesso reservado ao palco.
+
+Criar uma atmosfera sofisticada, com reflexos realistas, iluminação dinâmica e materiais de alto padrão.
+
+Preservar os sistemas de proprietário, cobrança de ingressos, venda de bebidas, funcionários e administração financeira.
+
+══════════════════════════════════════
+09. CASSINO DE ALTO PADRÃO
+══════════════════════════════════════
+
+Transforme o cassino em um verdadeiro estabelecimento de luxo.
+
+- Fachada monumental.
+- Letreiro luminoso.
+- Entrada com portas funcionais.
+- Tapete vermelho.
+- Fontes de água.
+- Estacionamento.
+- Recepção luxuosa.
+- Piso de mármore reflexivo.
+- Lustres gigantes.
+- Colunas decorativas.
+- Acabamentos dourados.
+- Iluminação sofisticada.
+- Máquinas caça-níqueis detalhadas.
+- Mesas de pôquer.
+- Mesas de blackjack.
+- Roletas.
+- Bar.
+- Área VIP.
+- Salas privativas.
+- Escritório luxuoso do proprietário.
+- Sala de segurança.
+- Sofás e poltronas.
+- Ambientes com identidade visual exclusiva.
+
+Melhorar todas as animações e interfaces dos jogos já existentes, mantendo a utilização exclusiva da economia fictícia do jogo.
+
+Preservar o sistema de proprietário, lucros, prejuízos e administração do cassino.
+
+══════════════════════════════════════
+10. FAVELAS E MIRANTES PANORÂMICOS
+══════════════════════════════════════
+
+Revise individualmente todas as favelas existentes no mapa.
+
+Quero comunidades mais detalhadas, realistas e com personalidade própria.
+
+- Casas com diferentes acabamentos.
+- Tijolos aparentes.
+- Caixas-d'água.
+- Lajes.
+- Antenas.
+- Fiações aéreas organizadas.
+- Postes.
+- Vielas.
+- Escadarias.
+- Muros.
+- Grafites originais.
+- Iluminação comunitária.
+- Pequenos comércios.
+- Espaços de convivência.
+- Áreas de festas.
+- Sistemas de som.
+- Portões de acesso funcionais.
+
+MIRANTES — OBRIGATÓRIO EM TODAS AS FAVELAS
+
+No ponto mais alto de cada favela, crie um mirante panorâmico voltado para a cidade.
+
+Analise individualmente a posição de cada comunidade para identificar o melhor ângulo de visão.
+
+Remova ou reposicione apenas as construções, árvores e objetos necessários para liberar a vista.
+
+Quero uma área aberta, bonita e organizada, onde os jogadores possam contemplar a cidade.
+
+Cada mirante deverá possuir:
+
+- Vista panorâmica desobstruída.
+- Vista privilegiada do pôr do sol sempre que possível.
+- Vista da cidade iluminada durante a noite.
+- Bancos funcionais.
+- Animação para sentar.
+- Espaços para grupos de jogadores.
+- Pequenas mesas.
+- Guarda-corpo de proteção.
+- Iluminação aconchegante.
+- Piso bem acabado.
+- Decoração característica da comunidade.
+- Grafites.
+- Área para fotografias.
+- Espaço de convivência.
+- Acesso por escadas e caminhos.
+- Pequena área para estacionamento, quando possível.
+
+Não coloque construções na frente da vista panorâmica.
+
+COMÉRCIOS NO TOPO DE CADA FAVELA
+
+Ao lado ou atrás do mirante, adicione obrigatoriamente:
+
+- Uma loja de roupas completa.
+- Uma barbearia completa.
+
+Esses estabelecimentos deverão possuir interiores próprios, fachadas bonitas, espelhos, iluminação e funcionamento integral.
+
+Posicione os estabelecimentos de maneira que não bloqueiem a vista da cidade.
+
+Quero que o topo das comunidades se transforme em um ponto de encontro importante para os moradores.
+
+══════════════════════════════════════
+11. LOJAS E ESTABELECIMENTOS
+══════════════════════════════════════
+
+Reformule todos os estabelecimentos da cidade.
+
+- Lojas de roupas.
+- Barbearias.
+- Estúdios de tatuagem.
+- Lojas de armas.
+- Concessionárias.
+- Mercados.
+- Farmácias.
+- Hospitais.
+- Delegacias.
+- Postos de gasolina.
+- Bancos.
+- Banco Central.
+- Oficinas.
+- Lava-jatos.
+- Desmanches.
+- Restaurantes.
+- Demais estabelecimentos existentes.
+
+Cada local deverá possuir arquitetura coerente com sua finalidade, identidade visual própria e decoração detalhada.
+
+Adicionar vitrines, prateleiras, balcões, móveis, equipamentos, espelhos, iluminação, portas funcionais e objetos decorativos.
+
+Evite reutilizar exatamente o mesmo interior em todos os estabelecimentos.
+
+Preserve o sistema de proprietários, funcionários reais e geração de renda.
+
+══════════════════════════════════════
+12. PERSONAGENS E REALISMO CORPORAL
+══════════════════════════════════════
+
+Melhore completamente os personagens masculinos e femininos.
+
+- Anatomia corporal proporcional.
+- Braços e pernas mais naturais.
+- Mãos e dedos detalhados.
+- Rostos mais realistas.
+- Olhos com reflexos naturais.
+- Cabelos mais detalhados.
+- Barbas.
+- Sobrancelhas.
+- Texturas de pele aprimoradas.
+- Diferentes tonalidades de pele.
+- Expressões faciais.
+- Animações naturais de respiração.
+- Movimentação da cabeça.
+- Animações ociosas.
+- Melhorar a postura corporal.
+
+OPÇÃO DE FICAR SEM CAMISA
+
+Adicionar uma opção funcional para o personagem retirar e colocar a camisa, com aparência corporal adequada.
+
+- Disponibilizar a opção no menu de roupas.
+- Disponibilizar a opção no inventário ou menu rápido.
+- Preservar a última camisa utilizada.
+- Exibir corretamente as tatuagens.
+- Corrigir espaços vazios no corpo.
+- Evitar partes invisíveis.
+- Sincronizar a aparência com todos os jogadores.
+- Salvar a preferência do personagem.
+
+══════════════════════════════════════
+13. NOVO SISTEMA COMPLETO DE TATUAGENS
+══════════════════════════════════════
+
+Crie um sistema profissional de tatuagens com várias lojas distribuídas pelo mapa.
+
+Não quero apenas um estabelecimento.
+
+Distribua estúdios de tatuagem em diferentes bairros, regiões comerciais e comunidades, conforme a organização da cidade.
+
+ESTÚDIOS DE TATUAGEM
+
+- Fachadas personalizadas.
+- Letreiros luminosos.
+- Interiores modernos.
+- Paredes decoradas.
+- Catálogos de desenhos.
+- Poltronas de tatuagem.
+- Espelhos.
+- Bancadas.
+- Equipamentos decorativos.
+- Iluminação profissional.
+- Recepção.
+
+PERSONALIZAÇÃO
+
+Permitir tatuagens nas seguintes regiões:
+
+- Braço direito.
+- Braço esquerdo.
+- Antebraços.
+- Mãos.
+- Dedos.
+- Ombros.
+- Peitoral.
+- Abdômen.
+- Costas.
+- Pescoço.
+- Rosto.
+- Pernas.
+- Panturrilhas.
+
+ESTILOS
+
+- Realistas.
+- Blackwork.
+- Tribal.
+- Oriental.
+- Religiosas.
+- Lettering.
+- Minimalistas.
+- Geométricas.
+- Animais.
+- Coroas.
+- Rosas.
+- Relógios.
+- Caveiras.
+- Anjos.
+- Dragões.
+- Fechamento completo de braço.
+- Fechamento completo de costas.
+- Composições de corpo inteiro.
+
+FUNCIONALIDADES
+
+- Catálogo organizado por categorias.
+- Prévia em tempo real.
+- Câmera giratória de 360 graus.
+- Zoom na região escolhida.
+- Regulagem de tamanho.
+- Ajuste de posição.
+- Rotação.
+- Intensidade da tinta.
+- Opções coloridas e monocromáticas.
+- Possibilidade de sobrepor desenhos compatíveis.
+- Aplicação e remoção de tatuagens.
+- Preços individuais.
+- Confirmação antes da compra.
+- Salvamento permanente no banco de dados.
+- Sincronização multiplayer.
+
+As tatuagens deverão acompanhar corretamente a pele e as animações do personagem, respeitando a anatomia e ficando ocultas pelas roupas quando necessário.
+
+══════════════════════════════════════
+14. NOVO PACOTE DE ROUPAS
+══════════════════════════════════════
+
+Amplie significativamente a variedade de roupas disponíveis.
+
+- Camisetas.
+- Regatas.
+- Camisas sociais.
+- Camisas abertas.
+- Camisas de futebol.
+- Moletons.
+- Casacos com capuz funcional.
+- Jaquetas.
+- Coletes.
+- Calças jeans.
+- Calças cargo.
+- Calças sociais.
+- Bermudas.
+- Shorts.
+- Conjuntos esportivos.
+- Conjuntos de luxo.
+- Ternos.
+- Roupas de praia.
+- Roupas de organizações.
+- Roupas de profissões.
+- Tênis.
+- Chinelos.
+- Botas.
+- Bonés.
+- Chapéus.
+- Óculos.
+- Correntes.
+- Relógios.
+- Pulseiras.
+- Mochilas.
+- Bolsas.
+
+MÁSCARAS
+
+- Máscaras de palhaço.
+- Máscaras de animais.
+- Máscaras táticas.
+- Balaclavas.
+- Máscaras de hacker.
+- Máscaras estilizadas.
+- Máscaras de luxo.
+
+Permitir utilizar capuz juntamente com máscaras compatíveis.
+
+Revisar todas as combinações para impedir roupas atravessando o corpo, cabelos atravessando o capuz e calçados deformados.
+
+Melhorar a qualidade dos tecidos, costuras, estampas, dobras e acabamentos.
+
+══════════════════════════════════════
+15. ARMAS E EFEITOS VISUAIS
+══════════════════════════════════════
+
+Revise completamente os modelos e o funcionamento das armas existentes no jogo.
+
+- Modelos tridimensionais mais detalhados.
+- Acabamentos metálicos.
+- Reflexos naturais.
+- Texturas de madeira e polímero.
+- Animações de recarga.
+- Animações de saque.
+- Movimentação natural das mãos.
+- Posicionamento correto da arma.
+- Efeitos luminosos dos disparos.
+- Fumaça moderada.
+- Ejeção visual de estojos.
+- Impactos diferentes conforme a superfície.
+- Marcas de disparos.
+- Efeitos de partículas.
+- Sons individuais.
+- Personalização estética.
+- Novas opções de skins originais.
+- Acessórios visuais.
+
+Melhorar a resposta dos comandos e a sincronização multiplayer, preservando o balanceamento atual, os 200 pontos de vida e as exclusividades VIP.
+
+══════════════════════════════════════
+16. SISTEMA SONORO REALISTA E INDEPENDENTE
+══════════════════════════════════════
+
+Refaça o sistema sonoro completo do jogo.
+
+Quero que praticamente todas as ações possuam sons próprios, com variações naturais.
+
+VEÍCULOS
+
+- Partida.
+- Marcha lenta.
+- Aceleração.
+- Redução.
+- Troca de marcha.
+- Turbo.
+- Escapamento.
+- Frenagem.
+- Derrapagem.
+- Pneus furados.
+- Colisões.
+- Suspensão.
+- Portas.
+- Vidros elétricos.
+- Buzinas.
+- Alarmes.
+- Motores diferentes por categoria.
+- Helicópteros.
+- Aviões.
+- Embarcações.
+
+PERSONAGENS
+
+- Passos no asfalto.
+- Passos na areia.
+- Passos na grama.
+- Passos na madeira.
+- Passos no metal.
+- Passos na água.
+- Corrida.
+- Respiração.
+- Saltos.
+- Quedas.
+- Interações com objetos.
+
+AMBIENTE
+
+- Vento.
+- Chuva.
+- Trovões.
+- Ondas do mar.
+- Trânsito distante.
+- Ambientes urbanos.
+- Ambientes internos.
+- Portões.
+- Elevadores.
+- Máquinas da oficina.
+- Ferramentas.
+- Portas e janelas.
+- Ambientes de festa.
+
+Implementar áudio espacial 3D, efeito Doppler quando adequado, abafamento provocado por paredes, reverberação, distância sonora e diferenciação entre ambientes internos e externos.
+
+Criar controles independentes de volume para:
+
+- Volume geral.
+- Motores.
+- Escapamentos.
+- Buzinas.
+- Armas.
+- Passos.
+- Ambiente.
+- Clima.
+- Música.
+- Som automotivo.
+- Boates e festas.
+- Rádio.
+- Voz.
+- Celular.
+- Interface.
+- Notificações.
+
+Utilizar áudios originais ou devidamente licenciados, evitando sons genéricos, repetitivos e excessivamente altos.
+
+══════════════════════════════════════
+17. REFORMULAÇÃO COMPLETA DOS PAINÉIS
+══════════════════════════════════════
+
+Quero um novo padrão visual profissional para todas as interfaces do 5J ROLEPLAY.
+
+- Design moderno.
+- Tema escuro elegante.
+- Transparência equilibrada.
+- Efeitos de vidro discretos.
+- Bordas refinadas.
+- Botões menores.
+- Ícones profissionais.
+- Tipografia moderna.
+- Animações suaves.
+- Organização por categorias.
+- Espaçamento adequado.
+- Identidade visual própria.
+- Interfaces responsivas.
+- Menos informações desnecessárias na tela.
+
+PAINEL ADMINISTRATIVO
+
+- Dashboard completo.
+- Lista de jogadores.
+- Pesquisa por nome e ID.
+- Categorias de comandos.
+- Gerenciamento financeiro.
+- Gerenciamento de veículos.
+- Gerenciamento de propriedades.
+- Gerenciamento de empregos.
+- Gerenciamento de empresas.
+- Gerenciamento de organizações.
+- Gerenciamento VIP.
+- Controle de permissões.
+- Nomeação de proprietários.
+- Histórico de ações.
+- Atalhos personalizados.
+- Sistema de binds.
+- Indicadores de desempenho do servidor.
+
+PAINEL VIP
+
+Quero um painel extremamente bonito, exclusivo e sofisticado.
+
+- Identidade visual premium.
+- Cartões de benefícios.
+- Prévia tridimensional dos veículos.
+- Prévia de roupas.
+- Prévia de itens.
+- Personalização exclusiva.
+- Categorias organizadas.
+- Informações sobre benefícios.
+- Validade da assinatura.
+- Recursos All Black.
+- Controle de neon.
+- Animações de alta qualidade.
+
+DEMAIS INTERFACES
+
+- Inventário.
+- Celular.
+- Banco.
+- Garagens.
+- Concessionárias.
+- Mecânica.
+- Prefeitura.
+- Empresas.
+- Organizações.
+- Lojas.
+- Barbearias.
+- Tatuagens.
+- Cassino.
+- Boate.
+- Configurações.
+- HUD.
+- Login.
+- Criação de personagem.
+- Notificações.
+
+Todos os botões deverão possuir funcionamento real e ser devidamente testados.
+
+══════════════════════════════════════
+18. MAPA INTERATIVO E GPS
+══════════════════════════════════════
+
+Refaça completamente a interface do mapa e do minimapa.
+
+Quero um mapa bonito, detalhado, organizado e fácil de utilizar.
+
+Organize as marcações nas seguintes categorias:
+
+- Serviços públicos.
+- Prefeitura e governo.
+- Polícia.
+- Hospitais.
+- Empregos.
+- Empresas.
+- Bancos.
+- Banco Central.
+- Oficinas.
+- Garagens.
+- Concessionárias.
+- Postos de gasolina.
+- Lojas de roupas.
+- Barbearias.
+- Estúdios de tatuagem.
+- Lojas de armas.
+- Mercados.
+- Farmácias.
+- Entretenimento.
+- Boates.
+- Cassino.
+- Facções ativas.
+- Facções inativas.
+- Propriedades à venda.
+- Minhas propriedades.
+- Mirantes.
+- Praias.
+- Pontos turísticos.
+- Outros locais importantes.
+
+FUNCIONALIDADES
+
+- Ícones personalizados.
+- Cores individuais por categoria.
+- Legenda lateral.
+- Pesquisa por nome.
+- Filtros independentes.
+- Favoritos.
+- Zoom suave.
+- Rotas pelo sistema viário.
+- Distância até o destino.
+- Tempo estimado de chegada.
+- Recálculo automático de rota.
+- Marcação personalizada.
+- Opção de ocultar categorias.
+- Agrupamento de ícones próximos.
+- Indicador da localização atual.
+
+Verifique individualmente se cada marcação corresponde ao local correto.
+
+══════════════════════════════════════
+19. REVISÃO COMPLETA DO MAPA
+══════════════════════════════════════
+
+Percorra e analise todas as regiões da cidade.
+
+- Ruas.
+- Avenidas.
+- Rodovias.
+- Praças.
+- Praias.
+- Orla.
+- Píeres.
+- Pontes.
+- Montanhas.
+- Favelas.
+- Condomínios.
+- Mansões.
+- Bairros nobres.
+- Áreas comerciais.
+- Áreas industriais.
+- Aeroportos.
+- Áreas rurais.
+
+Corrigir:
+
+- Texturas sobrepostas.
+- Objetos flutuantes.
+- Construções atravessando outras.
+- Asfaltos desconectados.
+- Ruas terminando sem sentido.
+- Calçadas irregulares.
+- Árvores dentro de construções.
+- Objetos bloqueando caminhos.
+- Veículos de trânsito atravessando estruturas.
+- Buracos indevidos no terreno.
+- Paredes sem colisão.
+- Portas inacessíveis.
+- Interiores desalinhados.
+
+Melhorar o trânsito automático, incluindo comportamento nos cruzamentos, curvas, frenagens, semáforos e identificação de obstáculos.
+
+Quero uma cidade visualmente rica, organizada e coerente.
+
+══════════════════════════════════════
+20. OTIMIZAÇÃO E DESEMPENHO
+══════════════════════════════════════
+
+Todas essas melhorias deverão ser acompanhadas de uma otimização profunda.
+
+- LOD dinâmico.
+- Frustum Culling.
+- Occlusion Culling.
+- Instancing.
+- Otimização de geometrias.
+- Compressão de texturas.
+- Carregamento por regiões.
+- Streaming de elementos do mapa.
+- Redução de Draw Calls.
+- Reutilização de materiais.
+- Gerenciamento inteligente de sombras.
+- Reflexos com qualidade adaptativa.
+- Otimização de partículas.
+- Otimização de física.
+- Redução do consumo de CPU.
+- Redução do consumo de GPU.
+- Controle de memória RAM e VRAM.
+- Correção de vazamentos de memória.
+- Otimização da comunicação multiplayer.
+- Redução de travamentos durante deslocamentos.
+- Melhorar o tempo de carregamento inicial.
+
+Criar configurações gráficas:
+
+- Muito baixo.
+- Baixo.
+- Médio.
+- Alto.
+- Muito alto.
+- Ultra.
+- Personalizado.
+
+Permitir ajustar individualmente:
+
+- Reflexos.
+- Sombras.
+- Texturas.
+- Vegetação.
+- Distância de renderização.
+- Iluminação.
+- Partículas.
+- Água.
+- Anti-aliasing.
+- Densidade do trânsito.
+- Qualidade dos interiores.
+- Escala de resolução.
+- Limite de FPS.
+
+Utilize como referência de desempenho:
+
+Processador Ryzen 7 5700.
+Memória RAM de 32 GB.
+Placa de vídeo RX 480 de 8 GB.
+SSD NVMe.
+Monitor de 180 Hz.
+
+Busque a melhor taxa de FPS possível, com objetivo de manter pelo menos 60 FPS estáveis em uma configuração gráfica adequada nesse hardware, sujeito à validação por testes reais.
+
+══════════════════════════════════════
+21. REGRAS OBRIGATÓRIAS E PRESERVAÇÃO
+══════════════════════════════════════
+
+- Não recrie o jogo do zero.
+- Não apague funcionalidades existentes.
+- Não altere desnecessariamente as regras da economia.
+- Não exclua contas ou personagens.
+- Não apague veículos ou propriedades.
+- Não comprometa os dados do Supabase.
+- Preserve a integração com GitHub e Render.
+- Preserve os sistemas de administração.
+- Preserve os sistemas VIP.
+- Preserve os empregos realizados por jogadores.
+- Não adicione NPCs para substituir funcionários reais.
+- Preserve todos os sistemas de propriedade.
+- Preserve os 200 pontos de vida.
+- Preserve o sistema de binds.
+- Preserve todas as atualizações anteriores.
+- Garanta compatibilidade com os dados existentes.
+- Não utilize funcionalidades falsas ou apenas visuais.
+- Não deixe objetos decorativos bloqueando áreas funcionais.
+- Não simplifique sistemas existentes para facilitar o trabalho.
+- Não utilize recursos gráficos excessivos sem alternativas de desempenho.
+- Não publique automaticamente antes da conclusão dos testes e da autorização final.
+
+══════════════════════════════════════
+22. AUDITORIA E TESTES OBRIGATÓRIOS
+══════════════════════════════════════
+
+Após todas as implementações, realize uma auditoria completa.
+
+Teste:
+
+- Entrada e saída do servidor.
+- Criação e carregamento de personagens.
+- Salvamento dos dados.
+- Movimentação.
+- Física.
+- Colisões.
+- Veículos.
+- Danos.
+- Portões.
+- Interiores.
+- Escadas.
+- Elevadores.
+- Lojas.
+- Oficina.
+- Mirantes.
+- Tatuagens.
+- Roupas.
+- Gabinete do prefeito.
+- Boate.
+- Cassino.
+- Painéis.
+- Permissões.
+- Sistema VIP.
+- Sistema administrativo.
+- Áudio espacial.
+- Mapa e GPS.
+- Sincronização entre diferentes jogadores.
+- Desempenho em diferentes configurações gráficas.
+
+Realize testes com múltiplos clientes conectados quando o ambiente permitir, verificando se todos conseguem visualizar corretamente as ações, veículos, roupas, tatuagens e alterações dos demais jogadores.
+
+Corrija os problemas encontrados durante os testes.
+
+Não declare como testado aquilo que não foi possível executar ou verificar.
+
+══════════════════════════════════════
+23. RESULTADO FINAL ESPERADO
+══════════════════════════════════════
+
+Quero que o 5J ROLEPLAY alcance um novo nível de qualidade.
+
+Minhas prioridades máximas são:
+
+1. REALISMO GRÁFICO.
+2. REFLEXOS E ILUMINAÇÃO.
+3. MECÂNICA LEVE E FLUIDA.
+4. FÍSICA REALISTA.
+5. QUALIDADE DOS VEÍCULOS.
+6. ARQUITETURA E INTERIORES LUXUOSOS.
+7. PERSONALIZAÇÃO DOS PERSONAGENS.
+8. QUALIDADE SONORA.
+9. OTIMIZAÇÃO E ESTABILIDADE.
+10. IMERSÃO E EXPERIÊNCIA MULTIPLAYER.
+
+Quero que você examine cada detalhe do jogo e identifique também oportunidades de melhorias que eu possa não ter mencionado, desde que sejam compatíveis com o objetivo desta atualização e preservem as funcionalidades existentes.
+
+Trabalhe em etapas, registre o progresso e mantenha uma lista de tarefas concluídas e pendentes para que o trabalho possa continuar caso o limite de utilização da sessão seja atingido.
+
+Não considere o trabalho concluído apenas porque os arquivos foram modificados.
+
+Ao finalizar, entregue um relatório detalhado contendo:
+
+- Quantidade de agentes efetivamente utilizados.
+- Trabalho realizado por cada agente.
+- Arquivos modificados.
+- Sistemas reformulados.
+- Melhorias gráficas implementadas.
+- Melhorias de física implementadas.
+- Novos estabelecimentos.
+- Novas funcionalidades.
+- Bugs corrigidos.
+- Testes realizados.
+- Comparativo de desempenho medido.
+- Capturas de tela das principais alterações, quando possível.
+- Funcionalidades que ainda precisam de validação.
+- Pendências e limitações técnicas.
+- Situação da integração com GitHub, Render e Supabase.
+
+Quero uma atualização de verdade, com implementação completa, acabamento profissional e atenção aos mínimos detalhes.
+
+Comece agora pela análise integral do projeto, criação do ponto de restauração, organização das etapas e distribuição das tarefas entre os agentes. Depois, prossiga diretamente para a implementação.
