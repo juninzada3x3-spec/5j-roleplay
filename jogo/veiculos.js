@@ -255,48 +255,62 @@ var VEICULOS = (() => {
   function faisca(v, im, P) { const [X, Z] = P ? doCarro(v, P[0], P[1]) : [v.x + sin(v.yaw) * v.M.L * .45 * sign(v.v || 1), v.z + cos(v.yaw) * v.M.L * .45 * sign(v.v || 1)], bx = sin(v.yaw) * v.v * .35, bz = cos(v.yaw) * v.v * .35; for (let k = 0; k < min(18, im * 1.6); k++) solta(X, v.y + .35 + Math.random() * .5, Z, bx + (Math.random() - .5) * 7, Math.random() * 4, bz + (Math.random() - .5) * 7, 2.4, 1.3, .35, 1, .035, .4 + Math.random() * .4); }
   // Contato do assoalho com o terreno. A altura segue o mesmo deslocamento
   // e inclinação usados na carroceria; as rodas continuam apoiadas no chão.
+  // Dois tipos de apoio: o assoalho (metal, entre os eixos) e as pontas, lábio e para-choques (plástico, no balanço).
+  // Parado no plano ele nunca encosta: o rebaixamento fixo deixa pelo menos 3 cm. Quem faz raspar é o piso de verdade
+  // (lombada, guia, rampa) e o movimento da suspensão (queda, freada, fundo de curso).
   function contatoAssoalho(v) {
     if(v.cat.classe!=='carro'||v.cat.pesado||!v.M||v.chao===false||v.chao===0) return null;
     const q=v.modsV||v.d.mods||{}, M=v.M, ar=q.ar?(v.arV??(q.arN||0)*.065):0,
       sf=(q.sf||0)+ar,st=(q.st||0)+ar,rd=M.R*((q.roda||1)-1),
-      base=M.alturaChao??Math.max(.08,M.R*.52), ent=M.eixos.at(-1)-M.eixos[0],
-      p=v.pitch+v.inX-atan2(sf-st,ent), rol=v.roll+v.inZ;
-    // Só investiga o fundo rebaixado ou solo irregular; consulta o piso real
-    // abaixo dos pontos de apoio, incluindo lombadas que ficam entre eixos.
-    const h=v.y+(v.sus||0)+rd+(sf+st)/2+base;
-    const s=sin(v.yaw),c=cos(v.yaw),z0=M.eixos[0]*.70,z1=M.eixos.at(-1)*.70;
+      base=M.alturaChao??Math.max(.08,M.R*.52), e0=M.eixos[0], e1=M.eixos.at(-1), ent=e1-e0,
+      p=v.pitch+lim(v.inX||0,-.07,.07)-atan2(sf-st,ent), rol=v.roll+lim(v.inZ||0,-.1,.1);
+    const h=v.y+(v.sus||0)+Math.max(.03,base+rd+(sf+st)/2);
+    const s=sin(v.yaw),c=cos(v.yaw),z0=e0*.70,z1=e1*.70, L=M.L||ent*1.6, zc=M.zc||0,
+      zt=Math.min(e0-.2,zc-L/2+.14), zf=Math.max(e1+.2,zc+L/2-.14),
+      // lábio, para-choque esportivo e difusor descem a ponta
+      hf=.035-(q.pchF?.025:0)-(q.saia?.005:0), ht=.085-(q.pchT?.02:0)-(q.difusor?.025:0);
     let hit=null;
-    for(const [x,z] of [[0,(z0+z1)/2],[-M.W*.30,z0],[M.W*.30,z0],[-M.W*.30,z1],[M.W*.30,z1]]) {
+    for(const [x,z,mais,ponta] of [[0,(z0+z1)/2,0,0],[-M.W*.30,z0,0,0],[M.W*.30,z0,0,0],[-M.W*.30,z1,0,0],[M.W*.30,z1,0,0],
+      [0,zf,hf,1],[-M.W*.34,zf,hf,1],[M.W*.34,zf,hf,1],[0,zt,ht,1],[-M.W*.34,zt,ht,1],[M.W*.34,zt,ht,1]]) {
       const X=v.x+c*x+s*z,Z=v.z-s*x+c*z,
-        y=h+sin(rol)*x-sin(p)*z, piso=FISICA.piso(X,v.y+.65,Z);
-      if(!Number.isFinite(piso)) continue;
+        y=h+mais+sin(rol)*x-sin(p)*z, piso=FISICA.piso(X,v.y+.65,Z);
+      // degrau alto não é piso raspando: é parede, e a batida cuida dele
+      if(!Number.isFinite(piso)||piso-v.y>.35) continue;
       const prof=piso-y;
-      if(prof>=-.012&&(!hit||prof>hit.prof)) hit={x:X,y:piso,z:Z,prof};
+      if(prof>=-.004&&(!hit||prof>hit.prof)) hit={x:X,y:piso,z:Z,prof,ponta};
     }
     return hit;
   }
   function raspaSolo(v,dt,fisica) {
+    // Carro de outro jogador: a suspensão dele não vem pela rede. A queda aparece aqui pela velocidade vertical.
+    if(!fisica && v.alvo) { const vy=v.alvo.vy||0;
+      if((v.vyAntes||0)<-2 && vy>-.8) v.baque=min(.09,-v.vyAntes*.022);
+      v.vyAntes=vy; v.baque=(v.baque||0)*exp(-6*dt); v.sus=v.baque>.002?-v.baque:0; }
     const h=contatoAssoalho(v);
-    if(!h) return;
-    const vel=hypot(v.v||0,v.vl||0);
+    if(!h) { v.tocando=false; return; }
+    const vel=hypot(v.v||0,v.vl||0), baque=!v.tocando&&h.prof>.06;
+    v.tocando=true;
+    if(baque) v.tAssoalho=0;
     if(fisica && h.prof>0) {
       // Batente de fim de curso: protege a lataria de atravessar o pavimento
       // e aplica resistência progressiva, sem travar instantaneamente.
-      v.sus=(v.sus||0)+min(.16,h.prof);
+      // A ponta de plástico cede: quase não levanta o carro nem segura.
+      const k0=h.ponta?.25:1;
+      v.sus=(v.sus||0)+min(.16,h.prof)*k0;
       v.vsus=max(0,v.vsus||0);
-      const freio=min(vel, min(8,1.1+h.prof*28)*dt);
+      const freio=min(vel, min(8,1.1+h.prof*28)*dt*k0);
       if(vel>.001) { const k=(vel-freio)/vel;v.v*=k;v.vl*=k; }
     }
     v.tAssoalho=(v.tAssoalho||0)-dt;
-    if(vel<1.4||v.tAssoalho>0||!fc.m||v.ag||ILHAS5J.poca(h.x,h.y,h.z)) return;
+    if((vel<1.4&&!baque)||v.tAssoalho>0||!fc.m||v.ag||ILHAS5J.poca(h.x,h.y,h.z)) return;
     // Em terra/grama o atrito continua, mas só o piso duro solta faíscas.
     if(!(FISICA.via(h.x,h.z,h.y+.25)>h.y-.16)) return;
     v.tAssoalho=.085+Math.random()*.04;
-    const k=lim(vel/15+h.prof*3,.18,1), s=sin(v.yaw),c=cos(v.yaw), n=3+Math.floor(k*7);
+    const k=lim(vel/15+h.prof*3,baque?.6:.18,1), s=sin(v.yaw),c=cos(v.yaw), n=h.ponta?1+Math.floor(k*3):3+Math.floor(k*7);
     for(let i=0;i<n;i++) solta(h.x+(Math.random()-.5)*.08,h.y+.035,h.z+(Math.random()-.5)*.10,
       -s*v.v*.32+(Math.random()-.5)*2,.45+Math.random()*2,-c*v.v*.32+(Math.random()-.5)*2,
       2.7,1.45,.26,1,.024+Math.random()*.025,.25+Math.random()*.25);
-    SOM.onde(h.x,h.y,h.z,18,'raspa',k);
+    SOM.onde(h.x,h.y,h.z,18+14*k,h.ponta?'raspaPlastico':'raspa',k,.10+.24*k);
   }
   // cacos de vidro e pedaços de lanterna saindo do lugar da pancada
   function vidros(v, P, im) { const [X, Z] = doCarro(v, P[0], P[1]), bx = sin(v.yaw) * v.v * .5, bz = cos(v.yaw) * v.v * .5; for (let k = 0; k < min(26, im * 1.7); k++) { const c = Math.random(); solta(X + (Math.random() - .5) * .7, v.y + .6 + Math.random() * .6, Z + (Math.random() - .5) * .7, bx + (Math.random() - .5) * 5, 1 + Math.random() * 3.2, bz + (Math.random() - .5) * 5, ...(c < .12 ? [.8, .08, .05] : c < .2 ? [1, .55, .1] : [.72, .86, .90]), 1, .022 + Math.random() * .025, .7 + Math.random() * .5); } }
