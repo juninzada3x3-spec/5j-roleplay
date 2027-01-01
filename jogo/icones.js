@@ -26,9 +26,20 @@ var ICONES = (() => {
   // qual ícone combina com o título de um menu (quem quiser outro passa o: { ic })
   const TITULO = [[/vip/, 'coroa'], [/administra|painel do dono/, 'escudo'], [/banco|caixa eletr/, 'banco'], [/garagem|frota|p[íi]er|marina|hangar/, 'garagem'], [/concession|ve[íi]culos|vitrine|^vit$/, 'carro'], [/oficina|mec[âa]nic|desmanche/, 'oficina'], [/prefeit|governo|pal[áa]cio/, 'prefeitura'], [/empresa|estabelec|im[óo]ve/, 'empresa'], [/organiza|fac[çc]|fam[íi]lia/, 'grupo'], [/barbear|cabel|maquiag|sal[ãa]o/, 'tesoura'], [/tatua/, 'tatuagem'], [/cassino|roleta|vinte|p[ôo]quer|ca[çc]a/, 'cassino'], [/boate|palco|som/, 'boate'], [/roupa/, 'roupa'], [/farm[áa]c/, 'farmacia'], [/posto|bomba/, 'posto'], [/hospital|enferm|m[ée]dic/, 'hospital'], [/pol[íi]cia|delegacia|batalh|bope|prf|multa/, 'policia'], [/arma|arsenal/, 'arma'], [/mercad|loja|bar\b|lanche/, 'mercado'], [/ba[úu]|dep[óo]sito|porta-malas|cofre/, 'cofre'], [/emprego|trabalho|ag[êe]ncia/, 'maleta'], [/casa|mans[ãa]o|quitinete|ilha/, 'casa'], [/chave/, 'chave'], [/documento/, 'lista'], [/gesto|pessoa|personagem/, 'pessoa'], [/comando|ajuda/, 'info'], [/5j roleplay|ajuste|config/, 'engrenagem']];
   const doTitulo = t => { const s = String(t || '').toLowerCase(); return TITULO.find(q => q[0].test(s))?.[1] || ''; };
-  // marca redonda para o mapa: disco na cor da categoria, aro branco e o desenho
-  const IM = {};
-  const marca = (k, cor) => IM[k + cor] ||= 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="${cor}" stroke="#fff" stroke-width="4"/><path d="${D[k] || D.info}" transform="translate(13 13) scale(1.25)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
-  return { D, svg, doTitulo, marca };
+  // categorias do mapa, na ordem da legenda: [nome, cor, ícone]
+  const CAT = {
+    servico: ['Serviços públicos', '#4263c7', 'info'], governo: ['Prefeitura e governo', '#1864ab', 'prefeitura'], policia: ['Polícia', '#1f3a93', 'policia'], hospital: ['Hospitais', '#d6336c', 'hospital'], emprego: ['Empregos', '#7048e8', 'maleta'], empresa: ['Empresas', '#5f6caf', 'empresa'],
+    banco: ['Bancos', '#a97c0b', 'banco'], central: ['Banco Central', '#6f5208', 'cofre'], oficina: ['Oficinas', '#596270', 'oficina'], garagem: ['Garagens', '#1c7ed6', 'garagem'], concessionaria: ['Concessionárias', '#0c8599', 'carro'], posto: ['Postos de gasolina', '#e8590c', 'posto'],
+    roupas: ['Lojas de roupas', '#c2255c', 'roupa'], barbearia: ['Barbearias', '#862e9c', 'tesoura'], tatuagem: ['Estúdios de tatuagem', '#343a75', 'tatuagem'], armas: ['Lojas de armas', '#8b2c2c', 'arma'], mercado: ['Mercados', '#2b8a3e', 'mercado'], farmacia: ['Farmácias', '#0a8f6a', 'farmacia'],
+    lazer: ['Entretenimento', '#b35c00', 'estrela'], boate: ['Boates', '#ae3ec9', 'boate'], cassino: ['Cassino', '#a4133c', 'cassino'], facA: ['Facções ativas', '#d9480f', 'grupo'], facI: ['Facções inativas', '#6c757d', 'grupo'], venda: ['Propriedades à venda', '#37791f', 'placa'],
+    casas: ['Minhas propriedades', '#e67700', 'casa'], mirante: ['Mirantes', '#087f8c', 'mirante'], praia: ['Praias', '#1098ad', 'onda'], turismo: ['Pontos turísticos', '#5f3dc4', 'camera'], outros: ['Outros locais', '#495057', 'pino'], marcas: ['Minhas marcas', '#d9480f', 'estrela']
+  };
+  // o minimapa usa os mesmos desenhos do mapa grande
+  const NOMINI = { garagem: 'garagem', bomba: 'posto', loja: 'mercado', oficina: 'oficina', hospital: 'hospital', delegacia: 'policia', banco: 'banco', roupas: 'roupas', barbearia: 'barbearia', emprego: 'emprego', farmacia: 'farmacia', armas: 'armas', carros: 'concessionaria' };
+  const daCategoria = k => CAT[k] && marca(CAT[k][2], CAT[k][1]), mini = k => NOMINI[k] && daCategoria(NOMINI[k]);
+  // marca redonda para o mapa: disco na cor da categoria, aro branco e o desenho (sem parênteses soltos, para caber em url())
+  const IM = {}, em = t => encodeURIComponent(t).replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/'/g, '%27');
+  const marca = (k, cor) => IM[k + cor] ||= 'data:image/svg+xml;charset=utf-8,' + em(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="${cor}" stroke="#fff" stroke-width="4"/><path d="${D[k] || D.info}" transform="translate(13 13) scale(1.25)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+  return { D, svg, doTitulo, marca, CAT, daCategoria, mini };
 })();
 if (typeof module !== 'undefined') module.exports = ICONES;
