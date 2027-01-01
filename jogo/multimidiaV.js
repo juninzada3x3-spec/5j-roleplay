@@ -205,7 +205,7 @@ var MULTIMIDIA = (() => {
   #menu .mix5 .horn{height:17px;width:30px;background:radial-gradient(ellipse,#050608 24%,#4c5260 27%,#181b21 58%,#07080b 66%);border:1px solid currentColor;border-radius:5px}
   #menu .mix5 .horns{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;grid-column:1/-1}
   #menu .mix5 .previa{overflow:hidden;min-height:120px;padding:16px 8px 20px}
-  #menu .mix5 .previa canvas{display:block;width:100%;height:156px;touch-action:pan-y;cursor:grab}
+  #menu .mix5 .previa canvas{display:block;width:100%;height:210px;touch-action:pan-y;cursor:grab}
   #menu .mix5 .previa canvas:active{cursor:grabbing}
   #menu .mix5 .previa{display:flex;align-items:center;justify-content:center;min-height:60px;gap:6px;background:repeating-linear-gradient(45deg,#10131a,#10131a 2px,#151a21 2px,#151a21 4px);border-radius:8px;padding:8px}
   #menu .mix5 .previa i{border:2px solid currentColor;border-radius:100%;background:radial-gradient(circle,#20202a 18%,#06070b 23%,#3c4351 48%,#0a0b10 58%,#222631 68%,black 70%);box-shadow:0 0 9px #000}
@@ -233,11 +233,16 @@ var MULTIMIDIA = (() => {
       ${sliders.map(([k,n,de,ate])=>'<label><span>'+n+'</span><input type="range" data-som="'+k+'" min="'+de+'" max="'+ate+'"><output></output></label>').join('')}
       ${p?`<details><summary>Caixa de som · ${p.nome}</summary><div class="kit">
         <div class="previa" aria-hidden="true"></div><small data-medida></small>
+        <button class="main" data-trio-bh>Trio BH · 2 graves + 4 cornetas redondas</button>
         ${escolha('pol','Falante',[8,10,12,15].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
         ${escolha('qtd','Unidades',[1,2,3,4,5,6].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
         ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
         ${escolha('modelo','Modelo',MIDIA5J.modelos.map((s,i)=>[i,s]))}
-        ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
+        ${escolha('arranjo','Graves',['Automático','Uma fileira','Empilhados'].map((s,i)=>[i,s]))}
+        ${escolha('posCorn','Corneteira',['Automática','Acima dos graves','Ao lado dos graves'].map((s,i)=>[i,s]))}
+        ${escolha('largCaixa','Largura da caixa',['Autom\u00e1tica','Justa aos falantes','Largura m\u00e1xima'].map((s,i)=>[i,s]))}
+          ${escolha('altCaixa','Altura da caixa',['Autom\u00e1tica','Justa aos falantes','Altura m\u00e1xima'].map((s,i)=>[i,s]))}
+          ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
         ${escolha('textura','Textura',MIDIA5J.texturas.map((s,i)=>[i,s]))}
         ${escolha('cor','LED pronto',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
         <label><span>Cor da caixa</span><input type="color" data-kit="pintura" value="#282a33"></label>
@@ -393,8 +398,8 @@ var MULTIMIDIA = (() => {
         try {
           if(!preview3){
             const canvas=document.createElement('canvas'), renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(320,156,false);
-            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,320/156,.01,30);
+            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(360,210,false);
+            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,360/210,.01,30);
             preview3={canvas,renderer,cena,camera};
             const render=()=>{ if(!mesh3)return;mesh3.rotation.y=angulo;renderer.render(cena,camera);};
             canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
@@ -405,7 +410,7 @@ var MULTIMIDIA = (() => {
           descarte3();
           const p=preview3, kit=CAIXAS.fabrica({...a,base:0,z:0},g,false);
           mesh3=kit.obj;mesh3.position.set(0,-a.altura/2,-a.fundo/2);mesh3.rotation.y=angulo;p.cena.add(mesh3);
-          const d=Math.max(a.largura*.80,a.altura,a.fundo)*2.25;
+          const d=Math.max(a.largura/1.65,a.altura,a.fundo)*1.95;
           p.camera.position.set(0,d*.23,-d);p.camera.lookAt(0,0,0);
           el.append(p.canvas);p.renderer.render(p.cena,p.camera);return true;
         } catch { s.limpaPrev();previewFalhou=true;return false; }
@@ -413,25 +418,23 @@ var MULTIMIDIA = (() => {
       function previa() {
         const g=config(), el=$('.previa'), a=CAIXAS.medidas(v.m,v.cat,v.M,g);
         el.replaceChildren(); el.style.color=g.led;
-        if(!a) { $('[data-medida]').textContent='Configuração incompatível.';return; }
+        if(!a) { descarte3();$('[data-medida]').textContent='Não cabe neste veículo com os falantes de '+g.pol+' polegadas. Mude o arranjo, quantidade ou tamanho.';$('[data-instalar]').disabled=true;return; }
         if(!desenha3(el,a,g)){
         const frente=document.createElement('div');frente.className='cabine';el.append(frente);
         frente.style.backgroundColor=g.pintura;
         frente.style.backgroundImage=['none','repeating-linear-gradient(4deg,#0002 0 2px,transparent 3px 7px)','radial-gradient(circle at 25% 20%,#fff2,transparent 70%)','repeating-linear-gradient(45deg,#0003 0 3px,transparent 3px 6px)','repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 4px)'][g.textura];
-        frente.style.gridTemplateColumns='repeat('+a.col+',minmax(0,1fr))';
-        const px=Math.min(58,Math.floor(210/a.col));
-        for(let i=0;i<g.qtd;i++) {
-          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/15)+'px';frente.append(f);
+        const escala=Math.min(280/a.largura,185/a.altura);Object.assign(frente.style,{position:'relative',display:'block',width:a.largura*escala+'px',height:a.altura*escala+'px',padding:'0',borderRadius:'3px'});
+        function circulo(o,t){const f=document.createElement(t==='grave'?'i':'span');f.style.cssText='position:absolute;border-radius:50%;box-sizing:border-box;transform:translate(-50%,50%);left:'+(50+o.x/a.largura*100)+'%;bottom:'+o.y/a.altura*100+'%;width:'+2*o.r*escala+'px;height:'+2*o.r*escala+'px;';if(t!=='grave')f.style.background='radial-gradient(circle,#060709 15%,#222326 35%,#68696a 66%,#202124 70%,#999 88%,#333 94%)';frente.append(f);}
+        a.falantes.forEach(o=>circulo(o,'grave'));a.bocas.forEach(o=>circulo(o,'corneta'));a.dutos.forEach(o=>circulo(o,'duto'));
         }
-        if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
-        }
-        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.slim?' - gabinete slim':'')+(a.escala<.99?' - falantes adaptados: '+Math.round(a.d*100)+' cm':'');
+        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.slim?' - gabinete slim':'')+' - falantes de '+g.pol+' polegadas';
         $('[data-instalar]').disabled=false;
       }
       function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
-      edita(r.caixa||{pol:Math.min(10,p.max),qtd:2,cor:0,agudos:1});
+      edita(r.caixa||MIDIA5J.padraoCaixa(p));
+      $('[data-trio-bh]').onclick=()=>{const g={...MIDIA5J.trioBH(p),pol:config().pol};edita(g);s.aviso(MIDIA5J.aceita(p,g)?'Modelo Trio BH com medidas reais. Confirme em Aplicar ou Instalar.':'O Trio BH completo não cabe neste veículo. Ajuste a quantidade ou a disposição.');};
       campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];previa();};b.onchange=previa;});
-      caixa.open=!r.caixa;
+      caixa.open=!r.caixa||!MIDIA5J.aceita(p,r.caixa);
       $('[data-instalar]').onclick=()=>acao('caixa',{g:config()});
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
       $('[data-salvar]').onclick=()=>baixar(new Blob([JSON.stringify(config())],{type:'application/json'}),'5J-caixa.json');

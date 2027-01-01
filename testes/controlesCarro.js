@@ -21,7 +21,8 @@ assert(age(1,'vidros',{placa,baixos:15}).ok);assert(age(1,'vidros',{placa,baixos
 assert(tampa(1,0).ok);assert.equal(v.malaAberta,0);
 const cfg={pol:10,qtd:4,cor:1,agudos:1,cornetas:6,modelo:3,textura:4,falante:2,pintura:'#5213fe',led:'#12ddaf'};
 const som=g=>age(1,'multimidia',{k:'v:'+placa,op:'caixa',g});
-for(const invalido of [{cornetas:7},{modelo:4},{textura:-1},{falante:'2'},{led:'red'},{pintura:'#fff'}]) assert(!som({...cfg,...invalido}).ok);
+for(const invalido of [{cornetas:7},{modelo:5},{arranjo:3},{posCorn:3},{textura:-1},{falante:'2'},{led:'red'},{pintura:'#fff'}]) assert(!som({...cfg,...invalido}).ok);
+assert(!som({...cfg,pol:15,qtd:6,cornetas:6}).ok);
 assert(som(cfg).ok);for(const [k,x] of Object.entries(cfg)) assert.equal(v.caixa[k],x,k);
 j.p.papel='dono';assert(age(1,'vipCarro',{placa,m:{alt:-.20}}).ok);assert.equal(v.vip.alt,-.20);
 assert(age(1,'vipCarro',{placa,m:{alt:-.28}}).ok);assert.equal(v.vip.alt,-.20);j.p.papel='jogador';

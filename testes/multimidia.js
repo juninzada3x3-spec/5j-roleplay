@@ -34,8 +34,15 @@ async function testa() {
   const importa=(s,d=1)=>{const {token}=sim(som(s,'enviar',{...info,d})); return sim(w.midia.recebe(token,wav));};
   assert(!som(k,'enviar',info).ok);
   assert(!som(k,'caixa',{g},2).ok);
-  assert(!som(k,'caixa',{g:{...g,qtd:6}}).ok);
+  assert(!som(k,'caixa',{g:{...g,pol:15,qtd:6,cornetas:6}}).ok);
   sim(som(k,'caixa',{g}));
+  const pic=w.E.veic.BBB={...v,placa:'BBB',m:'bravo',mods:{},oc:{},chaves:[]};
+  const p=M.perfil('bravo',{classe:'carro'}),bh=M.trioBH(p), bhKey='v:BBB';
+  assert.equal(bh.pol,15);sim(som(bhKey,'caixa',{g:bh}));
+  const tres={...bh,qtd:3,arranjo:0,largCaixa:2,altCaixa:2};
+  const encaixe=M.layout(p,tres);assert(encaixe);assert.equal(encaixe.d,.381);sim(som(bhKey,'caixa',{g:tres}));
+  const salvo=JSON.stringify(pic.caixa);assert(!som(bhKey,'caixa',{g:{...tres,qtd:6,cornetas:6,posCorn:1}}).ok);assert.equal(JSON.stringify(pic.caixa),salvo);
+  assert.equal(pic.caixa.pol,15);assert.equal(pic.caixa.qtd,3);delete w.E.veic.BBB;
   assert(!som(k,'enviar',{...info,bytes:M.LIMITE+1}).ok);
   const ruim=sim(som(k,'enviar',info));
   assert.equal((await envia(ruim.token,Buffer.alloc(wav.length))).status,400);
@@ -103,3 +110,4 @@ async function testa() {
   console.log('Multimídia OK em '+pontos.length+' locais, carro e iate, fila, volume, permissões, sincronização, expiração e áudio parcial HTTP.');
 }
 srv.listen(0,'127.0.0.1',()=>testa().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>srv.close()));
+

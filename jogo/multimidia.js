@@ -4,28 +4,89 @@ var MIDIA5J = (() => {
   const cores = ['#1bdac3','#fb8248','#9d87ff','#f3d474','#e6efff','#16181b'];
   const picapes = ['bravo','amazonas','bope_picape','gov_picape'];
   const altos = ['jacaranda','serrano','estancia','fortaleza','sangria','pm_suv','prf_suv','eb_jipe','gov_suv','combate','samu','tv_furgao'];
+  // Medidas uteis dos modelos 3D, em metros: largura, altura, profundidade.
+  // Geradas de M.bagagem (a partir do mesmo piso e teto usados pelo cliente).
+  // O servidor nao precisa carregar malhas para rejeitar um projeto que nao cabe.
+  const dimensoes={pinhal:[1.0384,.83,.1149],faisca:[1.0895,.82,.1149],aurora:[1.1024,.495,.485],jacaranda:[1.1664,.92,.1149],bravo:[1.3776,.94,1.475],zumbi:[1.1792,.4749,.445],relampago:[1.2432,.355,.365],imperador:[1.2047,.4949,.565],combate:[1.1792,.9999,.115],vila:[1.064,.505,.505],cordial:[1.128,.49,.4049],caicara:[1.1152,.865,.1149],nimbo:[1.1152,.8399,.1149],serrano:[1.1792,.94,.115],estancia:[1.2944,.9799,.115],fortaleza:[1.192,1.045,.1149],kitsune:[1.2047,.45,.625],raio:[1.2304,.433,.365],cometa:[1.2367,.405,.385],vendaval:[1.256,.375,.485],impeto:[1.2944,.3249,.825],gaivota:[1.1344,.768,.1149],amazonas:[1.4067,.895,1.385],quimera:[1.2816,.38,.565],sangria:[1.2688,.86,.245],taxi:[1.1024,.495,.485],onibus:[1.5508,.575,.615],caminhao_bau:[1.4887,.575,.6149],caminhao_tanque:[1.4887,.575,.6149],caminhao_fac:[1.4887,.575,.6149],caminhao_lixo:[1.4887,.575,.6149],caminhao_guincho:[1.4887,.575,.6149],caminhao_bomb:[1.4887,.575,.6149],pm_suv:[1.1664,.92,.1149],pc_sedan:[1.1024,.495,.485],prf_suv:[1.1664,.92,.1149],bope_picape:[1.3776,.94,1.475],samu:[1.1792,.9999,.115],eb_jipe:[1.192,1.045,.1149],tv_furgao:[1.1792,.9999,.115],tv_carro:[1.1664,.92,.1149],eb_caminhao:[1.4887,.575,.6149],gov_suv:[1.192,1.045,.1149],gov_seda:[1.2047,.4949,.565],gov_picape:[1.4067,.895,1.385]};
   function perfil(m,c) {
-    if (c.classe !== 'carro') return null;
-    if (picapes.includes(m) || c.cacamba) return {nome:'Paredão de caçamba',tipo:'picape',col:3,max:15};
-    if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {nome:'Módulo de cabine',tipo:'pesado',col:2,max:12};
-    if (altos.includes(m)) return {nome:'Rack traseiro',tipo:'alto',col:3,max:12};
+    if (c.classe !== 'carro' || !Object.hasOwn(dimensoes,m)) return null;
+    const [largura,altura,profundidade]=dimensoes[m],base={col:3,max:15,espaco:{largura,altura,profundidade}};
+    if (picapes.includes(m) || c.cacamba) return {...base,nome:'Paredão de caçamba',tipo:'picape'};
+    if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {...base,nome:'Módulo de cabine',tipo:'pesado'};
+    if (altos.includes(m)) return {...base,nome:'Rack traseiro',tipo:'alto'};
     if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio'].includes(m))
-      return {nome:'Caixa slim',tipo:'baixo',col:2,max:10};
-    return {nome:'Caixa de porta-malas',tipo:'normal',col:2,max:12};
+      return {...base,nome:'Caixa slim',tipo:'baixo'};
+    return {...base,nome:'Caixa de porta-malas',tipo:'normal'};
   }
-  const modelos=['Compacta','Paredão','Horizontal','Rack premium'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado'], falantes=['Woofer','Subwoofer','Médio grave'];
+  const modelos=['Compacta','Paredão','Horizontal','Rack premium','Trio BH'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado'], falantes=['Woofer','Subwoofer','Médio grave'];
   const hex=v=>typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
   const inteiro=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
   const normaliza=g=>({pol:g.pol,qtd:g.qtd,cor:g.cor,agudos:g.cornetas==null?g.agudos:+(g.cornetas>0),
     cornetas:g.cornetas??(g.agudos?2:0),modelo:g.modelo??0,textura:g.textura??0,falante:g.falante??0,
-    pintura:g.pintura??'#282a33',led:g.led??cores[g.cor]});
-  const aceita = (p,g) => !!p && !!g && [8,10,12,15].includes(g.pol) && g.pol<=p.max &&
+    pintura:g.pintura??'#282a33',led:g.led??cores[g.cor],arranjo:g.arranjo??0,posCorn:g.posCorn??0,largCaixa:g.largCaixa??0,altCaixa:g.altCaixa??0});
+  const validaCampos = (p,g) => !!p && !!g && [8,10,12,15].includes(g.pol) && g.pol<=p.max &&
     [1,2,3,4,5,6].includes(g.qtd) && g.qtd<=p.col*2 && inteiro(g.cor,cores.length) &&
     [0,1].includes(g.agudos) && (g.cornetas===undefined || inteiro(g.cornetas,7)) &&
     (g.modelo===undefined || inteiro(g.modelo,modelos.length)) &&
     (g.textura===undefined || inteiro(g.textura,texturas.length)) &&
     (g.falante===undefined || inteiro(g.falante,falantes.length)) &&
-    (g.pintura===undefined || hex(g.pintura)) && (g.led===undefined || hex(g.led));
+    (g.pintura===undefined || hex(g.pintura)) && (g.led===undefined || hex(g.led)) &&
+    (g.arranjo===undefined || inteiro(g.arranjo,3)) && (g.posCorn===undefined || inteiro(g.posCorn,3)) &&
+    (g.largCaixa===undefined || inteiro(g.largCaixa,3)) && (g.altCaixa===undefined || inteiro(g.altCaixa,3));
+  // Um falante de 15" tem 38,1 cm SEMPRE. Testa alternativas de linhas,
+  // colunas e posicao das cornetas, sem nenhuma escala de reducao.
+  function layout(p,g,espaco=p?.espaco) {
+    if(!validaCampos(p,g)||!espaco)return null;g=normaliza(g);
+    const {largura:W,altura:H,profundidade:F}=espaco;
+    if(![W,H,F].every(n=>Number.isFinite(n)&&n>0))return null;
+    const bh=g.modelo===4,pick=p.tipo==='picape',trio=bh&&g.qtd===2&&g.cornetas===4&&g.posCorn===1&&g.arranjo===1;
+    const preferida=g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
+    const borda=.030,d=g.pol*.0254,p0=d+.028,px=.215,py=.216,cornetas=g.cornetas;
+    const f0=pick?(bh||g.modelo===1?.48:.39):bh?.36:g.modelo===1?.35:g.modelo===3?.30:g.modelo===2?.22:.28;
+    let melhor=null;
+    for(let col=1;col<=g.qtd;col++){
+      if((g.arranjo===1&&col!==g.qtd)||(g.arranjo===2&&g.qtd>1&&col===g.qtd))continue;
+      const lin=Math.ceil(g.qtd/col),sw=col*p0+2*borda,sh=lin*p0+2*borda;
+      for(let hc=cornetas?1:0;hc<=cornetas;hc++){
+        if(trio&&hc!==4)continue;
+        const hr=hc?Math.ceil(cornetas/hc):0,hw=hc*px,hh=hr*py;
+        for(const lado of cornetas?[false,true]:[false]){
+          if(cornetas&&((g.posCorn===1&&lado)||(g.posCorn===2&&!lado)))continue;
+          const w0=lado?sw+hw+borda:Math.max(sw,hw+2*borda),h0=lado?Math.max(sh,hh+2*borda):sh+hh;
+          if(w0>W+1e-7||h0>H+1e-7)continue;
+          const nota=-.018*Math.abs(col-preferida)-.035*(lado?1:0)-.026*Math.max(0,hr-1)-.012*(w0/W+h0/H);
+          if(!melhor||nota>melhor.nota)melhor={nota,col,lin,hornCols:hc,hornRows:hr,hw,hh,sw,sh,w0,h0,lado};
+        }
+      }
+    }
+    if(!melhor)return null;
+    const {col,lin,hornCols,hornRows,sw,sh,hw,hh,w0,h0,lado}=melhor;
+    const largura=g.largCaixa===1?w0:g.largCaixa===2?W:Math.min(W,Math.max(w0,W*(bh||g.modelo===1?.97:g.modelo===3?.92:g.modelo===2?.92:g.qtd===1?.65:.86)));
+    const altura=g.altCaixa===1?h0:g.altCaixa===2?H:Math.min(H,Math.max(h0+(bh&&pick?.06:0),g.modelo===1?H*.90:0)),fundo=Math.min(f0,F);
+    const dividido=!lado&&cornetas>0,divisao=dividido?altura-hh-borda*.5:altura;
+    const passo=lado?p0:Math.max(p0,(largura-2*borda)/col);
+    const falantesX=lado?-w0/2+sw/2:0,falantesY=(divisao-sh)/2;
+    const cornetasX=lado?w0/2-hw/2:0,cornetasY=lado?(altura-hh)/2:divisao+(altura-divisao-hh)/2;
+    const passoCornetaX=lado?px:hornCols?(largura-2*borda)/hornCols:0;
+    const boca=.202,falantes=[],bocas=[],dutos=[];
+    for(let j=0;j<lin;j++)for(let i=0,n=Math.min(col,g.qtd-j*col);i<n;i++)falantes.push({x:falantesX+(i-(n-1)/2)*passo,y:falantesY+borda+p0*(j+.5),r:d/2});
+    for(let j=0;j<hornRows;j++)for(let i=0,n=Math.min(hornCols,cornetas-j*hornCols);i<n;i++)bocas.push({x:cornetasX+(i-(n-1)/2)*passoCornetaX,y:cornetasY+py*(j+.5),r:boca/2});
+    const dd=.046;
+    for(const x of [-(largura/2-dd-.025),largura/2-dd-.025,0]){
+      const y=dd+.025;
+      if(dutos.length===2||divisao<2*y||Math.abs(x)+dd>largura/2)continue;
+      if([...falantes,...bocas,...dutos].every(o=>Math.hypot(x-o.x,y-o.y)>dd+o.r+.012))dutos.push({x,y,r:dd});
+    }
+    return {col,lin,d,passo,largura,altura,fundo,borda,dividido,divisao,lado,falantes,bocas,dutos,escala:1,
+      falantesX,falantesY,cornetasX,cornetasY,passoCornetaX,corneta:py,hornCols,hornRows,agudos:cornetas,slim:fundo<f0-.005};
+  }
+  const aceita=(p,g)=>!!layout(p,g);
+  const trioBH=p=>{
+    const g={pol:15,qtd:2,cor:5,agudos:1,cornetas:4,modelo:4,textura:0,falante:0,pintura:'#343438',led:'#16181b',arranjo:1,posCorn:1};
+    for(const pol of [15,12,10,8])if(aceita(p,{...g,pol}))return {...g,pol};
+    return {...g,pol:8};
+  };
+  const padraoCaixa=p=>{const g=trioBH(p);if(aceita(p,g))return g;for(const pol of [15,12,10,8]){const q={...g,pol,cornetas:0,agudos:0,modelo:2,arranjo:0,posCorn:0};if(aceita(p,q))return q;}return g;};
   // Aumentar a área dos cones projeta o som mais longe, sem elevar o volume interno.
   const alcance = g => g ? 16 + g.pol + 5*g.qtd : 0;
   const padrao = () => ({volume:55,grave:0,agudo:0});
@@ -107,7 +168,7 @@ var MIDIA5J = (() => {
         if(Math.hypot(v.e?.vx||0,v.e?.vz||0)>1 && v.dir) return no('Pare o carro para modificar o som.');
         if(a.g===null) { limpar(k); delete v.caixa; }
         else {
-          if(!aceita(p,a.g)) return no('Essa combinação não cabe no veículo.');
+          if(!aceita(p,a.g)) return no('Essa combinação não cabe no veículo sem reduzir os falantes. Mude o arranjo, o tamanho ou a quantidade.');
           v.caixa={...normaliza(a.g),ajuste:v.caixa?.ajuste||padrao()};
         }
         v.uso=t; mudaV(v);
@@ -206,6 +267,6 @@ var MIDIA5J = (() => {
     }
     return {acao,tique,sai,limpar,reserva,recebe,arquivo:k=>arquivos.get(k)};
   }
-  return {criar,perfil,cores,modelos,texturas,falantes,normaliza,aceita,tipo,LIMITE,MAX};
+  return {criar,perfil,cores,modelos,texturas,falantes,normaliza,trioBH,padraoCaixa,layout,aceita,tipo,LIMITE,MAX};
 })();
 if(typeof module!=='undefined') module.exports=MIDIA5J;

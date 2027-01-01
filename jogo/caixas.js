@@ -3,42 +3,13 @@ var CAIXAS = (()=>{
   const T=THREE;
   function medidas(m,c,M,g) {
     const p=MIDIA5J.perfil(m,c);
-    if(!MIDIA5J.aceita(p,g)) return null;
-    g=MIDIA5J.normaliza(g);
-    // Usa o compartimento do próprio modelo, e reserva espaço para a tampa e a forração.
-    const pick=!!M.bagagem?.pick, traseira=M.zc-M.L/2;
+    if(!p||!M)return null;
+    const pick=!!M.bagagem?.pick,traseira=M.zc-M.L/2;
     const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+.80,larg:M.W*.62};
-    const preferida=g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
-    const borda=.025,d0=g.pol*.0254,p0=d0+.022,cornetas=g.cornetas;
-    const f0=g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
-    const esp=H.frente-H.tras-.085, alturaMax=H.teto-H.piso-.025, larguraMax=H.larg-.024;
-    if(![esp,alturaMax,larguraMax].every(n=>Number.isFinite(n)&&n>0)) return null;
-    // A profundidade do gabinete nao deve encolher a frente: em hatchs e SUVs
-    // com pouco espaco atras do banco, use uma caixa slim, com cones de tamanho real.
-    // Escolha a disposicao que preserva os maiores diametros; cornetas podem ir ao lado.
-    let melhor=null;
-    for(let col=1;col<=g.qtd;col++) {
-      const lin=Math.ceil(g.qtd/col), sw=col*p0+2*borda, sh=lin*p0+2*borda;
-      for(let hc=cornetas?1:0;hc<=Math.min(3,cornetas);hc++) {
-        const hr=hc?Math.ceil(cornetas/hc):0, hw=hc*.165, hh=hr*.105;
-        for(const lado of cornetas?[false,true]:[false]) {
-          const w0=lado?sw+hw+borda:Math.max(sw,hw+2*borda),h0=lado?Math.max(sh,hh+2*borda):sh+hh;
-          const escala=Math.min(1,larguraMax/w0,alturaMax/h0);
-          const nota=escala-.009*Math.abs(col-preferida)-.003*(lado?1:0)-.001*(hr>2?hr-2:0);
-          if(!melhor||nota>melhor.nota) melhor={nota,escala,col,lin,hornCols:hc,hornRows:hr,hw,hh,sw,sh,w0,h0,lado};
-        }
-      }
-    }
-    const {escala,col,lin,hornCols,hornRows,sw,sh,hw,hh,w0,h0,lado}=melhor;
-    const largura=Math.min(larguraMax,Math.max(w0*escala,larguraMax*(g.modelo===1?.96:g.modelo===3?.90:g.modelo===2?.90:g.qtd===1?.62:.82)));
-    const altura=Math.min(alturaMax,Math.max(h0*escala,g.modelo===1?alturaMax*.9:0)),fundo=Math.min(f0,esp);
-    const falantesX=lado?(-w0/2+sw/2)*escala:0;
-    const falantesY=lado?(altura-sh*escala)/2:(altura-h0*escala)/2;
-    const cornetasX=lado?(w0/2-hw/2)*escala:0;
-    const cornetasY=lado?(altura-hh*escala)/2:falantesY+sh*escala;
-    return {col,lin,d:d0*escala,passo:p0*escala,largura,altura,fundo,borda:borda*escala,
-      falantesX,falantesY,cornetasX,cornetasY,passoCornetaX:.165*escala,corneta:.105*escala,hornCols,hornRows,escala,
-      base:H.piso,z:H.tras+.065,pick,agudos:cornetas,slim:fundo<f0-.005};
+    const teto=pick?Math.max(H.teto,(M.H||H.teto)-.075):H.teto;
+    const espaco={largura:Math.min(p.espaco.largura,H.larg-.024),altura:Math.min(p.espaco.altura,teto-H.piso-.025),profundidade:Math.min(p.espaco.profundidade,H.frente-H.tras-.085)};
+    const a=MIDIA5J.layout(p,g,espaco);if(!a)return null;
+    return {...a,teto,base:H.piso,z:H.tras+.065,pick};
   }
   // Junta as peças do gabinete. A iluminação de cada superfície já é gravada nos vértices.
   function lote() {
@@ -60,9 +31,26 @@ var CAIXAS = (()=>{
       }
       geo.dispose();
     }
-    const box=(x,y,z,w,h,d,c,acab=0)=>add(new T.BoxGeometry(w,h,d,acab?16:1,acab?12:1,acab?6:1),c,x,y,z,acab);
+    const box=(x,y,z,w,h,d,c,acab=0)=>{const seg=n=>acab?Math.max(1,Math.min(10,Math.ceil(n/.12))):1;add(new T.BoxGeometry(w,h,d,seg(w),seg(h),seg(d)),c,x,y,z,acab);};
     const anel=(x,y,z,r,t,c)=>add(new T.TorusGeometry(r,t,5,24),c,x,y,z);
-    const cone=(x,y,z,r,R,d,c)=>add(new T.CylinderGeometry(r,R,d,24).rotateX(-Math.PI/2),c,x,y,z);
+    const cone=(x,y,z,r,R,d,c)=>add(new T.CylinderGeometry(r,R,d,8).rotateX(-Math.PI/2),c,x,y,z);
+    // Baffle de MDF com furos reais, nao discos desenhados sobre painel solido.
+    function face(w,y0,y1,furos,c,acab) {
+      const s=new T.Shape();s.moveTo(-w/2,y0);s.lineTo(w/2,y0);s.lineTo(w/2,y1);s.lineTo(-w/2,y1);s.closePath();
+      for(const o of furos){const h=new T.Path();h.absarc(-o.x,o.y,o.r,0,Math.PI*2,true);s.holes.push(h);}
+      add(new T.ShapeGeometry(s,24).rotateY(Math.PI),c,0,0,0,acab);
+    }
+    // Perfil de revolucao em XY, com a boca virada para tras (-z). Cada par
+    // de aneis recebe normais suaves e cor propria, dando profundidade real.
+    function perfil(x,y,aneis,n=32){
+      for(let i=0;i<aneis.length-1;i++){
+        const [r,z,cor]=aneis[i],[R,Z]=aneis[i+1],v=[],ix=[];
+        for(let j=0;j<n;j++){const a=j*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);v.push(r*c,r*s,z,R*c,R*s,Z);}
+        for(let j=0;j<n;j++){const a=2*j,b=2*((j+1)%n);ix.push(a,a+1,b,b,a+1,b+1);}
+        const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();
+        add(geo,cor,x,y,0);
+      }
+    }
     function malha() {
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
@@ -70,46 +58,54 @@ var CAIXAS = (()=>{
       g.computeBoundingSphere();
       return new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true}));
     }
-    return {box,anel,cone,malha};
+    return {box,anel,cone,face,perfil,malha};
   }
   function fabrica(a,g,black) {
     g=MIDIA5J.normaliza(g);
-    const {largura:w,altura:h,fundo:f,d,passo,col,lin,borda,escala}=a, corpo=lote(), led=lote();
-    const cor=black?'#16181b':g.led, grafite=black?'#101114':g.pintura, cinza='#555968', preto='#0b0d14',
-      moldura=['#343641','#71523a','#26282f','#323944','#747c88'][g.textura];
-    corpo.box(0,h/2,f/2,w,h,f,grafite,g.textura+1);
-    corpo.box(0,h/2,-.003,w-.025*escala,h-.025*escala,.010*escala,g.textura===1?'#34261c':preto);
-    // padrão geométrico de fibra, madeira ou metal: poucas peças, sem textura externa.
-    if(g.textura!==0) for(let i=0;i<Math.min(10,Math.ceil(w/.06));i++){
-      const x=(i/Math.max(1,Math.min(10,Math.ceil(w/.06))-1)-.5)*w*.88;
-      corpo.box(x,h-.012*escala,f*.54,.007*escala,.008*escala,f*.82,moldura);
+    const {largura:w,altura:h,fundo:f,escala}=a, corpo=lote(),led=lote();
+    const cor=black?'#16181b':g.led,grafite=black?'#101114':g.pintura,preto='#090a0c',metal=black?'#17181b':'#898b8e',
+      aro=black?'#202123':'#44474b',moldura=['#292a2e','#71523a','#242529','#303338','#777b82'][g.textura];
+    const faceCor=black?'#101114':g.pintura, chapa=Math.min(.018,f*.13), hornF=a.dividido?Math.max(f*.60,Math.min(f,.095)):f;
+    function gabinete(y0,y1,depth,holes,principal) {
+      const H=y1-y0,mid=(y0+y1)/2;
+      corpo.box(0,mid,depth-chapa/2,w,H,chapa,grafite,g.textura+1);
+      for(const s of [-1,1])corpo.box(s*(w/2-chapa/2),mid,depth/2,chapa,H,depth,grafite,g.textura+1);
+      for(const y of [y0+chapa/2,y1-chapa/2])corpo.box(0,y,depth/2,w-2*chapa,chapa,depth,grafite,g.textura+1);
+      corpo.face(w,y0,y1,holes,faceCor,g.textura+1);
+      const trim=Math.min(.010,H*.06),edge=Math.min(.015,w*.025);
+      for(const s of [-1,1]){
+        corpo.box(s*(w/2-edge/2),mid,-.004,edge,H,.009,moldura);
+        if(principal)corpo.box(s*(w/2-chapa*.55),mid,depth*.65,chapa*.9,Math.min(H*.39,.14),Math.min(depth*.42,.15),preto);
+      }
+      for(const y of [y0+trim/2,y1-trim/2])corpo.box(0,y,-.004,w-2*edge,trim,.009,moldura);
+      if(principal)led.box(0,y0+trim*.55,-.011,w*.82,Math.min(.004,trim*.6),.004,cor);
     }
-    for(const s of [-1,1]) {
-      corpo.box(s*(w/2-.014*escala),h/2,-.011,.028*escala,h,.026*escala,moldura);
-      led.box(s*(w/2-.020*escala),h/2,-.020,.006*escala,Math.max(.02,h-.04*escala),.005,cor);
-      for(const y of [.021*escala,h-.021*escala]) corpo.cone(s*(w/2-.014*escala),y,-.023,.005*escala,.005*escala,.004,cinza);
+    const graves=a.falantes.map(o=>({...o,r:o.r*.94})),cornetas=a.bocas.map(o=>({...o,r:o.r*.94})),dutos=a.dutos.map(o=>({...o,r:o.r*.93}));
+    if(a.dividido){gabinete(0,a.divisao,f,[...graves,...dutos],true);gabinete(a.divisao,h,hornF,cornetas,false);}
+    else gabinete(0,h,f,[...graves,...cornetas,...dutos],true);
+    // Woofer: aro fundido, parafusos, suspensao de borracha, cone de papel
+    // com relevo e calota central. O cone e concavo, nao um cilindro plano.
+    for(const {x,y,r} of a.falantes){
+      const q=Math.min(r*.36,f*.43),c=g.falante===2?'#5f5a51':g.falante===1?'#24272b':'#454649';
+      corpo.perfil(x,y,[[r,0,aro],[r,-.011*escala,aro],[r*.93,-.015*escala,metal],[r*.86,-.015*escala,aro],[r*.84,-.009*escala,preto],
+        [r*.79,-.016*escala,'#34363a'],[r*.73,-.012*escala,'#1d1e20'],[r*.69,.002,c],
+        [r*.55,q*.34,c],[r*.35,q*.68,c],[r*.27,q*.84,'#25272a'],[r*.21,q*.84,'#45484b'],
+        [r*.13,q*.54,'#3d4043'],[.0001,q*.43,'#35383b']],32);
+      for(let i=0;i<8;i++){const k=i*Math.PI/4;corpo.cone(x+Math.cos(k)*r*.91,y+Math.sin(k)*r*.91,-.017*escala,r*.023,r*.023,.003,metal);}
+      // LED fino, sem pintar todo o anel do alto-falante.
+      led.anel(x,y,-.017*escala,r*.969,Math.min(.0018,r*.013),cor);
+      corpo.anel(x,y,q*.80,r*.264,Math.min(.0018,r*.012),'#1d1f22');
     }
-    if(g.modelo===1||g.modelo===3) {
-      for(const xf of [-1,1]) led.box(xf*w*.25,h-.009*escala,-.019,w*.42,.006*escala,.004,cor);
-    } else if(g.modelo===2) corpo.box(0,.009*escala,-.013,w*.88,.012*escala,.015,moldura);
-    for(let j=0;j<lin;j++) for(let i=0;i<Math.min(col,g.qtd-j*col);i++) {
-      const n=Math.min(col,g.qtd-j*col),x=a.falantesX+(i-(n-1)/2)*passo, y=a.falantesY+borda+passo*(.5+j);
-      corpo.cone(x,y,-.016,d*.5,d*.5,.013,cinza);
-      corpo.cone(x,y,-.024,d*.47,d*.47,.012,preto);
-      led.anel(x,y,-.031,d*.461,.005,cor);
-      corpo.anel(x,y,-.033,d*.38,d*.058,'#343744');
-      corpo.cone(x,y,-.034,d*(g.falante===1?.22:.175),d*.34,.016, g.falante===2?'#655d52':'#22242f');
-      corpo.cone(x,y,-.044,d*.16,d*.18,.012,'#494e5a');
-      corpo.anel(x,y,-.05,d*.143,.003,preto);
+    // Corneta reta de boca redonda: flange, garganta profunda e flare curvo.
+    // O perfil vai para dentro do gabinete, com sombreado de plastico moldado.
+    for(const {x,y,r} of a.bocas){
+      const q=Math.min(hornF*.67,r*1.04);
+      corpo.perfil(x,y,[[r,0,aro],[r,-.009*escala,metal],[r*.93,-.012*escala,'#35383b'],[r*.84,-.008*escala,'#66696b'],
+        [r*.76,.006,'#4b4e50'],[r*.61,q*.24,'#303235'],[r*.43,q*.53,'#1c1e20'],[r*.27,q*.83,'#101113'],[r*.14,q,'#070809'],[.0001,q,'#070809']],32);
+      for(let i=0;i<4;i++){const k=Math.PI/4+i*Math.PI/2;corpo.cone(x+Math.cos(k)*r*.945,y+Math.sin(k)*r*.945,-.013*escala,r*.035,r*.035,.003,metal);}
     }
-    for(let j=0;j<a.hornRows;j++) for(let i=0;i<Math.min(a.hornCols,a.agudos-j*a.hornCols);i++) {
-      const n=Math.min(a.hornCols,a.agudos-j*a.hornCols), x=a.cornetasX+(i-(n-1)/2)*a.passoCornetaX, y=a.cornetasY+a.corneta*(j+.5);
-      const hw=.145*escala;
-      corpo.box(x,y,-.016,hw,.085*escala,.023,cinza);
-      corpo.box(x,y,-.027,hw*.86,.067*escala,.012,preto);
-      led.anel(x,y,-.036,.023*escala,.004*escala,cor);
-      corpo.cone(x,y,-.038,.012*escala,.018*escala,.008,cinza);
-    }
+    // Dutos de ar redondos, com rebordo e interior escuro (bass reflex).
+    for(const {x,y,r} of a.dutos)corpo.perfil(x,y,[[r,0,aro],[r,-.008*escala,metal],[r*.88,-.009*escala,preto],[r*.76,.008,'#27292b'],[r*.73,Math.min(f*.55,.10),preto],[.0001,Math.min(f*.55,.10),preto]],24);
     const obj=new T.Group(), luz=led.malha();
     obj.add(corpo.malha(),luz);
     obj.position.set(0,a.base,a.z);
