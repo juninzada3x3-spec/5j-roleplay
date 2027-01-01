@@ -71,7 +71,10 @@ class Des:
         for P in o.DI: f=o.cava(f,f0,P,ax,y,.040,lt,.02)
         yp=o.yp; f=o.cava(f,f0,[(-.1,yp+.075),(.27,yp+.075),(.255,yp-.075),(-.1,yp-.075)],ax,y,.014,lt)
         for P,prof in o.EN: f=smax(f,-np.maximum(np.maximum(poli(P,z,y,.02),-f0-prof),.45-ax),.012)
-        if o.cama: a,b=o.cama; f=smax(f,-smax(cx(ax,y,z,(0,o.c+.3,(a+b)/2),(2*(o.W-.085),2*(o.c+.3-o.b-.36),b-a),.03),-np.minimum(o.arco(y,z,o.zr)-(o.Ra+.035),9.)+0*ax if False else np.minimum(o.Ra+.035-o.arco(y,z,o.zr),ax-(o.W*.57-.04)),.02),.012)
+        if o.cama:
+            a,b=o.cama; cav=smax(cx(ax,y,z,(0,o.c+.3,(a+b)/2),(2*(o.W-.085),2*(o.c+.3-o.b-.36),b-a),.03),np.minimum(o.Ra+.035-o.arco(y,z,o.zr),ax-(o.W*.57-.04)),.02)
+            # a traseira afina: a parede da caçamba acompanha, senão o vão fura a lateral no canto
+            f=smax(f,-smax(cav,ax-(o.larg(z)-.075),.02),.012)
         return f
 def monta(nome,E,h):
     o=Des(nome,E); o.prep(); W=o.W; c=Carro(o.F,(0,o.b-.06,o.z0-.06),(W+E.get('alem',.10),o.t+.08,o.z1+.06),h); c.d=o; m=(c.v,c.f); fr=.0026; F0,cab,lC=o.F0,o.cabine,o.ladoC; ym=(o.c+o.t)/2
@@ -109,7 +112,7 @@ def monta(nome,E,h):
         a,b=o.cama; g=tira(lambda x,y,z:np.maximum(np.maximum(F0(x,y,z)+.008,np.maximum(a-.02-z,z-b-.02)),o.b+.30-y)); c.pele('corpo','preto',*g,1800)
     zm=(o.z0+o.z1)/2
     for P,_ in o.EN: g=tira(lambda x,y,z:np.maximum(np.maximum(poli(P,z,y,.02)-.004,F0(x,y,z)+.006),W*.4-x)); c.pele('corpo','preto',*g,900)
-    g=tira(lambda x,y,z:F0(x,y,z)+.010); a,b=corta(*g,lambda x,y,z:o.z1-.55-z); a1,a2=corta(*a,lambda x,y,z:np.min([poli(P,x,y,.012)-.02 for P in o.FA],0)); c.pele('corpo','pretob',*a1,2600); c.pele('corpo','preto',*a2,2200); c.pele('corpo','preto',*b,1800)
+    g=tira(lambda x,y,z:F0(x,y,z)+.010); a,b=corta(*g,lambda x,y,z:o.z1-.55-z); a1,a2=corta(*a,lambda x,y,z:np.min([poli(P,x,y,.012)-.02 for P in o.FA],0)); c.pele('corpo','pretob',*a1,2600); c.pele('corpo','preto',*a2,2600,fora=-.004); c.pele('corpo','preto',*b,4200,fora=-.006)
     # lanternas: lente vermelha com desenho aceso dentro
     lt=o.limT
     for i,P in enumerate(o.LA):
@@ -142,7 +145,7 @@ def monta(nome,E,h):
     # para-choques separados da lataria por uma fresta fina, e plástico embaixo
     if E.get('caixas'):
         g=tira(lambda x,y,z:np.maximum(np.minimum(np.minimum(o.arco(y,z,o.zf),o.arco(y,z,o.zr))-(o.Ra+.052),np.maximum(y-(o.b+.150),np.maximum(z-o.zf,o.zr-z))),W*.6-x)); c.pele('corpo','preto',*g,2200); g=tira(lambda x,y,z:np.maximum(y-(o.b+.105),np.minimum(o.z1-.60-z,z-(o.z0+.55)))); c.pele('corpo','preto',*g,1200)
-    else: g=tira(lambda x,y,z:np.maximum(y-(o.b+.048),np.minimum(o.zf+o.R-z,np.maximum(z-(o.zf-o.R),o.zr+o.R-z)))); c.pele('corpo','pretob',*g,900); g=tira(lambda x,y,z:np.maximum(y-(o.b+.050),z-(o.zr-o.R))); c.pele('corpo','pretob',*g,500)
+    else: g=tira(lambda x,y,z:np.maximum(y-(o.b+.048),np.minimum(o.zf+o.R-z,np.maximum(z-(o.zf-o.R),o.zr+o.R-z)))); c.pele('corpo','pretob',*g,1700); g=tira(lambda x,y,z:np.maximum(y-(o.b+.050),z-(o.zr-o.R))); c.pele('corpo','pretob',*g,1600)
     if o.s.get('tetoPreto') or E.get('tetoPreto'): g=tira(lambda x,y,z:np.maximum(np.maximum(o.t-.075-y,cab(x,y,z)-.01),x-o.xt-.05)); c.pele('corpo','pretob',*g,1400)
     c.pele('corpo','pint',*m,10500); detalhes(c,o); return c
 def detalhes(c,o):
@@ -206,8 +209,8 @@ def detalhes(c,o):
         x,y=E['milha']; x*=W; y=u(y); z=sf(x,y,.020); P('corpo','cinza',*torno([(.040,.0),(.038,.022),(.032,.006)],18,'z',(x,y,z)),lados=1); P('corpo','farol',*torno([(.032,.004),(.024,.016),(.0005,.020)],16,'z',(x,y,z)),lados=1)
     # lábio
     if not E.get('caixas') or E.get('labio'):
-        yl=o.b+.020; P('corpo','pretob',*fita([(x,yl,sf(x,o.b+.06,-E.get('labio',.022))) for x in X(-W*.76,W*.76,17)],.070,.014,8,3,cima=(0,0,1)))
-    else: P('corpo','cinza',*fita([(x,o.b+.045,sf(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,11)],.075,.016,8,4)); P('corpo','cinza',*fita([(x,o.b+.045,zt(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,9)],.075,.016,8,4))
+        yl=o.b+.022; P('corpo','pretob',*fita([(x,yl,sf(x,o.b+.035,.035-.35*E.get('labio',.022))) for x in X(-W*.76,W*.76,17)],.070,.014,8,3,cima=(0,0,1)))
+    else: P('corpo','cinza',*fita([(x,o.b+.045,sf(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,11)],.075,.016,8,4))
     # maçanetas, retrovisor
     for i,(a,b) in enumerate(o.portas):
         z=a+.15; y=o.c-.085; n=f'porta{i}'; xs=lambda q,yy:float(o.larg(A([q]))[0]+o.perf(A([yy]))[0]); 
@@ -222,7 +225,7 @@ def detalhes(c,o):
     for mt,q in(('preto',fita(suave([(xe-.02,cy-.085,zz+.055),(xe+.035,cy-.062,zz+.050),(xe+.095,cy-.042,zz+.035)],4),.040,.050,8)),('cromo',caixa((cxr+.003,cy+.001,zz-.049),(.160*k,.094*k,.006),.003)),('seta',fita([(cxr+.02,cy-.012,zz+.077),(cxr+.092*k,cy-.006,zz+.042)],.009,.010,6))): P('porta0E',mt,*q)
     # limpadores, escapamento, antena, bagageiro, aerofólio
     for x0,x1 in((.62*W,.03),(-.02,-.60*W)): P('corpo','preto',*fita([(x,y,float(o.vidF(A([x]),A([y]))[0])+.014) for x,y in suave([(x0,o.cw+.030),(mis(x0,x1,.5),o.cw+.048),(x1,o.cw+.058)],5)],.011,.011,6))
-    for x,y,r,mt in E.get('esc',[(.62,.12,.032,'cromo')]): x*=W; y=w(y); P('corpo',mt,*torno([(r,.03),(r*1.12,-.050),(r*.94,-.054),(r*.84,.01)],20,'z',(x,y,zt(x,y,-.004))),lados=1)
+    for x,y,r,mt in E.get('esc',[(.62,.12,.032,'cromo')]): x*=W; y=w(y); P('corpo',mt,*torno([(r,.03),(r*1.12,-.050),(r*.94,-.054),(r*.84,.01)],20,'z',(x,y,zt(x,y,.032))),lados=1)
     if not E.get('semAnt'):
         za=o.v2+.20; ya=float(o.topo(A([0.]),A([za]))[0]); v,f,n=solido(lambda x,y,z:np.maximum((np.abs(x)/.018)**2+((z-za+(y-ya-.02)*.55)/(.070*(1-cl((y-ya-.02)/.066)*.75)))**2-1,(y-ya-.066))*.02,(-.03,ya-.015,za-.12),(.03,ya+.075,za+.10),.006,300); P('corpo','pretob',v,f,n)
     if o.s.get('rack'):
