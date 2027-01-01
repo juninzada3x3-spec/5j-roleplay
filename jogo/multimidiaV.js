@@ -425,7 +425,7 @@ var MULTIMIDIA = (() => {
         }
         if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
         }
-        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.escala<.99?' · gabinete compacto adaptado':'');
+        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.slim?' - gabinete slim':'')+(a.escala<.99?' - falantes adaptados: '+Math.round(a.d*100)+' cm':'');
         $('[data-instalar]').disabled=false;
       }
       function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
