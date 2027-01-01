@@ -1,6 +1,6 @@
 {
- "n": 1798840867887,
- "nome": "1.51.0",
+ "n": 1798841497159,
+ "nome": "1.51.1",
  "arquivos": {
   "index.html": "83e91b97b1cf83b5e4e08e0f11c14e85ac9f64eded4613622f7ed76f24d8f00d",
   "cidade/agua.js": "a809d75ea439a5fe704889bf78d026b82541a2cc06daea9f4c3d1e15dfe0299f",
@@ -61,7 +61,7 @@
   "jogo/barcos.js": "e69d3bc8a02f4ab60d1cd094d060c0ab5388100f5adc42c35193ffc8123c0b16",
   "jogo/bombas.js": "b2c7fc32495361c292de59c7cb32a3298e390b90ee6ef5b39dc47294d0d5a13e",
   "jogo/briga.js": "7d822641b0182e9f9819381891f7780933652e15e8560079e86878e5fa772b1e",
-  "jogo/caixas.js": "5549e105f8a6f78b103f1262fd945dddf9be46092bd03bf19dd4b8f1c061d1d2",
+  "jogo/caixas.js": "ff7404744db0b4632d544e98c115c79a6f8bccb25997030b03f5e2e32dd00b6c",
   "jogo/camera.js": "a6dfe8ed382d53aa4ce5de845fe0d74e9df7ff7d5828f6439246bf35ac6cd76b",
   "jogo/canais.js": "bab92f3103e5c54c40b48968840e97ed2591275ccf54eaf1ba301dcd7288d7b0",
   "jogo/capa.jpg": "c7f832eabfe8dad78cf19254017ecaa5a6f00f135ed945c429a0eceb372edad7",
@@ -170,8 +170,8 @@
   "jogo/modelos.js": "e5f243f6ef84d63f25a2520eb12253f67cd5f2f2af023d927802ccc3e88f72bc",
   "jogo/mole.js": "9ae95fe682194f04003a0bcfa852569a1a646db6f02a139947f88ea81889c2fa",
   "jogo/movimentos.js": "1c65ce877dc478cb5351f47e86d723e05033a1378ec0d0f1e2b156b41a5e9993",
-  "jogo/multimidia.js": "4d1d56f99dd2d9c767798f883bf708d584b7d69b63cde51e3524ff29a302454e",
-  "jogo/multimidiaV.js": "a2cc6be94bb2378054b6e7bcb90f274a0781d3b76d7671580a76f8c1df6d0a70",
+  "jogo/multimidia.js": "936c0c8b8b19e204f3a6769f1451aea3b3ab34e6925e0a50b24fb1569ebda8d6",
+  "jogo/multimidiaV.js": "d4e72fee9f0cb00be90de8b3e8a479851963ac571328b520733a64f046525879",
   "jogo/mundo.js": "d6af2727dc3b0fe8bb2c0726e8e7208a77090868253e26945c946d358fdcbbc1",
   "jogo/musica.js": "b31b72a4187d0d8ad52ff4ac68338e032abe353461b9cb5fd33f32e5a3e07f22",
   "jogo/negocios.js": "967397f44c19940dc8f4658d9a316cee687f525c084d26cb23d4576051b0461e",
