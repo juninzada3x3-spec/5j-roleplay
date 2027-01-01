@@ -1,6 +1,6 @@
 {
- "n": 1798779058070,
- "nome": "1.48.2",
+ "n": 1798812697261,
+ "nome": "1.48.3",
  "arquivos": {
   "index.html": "2bcad127671db567056030657583ac046175798f297d9bf22a33626336b2d071",
   "cidade/agua.js": "a809d75ea439a5fe704889bf78d026b82541a2cc06daea9f4c3d1e15dfe0299f",
@@ -98,7 +98,7 @@
   "jogo/frota.js": "4ea06c1fb70826d011806f09d66efd31f7bc2b16e137ad6b2808acc8b1ba6d75",
   "jogo/frota2.js": "cab20b3122634ca59b13010ea7b667759005c761322c9dbe8a77166fdf7f2d63",
   "jogo/frota3.js": "bceb7ca2732dbcc16de2cb9c770660c75e6765df6f44d8f037d2542a3f1765ed",
-  "jogo/frotas.js": "7a621c967709933d6585c5809ee2e1b65777b204fffe50c3893debb0e92a6f0c",
+  "jogo/frotas.js": "846694db4755b784c23d1dc9805737c750467057fe90613ae551b4805f7f2452",
   "jogo/gente.js": "d207bef274b12c38584fee81ffb885d92d94291add6176122a02be85838c6c3a",
   "jogo/governo.js": "f5215c42d60cb2361f13222371ddbdf9b87894336d5631a8cc3a8301a3068e9e",
   "jogo/governoV.js": "1734bb95a0ffa0fd4429a0a79757ca1070ff464b4a41d3997eac283998d2108d",
@@ -143,7 +143,7 @@
   "jogo/mundo.js": "d1ab249d9a9d80f184191dc1ea9536f4112fda3ecf2da85baba0489c799c5e7d",
   "jogo/musica.js": "24b358f5b695ea23a7ace5f61de699af8ef1dd9f47f1c5e86a8cd7c79608d079",
   "jogo/negocios.js": "967397f44c19940dc8f4658d9a316cee687f525c084d26cb23d4576051b0461e",
-  "jogo/nucleo.js": "e72226e6fb6475da72c8a57d8b498820bbcec97dfa6604ab7b34bab1362b409e",
+  "jogo/nucleo.js": "20cc248efe9f227dccd1473d56456b66cd6f714c7de73af7f0194cdb924023d9",
   "jogo/oficio.js": "c65bf317c771c9b1b7bdfadb8fbbbe2fd41995a70f4af34f0fbcda4e2b38219d",
   "jogo/olhar.js": "be3b60490c078839c789e8364796bfad4bd4ff27b33bc6a8f0fe33500fdfc96e",
   "jogo/pacote.js": "adf6f43c2d9053c38b9c55bdd26c1711185e08f1246bf75dd9df1f7ee71d0d20",
