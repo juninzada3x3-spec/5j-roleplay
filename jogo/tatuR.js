@@ -37,7 +37,7 @@ var TATUR = (() => {
     if (r == R.costas) return plano(v([0, J.col3.y - .12 * e, 0]), tras, cima, ['tronco', 'pesc', 'braD', 'braE'], .12 * e, .18, .1, .34);
     if (r == R.pescoco) { const o = J.pesc.clone().add(v([0, .052 * e, .012])); return { modo: 1, o, up: cima.clone(), ref: v([1, 0, .25]).normalize(), raio: .056 * e, zonas: ['pesc'], dx: .17, dy: .045 }; }
     if (r == R.rosto) { const C = GENTE.M.esq[g].C; return plano(v([C[0] + .045 * e, C[1] - .018 * e, C[2] + .06]), v([.35, 0, 1]), cima, ['cab'], .09, .08, .15, .045); }
-    if (r == R.pernaD || r == R.pernaE) return cil(J['coxa' + s], J['perna' + s], .58, v([k * .7, 0, .75]), .072 * e, ['coxa' + s], .2, .16);
+    if (r == R.pernaD || r == R.pernaE) return cil(J['coxa' + s], J['perna' + s], .68, v([k * .7, 0, .75]), .072 * e, ['coxa' + s], .2, .16);
     if (r == R.pantD || r == R.pantE) return cil(J['perna' + s], J['pe' + s], .36, tras, .052 * e, ['perna' + s], .16, .14);
     if (r == R.fechD || r == R.fechE) { const a = J['bra' + s], b = J['ant' + s], c = J['mao' + s], up = dir(b, a), L = a.distanceTo(b) + b.distanceTo(c); return { modo: 2, o: meio(a, b, (L / 2) / a.distanceTo(b)), up, ref: perp(fora, up), b, up2: dir(c, b), comp: L * 1.04, zonas: ['bra' + s, 'ant' + s], dx: .5, dy: .18 }; }
     const o = v([0, J.col2.y - .02, -.005]); return { modo: 2, o, up: cima.clone(), ref: frente.clone(), b: v([0, -9, 0]), up2: cima.clone(), comp: .52 * e, zonas: ['tronco'], dx: .5, dy: .12 };
