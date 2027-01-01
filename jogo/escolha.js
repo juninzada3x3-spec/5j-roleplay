@@ -11,6 +11,8 @@ var ESCOLHA = (() => {
     else if ((m = s.match(/(rtx|gtx|gts|gt|mx)\s*(\d{3,4})/))) { const n = +m[2], g = Math.floor(n / 100), f = n % 100; v = m[1] == 'rtx' ? (g >= 30 && f >= 70 || g >= 50 && f >= 60 ? 4 : f >= 60 ? 3 : 2) : m[1] == 'gtx' ? (g >= 16 ? 2 : g == 10 ? (f >= 70 ? 3 : f >= 60 ? 2 : 1) : n >= 970 && n < 1000 ? 2 : n >= 760 ? 1 : 0) : 0; }
     else if ((m = s.match(/rx\s*(\d{3,4})/))) { const n = +m[1]; v = n >= 9000 ? 4 : n >= 5000 ? ((n % 1000) >= 700 ? (n >= 6700 ? 4 : 3) : (n % 1000) >= 600 ? 3 : 2) : n >= 570 || n == 480 || n == 470 ? 2 : 1; }
     else if (/vega (56|64)|radeon vii/.test(s)) v = 3; else if (/radeon.*graphics|vega \d+|radeon\s*(r[2-7]|hd)|\d{3}m\b/.test(s)) v = /(6[68]0|7[468]0|8[4-9]0)m/.test(s) ? 1 : 0; else if (/apple/.test(s)) v = 3;
+    // celular e tablet começam no máximo no Baixo, seja qual for o nome da placa: sem espelho nos pisos, sem luzes refletidas no chão e com a resolução se ajustando sozinha
+    if (/adreno|mali|powervr|xclipse|videocore/.test(s) || window.matchMedia?.('(pointer:coarse)').matches) v = Math.min(v, 1);
     if (nucleos <= 4) v--; return N[Math.max(0, v)]; }
   const V = le('5j.video') || {}, app = window.APP5J, inst = app?.escolha, feita = le('5j.graficos');
   const aplica = (p, r, extra) => { grava('5j.video', { ...V, ...(p ? { perfil: p, op: {}, meu: 1, leve: 0 } : {}), ...(r ? { res: r, prop: 0 } : {}), ...extra }); };
