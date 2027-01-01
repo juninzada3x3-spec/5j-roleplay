@@ -86,20 +86,51 @@ const MANSOES = (() => {
     const marfim='#fff5d9', ouro='#e6b249', verde='#17615c', escuro='#123341';
     const bloco=(x,y,z,w,h,d,k)=>bx(x,y,z,w,h,d,K.liso,k,{c:1,fundo:1});
     const faixa=(x,y,z,w,h,d,k)=>bx(x,y,z,w,h,d,K.liso,k,{fundo:1});
+    // O prédio é oco: as salas são de jogo/palacio.js (medidas em jogo/locais.js). As faces da fachada só existem do lado de fora:
+    // da rua o vidro continua escuro e, de dentro, a janela mostra a praça.
+    const frente=(x,y,z,w,h,d,k)=>{ const a=x-w/2,b=x+w/2,f=y+h,m=z-d/2,n=z+d/2,e=h>1?.8:.92;
+      Q([a,y,n],[b,y,n],[b,f,n],[a,f,n],K.liso,k,[0,0,w/3,h/3],0,e);
+      Q([b,y,n],[b,y,m],[b,f,m],[b,f,n],K.liso,k,[0,0,d/3,h/3],0,e);
+      Q([a,y,m],[a,y,n],[a,f,n],[a,f,m],K.liso,k,[0,0,d/3,h/3],0,e);
+      Q([a,f,n],[b,f,n],[b,f,m],[a,f,m],K.liso,k,[0,0,w/3,d/3]);
+      Q([a,y,m],[b,y,m],[b,y,n],[a,y,n],K.liso,k,[0,0,w/3,d/3],0,.6); };
+    // parede lisa num lado só, com vãos [de, até, base, topo]. eixo 'x': parede em x=p, ao longo de z; 'z': em z=p, ao longo de x. v: para que lado olha
+    const pano=(eixo,p,v,i,j,y0,y1,vaos,k)=>{ const B=[...new Set([i,j,...vaos.flatMap(q=>[q[0],q[1]])])].sort((a,b)=>a-b), P=eixo=='x'?(t,y)=>[p,y,t]:(t,y)=>[t,y,p], vira=eixo=='x'?v>0:v<0;
+      for(let n=0;n<B.length-1;n++){ let y=y0; const a=B[n],b=B[n+1],l=vaos.filter(q=>q[0]<(a+b)/2&&q[1]>(a+b)/2).sort((c,d)=>c[2]-d[2]);
+        const poe=(u,w)=>{ if(w-u<.02)return; const [c,d]=vira?[b,a]:[a,b]; Q(P(c,u),P(d,u),P(d,w),P(c,w),K.liso,k,[0,0,(b-a)/3,(w-u)/3],0,.9); };
+        for(const q of l){ poe(y,q[2]); y=q[3]; } poe(y,y1); } };
+    const GA=-21.1,GB=-14.95,GC=-14.51,GD=-8.35,GH=3.2; // os dois portões da garagem oficial, na parede de trás da ala oeste
     // As alas laterais têm três pavimentos e janelas com peitoris de pedra.
     for (const s of [-1,1]) {
-      const a=s*16.5;
-      vol(a,0,-18.5,17,17,3,4.6,[K.reb,K.finaJan,K.finaJan],cor('#efdaba'),0);
-      PECAS.col(a,0,-18.5,17,13.8,17);
-      for (const y of [0,4.45,9.05,13.55]) faixa(a,y,-18.5,17.36,.30,17.44,marfim);
-      bloco(a,13.85,-18.5,17.64,.52,17.8,verde);
-      faixa(a,14.37,-18.5,17.8,.13,18,ouro);
+      const a=s*16.5,x0=a-8.5,x1=a+8.5,pedra=cor('#efdaba'),H=13.8;
+      const atras=(c,d,y0,y1,g)=>{ const u=x=>(x1-x)/17*6; Q([c,y0,-27],[d,y0,-27],[d,y1,-27],[c,y1,-27],g,pedra,[u(c),y0/4.6,u(d),y1/4.6],0,.9); };
+      Q([x0,0,-10],[x1,0,-10],[x1,H,-10],[x0,H,-10],K.reb,pedra,[0,0,6,3],0,.9);
+      if(s>0){ atras(x1,x0,0,H,K.finaJan); Q([x1,0,-10],[x1,0,-27],[x1,H,-27],[x1,H,-10],K.finaJan,pedra,[0,0,6,3],0,.9); PECAS.col(a,0,-26.85,17,H,.3); }
+      else { Q([x0,0,-27],[x0,0,-10],[x0,H,-10],[x0,H,-27],K.finaJan,pedra,[0,0,6,3],0,.9); atras(x1,x0,4.6,H,K.finaJan);
+        for(const [c,d] of [[x1,GD],[GC,GB],[GA,x0]]){ atras(c,d,0,4.6,K.reb); PECAS.col((c+d)/2,0,-26.85,c-d,4.6,.3); }
+        for(const [c,d] of [[GD,GC],[GB,GA]]){ atras(c,d,GH,4.6,K.reb); const m=(c+d)/2,w=c-d; faixa(m,GH,-27.06,w+.5,.26,.14,marfim); for(const q of [c+.13,d-.13]) faixa(q,0,-27.06,.26,GH,.14,marfim); Q([d,GH,-27],[c,GH,-27],[c,GH,-26.7],[d,GH,-26.7],K.liso,marfim,undefined,0,.6); }
+        PECAS.col(a,GH,-26.85,17,H-GH,.3);
+        // fundo da garagem, para quem olha de longe com o portão aberto
+        pano('z',-15.72,-1,-21.45,-8.05,0,4.3,[[-17.1,-15.9,0,2.5]],'#8d8f8c'); pano('x',-21.45,1,-27,-15.72,0,4.3,[[-18.65,-17.45,0,2.5]],'#8d8f8c'); pano('x',-8.05,-1,-27,-15.72,0,4.3,[[-25.3,-23.5,0,2.8]],'#8d8f8c'); Q([-21.45,4.3,-27],[-8.05,4.3,-27],[-8.05,4.3,-15.72],[-21.45,4.3,-15.72],K.liso,'#8d8f8c',undefined,0,.7);
+      }
+      PECAS.col(a,0,-10.15,17,H,.3); PECAS.col(s*24.85,0,-18.5,.3,H,17);
+      for (const y of [0,4.45,9.05,13.55]) {
+        faixa(a,y,-9.89,17.36,.30,.22,marfim); faixa(s*25.09,y,-18.5,.18,.30,17,marfim);
+        if(y||s>0) faixa(a,y,-27.11,17.36,.30,.22,marfim); else for(const [c,d] of [[-7.82,GD+.26],[GA-.26,-25.18]]) faixa((c+d)/2,0,-27.11,c-d,.30,.22,marfim);
+      }
+      // telhado. na ala oeste fica o heliponto, com a saída da escada reservada
+      if(s>0){ bloco(a,13.85,-18.5,17.64,.52,17.8,verde); faixa(a,14.37,-18.5,17.8,.13,18,ouro); }
+      else {
+        const X0=-25.32,X1=-7.68,Z0=-27.4,Z1=-9.6,hx0=-24.7,hx1=-21.5,hz0=-26.7,hz1=-20.2;
+        for(const [c,d,e,f] of [[X0,X1,hz1,Z1],[hx1,X1,Z0,hz1],[X0,hx0,Z0,hz1],[hx0,hx1,Z0,hz0]]){ bloco((c+d)/2,13.85,(e+f)/2,d-c,.52,f-e,verde); }
+        for(const [c,d,e,f] of [[X0-.08,X1+.08,hz1,Z1+.1],[hx1,X1+.08,Z0-.1,hz1],[X0-.08,hx0,Z0-.1,hz1],[hx0,hx1,Z0-.1,hz0]]){ faixa((c+d)/2,14.37,(e+f)/2,d-c,.13,f-e,ouro); }
+      }
       for(let i=0;i<4;i++) {
         const x=s*(10.3+i*4.12);
         for(let j=0;j<3;j++) {
           const h=.85+j*4.6;
-          faixa(x,h,-9.95,2.38,3.05,.18,marfim);
-          faixa(x,h+.16,-9.82,2.03,2.73,.1,escuro);
+          frente(x,h,-9.95,2.38,3.05,.18,marfim);
+          frente(x,h+.16,-9.82,2.03,2.73,.1,escuro);
           faixa(x,h+.16,-9.75,.08,2.73,.06,ouro);
           faixa(x,h+2.1,-9.74,2.04,.09,.06,ouro);
           faixa(x,h-.04,-9.84,2.65,.19,.48,marfim);
@@ -113,8 +144,10 @@ const MANSOES = (() => {
       tubo([[s*21,17.13,-14,3.18],[s*21,18.18,-14,2.72],[s*21,19.26,-14,1.69],[s*21,19.82,-14,.18]],16,K.liso,verde);
       cil(s*21,19.8,-14,.13,1.05,K.liso,ouro);
     }
-    bloco(0,0,-26.65,16,6.5,.7,marfim);
+    bloco(0,0,-26.65,16,14.3,.7,marfim);
     for(const s of [-1,1]){
+      // as paredes do salão com as portas das alas
+      pano('x',s*7.99,-s,-26.3,-10.9,0,14.3,[[-25.3,-23.5,0,2.8],[-25.3,-23.5,4.6,7.4],[-25.3,-23.5,9.2,12],[-13.15,-11.15,0,2.8]],marfim);
       bloco(s*5.75,0,-10.45,4.5,6.5,.90,marfim);
       faixa(s*3.51,0,-9.92,.21,6.5,.18,ouro);
       faixa(s*5.85,1,-9.93,2.5,4.55,.17,verde);
@@ -125,14 +158,17 @@ const MANSOES = (() => {
         faixa(s*x,13.68,-6.22,1.32,.14,1.32,ouro);
       }
     }
-    bloco(0,6.5,-18.5,16,7.8,17,marfim);
+    Q([-8,6.5,-10],[8,6.5,-10],[8,14.3,-10],[-8,14.3,-10],K.liso,marfim,[0,0,5.3,2.6],0,.8);
+    Q([-8,6.5,-10.9],[8,6.5,-10.9],[8,6.5,-10],[-8,6.5,-10],K.liso,marfim,[0,0,5.3,.3],0,.6);
+    PECAS.col(0,6.5,-10.45,16,7.8,.9);
     for(const x of [-6,-3,0,3,6]) {
-      faixa(x,7.65,-9.9,2.25,4.7,.24,verde);
-      faixa(x,7.8,-9.76,1.98,4.35,.09,escuro);
+      frente(x,7.65,-9.9,2.25,4.7,.24,verde);
+      frente(x,7.8,-9.76,1.98,4.35,.09,escuro);
       faixa(x,7.8,-9.68,.12,4.35,.1,ouro);
       faixa(x,10.7,-9.67,2,.12,.1,ouro);
     }
-    bloco(0,14.3,-15.94,20,1.82,22.6,marfim);
+    bx(0,14.3,-15.94,20,1.82,22.6,K.liso,marfim,{c:1}); // sem fundo sobre o salão: por dentro o teto abre para a cúpula
+    Q([-10,14.3,-10],[10,14.3,-10],[10,14.3,-4.64],[-10,14.3,-4.64],K.liso,marfim,[0,0,6.6,1.8],0,.6);
     faixa(0,14.46,-4.62,19.9,1.5,.23,verde);
     faixa(0,16.12,-15.94,20.5,.25,23,ouro);
     // Letras douradas na fachada, sem textura adicional.
@@ -178,21 +214,21 @@ const MANSOES = (() => {
     cil(0,32.42,-17,.09,4.25,K.liso,ouro);
     Q([0,34.48,-17],[3.85,34.33,-17],[3.85,36.32,-17],[0,36.56,-17],K.liso,verde,undefined,0,1,true);
     Q([.37,35.50,-16.97],[1.9,34.54,-16.97],[3.5,35.34,-16.97],[1.9,36.26,-16.97],K.liso,ouro);
-    // Salão público, balcão, tapete e luminárias. A porta tem sete metros livres.
-    bx(0,.012,-16.85,4,.022,22.5,K.liso,'#862535');
-    for(const s of [-1,1]) {
-      faixa(1.92*s,.036,-16.85,.07,.012,22.5,ouro);
-      bloco(s*6.45,0,-15.2,1.05,.51,5.3,verde);
-      faixa(s*6.45,.51,-15.2,1.08,.10,5.4,ouro);
-      for(const z of [-13.5,-21.5]){
-        cil(s*4,5.73,z,.07,.77,K.liso,ouro);
-        cil(s*4,5.51,z,.62,.22,K.neon,'#ffdc8e',{n:12});
-      }
+    // Tapete da entrada. O balcão fica no eixo do salão; o resto do salão é de jogo/palacio.js. A porta tem sete metros livres.
+    bx(0,.012,-8.25,4,.022,5.3,K.liso,'#862535');
+    for(const s of [-1,1]) faixa(1.92*s,.036,-8.25,.07,.012,5.3,ouro);
+    bloco(0,0,-19.5,6,1.12,1.15,verde);
+    // Telhado da ala oeste: casa da escada e heliponto.
+    { const y=14.5,h=2.7,[a,b,c,d]=[-24.9,-21.3,-26.9,-20],w=.2;
+      bloco((a+b)/2,y,c+w/2,b-a,h,w,marfim); bloco((a+b)/2,y,d-w/2,b-a,h,w,marfim); bloco(a+w/2,y,(c+d)/2,w,h,d-c-2*w,marfim);
+      bloco(b-w/2,y,(c+w-21.5)/2,w,h,-21.5-c-w,marfim); bloco(b-w/2,y,(d-w-20.3)/2,w,h,d-w+20.3,marfim); bloco(b-w/2,y+2.3,-20.9,w,h-2.3,1.2,marfim);
+      bloco((a+b)/2,y+h,(c+d)/2,b-a+.3,.18,d-c+.3,verde); faixa((a+b)/2,y+h+.18,(c+d)/2,b-a+.42,.07,d-c+.42,ouro);
+      const px=-15.2,pz=-22.3,R=4.35,N=40,P=(r,i,e)=>[px+Math.cos(i/N*2*PI)*r,y+e,pz+Math.sin(i/N*2*PI)*r];
+      for(let i=0;i<N;i++){ Q(P(R,i+1,.02),P(R,i,.02),[px,y+.02,pz],[px,y+.02,pz],K.liso,'#3c4347'); Q(P(R-.15,i+1,.032),P(R-.15,i,.032),P(R-.45,i,.032),P(R-.45,i+1,.032),K.liso,'#f4efe2'); if(i%5==0){ const q=P(R+.18,i,0); cil(q[0],y,q[2],.07,.1,K.neon,i%10?'#fff0c0':'#9dffb0',{n:8}); } }
+      for(const q of [-1,1]) faixa(px+q*.95,y+.032,pz,.42,.008,3.2,'#f4efe2'); faixa(px,y+.032,pz,1.5,.008,.42,'#f4efe2');
+      // guarda-corpo do telhado
+      for(const [u,v,m,n] of [[-25.25,-27.35,-10.05,-27.35],[-25.25,-27.35,-25.25,-17.4],[-25.25,-17.4,-24.15,-17.4],[-17.85,-17.4,-10.05,-17.4]]){ const L=Math.hypot(m-u,n-v),k=Math.max(1,Math.round(L/1.9)),z=Math.abs(n-v)<.01; for(const q of [.5,1]) faixa((u+m)/2,y+q,(v+n)/2,z?L:.05,.05,z?.05:L,ouro); for(let i=0;i<=k;i++) faixa(u+(m-u)*i/k,y,v+(n-v)*i/k,.07,1.02,.07,ouro); PECAS.col((u+m)/2,y,(v+n)/2,z?L:.08,1.05,z?.08:L); }
     }
-    bloco(0,0,-19.5,7.4,1.12,1.15,verde);
-    faixa(0,1.12,-19.5,7.65,.12,1.3,ouro);
-    faixa(0,1.2,-26.22,9,4.1,.12,verde);
-    for(const s of [-1,1]) faixa(s*4.5,1.18,-26.10,.13,4.16,.13,ouro);
   }
   // ---------- praça central ----------
   function praca(C) { const p = DADOS.praca; if (!p) return; const { H, N, P, altura } = TERRENO; let y = 0, n = 0; C.ret(p.x, p.z, p.g, p.w, p.d, (_, X, Z) => { y += altura(X, Z); n++; }); y = y / n + .3; const R = Math.hypot(p.w, p.d) / 2 + 4; for (let j = Math.floor((p.z - R) / P); j <= (p.z + R) / P; j++) for (let i = Math.floor((p.x - R) / P); i <= (p.x + R) / P; i++) { const o = j * N + i; if (MALHA.dVia[o] > .5 && Math.abs(i * P - p.x) < p.w / 2 + 3 && Math.abs(j * P - p.z) < p.d / 2 + 3) H[o] = Math.min(H[o], y - .35); } C.marca(p.x, p.z, p.g, p.w, p.d, 4); p.pos = [p.x, y, p.z, p.g];
