@@ -54,4 +54,29 @@
     ['Complexo da Alvorada', 'Torre Alvorada', 185, 0, ['#ff7a1a', '#d9dde0']], ['Alto do Ipê', 'Torre do Ipê', 190, 1, ['#ffc21a', '#cfd6cf']], ['Morro do Cruzeiro', 'Torre Cruzeiro', 180, 2, ['#2f7fff', '#e6ebef']], ['Vila Esperança', 'Torre Esperança', 190, 3, ['#ff3f9a', '#e9dfe2']],
     ['Pedra Lisa', 'Torre Pedra Lisa', 175, 0, ['#27d7ff', '#b9bdc0']], ['Morro da Vigia', 'Torre Vigia', 175, 1, ['#ff3b24', '#c9c4bd']], ['Complexo Santa Rita', 'Torre Santa Rita', 180, 2, ['#b14cff', '#ddd6e4']], ['Vila dos Pescadores', 'Torre dos Pescadores', 175, 3, ['#18e0d0', '#dfeae8']],
   ]) P.push({ k: 'torre', n, x: 0, z: 0, w: 26, d: 26, perto, H, est, cor, longe: 1, alto: H + 12 });
+  // ---- 1.50: lugares com lote marcado (cidade/lotes5j.js). Só no FIM: o número do ponto fica guardado ----
+  const lote = (t, n, x, y, z, g, w, d, o = {}) => add(t, n, x, z, w, d, { fixo: 1, lote: 1, pos: [x, y, z, g], alto: 5.5, ...o });
+  // estúdios de tatuagem (o que o ponto abre é de outra parte do jogo). cor: fachada, detalhe e letra
+  lote('tatuagem', 'Traço da Serra Tattoo', 3305.69, 5.55, 3240.75, 1.6708, 9.5, 9, { cor: ['#17161a', '#c9a23a', '#ffe9b0'], nome: 'Traço da Serra' });
+  lote('tatuagem', 'Maré Ink Tattoo', 3876.31, 4.89, 4379.01, -1.6058, 9.5, 9, { cor: ['#0f3440', '#27d7c4', '#d8fff8'], nome: 'Maré Ink' });
+  lote('tatuagem', 'Pele Nobre Tattoo', 2978.71, 6.2, 1743.93, -3.1139, 9.5, 9, { cor: ['#ece8df', '#1b1b1d', '#1b1b1d'], nome: 'Pele Nobre' });
+  lote('tatuagem', 'Risco do Ipê Tattoo', 3484.41, 5.97, 1854, 2.3532, 8, 7.5, { cor: ['#5a2a6e', '#ffc21a', '#ffe9b0'], nome: 'Risco do Ipê' });
+  lote('tatuagem', 'Tinta da Alvorada Tattoo', 1941.67, 5.79, 2248.28, -2.0344, 8, 7.5, { cor: ['#a8341c', '#ffb04a', '#fff1dc'], nome: 'Tinta da Alvorada' });
+  // lojas de roupas e barbearias do alto das favelas, ao lado ou atrás de cada mirante. passeio: chão até o mirante [x, z, giro, largura, fundo]; boca: onde a mureta do mirante abre [lado, lugar, largura]
+  lote('roupas', 'Moda do Alto, Alvorada', 1835.95, 87.93, 2081.09, 6.7195, 5.6, 5.2, { topo: 1, mir: 'Complexo da Alvorada', nome: 'Moda do Alto', cor: ['#f4c95d','#c8552f','#fff1dc'], passeio: [[1837.55,2084.54,5.15,2.4,5.6]], boca: ['e',0,3.4] });
+  lote('barbearia', 'Barbearia do Alto, Alvorada', 1854.49, 84.27, 2106.65, 9.0757, 5.6, 5.2, { topo: 1, mir: 'Complexo da Alvorada', nome: 'Barbearia do Alto', cor: ['#f4c95d','#c8552f','#fff1dc'] });
+  lote('roupas', 'Moda do Alto, Ipê', 3580.21, 84.5, 1768.95, 7.5049, 5.6, 5.2, { topo: 1, mir: 'Alto do Ipê', nome: 'Moda do Alto', cor: ['#2f6b45','#ffc21a','#ffe9b0'], passeio: [[3584.81,1767.43,5.93,2.4,11.6]], boca: ['e',-0.48,3.4] });
+  lote('barbearia', 'Barbearia do Alto, Ipê', 3582.27, 84.5, 1763.31, 7.5049, 5.6, 5.2, { topo: 1, mir: 'Alto do Ipê', nome: 'Barbearia do Alto', cor: ['#2f6b45','#ffc21a','#ffe9b0'] });
+  lote('roupas', 'Moda do Alto, Cruzeiro', 3631.23, 69.95, 2568.05, 2.0071, 5.6, 5.2, { topo: 1, mir: 'Morro do Cruzeiro', nome: 'Moda do Alto', cor: ['#1d3f94','#e9e6de','#ffffff'], passeio: [[3634.68,2566.44,3.58,2.4,5.6]], boca: ['d',1.85,3.4] });
+  lote('barbearia', 'Barbearia do Alto, Cruzeiro', 3652.92, 69.95, 2560.14, 5.1487, 5.6, 5.2, { topo: 1, mir: 'Morro do Cruzeiro', nome: 'Barbearia do Alto', cor: ['#1d3f94','#e9e6de','#ffffff'], passeio: [[3649.48,2561.75,3.58,2.4,5.6]], boca: ['e',0,3.4] });
+  lote('roupas', 'Moda do Alto, Esperança', 4544.98, 82.8, 2186.13, -0.1745, 5.6, 5.2, { topo: 1, mir: 'Vila Esperança', nome: 'Moda do Alto', cor: ['#a8346a','#ffd0e4','#fff1f7'], passeio: [[4544.32,2189.87,1.4,2.4,5.6]], boca: ['d',0,3.4,1] });
+  lote('barbearia', 'Barbearia do Alto, Esperança', 4539.07, 82.8, 2202.35, 2.9671, 5.6, 5.2, { topo: 1, mir: 'Vila Esperança', nome: 'Barbearia do Alto', cor: ['#a8346a','#ffd0e4','#fff1f7'], passeio: [[4539.73,2198.61,1.4,2.4,5.6]], boca: ['e',-1.6,2.5] });
+  lote('roupas', 'Moda do Alto, Pedra Lisa', 4463.56, 64.32, 3220.14, 6.1087, 5.6, 5.2, { topo: 1, mir: 'Pedra Lisa', nome: 'Moda do Alto', cor: ['#3a4550','#27d7ff','#d8f7ff'], passeio: [[4462.9,3223.88,4.54,2.4,5.6]], boca: ['e',0,3.4,1] });
+  lote('barbearia', 'Barbearia do Alto, Pedra Lisa', 4460.44, 64.32, 3237.86, 2.9671, 5.6, 5.2, { topo: 1, mir: 'Pedra Lisa', nome: 'Barbearia do Alto', cor: ['#3a4550','#27d7ff','#d8f7ff'], passeio: [[4461.1,3234.12,4.54,2.4,5.6]], boca: ['d',0,3.4,1] });
+  lote('roupas', 'Moda do Alto, Vigia', 4429.91, 61.06, 4400.2, 4.1888, 5.6, 5.2, { topo: 1, mir: 'Morro da Vigia', nome: 'Moda do Alto', cor: ['#8f1712','#f2c21a','#ffe9b0'], passeio: [[4426.62,4398.3,2.62,2.4,5.6]], boca: ['e',1.23,3.4] });
+  lote('barbearia', 'Barbearia do Alto, Vigia', 4427.72, 62.22, 4417.99, 4.1888, 5.6, 5.2, { topo: 1, mir: 'Morro da Vigia', nome: 'Barbearia do Alto', cor: ['#8f1712','#f2c21a','#ffe9b0'] });
+  lote('roupas', 'Moda do Alto, Santa Rita', 1685.31, 72.17, 3014.54, 0.2618, 5.6, 5.2, { topo: 1, mir: 'Complexo Santa Rita', nome: 'Moda do Alto', cor: ['#4a2a6e','#c88aff','#f1e4ff'], passeio: [[1689.19,3017.43,1.83,2.4,11.6]], boca: ['d',0,3.4] });
+  lote('barbearia', 'Barbearia do Alto, Santa Rita', 1691.1, 72.17, 3012.99, 0.2618, 5.6, 5.2, { topo: 1, mir: 'Complexo Santa Rita', nome: 'Barbearia do Alto', cor: ['#4a2a6e','#c88aff','#f1e4ff'] });
+  lote('roupas', 'Moda do Alto, Pescadores', 1470.83, 62.16, 4354.84, 6.545, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Moda do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
+  lote('barbearia', 'Barbearia do Alto, Pescadores', 1475.39, 62.16, 4360.94, 10.472, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Barbearia do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
 }
