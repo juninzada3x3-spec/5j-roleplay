@@ -206,7 +206,7 @@ def detalhes(c,o):
         x,y=E['milha']; x*=W; y=u(y); z=sf(x,y,.020); P('corpo','cinza',*torno([(.040,.0),(.038,.022),(.032,.006)],18,'z',(x,y,z)),lados=1); P('corpo','farol',*torno([(.032,.004),(.024,.016),(.0005,.020)],16,'z',(x,y,z)),lados=1)
     # lábio
     if not E.get('caixas') or E.get('labio'):
-        yl=o.b+.020; P('corpo','pretob',*fita([(x,yl,sf(x,o.b+.06,-E.get('labio',.022))) for x in X(-W*.76,W*.76,17)],.070,.014,8,3,cima=(0,0,1)))
+        yl=o.b+.022; P('corpo','pretob',*fita([(x,yl,sf(x,o.b+.035,.035-.35*E.get('labio',.022))) for x in X(-W*.76,W*.76,17)],.070,.014,8,3,cima=(0,0,1)))
     else: P('corpo','cinza',*fita([(x,o.b+.045,sf(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,11)],.075,.016,8,4)); P('corpo','cinza',*fita([(x,o.b+.045,zt(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,9)],.075,.016,8,4))
     # maçanetas, retrovisor
     for i,(a,b) in enumerate(o.portas):
@@ -222,7 +222,7 @@ def detalhes(c,o):
     for mt,q in(('preto',fita(suave([(xe-.02,cy-.085,zz+.055),(xe+.035,cy-.062,zz+.050),(xe+.095,cy-.042,zz+.035)],4),.040,.050,8)),('cromo',caixa((cxr+.003,cy+.001,zz-.049),(.160*k,.094*k,.006),.003)),('seta',fita([(cxr+.02,cy-.012,zz+.077),(cxr+.092*k,cy-.006,zz+.042)],.009,.010,6))): P('porta0E',mt,*q)
     # limpadores, escapamento, antena, bagageiro, aerofólio
     for x0,x1 in((.62*W,.03),(-.02,-.60*W)): P('corpo','preto',*fita([(x,y,float(o.vidF(A([x]),A([y]))[0])+.014) for x,y in suave([(x0,o.cw+.030),(mis(x0,x1,.5),o.cw+.048),(x1,o.cw+.058)],5)],.011,.011,6))
-    for x,y,r,mt in E.get('esc',[(.62,.12,.032,'cromo')]): x*=W; y=w(y); P('corpo',mt,*torno([(r,.03),(r*1.12,-.050),(r*.94,-.054),(r*.84,.01)],20,'z',(x,y,zt(x,y,-.004))),lados=1)
+    for x,y,r,mt in E.get('esc',[(.62,.12,.032,'cromo')]): x*=W; y=w(y); P('corpo',mt,*torno([(r,.03),(r*1.12,-.050),(r*.94,-.054),(r*.84,.01)],20,'z',(x,y,zt(x,y,.032))),lados=1)
     if not E.get('semAnt'):
         za=o.v2+.20; ya=float(o.topo(A([0.]),A([za]))[0]); v,f,n=solido(lambda x,y,z:np.maximum((np.abs(x)/.018)**2+((z-za+(y-ya-.02)*.55)/(.070*(1-cl((y-ya-.02)/.066)*.75)))**2-1,(y-ya-.066))*.02,(-.03,ya-.015,za-.12),(.03,ya+.075,za+.10),.006,300); P('corpo','pretob',v,f,n)
     if o.s.get('rack'):

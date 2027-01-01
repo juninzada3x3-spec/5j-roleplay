@@ -63,12 +63,12 @@ var DIRECAO = (() => {
 
   // motor: força do motor em m/s² nesta velocidade, com o buraco de cada troca de marcha
   const FX = [0, .14, .28, .46, .68, 1.01];
-  function motor(v, pot, vm, gas, Q, dt) { const s = max(0, v.v), r = s / vm; let g = v.mch || 1; if (g < 5 && r > FX[g] * 1.0 + .004) { g++; v.tTr = Q.troca; } else if (g > 1 && r < FX[g - 1] * .86) { g--; v.tTr = Q.troca * .35; } v.mch = g; v.tTr = max(0, (v.tTr || 0) - dt); const corta = v.tTr > 0 && gas > .1 ? .28 : 1; return (pot * max(0, 1 - Math.pow(r, 2.4)) * corta + (.34 + s * .018 + s * s * .0006) * min(1, r * 3)) * gas; } // a segunda parte vence o vento e o atrito: a velocidade máxima do catálogo é alcançada de verdade
+  function motor(v, pot, vm, gas, Q, dt) { const s = max(0, v.v), r = s / vm; let g = v.mch || 1; if (g < 5 && r > FX[g] * 1.0 + .004) { g++; v.tTr = Q.troca * (v.troca ?? 1); } else if (g > 1 && r < FX[g - 1] * .86) { g--; v.tTr = Q.troca * .35 * (v.troca ?? 1); } v.mch = g; v.tTr = max(0, (v.tTr || 0) - dt); const corta = v.tTr > 0 && gas > .1 ? .28 : 1; return (pot * max(0, 1 - Math.pow(r, 2.4)) * corta + (.34 + s * .018 + s * s * .0006) * min(1, r * 3)) * gas; } // a segunda parte vence o vento e o atrito: a velocidade máxima do catálogo é alcançada de verdade
 
   /* carro. c: {gas -1..1, est -1..1, mao, drift}; A: { K, ent (distância entre eixos), ade (aderência do carro neste chão), pot, vm, fre, resto (m/s² de ladeira e atrito), chao }
      muda em v: v (para a frente), vl (de lado), wy (giro), est (roda), curva, slip, ax, ay */
   function carro(v, c, dt, A) {
-    const Q = jeito(A.K), L = A.ent, est = volante(v, c.est + (v.d?.am && abs(v.v) > 3 ? AMASSA.puxa(v) : 0), dt, A.K.pesado), s = v.v, ab = abs(s), para = c.mao ? 1 : 0;
+    v.troca = A.troca ?? 1; const Q = jeito(A.K), L = A.ent, est = volante(v, c.est + (v.d?.am && abs(v.v) > 3 ? AMASSA.puxa(v) : 0), dt, A.K.pesado), s = v.v, ab = abs(s), para = c.mao ? 1 : 0;
     if (!A.chao) { v.drift = v.patina = 0; v.v += (A.resto || 0) * dt; v.wy *= exp(-.15 * dt); v.vl *= exp(-.5 * dt); v.ax = v.ay = 0; v.slip = 0; v.est = apr(v.est, est * .35, 10, dt); return; }
     const chao = lim(A.ade / A.K.ader, .45, 1), ayM = Q.g * G * chao * (.92 + A.K.ader * .009), gas = v.gas; let a = 0, patina = 0;
     // pneu furado: segura menos, puxa para o lado dele e não deixa correr
