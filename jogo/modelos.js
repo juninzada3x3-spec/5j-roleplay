@@ -109,26 +109,28 @@ var MODELOS = (() => {
     if (s.hd) (globalThis.CARROHD = globalThis.CARROHD || require('./carroHD.js')).casca(P, s.hd);
     // Compartimento traseiro dentro da carroceria. O volume respeita a última
     // fileira de bancos e, nas picapes, o comprimento e a borda da caçamba.
-    const hatch=!caçamba && v3-z0<.95, traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
+    const hatch=!caçamba && !s.sedan && v3-z0<.95, traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
     const fimCarga=caçamba?(s.cama?.[1]??v3-.12):min(v3+.10,...s.assentos.map(a=>a[2]-.38));
+    // sedan/liftback: o carro diz o tipo da tampa; a cintura de trás é a da lataria esculpida (c + cunha)
+    const cintaT=s.sedan||s.liftback?s.c+(s.cunha||0):cinta(v3);
     const pisoCarga=caçamba?(s.hd==='amazonas'?.75:.75):max(b+.12,min(s.tr-.25,R+.10));
     const topoCarga=caçamba?s.tr-.045:hatch?min(t-.18,s.c+.32):min(s.tr-.035,cinta(v3)-.035);
     const bagagem={pick:!!caçamba,hatch,tras:traseira,frente:max(traseira+.20,fimCarga),piso:pisoCarga,
       teto:max(pisoCarga+.18,topoCarga),larg:s.w*(caçamba?.73:.64)};
-    const yT=caçamba?pisoCarga-.035:hatch?t-.075:cinta(v3)+.012;
+    const yT=caçamba?pisoCarga-.035:hatch?t-.075:cintaT+.012;
     const eixoMalaZ=caçamba?z0+.12:hatch?v2+.025:v3-.005;
     const tm=parte('tampaMala',[0,yT,eixoMalaZ],{mala:1,angulo:caçamba?-1.46:1.28});
     const limiteX=W*(caçamba?.82:hatch?.77:.78);
     const selec=(x,y,z,ids,A)=>{
       if(abs(x)>limiteX) return false;
       if(caçamba) return z<z0+.18 && y>pisoCarga-.055 && y<s.tr+.035;
-      if(hatch) return z<=mis(v3,v2,lim((y-cinta(v3))/max(.05,t-cinta(v3))))+.02 &&
-        y>max(b+.25,(s.tr||s.c)*.60) && (z<z0+.30 || y>cinta(v3)-.03);
-      return z<v3+.02 && y>min(s.tr,cinta(v3))-.17 &&
+      if(hatch) return z<=mis(v3,v2,lim((y-cintaT)/max(.05,t-cintaT)))+.02 &&
+        y>max(b+.25,(s.tr||s.c)*.60) && (z<z0+.30 || y>cintaT-.03);
+      return z<v3+.02 && y>min(s.tr,cintaT)-.17 &&
         (z>z0+.13 || abs(x)<limiteX*.86);
     };
     recortaMala(P.corpo.op,tm.op,tm.piv,selec);
-    if(hatch) recortaMala(P.corpo.vi,tm.vi,tm.piv,(x,y,z)=>abs(x)<W*.88 && z<=v3+.02+(v2-v3)*lim((y-cinta(v3))/max(.05,t-cinta(v3)))+.09);
+    if(hatch) recortaMala(P.corpo.vi,tm.vi,tm.piv,(x,y,z)=>abs(x)<W*.88 && z<=v3+.02+(v2-v3)*lim((y-cintaT)/max(.05,t-cintaT))+.09);
     // piso e forração do porta-malas ficam fixos quando a tampa se abre.
     if(!caçamba) dentro('corpo',()=>{
       const d=bagagem.frente-bagagem.tras, z=(bagagem.frente+bagagem.tras)/2;
