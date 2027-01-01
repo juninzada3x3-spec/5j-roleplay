@@ -71,7 +71,10 @@ class Des:
         for P in o.DI: f=o.cava(f,f0,P,ax,y,.040,lt,.02)
         yp=o.yp; f=o.cava(f,f0,[(-.1,yp+.075),(.27,yp+.075),(.255,yp-.075),(-.1,yp-.075)],ax,y,.014,lt)
         for P,prof in o.EN: f=smax(f,-np.maximum(np.maximum(poli(P,z,y,.02),-f0-prof),.45-ax),.012)
-        if o.cama: a,b=o.cama; f=smax(f,-smax(cx(ax,y,z,(0,o.c+.3,(a+b)/2),(2*(o.W-.085),2*(o.c+.3-o.b-.36),b-a),.03),-np.minimum(o.arco(y,z,o.zr)-(o.Ra+.035),9.)+0*ax if False else np.minimum(o.Ra+.035-o.arco(y,z,o.zr),ax-(o.W*.57-.04)),.02),.012)
+        if o.cama:
+            a,b=o.cama; cav=smax(cx(ax,y,z,(0,o.c+.3,(a+b)/2),(2*(o.W-.085),2*(o.c+.3-o.b-.36),b-a),.03),np.minimum(o.Ra+.035-o.arco(y,z,o.zr),ax-(o.W*.57-.04)),.02)
+            # a traseira afina: a parede da caçamba acompanha, senão o vão fura a lateral no canto
+            f=smax(f,-smax(cav,ax-(o.larg(z)-.075),.02),.012)
         return f
 def monta(nome,E,h):
     o=Des(nome,E); o.prep(); W=o.W; c=Carro(o.F,(0,o.b-.06,o.z0-.06),(W+E.get('alem',.10),o.t+.08,o.z1+.06),h); c.d=o; m=(c.v,c.f); fr=.0026; F0,cab,lC=o.F0,o.cabine,o.ladoC; ym=(o.c+o.t)/2
@@ -207,7 +210,7 @@ def detalhes(c,o):
     # lábio
     if not E.get('caixas') or E.get('labio'):
         yl=o.b+.022; P('corpo','pretob',*fita([(x,yl,sf(x,o.b+.035,.035-.35*E.get('labio',.022))) for x in X(-W*.76,W*.76,17)],.070,.014,8,3,cima=(0,0,1)))
-    else: P('corpo','cinza',*fita([(x,o.b+.045,sf(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,11)],.075,.016,8,4)); P('corpo','cinza',*fita([(x,o.b+.045,zt(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,9)],.075,.016,8,4))
+    else: P('corpo','cinza',*fita([(x,o.b+.045,sf(x,o.b+.09,-.004)) for x in X(-W*.42,W*.42,11)],.075,.016,8,4))
     # maçanetas, retrovisor
     for i,(a,b) in enumerate(o.portas):
         z=a+.15; y=o.c-.085; n=f'porta{i}'; xs=lambda q,yy:float(o.larg(A([q]))[0]+o.perf(A([yy]))[0]); 

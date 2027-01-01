@@ -29,6 +29,14 @@ const e = (q, v = 40, rua = true) => T.efeito(q, v, rua);
 ve('aerofólio segura mais em velocidade e quase nada parado', e({ aero: 3 }).ade > e({}).ade + .04 && e({ aero: 3 }, 5).ade < 1.001);
 ve('pneu alto vai melhor na terra e pior no asfalto', e({ perfil: 3 }, 20, false).ade > e({}, 20, false).ade && e({ perfil: 3 }).ade < e({}).ade);
 ve('câmbio troca mais rápido', e({ cambio: 2 }).troca < e({ cambio: 1 }).troca && e({ cambio: 1 }).troca < 1);
+// lataria esculpida: nada de forração para fora, táxi com a casca nova, faixa colada na lataria
+const ID = globalThis.MODELOS.ID, pontos = (M, ids) => { const l = []; for (const [nm, p] of Object.entries(M.partes)) { if (nm !== 'corpo' && !/^porta/.test(nm)) continue; const A = p.op; for (let i = 0; i < A.n; i++) if (ids.includes(A.G[i * 4])) l.push([nm, A.P[i * 3] + p.piv[0], A.P[i * 3 + 1] + p.piv[1], A.P[i * 3 + 2] + p.piv[2]]); } return l; };
+const so = (M, id) => { const P = {}; for (const [nm, p] of Object.entries(M.partes)) { const A = p.op, I = []; for (let i = 0; i < A.I.length; i += 3) if (A.G[A.I[i] * 4] === id) I.push(A.I[i], A.I[i + 1], A.I[i + 2]); P[nm] = { op: { P: A.P, G: A.G, I }, piv: p.piv }; } return P; };
+for (const id of carros.filter(k => !C.veiculos[k].serv)) { const M = T.faz(id), F = globalThis.FROTA.C[id]; if (!F?.hd) continue; const z = pontos(M, [ID.int]).filter(q => q[2] < F.b + .12).map(q => q[3]); ve(`${id}: o assoalho de dentro não sai pela traseira`, Math.min(...z) > F.z0 + .22, [Math.min(...z), F.z0]); }
+ve('táxi usa a lataria nova', T.faz('taxi').partes.corpo.op.I.length > T.faz('faisca').partes.corpo.op.I.length * .6);
+for (const id of ['taxi', 'pm_suv', 'pc_sedan', 'prf_suv', 'samu', 'tv_carro']) { const M = T.faz(id), s = pontos(M, [ID.seg]), med = T.medidor(so(M, ID.pint)); let n = 0, fora = 0, dentro = 0, porta = 0;
+  for (const [nm, x, y, z] of s) { const h = med(0, Math.sign(x), y, z); if (h == null) continue; const d = Math.abs(x) - Math.abs(h); n++; if (d < -.001) dentro++; if (d > .014) fora++; if (/^porta/.test(nm)) porta++; }
+  ve(`${id}: faixa nem enterrada nem solta (${n} pontos)`, n > 100 && dentro <= n * .03 && fora <= n * .03, [n, dentro, fora]); ve(`${id}: o pedaço da porta abre com ela`, porta > n * .2, [porta, n]); }
 // servidor
 let T0 = 1.7e12, sem = 7; const W = N.criar({ civis: 0, agora: () => T0, sorte: () => (sem = sem * 16807 % 2147483647) / 2147483647, enviar() { }, erro: (x, a) => ruim.push(a + ': ' + x.message) });
 const f = (s, a, x) => { T0 += 100; return W.age(s, a, x); }, J = s => W.on.get(s);
