@@ -1,27 +1,81 @@
 // Servidor do 5J Roleplay. Não precisa instalar nada além do Node: node servidor/servidor.js
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
-const RAIZ = path.join(__dirname, '..'), DADOS = process.env.DADOS || path.join(__dirname, 'dados'), PORTA = +process.env.PORT || 8080, ARQ = path.join(DADOS, 'mundo.json'), NUCLEO = require('../jogo/nucleo.js'), PACOTE = require('../jogo/pacote.js'), cofre = require('./cofre.js'), copias = require('./copias.js'); fs.mkdirSync(DADOS, { recursive: true });
+const RAIZ = path.join(__dirname, '..'), DADOS = process.env.DADOS || path.join(__dirname, 'dados'), PORTA = +process.env.PORT || 8080, mundo = require('./mundo.js'), NUCLEO = require('../jogo/nucleo.js'), PACOTE = require('../jogo/pacote.js'), cofre = require('./cofre.js'), copias = require('./copias.js'); fs.mkdirSync(DADOS, { recursive: true });
 const hora = () => new Date().toLocaleTimeString('pt-BR'), diz = (...a) => console.log(`[${hora()}]`, ...a);
 
 // ---------- mundo salvo ----------
-function le(f) { try { const e = JSON.parse(fs.readFileSync(f, 'utf8')); return e && e.versao == 1 && e.pers ? e : null; } catch { return null; } }
-let estado = le(ARQ); if (!estado && fs.existsSync(ARQ)) { const c = fs.readdirSync(DADOS).filter(f => /^copia-/.test(f)).sort().reverse(); for (const f of c) if (estado = le(path.join(DADOS, f))) { diz('O arquivo principal estava com defeito. Voltei para', f); break; } }
-const socks = new Map(); let gravando = false, copia = 0;
+const estado = mundo.carrega(DADOS, diz);
+const socks = new Map();
 const videos = require('./videos.js')(path.join(DADOS, 'tv'), cofre, diz); // vídeos da TV 5J, fora do mundo salvo
 const RAMO = crypto.randomBytes(9).toString('base64url'); // cada vez que o servidor liga é um ramo novo da história do mundo
 const cria = estado => { const n = NUCLEO.criar({ chaveMidia:()=>crypto.randomBytes(24).toString("hex"),
   estado, dono: process.env.DONO, sidBot: () => { let n = 65500; while (N.on.has(n)) n--; return n; }, enviar: (sid, m) => { const s = socks.get(sid); s && s.manda(m); }, derruba: sid => setTimeout(() => socks.get(sid)?.fecha(), 300), sal: () => crypto.randomBytes(16).toString('hex'), hash: (sal, senha) => crypto.scryptSync(senha, sal, 32).toString('hex'), ficha: () => crypto.randomBytes(24).toString('hex'), erro: (e, a) => diz('ERRO na regra', a, e.stack),
 }); if (!n.E.ramos) n.E.ramos = {}; n.TV.liga({ arq: videos, saida: (sid, b) => socks.get(sid)?.tv(b) ?? false }); return n; }; let N = cria(estado);
-let tCofre = 0, tCopia = 0, largado = false; const noCofre = async txt => { if (!cofre.ligado || largado) return; tCofre = Date.now(); try { await cofre.guarda(txt); if (Date.now() - tCopia > 6 * 36e5) { tCopia = Date.now(); await cofre.copia(txt); } } catch (e) { N.sujo = true; diz('Não consegui guardar no cofre:', e.message); } };
-async function salva(forca) { if (gravando || !N.sujo && !forca) return; gravando = true; N.sujo = false; N.E.ramos[RAMO] = Date.now(); const t = ARQ + '.novo', txt = JSON.stringify(N.E); espalha(txt); try { await fs.promises.writeFile(t, txt); await fs.promises.rename(t, ARQ); if (Date.now() - copia > 36e5) { copia = Date.now(); const n = 'copia-' + new Date().toISOString().slice(0, 13).replace('T', '-') + 'h.json'; await fs.promises.writeFile(path.join(DADOS, n), txt); const l = fs.readdirSync(DADOS).filter(f => /^copia-/.test(f)).sort(); for (const f of l.slice(0, -24)) fs.unlinkSync(path.join(DADOS, f)); } if (Date.now() - tCofre > 45000) await noCofre(txt); else if (cofre.ligado) N.sujo = true; } catch (e) { N.sujo = true; diz('Não consegui salvar:', e.message); } gravando = false; }
-function salvaJa() { for (const s of [...socks.keys()]) N.sai(s); N.E.ramos[RAMO] = Date.now(); try { fs.writeFileSync(ARQ + '.novo', JSON.stringify(N.E)); fs.renameSync(ARQ + '.novo', ARQ); } catch (e) { diz('Não consegui salvar:', e.message); } }
+let gravando = null, final = null, largado = false, copia = 0, tCofre = 0, tCopia = 0;
+let pendenteCofre = false;
+function captura() {
+  N.E.ramos[RAMO] = Math.max(Date.now(), (N.E.ramos[RAMO] || 0) + 1);
+  return JSON.stringify(N.E);
+}
+async function periodica() {
+  const mudou = N.sujo;
+  N.sujo = false;
+  const txt = captura();
+  if (mudou) {
+    espalha(txt);
+    pendenteCofre = cofre.ligado;
+    try {
+      await mundo.grava(DADOS, txt);
+      if (Date.now() - copia > 36e5) {
+        await mundo.rotaciona(DADOS,txt);
+        copia = Date.now();
+      }
+    } catch (e) { N.sujo = true; diz('Não consegui salvar no disco:',e.message); }
+  }
+  if (!pendenteCofre || largado || Date.now() - tCofre < 45000) return;
+  tCofre = Date.now();
+  const compactado = await cofre.guarda(txt);
+  pendenteCofre = false;
+  if (!largado && Date.now() - tCopia > 6 * 36e5) {
+    await cofre.copia(compactado);
+    tCopia = Date.now();
+  }
+}
+function salva() {
+  if (gravando || largado) return;
+  // Aguardar a janela do cofre não exige regravar o mesmo mundo no disco a cada 6 s.
+  if (!N.sujo && !(pendenteCofre && Date.now() - tCofre >= 45000)) return espalha();
+  gravando = periodica().catch(e => {
+    N.sujo = true;
+    diz('Falha no salvamento periódico:', e.message);
+  }).finally(() => { gravando = null; });
+}
+async function ultimaGravacao() {
+  for (const sid of [...socks.keys()]) N.sai(sid);
+  const txt = captura();
+  // O temporário e o objeto do cofre só têm um escritor. Uma gravação antiga
+  // que termine depois desta não pode desfazer compras ou pagamentos recentes.
+  await gravando;
+  const [local, remoto] = await Promise.allSettled([
+    mundo.grava(DADOS,txt), cofre.ligado ? cofre.guarda(txt) : espalha(txt,true)
+  ]);
+  if (local.status === 'rejected') {
+    diz('Falha no disco ao fechar:',local.reason.message);
+    if (!cofre.ligado) throw local.reason;
+  }
+  if (remoto.status === 'rejected') throw remoto.reason;
+}
+function salvaJa() {
+  largado = true;
+  return final ||= ultimaGravacao();
+}
 
 // ---------- cópias trancadas no computador dos jogadores (só quando não há cofre) ----------
 // em rodízio: cada um recebe uma nova a cada minuto e meio, e sempre tem alguém com uma de menos de meio minuto. ao fechar, todos recebem a última
 const RODIZIO = +process.env.RODIZIO || 90000, C_ = { v: 0, txt: '', q: 0, pronta: null, t: 0 };
 async function espalha(txt, todos) { if (!copias.ligado || cofre.ligado) return; if (txt) { C_.v++; C_.txt = txt; C_.q = N.E.ramos[RAMO]; C_.pronta = null; } if (!C_.txt) return; const t = Date.now(), v = C_.v, jogam = [...socks].filter(([sid]) => todos || N.on.get(sid)?.p).map(([, S]) => S); let l = todos ? jogam : jogam.filter(S => S.vCop !== v && !S.cheio).sort((a, b) => (a.tCop || 0) - (b.tCop || 0));
   if (!todos) { const vez = l.filter(S => t - (S.tCop || 0) > RODIZIO).slice(0, Math.ceil(jogam.length * 6000 / RODIZIO)); l = vez.length ? vez : t - C_.t > 17000 ? l.slice(0, 1) : []; } if (!l.length) return; C_.t = t; for (const S of l) { S.tCop = t; S.vCop = v; }
-  try { const de = [RAMO, C_.q], p = C_.pronta || (C_.pronta = copias.tranca(C_.txt)), b = await p; if (b.length < copias.MAXB * 1.33) for (const S of l) S.manda({ t: 'copia', de, b }); } catch (e) { C_.pronta = null; diz('Não consegui fazer a cópia:', e.message); } }
+  try { const de = [RAMO, C_.q], p = C_.pronta || (C_.pronta = copias.tranca(C_.txt)), b = await p; if (b.length < copias.MAXB * 1.33 && (todos || !largado)) for (const S of l) if (S.vCop === v) S.manda({ t: 'copia', de, b }); } catch (e) { C_.pronta = null; diz('Não consegui fazer a cópia:', e.message); } }
 // chega { c: [ramo, quando] } de quem tem uma cópia; se ela traz algo que falta aqui, pede; depois chegam os pedaços { c: { i, de, b } }
 function copia_(sid, S, c) { if (Array.isArray(c)) { S.junta = null; const [r, q] = c, falta = copias.ligado && typeof r == 'string' && r.length < 24 && r != RAMO && q > 0 && !(N.E.ramos[r] >= q); if (falta) S.junta = []; return S.manda({ t: 'copia', quer: falta ? 1 : 0 }); }
   if (!S.junta || !c || typeof c.b != 'string' || c.i !== S.junta.length || !(c.de <= 200)) return; S.junta.push(c.b); if (S.junta.length < c.de) return; const X = copias.abre(S.junta.join('')); S.junta = null; if (!X) return S.manda({ t: 'copia', ok: 0 }); try { absorve(sid, X); } catch (e) { diz('ERRO na cópia', e.stack); return S.manda({ t: 'copia', ok: 0 }); } S.manda({ t: 'copia', ok: 1 }); }
@@ -66,7 +120,7 @@ site.on('upgrade', (q, s) => {
   s.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(k + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64') + '\r\n\r\n'); s.setNoDelay(true); s.setTimeout(0); porIp.set(ip, (porIp.get(ip) || 0) + 1);
   const sid = novoSid(); let resto = Buffer.alloc(0), partes = [], tam = 0, op0 = 0, morto = false, jan = 0, n = 0, bytes = 0; const S = { ip, vivo: Date.now(), curto: /[?&]b=2\b/.test(q.url), vv: /[?&]vv=1\b/.test(q.url), manda(m) { if (!morto) s.write(quadro(Buffer.from(JSON.stringify(m)), 1)); }, bruto(b) { if (!morto && s.writableLength < 262144) s.write(b); }, tv(b) { if (morto || s.writableLength > 131072) return false; s.write(quadro(b, 2)); return true; }, foto(f) { if (morto) return; if (S.curto) s.write(quadro(Buffer.from(PACOTE.fecha(f.js, f.vs)), 2)); else S.manda({ t: 'foto', ...f }); }, get cheio() { return s.writableLength > 131072; }, fecha() { if (morto) return; try { s.write(quadro(Buffer.from([3, 232]), 8)); } catch { } s.end(); setTimeout(() => s.destroy(), 1000); }, ping() { if (!morto) s.write(quadro(Buffer.alloc(0), 9)); } };
   socks.set(sid, S); S.manda({ t: 'ver', v: JSON.parse(versao()).nome }); N.conecta(sid); const acaba = () => { if (morto) return; morto = true; socks.delete(sid); const c = (porIp.get(ip) || 1) - 1; c ? porIp.set(ip, c) : porIp.delete(ip); try { N.sai(sid); } catch (e) { diz('ERRO ao sair', e.stack); } }; s.on('close', acaba); s.on('error', () => s.destroy()); s.on('end', () => s.end());
-  s.on('data', d => { resto = resto.length ? Buffer.concat([resto, d]) : d; const agora = Date.now(); S.vivo = agora; if (agora - jan > 1000) { jan = agora; n = bytes = 0; } bytes += d.length; if (bytes > 400000) return S.fecha();
+  s.on('data', d => { if (largado) return; resto = resto.length ? Buffer.concat([resto, d]) : d; const agora = Date.now(); S.vivo = agora; if (agora - jan > 1000) { jan = agora; n = bytes = 0; } bytes += d.length; if (bytes > 400000) return S.fecha();
     while (!morto) { if (resto.length < 2) return; const op = resto[0] & 15, fim = resto[0] & 128, masc = resto[1] & 128; let l = resto[1] & 127, i = 2; if (!masc) return s.destroy(); if (l == 126) { if (resto.length < 4) return; l = resto.readUInt16BE(2); i = 4; } else if (l == 127) return s.destroy(); if (l + tam > 49152) return s.destroy(); if (resto.length < i + 4 + l) return; const m = resto.subarray(i, i + 4), b = Buffer.allocUnsafe(l); for (let q = 0; q < l; q++) b[q] = resto[i + 4 + q] ^ m[q & 3]; resto = resto.subarray(i + 4 + l);
       if (op == 8) return S.fecha(); if (op == 9) { s.write(quadro(b.subarray(0, 125), 10)); continue; } if (op == 10) continue; if (op) { op0 = op; partes = []; tam = 0; } partes.push(b); tam += l; if (!fim) continue; const t = Buffer.concat(partes); partes = []; tam = 0; if (++n > 160) continue; try { op0 == 2 ? t[0] == 20 ? N.TV.bin(sid, t) : voz(sid, t) : texto(sid, S, t.toString('utf8')); } catch (e) { diz('ERRO na mensagem', e.stack); } } });
 });
@@ -78,9 +132,41 @@ function voz(sid, b) { const J = N.on.get(sid), c = b[0]; if (!J?.p || b.length 
   if (V) for (const K of N.on.values()) if (K.p && K != J && K != V && socks.get(K.sid)?.vv && Math.hypot(K.x - V.x, K.y - V.y, K.z - V.z) < 12 && Math.hypot(K.x - J.x, K.y - J.y, K.z - J.z) >= 32) vai(K, 4, V.sid); }
 
 // ---------- relógio ----------
-let u = process.hrtime.bigint(), k = 0; setInterval(() => { const a = process.hrtime.bigint(), dt = Math.min(1, Number(a - u) / 1e9); u = a; try { N.tique(dt); } catch (e) { diz('ERRO no relógio', e.stack); } for (const [sid, S] of socks) { const J = N.on.get(sid); if (!J?.p || S.cheio) continue; const f = N.foto(J); if (f.js.length || f.vs.length) S.foto(f); } if (k % 50 == 25) for (const [sid, S] of socks) if (N.on.get(sid)?.lig) Date.now() - S.vivo > 15000 ? N.caiLig(sid) : S.ping(); /* no telefone: quem ficou 15 s sem dar sinal perdeu a internet, e a ligação acaba para o outro */ if (++k % 300 == 0) { const t = Date.now(); for (const S of [...socks.values()]) t - S.vivo > 75000 ? S.fecha() : S.ping(); for (const [ip, l] of tentativas) if (t - l.at(-1) > 60000) tentativas.delete(ip); } }, 80); setInterval(() => N.sujo ? salva() : espalha(), 6000);
-let saiu = false; const encerra = () => { if (saiu) return; saiu = true; diz('Salvando e fechando.'); salvaJa(); if (cofre.ligado && !largado) { const t = JSON.stringify(N.E); Promise.race([noCofre(t).then(() => cofre.morre()), new Promise(r => setTimeout(r, 20000))]).then(() => process.exit(0)); } else if (copias.ligado && socks.size) espalha(JSON.stringify(N.E), 1).then(() => setTimeout(() => process.exit(0), 1500)); else process.exit(0); }; process.on('SIGINT', encerra); process.on('SIGTERM', encerra); process.on('uncaughtException', e => { diz('ERRO', e.stack); });
+let u = process.hrtime.bigint(), k = 0; setInterval(() => { if (largado) return; const a = process.hrtime.bigint(), dt = Math.min(1, Number(a - u) / 1e9); u = a; try { N.tique(dt); } catch (e) { diz('ERRO no relógio', e.stack); } for (const [sid, S] of socks) { const J = N.on.get(sid); if (!J?.p || S.cheio) continue; const f = N.foto(J); if (f.js.length || f.vs.length) S.foto(f); } if (k % 50 == 25) for (const [sid, S] of socks) if (N.on.get(sid)?.lig) Date.now() - S.vivo > 15000 ? N.caiLig(sid) : S.ping(); /* no telefone: quem ficou 15 s sem dar sinal perdeu a internet, e a ligação acaba para o outro */ if (++k % 300 == 0) { const t = Date.now(); for (const S of [...socks.values()]) t - S.vivo > 75000 ? S.fecha() : S.ping(); for (const [ip, l] of tentativas) if (t - l.at(-1) > 60000) tentativas.delete(ip); } }, 80); setInterval(salva, 6000);
+let saiu = false;
+async function encerra() {
+  if (saiu) return;
+  saiu = true;
+  paraVigia?.();
+  const passando = largado;
+  diz('Salvando e fechando.');
+  setTimeout(() => { diz('Tempo esgotado ao salvar o mundo.'); process.exit(1); },20000).unref();
+  try {
+    await salvaJa();
+    if (cofre.ligado && !passando) await cofre.morre();
+    if (!cofre.ligado && copias.ligado && socks.size) await new Promise(r=>setTimeout(r,1500));
+    process.exit(0);
+  } catch (e) {
+    diz('Falha na gravação final:',e.message);
+    process.exit(1);
+  }
+}
+process.on('SIGINT', encerra); process.on('SIGTERM', encerra);
+process.on('uncaughtException', e => { diz('ERRO', e.stack); });
 site.on('error', e => { diz(e.code == 'EADDRINUSE' ? `A porta ${PORTA} já está em uso. Feche o outro servidor.` : e.message); process.exit(1); });
 site.listen(PORTA, () => { diz('5J Roleplay no ar.'); console.log(`\n  No seu computador: http://localhost:${PORTA}`); for (const l of Object.values(require('os').networkInterfaces()).flat()) if (l.family == 'IPv4' && !l.internal) console.log(`  Na mesma rede:     http://${l.address}:${PORTA}`); console.log('\n  A primeira conta criada vira a dona do servidor. Para fechar, aperte Ctrl+C.\n'); });
 // chegou um servidor mais novo (atualização): salva, avisa todo mundo e passa a vez
-if (cofre.ligado) cofre.vigia(async () => { diz('Um servidor mais novo assumiu. Passando a vez.'); for (const S of socks.values()) S.manda({ t: 'aviso', txt: 'O servidor está atualizando. Você volta sozinho em alguns segundos.', k: 'info' }); salvaJa(); await noCofre(JSON.stringify(N.E)); largado = true; for (const S of [...socks.values()]) S.fecha(); });
+const paraVigia = cofre.ligado ? cofre.vigia(async () => {
+  diz('Um servidor mais novo assumiu. Passando a vez.');
+  for (const S of socks.values()) S.manda({ t: 'aviso', txt: 'O servidor está atualizando. Você volta sozinho em alguns segundos.', k: 'info' });
+  try {
+    await salvaJa();
+    return true;
+  } catch (e) {
+    diz('Não passei a vez. Não consegui salvar no cofre:',e.message);
+    if (!saiu) { final = null; largado = false; N.sujo = true; }
+    return false;
+  } finally {
+    for (const S of [...socks.values()]) S.fecha();
+  }
+}) : null;
