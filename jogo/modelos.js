@@ -11,6 +11,29 @@ var MODELOS = (() => {
   // vidro: uma folha por janela (eram duas iguais, uma para cada lado) com a frente virada para a rua, que é o lado que reflete. O para-brisa virado para dentro sumia de fora e escurecia para quem dirige
   function vidros(d) { const o = d.olho || [0, 1, 0]; for (const k in P) { const q = P[k].vi, v = P[k].piv, { N, D, G, I } = q, T = [], ja = new Set(); if (!q.n) continue; for (let i = 0; i < q.n; i++) { if (!D[i]) continue; const a = i * 3, x = q.P[a] + v[0], y = q.P[a + 1] + v[1] - o[1], z = q.P[a + 2] + v[2] - o[2]; if (d.classe != 'moto' && (abs(N[a]) > .55 ? N[a] * x : N[a + 1] * y + N[a + 2] * z) < 0) for (let e = 0; e < 3; e++) N[a + e] *= -1; G[i * 4 + 2] = 255; /* marca de folha única: o sombreador põe a força das duas */ } for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (D[a]) { const l = min(a, b, c), h = max(a, b, c), n = (l * q.n + a + b + c - l - h) * q.n + h; if (ja.has(n)) continue; ja.add(n); } T.push(a, b, c); } q.I = T; } return d; }
   const fecho = d => ({ partes: P, ...vidros(d) });
+  // Mantém a pele e os materiais originais. Recorta a tampa da malha traseira
+  // e coloca os vértices no eixo da dobradiça, sem alterar os vidros laterais.
+  function recortaMala(origem,destino,piv,seleciona) {
+    const fora=[],mapa=new Map();
+    for(let i=0;i<origem.I.length;i+=3) {
+      const a=origem.I[i],b=origem.I[i+1],c=origem.I[i+2];
+      const x=(origem.P[a*3]+origem.P[b*3]+origem.P[c*3])/3,
+        y=(origem.P[a*3+1]+origem.P[b*3+1]+origem.P[c*3+1])/3,
+        z=(origem.P[a*3+2]+origem.P[b*3+2]+origem.P[c*3+2])/3;
+      if(!seleciona(x,y,z,[a,b,c],origem)) { fora.push(a,b,c); continue; }
+      for(const i of [a,b,c]) {
+        let j=mapa.get(i);
+        if(j===undefined) {
+          j=destino.n++; mapa.set(i,j);
+          for(const [k,n] of [['P',3],['N',3],['U',2],['C',3],['G',4]]) for(let e=0;e<n;e++)
+            destino[k].push(origem[k][i*n+e]-(k==='P'?piv[e]:0));
+          destino.D.push(origem.D[i]||0);
+        }
+        destino.I.push(j);
+      }
+    }
+    origem.I=fora;
+  }
   // faixa fina sobre a superfície (fresta de porta, vinco de capô)
   function risco(ps, n, w, mat) { for (let i = 0; i < ps.length - 1; i++) { const a = ps[i], b = ps[i + 1], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], N = typeof n == 'function' ? n(a) : n, s = [d[1] * N[2] - d[2] * N[1], d[2] * N[0] - d[0] * N[2], d[0] * N[1] - d[1] * N[0]], l = hypot(...s) || 1, k = w / 2 / l, q = (p, e) => [p[0] + s[0] * k * e + N[0] * .002, p[1] + s[1] * k * e + N[1] * .002, p[2] + s[2] * k * e + N[2] * .002]; Q(q(a, -1), q(b, -1), q(b, 1), q(a, 1), mat, null, { dois: 1 }); } }
   // ---------- rodas (eixo em x, centro na origem, lado de fora em +x) ----------
@@ -84,6 +107,37 @@ var MODELOS = (() => {
     const cInt = s.int || '#2a2b2e', cInt2 = s.int2 || cInt; portas.forEach((p, q) => { for (const sx of [1, -1]) { const nm = 'porta' + q + (sx > 0 ? 'E' : 'D'), pv = P[nm].piv; dentro(nm, () => em(-pv[0], -pv[1], -pv[2], 0, () => { const ym = cinta(p[0]) - .125, zm = p[0] + .13, x = hw(ym, zm); cx(sx * (x + .010), ym, zm, .022, .026, .17, s.macPreta ? PRETOB : s.cromada ? CROMO : PINT, { r: .008, n: 2 }); cx(sx * (x - .002), ym - .008, zm, .012, .042, .12, PRETO, { r: .005 }); const xf = W * (s.hd ? .81 : .86), yA = b + .10, yB = cinta(p[0]) - .02; const f0 = max(p[0] + .03, zr + Ra), f1 = min(p[1] - .03, zf - Ra); /* a forração para onde começa a caixa da roda */ cx(sx * (xf), yA, (f0 + f1) / 2, .05, yB - yA, f1 - f0, INT(cInt), { r: .02 }); cx(sx * (xf - .045), mis(yA, yB, .52), (p[0] + p[1]) / 2 - .02, .07, .05, (p[1] - p[0]) * .66, INT(cInt2, .7), { r: .02, n: 2 }); disco(0, 0, 0, .0001, PRETO, 3); em(sx * (xf - .027), yA + .12, p[1] - .22, sx > 0 ? -PI / 2 : PI / 2, () => em(0, 0, 0, 0, () => disco(0, 0, 0, .075, PRETO, 18, 1), PI / 2));
         if (q == 0) { const y = s.c + .015, z = min(p[1], v0 - .10) - .06, x0 = xb(z); haste([sx * (x0 - .01), y + .01, z], [sx * (x0 + .10), y + .045, z + .01], .014, PRETO, 6); cx(sx * (x0 + .165), y - .005, z + .015, .20, .13, .085, s.retroPreto ? PRETOB : PINT, { r: .035, n: 3 }); em(sx * (x0 + .165), y + .06, z - .030, PI, () => pano(4, 3, (u, v) => [(u - .5) * .17, (v - .5) * .10, .001], CROMO, {})); cx(sx * (x0 + .235), y + .055, z + .045, .06, .012, .03, SETA, { r: .004 }); } })); dentro('corpo', () => { const f = []; for (let i = 0; i <= 8; i++) f.push(i / 8); const at = z => { const l = f.map(k => { const y = mis(max(piso(z) + .055, arco(z) + .02), cinta(z) - .01, k); return [sx * (hw(y, z) + .001), y, z]; }); risco(l, [sx, 0, 0], .007, FRESTA); }; at(p[0]); if (q == 0) at(p[1]); risco(f.map(k => { const z = mis(p[0], p[1], k), y = piso(z) + .052; return [sx * (hw(y, z) + .001), y, z]; }), [sx, 0, 0], .007, FRESTA); }); } });
     if (s.hd) (globalThis.CARROHD = globalThis.CARROHD || require('./carroHD.js')).casca(P, s.hd);
+    // Compartimento traseiro dentro da carroceria. O volume respeita a última
+    // fileira de bancos e, nas picapes, o comprimento e a borda da caçamba.
+    const hatch=!caçamba && !s.sedan && v3-z0<.95, traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
+    const fimCarga=caçamba?(s.cama?.[1]??v3-.12):min(v3+.10,...s.assentos.map(a=>a[2]-.38));
+    // sedan/liftback: o carro diz o tipo da tampa; a cintura de trás é a da lataria esculpida (c + cunha)
+    const cintaT=s.sedan||s.liftback?s.c+(s.cunha||0):cinta(v3);
+    const pisoCarga=caçamba?(s.hd==='amazonas'?.75:.75):max(b+.12,min(s.tr-.25,R+.10));
+    const topoCarga=caçamba?s.tr-.045:hatch?min(t-.18,s.c+.32):min(s.tr-.035,cinta(v3)-.035);
+    const bagagem={pick:!!caçamba,hatch,tras:traseira,frente:max(traseira+.20,fimCarga),piso:pisoCarga,
+      teto:max(pisoCarga+.18,topoCarga),larg:s.w*(caçamba?.73:.64)};
+    const yT=caçamba?pisoCarga-.035:hatch?t-.075:cintaT+.012;
+    const eixoMalaZ=caçamba?z0+.12:hatch?v2+.025:v3-.005;
+    const tm=parte('tampaMala',[0,yT,eixoMalaZ],{mala:1,angulo:caçamba?-1.46:1.28});
+    const limiteX=W*(caçamba?.82:hatch?.77:.78);
+    const selec=(x,y,z,ids,A)=>{
+      if(abs(x)>limiteX) return false;
+      if(caçamba) return z<z0+.18 && y>pisoCarga-.055 && y<s.tr+.035;
+      if(hatch) return z<=mis(v3,v2,lim((y-cintaT)/max(.05,t-cintaT)))+.02 &&
+        y>max(b+.25,(s.tr||s.c)*.60) && (z<z0+.30 || y>cintaT-.03);
+      return z<v3+.02 && y>min(s.tr,cintaT)-.17 &&
+        (z>z0+.13 || abs(x)<limiteX*.86);
+    };
+    recortaMala(P.corpo.op,tm.op,tm.piv,selec);
+    if(hatch) recortaMala(P.corpo.vi,tm.vi,tm.piv,(x,y,z)=>abs(x)<W*.88 && z<=v3+.02+(v2-v3)*lim((y-cintaT)/max(.05,t-cintaT))+.09);
+    // piso e forração do porta-malas ficam fixos quando a tampa se abre.
+    if(!caçamba) dentro('corpo',()=>{
+      const d=bagagem.frente-bagagem.tras, z=(bagagem.frente+bagagem.tras)/2;
+      cx(0,pisoCarga-.022,z,bagagem.larg,.04,d,INT('#202126',.95),{r:.015});
+      for(const sx of [-1,1]) cx(sx*bagagem.larg*.5,pisoCarga+.08,z,.045,.16,d,INT('#27282b',.92),{r:.008});
+      cx(0,pisoCarga+.10,bagagem.frente-.015,bagagem.larg,.20,.035,INT('#232429',.94),{r:.008});
+    });
     // interior
     const yb = s.banco || b + .20, xm = W * .43, M1 = INT(cInt, .75), M2 = INT(cInt2, .75), nas = s.assentos; const zP = v0 - .30; dentro('corpo', () => { const za = max(v3 - .12, z0 + .30), zb = v0 + .225; cx(0, b + .06, (za + zb) / 2, W * 1.72, .03, zb - za, INT('#1b1c1e', .95), { r: 0 }); cx(0, yb + .16, zP + .12, W * 1.72, .22, .34, INT(cInt, .7), { r: .06, n: 3 }); cx(0, yb + .34, zP + .20, W * 1.66, .05, .26, INT(cInt, .7), { r: .02 }); em(xm, yb + .36, zP + .03, 0, () => cx(0, 0, 0, .40, .13, .16, INT(cInt, .7), { r: .05, n: 3 }), -.15); em(xm, yb + .42, zP - .062, PI, () => { Q([-.165, -.045, 0], [.165, -.045, 0], [.165, .055, 0], [-.165, .055, 0], m('painel'), [[1, 1], [0, 1], [0, 0], [1, 0]].map(u => [1 - u[0], u[1]])); }, .15); cx(0, yb - .02, zP - .28, .22, .20, .85, INT(cInt, .7), { r: .04, n: 2 }); em(0, yb + .30, zP - .055, PI, () => Q([-.115, -.065, 0], [.115, -.065, 0], [.115, .075, 0], [-.115, .075, 0], m('tela'), [[0, 1], [1, 1], [1, 0], [0, 0]]), .20); for (const x of [-xm * 1.55, -xm * .55, xm * .5, xm * 1.6]) cx(x, yb + .29, zP - .06, .11, .06, .012, PRETOB, { r: .004 }); cil(0, yb + .16, zP - .30, .018, .10, PRETOB, { n: 10 }); esfera(0, yb + .28, zP - .30, .026, s.cromada ? CROMO : PRETOB, 12); for (const a of nas) { const o = { m2: M2, ry: a[4] || 0, lisa: a[5], inc: a[6] }; if (!pecas()?.banco(API.tune, a[0], a[1] - .10, a[2] - .02, a[3] || .50, M1, M2, o)) banco(a[0], a[1] - .10, a[2] - .02, a[3] || .50, M1, o); } em(0, t - .12, v1 - .10, 0, () => cx(0, 0, 0, .22, .055, .02, PRETOB, { r: .01 })); });
     const vy = yb + .33, vz = zP - .20; if (!pecas()?.volante(API.tune, xm, vy, vz, .180, -.42)) volante(xm, vy, vz, .180, -.42, s.volK);
@@ -92,7 +146,7 @@ var MODELOS = (() => {
     const nx = {}; for (const k in P) if (k === 'corpo' || /^porta/.test(k)) nx[k] = P[k].op.I.length; if (s.extra) dentro('corpo', () => s.extra({ hd: MH, pele, sec, W, t, b, z0, z1, hw, topoY, cinta, conf, xt, lat, alto, naFrente, v1, v2, v3, v0 }));
     pecas()?.veste({ s, P, z0, z1, zr, zf, R, b, W });
     const tz = z0 + .24, noTeto = !!caçamba || v3 - z0 < .62; // ponto do aerofólio: na tampa de trás, ou no teto quando não há tampa
-    return fecho({ leve: s.hd ? Object.keys(nx).reduce((L, k) => CARROHD.soma(L, P[k].op, nx[k], k === 'corpo' ? null : P[k].piv), CARROHD.leve(s.hd)) : null, tampa: s.semAero ? null : noTeto ? [t + (s.domo || .02) - .02, v2 + .10, xt * .90, 1] : [topoY(0, tz), tz, W * kx(tz) * .84, 0], classe: 'carro', L: z1 - z0, zc: (z0 + z1) / 2, W: s.w, H: s.t, R, eixos: [zr, zf], vol: { p: [xm, vy, vz], r: .180, inc: -.42 }, assentos: nas.map((a, i) => ({ p: [a[0], a[1] + .115, a[2] + .03], pose: s.pose || 'carro', ry: a[4] || 0, porta: a[7] ?? (i < 2 ? 0 : min(1, portas.length - 1)), lado: a[0] >= 0 ? 1 : -1 })), farois: [[W * .72, yF, z1 - .05], [-W * .72, yF, z1 - .05]], tras: [[W * .8, alto(z0) - .16, z0], [-W * .8, alto(z0) - .16, z0]], olho: [xm, min(yb + .82, t - .17), nas[0][2] - (s.hd ? .12 : .06)], esc: [[(s.esc || [-.42])[0] * W, b + .1, z0]], giro: s.giro }); }
+    return fecho({ bagagem, alturaChao:max(.06,b-.035), leve: s.hd ? Object.keys(nx).reduce((L, k) => CARROHD.soma(L, P[k].op, nx[k], k === 'corpo' ? null : P[k].piv), CARROHD.leve(s.hd)) : null, tampa: s.semAero ? null : noTeto ? [t + (s.domo || .02) - .02, v2 + .10, xt * .90, 1] : [topoY(0, tz), tz, W * kx(tz) * .84, 0], classe: 'carro', L: z1 - z0, zc: (z0 + z1) / 2, W: s.w, H: s.t, R, eixos: [zr, zf], vol: { p: [xm, vy, vz], r: .180, inc: -.42 }, assentos: nas.map((a, i) => ({ p: [a[0], a[1] + .115, a[2] + .03], pose: s.pose || 'carro', ry: a[4] || 0, porta: a[7] ?? (i < 2 ? 0 : min(1, portas.length - 1)), lado: a[0] >= 0 ? 1 : -1 })), farois: [[W * .72, yF, z1 - .05], [-W * .72, yF, z1 - .05]], tras: [[W * .8, alto(z0) - .16, z0], [-W * .8, alto(z0) - .16, z0]], olho: [xm, min(yb + .82, t - .17), nas[0][2] - (s.hd ? .12 : .06)], esc: [[(s.esc || [-.42])[0] * W, b + .1, z0]], giro: s.giro }); }
   return (API = { tune: null, ID, m, K, get P() { return P; }, novo, dentro, parte, fecho, risco, roda, volante, banco, giroflex, placa, texto, carro, mats: { PINT, SEG, VID, PNEU, CROMO, PRETO, PRETOB, FAROL, LANT, SETA, RE, FRESTA, ACO, LIGA, INT, BORR }, lim, mis, sua, FEITOS: {} });
 })();
 if (typeof module !== 'undefined') module.exports = MODELOS;

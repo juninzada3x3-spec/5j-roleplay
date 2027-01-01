@@ -214,12 +214,12 @@ var VEICULOS = (() => {
     v.foraVia = !naRua;
     // tudo que segura ou empurra sem ser motor nem freio: vento, atrito, mato, ladeira
     const s = v.v, ab = abs(s), ade = K.ader * terra * (1 - .20 * lim(+v.chuva || 0,0,1)) * (ag ? .76 : 1); v.gas = apr(v.gas, c.gas, 9, dt); v.freando = v.gas < -.05 && s > .6 || v.gas > .05 && s < -.6 || c.mao ? 1 : 0; let resto = -(s * .018 + sign(s) * (ab > .1 ? .32 : 0) * (v.chao ? 1 : 0) + s * ab * .0006); if (!naRua && v.chao) resto -= s * (K.terra ? .05 : .16); if (v.chao) resto += 9.8 * sin(v.pitch) * (abs(v.gas) < .05 && ab < .6 ? 0 : v.mole5 > 0 ? .1 : K.pesado && v.gas > .2 && v.pitch < 0 ? .35 : .8); if (ag) resto -= s * 1.1 * lim((ag.y - v.y) * 2.6, 0, 1); if (!v.d.dir && !v.dirigindo) resto -= sign(s) * 3;
-    const A = { K, ent, ade: ade * (ef ? ef.ade : 1), troca: ef ? ef.troca : 1, pot: lig ? pot : 0, vm, fre, resto, chao: v.chao, fu: v.fu }; (moto ? DIRECAO.moto : DIRECAO.carro)(v, c, dt, A);
+    const A = { K, ent, ade: ade * (ef ? ef.ade : 1), troca: ef ? ef.troca : 1, pot: lig ? pot : 0, vm, fre, resto, chao: v.chao, fu: v.fu, kit: q.kd }; (moto ? DIRECAO.moto : DIRECAO.carro)(v, c, dt, A);
     if (abs(v.v) < .12 && abs(v.gas) < .03) v.v = 0; if (sign(v.v) != sign(s) && abs(v.gas) < .03) v.v = 0; if (abs(v.v) < .02 && abs(v.vl) < .05) { v.vl = 0; v.wy = 0; } v.yaw = ang(v.yaw + v.wy * dt);
     const F2x = sin(v.yaw), F2z = cos(v.yaw); v.x += (F2x * v.v + F2z * v.vl) * dt; v.z += (F2z * v.v - F2x * v.vl) * dt; if (v.ex || v.ez) { const q = hypot(v.ex, v.ez), k = max(0, 1 - 9 * dt / q); v.x += v.ex * dt; v.z += v.ez * dt; v.yaw = ang(v.yaw + (v.ew || 0) * dt); v.ex *= k; v.ez *= k; v.ew = (v.ew || 0) * exp(-3.5 * dt); }
     choque(v, dt); const g = TERRENO.altura(v.x, v.z); if (g < -.55 && v.y < .1) { v.v *= 1 - 2.5 * dt; if (g < -1.0) { v.afunda = (v.afunda || 0) + dt; if (v.afunda > 1.2 && v.d.lig) onBatida(v, 60); } }
     // corpo: mergulho na freada, rolagem na curva, mola
-    if (moto) { v.inX = apr(v.inX, lim(-(v.ax || 0) * .010, -.08, .10), 7, dt); v.inZ = 0; v.lean = apr(v.lean, lim(-(v.tomb || 0) * .97, -.92, .92) + (ab < 1 && !v.dirigindo ? .20 : 0), ab < 1 ? 8 : 24, dt); } else { DIRECAO.corpo(v, K, dt); v.lean = 0; } DIRECAO.suspensao(v,K,dt,hm,lim((hF-hT)*v.v/ent,-8,8),naRua); const raioRoda = v.M.R * (q.roda || 1);
+    if (moto) { v.inX = apr(v.inX, lim(-(v.ax || 0) * .010, -.08, .10), 7, dt); v.inZ = 0; v.lean = apr(v.lean, lim(-(v.tomb || 0) * .97, -.92, .92) + (ab < 1 && !v.dirigindo ? .20 : 0), ab < 1 ? 8 : 24, dt); } else { DIRECAO.corpo(v, K, dt); v.lean = 0; } DIRECAO.suspensao(v,K,dt,hm,lim((hF-hT)*v.v/ent,-8,8),naRua); if(!moto) raspaSolo(v,dt,true); const raioRoda = v.M.R * (q.roda || 1);
     v.rot += v.v * dt / raioRoda;
     if (v.drift && v.patina && v.gas>0) v.giroExtra = ((v.giroExtra||0)+v.patina*v.gas*8*dt/raioRoda)%(2*PI); DIRECAO.giros(v, vm, v.d.lig, dt); }
   let quem = null, quemF = 0; function choque(v, dt) { quem = null; const F = [sin(v.yaw), cos(v.yaw)], ml = v.mole5 > 0, r = v.raioC * (ml ? .62 : 1), ba = v.M.H; let im = 0, on = null, ras = 0; const vx = () => F[0] * v.v + F[1] * v.vl, vz = () => F[1] * v.v - F[0] * v.vl; const reage = (nx, nz, off, dvx = 0, dvz = 0, e = .18, peso = 1) => { const rx = vx() - dvx, rz = vz() - dvz, vn = rx * nx + rz * nz; if (vn >= 0) return 0; if (vn < -8) e = min(e, .06); { const f = -vn * (.4 + .6 * peso); if (f > im) { im = f; on = [nx, nz, off, quem, quemF]; } ras = max(ras, abs(rx * nz - rz * nx)); } const ix = -vn * (1 + e) * nx * peso, iz = -vn * (1 + e) * nz * peso, tx = rx - vn * nx, tz = rz - vn * nz; // Um toque quase paralelo não deve cortar 5% da velocidade por esfera e por quadro.
@@ -246,11 +246,72 @@ var VEICULOS = (() => {
       IMPACTOS.pneu(o,PNEUS.cai(v,u),v.M.R,giroRoda);
       o.rotation.set(giroRoda, u.frente ? v.est * 1.0 : 0, cb * PI / 180 * u.lado); }
     if (V.disco) { const g = v.giraR; V.disco.visible = g > .31; V.pt.pas.visible = V.pt.rotorT.visible = g < .62; } v.ptAb = 0; for (const k in V.pt) { const o = V.pt[k], u = o.userData; if (u.gira) { o.rotation[u.gira] = v.rot * (u.gira == 'x' ? 1.9 : u.gira == 'z' ? .6 : 1); } if (u.guidao) o.rotation.y = v.est * (cl == 'moto' ? .9 : .45); if (k == 'volante') o.rotation.z = -v.est * (cl == 'carro' ? 5.2 : 2.2); if (u.porta) { const a = v.porta[k] || 0, al = v.portaA?.[k] || v.portaF?.[k] > tempo ? 1 : 0; const n = v.porta[k] = al || a > .004 ? apr(a, al, 7, dt) : 0; if (n) v.ptAb = 1; if (u.corre) { o.position.z = u.piv[2] - n * (cl == 'carro' ? .9 : 1.15); o.position.x = u.piv[0] + u.lado * min(1, n * 5) * .07; } else o.rotation.y = -u.lado * n * 1.08; } }
+    const mala=V.pt.tampaMala;
+    if(mala) { v.malaV=apr(v.malaV||0,v.d.malaAberta?1:0,5.8,dt); mala.rotation.x=mala.userData.angulo*v.malaV; if(v.malaV>.005) v.ptAb=1; }
     const d = v.d, Z = V.u.uLz.value, P = V.u.uPn.value; if (v.cat.grande) v.luzN = apr(v.luzN || 0, noite > .35 ? d.festa ? .40 : 1 : 0, 2.2, dt); /* luz do iate: acende sozinha à noite e baixa quando a festa começa */ Z.set(v.cat.grande ? v.luzN : d.lig && (d.luz || 0) || d.luz ? 1 : 0, v.freando && d.lig ? 1 : 0, d.alarme ? 3 : v.pisca || 0, v.v < -.3 ? 1 : 0); P.set(lim(abs(v.v) * 3.6 / 220, 0, 1.05), v.rpm, d.comb / v.cat.tanque, d.giro || (d.alarme && v.cat.serv) ? 1 : 0); }
   const fc = { n: 160, i: 0 }; function particulas() { const n = fc.n, g = new T3.BufferGeometry(); fc.P = new Float32Array(n * 3); fc.V = new Float32Array(n * 3); fc.C = new Float32Array(n * 4); fc.T = new Float32Array(n * 2); fc.A = new Uint8Array(n); g.setAttribute('position', new T3.BufferAttribute(fc.P, 3).setUsage(T3.DynamicDrawUsage)); g.setAttribute('cor', new T3.BufferAttribute(fc.C, 4).setUsage(T3.DynamicDrawUsage)); g.setAttribute('tam', new T3.BufferAttribute(fc.T, 2).setUsage(T3.DynamicDrawUsage)); fc.m = new T3.Points(g, new T3.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'attribute vec4 cor;attribute vec2 tam;varying vec4 c;void main(){vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;c=cor;gl_PointSize=tam.y>0.?tam.x*900./max(.5,-p.z):0.;}', fragmentShader: 'varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(c.rgb,c.a*(1.-d*d));}' })); fc.m.frustumCulled = false; fc.m.renderOrder = 8; cena.add(fc.m); }
   function solta(x, y, z, vx, vy, vz, r, g, b, a, tam, vida, gota) { if (CENA.VID.kPar < 1 && Math.random() > CENA.VID.kPar) return; const i = fc.i = (fc.i + 1) % fc.n; fc.P.set([x, y, z], i * 3); fc.V.set([vx, vy, vz], i * 3); fc.C.set([r, g, b, a], i * 4); fc.T.set([tam, vida], i * 2); fc.A[i] = gota ? 1 : 0; }
   const doCarro = (v, x, z) => [v.x + cos(v.yaw) * x + sin(v.yaw) * z, v.z - sin(v.yaw) * x + cos(v.yaw) * z];
   function faisca(v, im, P) { const [X, Z] = P ? doCarro(v, P[0], P[1]) : [v.x + sin(v.yaw) * v.M.L * .45 * sign(v.v || 1), v.z + cos(v.yaw) * v.M.L * .45 * sign(v.v || 1)], bx = sin(v.yaw) * v.v * .35, bz = cos(v.yaw) * v.v * .35; for (let k = 0; k < min(18, im * 1.6); k++) solta(X, v.y + .35 + Math.random() * .5, Z, bx + (Math.random() - .5) * 7, Math.random() * 4, bz + (Math.random() - .5) * 7, 2.4, 1.3, .35, 1, .035, .4 + Math.random() * .4); }
+  // Contato do assoalho com o terreno. A altura segue o mesmo deslocamento
+  // e inclinação usados na carroceria; as rodas continuam apoiadas no chão.
+  // Dois tipos de apoio: o assoalho (metal, entre os eixos) e as pontas, lábio e para-choques (plástico, no balanço).
+  // Parado no plano ele nunca encosta: o rebaixamento fixo deixa pelo menos 3 cm. Quem faz raspar é o piso de verdade
+  // (lombada, guia, rampa) e o movimento da suspensão (queda, freada, fundo de curso).
+  function contatoAssoalho(v) {
+    if(v.cat.classe!=='carro'||v.cat.pesado||!v.M||v.chao===false||v.chao===0) return null;
+    const q=v.modsV||v.d.mods||{}, M=v.M, ar=q.ar?(v.arV??(q.arN||0)*.065):0,
+      sf=(q.sf||0)+ar,st=(q.st||0)+ar,rd=M.R*((q.roda||1)-1),
+      base=M.alturaChao??Math.max(.08,M.R*.52), e0=M.eixos[0], e1=M.eixos.at(-1), ent=e1-e0,
+      p=v.pitch+lim(v.inX||0,-.07,.07)-atan2(sf-st,ent), rol=v.roll+lim(v.inZ||0,-.1,.1);
+    const h=v.y+(v.sus||0)+Math.max(.03,base+rd+(sf+st)/2);
+    const s=sin(v.yaw),c=cos(v.yaw),z0=e0*.70,z1=e1*.70, L=M.L||ent*1.6, zc=M.zc||0,
+      zt=Math.min(e0-.2,zc-L/2+.14), zf=Math.max(e1+.2,zc+L/2-.14),
+      // lábio, para-choque esportivo e difusor descem a ponta
+      hf=.035-(q.pchF?.025:0)-(q.saia?.005:0), ht=.085-(q.pchT?.02:0)-(q.difusor?.025:0);
+    let hit=null;
+    for(const [x,z,mais,ponta] of [[0,(z0+z1)/2,0,0],[-M.W*.30,z0,0,0],[M.W*.30,z0,0,0],[-M.W*.30,z1,0,0],[M.W*.30,z1,0,0],
+      [0,zf,hf,1],[-M.W*.34,zf,hf,1],[M.W*.34,zf,hf,1],[0,zt,ht,1],[-M.W*.34,zt,ht,1],[M.W*.34,zt,ht,1]]) {
+      const X=v.x+c*x+s*z,Z=v.z-s*x+c*z,
+        y=h+mais+sin(rol)*x-sin(p)*z, piso=FISICA.piso(X,v.y+.65,Z);
+      // degrau alto não é piso raspando: é parede, e a batida cuida dele
+      if(!Number.isFinite(piso)||piso-v.y>.35) continue;
+      const prof=piso-y;
+      if(prof>=-.004&&(!hit||prof>hit.prof)) hit={x:X,y:piso,z:Z,prof,ponta};
+    }
+    return hit;
+  }
+  function raspaSolo(v,dt,fisica) {
+    // Carro de outro jogador: a suspensão dele não vem pela rede. A queda aparece aqui pela velocidade vertical.
+    if(!fisica && v.alvo) { const vy=v.alvo.vy||0;
+      if((v.vyAntes||0)<-2 && vy>-.8) v.baque=min(.09,-v.vyAntes*.022);
+      v.vyAntes=vy; v.baque=(v.baque||0)*exp(-6*dt); v.sus=v.baque>.002?-v.baque:0; }
+    const h=contatoAssoalho(v);
+    if(!h) { v.tocando=false; return; }
+    const vel=hypot(v.v||0,v.vl||0), baque=!v.tocando&&h.prof>.06;
+    v.tocando=true;
+    if(baque) v.tAssoalho=0;
+    if(fisica && h.prof>0) {
+      // Batente de fim de curso: protege a lataria de atravessar o pavimento
+      // e aplica resistência progressiva, sem travar instantaneamente.
+      // A ponta de plástico cede: quase não levanta o carro nem segura.
+      const k0=h.ponta?.25:1;
+      v.sus=(v.sus||0)+min(.16,h.prof)*k0;
+      v.vsus=max(0,v.vsus||0);
+      const freio=min(vel, min(8,1.1+h.prof*28)*dt*k0);
+      if(vel>.001) { const k=(vel-freio)/vel;v.v*=k;v.vl*=k; }
+    }
+    v.tAssoalho=(v.tAssoalho||0)-dt;
+    if((vel<1.4&&!baque)||v.tAssoalho>0||!fc.m||v.ag||ILHAS5J.poca(h.x,h.y,h.z)) return;
+    // Em terra/grama o atrito continua, mas só o piso duro solta faíscas.
+    if(!(FISICA.via(h.x,h.z,h.y+.25)>h.y-.16)) return;
+    v.tAssoalho=.085+Math.random()*.04;
+    const k=lim(vel/15+h.prof*3,baque?.6:.18,1), s=sin(v.yaw),c=cos(v.yaw), n=h.ponta?1+Math.floor(k*3):3+Math.floor(k*7);
+    for(let i=0;i<n;i++) solta(h.x+(Math.random()-.5)*.08,h.y+.035,h.z+(Math.random()-.5)*.10,
+      -s*v.v*.32+(Math.random()-.5)*2,.45+Math.random()*2,-c*v.v*.32+(Math.random()-.5)*2,
+      2.7,1.45,.26,1,.024+Math.random()*.025,.25+Math.random()*.25);
+    SOM.onde(h.x,h.y,h.z,18+14*k,h.ponta?'raspaPlastico':'raspa',k,.10+.24*k);
+  }
   // cacos de vidro e pedaços de lanterna saindo do lugar da pancada
   function vidros(v, P, im) { const [X, Z] = doCarro(v, P[0], P[1]), bx = sin(v.yaw) * v.v * .5, bz = cos(v.yaw) * v.v * .5; for (let k = 0; k < min(26, im * 1.7); k++) { const c = Math.random(); solta(X + (Math.random() - .5) * .7, v.y + .6 + Math.random() * .6, Z + (Math.random() - .5) * .7, bx + (Math.random() - .5) * 5, 1 + Math.random() * 3.2, bz + (Math.random() - .5) * 5, ...(c < .12 ? [.8, .08, .05] : c < .2 ? [1, .55, .1] : [.72, .86, .90]), 1, .022 + Math.random() * .025, .7 + Math.random() * .5); } }
   const cF = new T3.Color(); function fumaca(v) { const w = v.d.vip; if (!w?.fum || w.black) return [.62, .62, .64, .32]; corVip(w.fum == 3 ? 1 : w.fum == 2 ? 2 : 0, w, (Date.now() % 1e8) / 1000 * (w.fum == 3 ? 3 : 1), cF); return [cF.r * 1.15 + .05, cF.g * 1.15 + .05, cF.b * 1.15 + .05, .42]; }
@@ -258,8 +319,8 @@ var VEICULOS = (() => {
   // direção em passo fixo de 1/120 s: o carro anda igual a 30 ou a 300 FPS, e o que se vê é suavizado entre dois passos
   const PV = 1 / 120, CAMPOS = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'lean', 'rot'];
   function fixo(v, dt) { const f = v.fx || (v.fx = { a: 0, p: {}, q: {}, m: {}, tem: 0 }); let ig = f.tem; if (ig) for (const k of CAMPOS) if (v[k] !== f.m[k]) { ig = 0; break; } if (ig) for (const k of CAMPOS) v[k] = f.q[k]; else { f.a = 0; for (const k of CAMPOS) f.p[k] = f.q[k] = v[k]; } f.a = min(f.a + dt, .12); while (f.a >= PV) { for (const k of CAMPOS) f.p[k] = v[k]; anda(v, PV, tempo - f.a); f.a -= PV; for (const k of CAMPOS) f.q[k] = v[k]; } const u = hypot(f.q.x - f.p.x, f.q.z - f.p.z) < 3 ? f.a / PV : 1; for (const k of CAMPOS) f.m[k] = v[k] = k == 'yaw' ? f.p.yaw + ang(f.q.yaw - f.p.yaw) * u : f.p[k] + (f.q[k] - f.p[k]) * u; f.tem = 1; }
-  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei && !CARROHD.falta(v.m) && !globalThis.FORJA?.falta(globalThis.TUNING ? TUNING.chave(v.m, v.d.mods) : v.m)) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { desveste(v); continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || v.d.dz > 0 || ((v.d.furos?.length || v.d.janelas?.length || v.pr) && d < 28 + folga) || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if(v.V.caixa) CAIXAS.quadro(v,d); if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
-      if (v.dirigindo && ATORES.EU.voa) v.chao = 0; else if (v.dirigindo) { const he = v.cat.classe == 'heli'; if (he && v.no) levaNave(v); fixo(v, dt); if (he) trocaNave(v); PNEUS.passa(v); if (d < 160) poeira(v, dt, tempo); } else if (v.alvo) segue(v, dt); else if (v.assenta || abs(v.v) > .05 || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.giraR > .01 || v.vy) { v.cmd = null; v.dormir = (v.dormir || 0) + dt; if (v.cat.classe == 'heli' || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.dormir < 1.4 || abs(v.v) > .05) { anda(v, min(dt, .033), tempo); if (v.emp5 && (v.tMnd = (v.tMnd || 0) + dt) > .5) { v.tMnd = 0; mandaE(v); } } else { v.assenta = 0; v.dormir = 0; v.vy = 0; v.ex = v.ez = v.ew = 0; if (v.emp5) { v.emp5 = 0; mandaE(v); } } } else if (v.cat.classe == 'moto') v.lean = apr(v.lean, .20, 6, dt); if (v.no && !v.dirigindo) levaNave(v); mostra(v, dt, p, noite); }
+  const mandaE = v => globalThis.REDE?.pede('empurra', { placa: v.placa, x: v.x, y: v.y, z: v.z, yaw: v.yaw }); let tempo = 0; function quadro(dt, px, py, pz, noite) { tempo += dt; let fei = 0; const F = CENA.uni; for (const vez of [1, 0]) for (const v of L.values()) { if ((v.cat.grande ? 1 : 0) != vez) continue; /* o iate anda primeiro: quem está pousado nele vai junto no mesmo quadro */ if (v.no && !v.dirigindo && longe(v)) levaNave(v); const d = hypot(v.x - px, v.z - pz), VE = v.cat.grande ? 900 : 230; if (!v.V && d < VE - 20 && !fei && !CARROHD.falta(v.m) && !globalThis.FORJA?.falta(globalThis.TUNING ? TUNING.chave(v.m, v.d.mods) : v.m)) { veste(v); fei = 1; } if (!v.V) continue; if (d > VE + 40 && v != eu) { desveste(v); continue; } const vis = d < VE; v.g.visible = vis; if (!vis) continue; const kV = CENA.VID.kVei, g2 = v.cat.grande ? 2 : 1, mexe = v.alvo || abs(v.v) > .1 || v.giraR > .01 || v.ptAb, folga = v.niv === 0 ? 2 : 0, nv = v == eu || v.d.dz > 0 || (v.d.malaAberta || v.malaV>.005) && d < 48 || ((v.d.furos?.length || v.d.janelas?.length || v.pr) && d < 28 + folga) || d < (mexe ? PERTO * kV * g2 : v.d.am?.length || v.d.pn || v.modsV && Object.keys(v.modsV).length ? 22 : 0) + folga ? 0 : d < 40 * max(.5, min(1, kV)) * g2 + (v.niv === 1 ? 2 : 0) ? 1 : 2, p = nv == 0; if (nv != v.niv) { v.niv = nv; v.det = p; v.V.nivel(nv); } if (v.vip) vipCores(v, (Date.now() % 1e8) / 1000); if (v.d.pn || v.pr) PNEUS.anda(v, dt, d < 45 ? v == eu ? 1 : Math.pow(1 - d / 45, 1.5) : 0);
+      if (v.dirigindo && ATORES.EU.voa) v.chao = 0; else if (v.dirigindo) { const he = v.cat.classe == 'heli'; if (he && v.no) levaNave(v); fixo(v, dt); if (he) trocaNave(v); PNEUS.passa(v); if (d < 160) poeira(v, dt, tempo); } else if (v.alvo) segue(v, dt); else if (v.assenta || abs(v.v) > .05 || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.giraR > .01 || v.vy) { v.cmd = null; v.dormir = (v.dormir || 0) + dt; if (v.cat.classe == 'heli' || v.cat.classe == 'barco' || v.cat.classe == 'jet' || v.dormir < 1.4 || abs(v.v) > .05) { anda(v, min(dt, .033), tempo); if (v.emp5 && (v.tMnd = (v.tMnd || 0) + dt) > .5) { v.tMnd = 0; mandaE(v); } } else { v.assenta = 0; v.dormir = 0; v.vy = 0; v.ex = v.ez = v.ew = 0; if (v.emp5) { v.emp5 = 0; mandaE(v); } } } else if (v.cat.classe == 'moto') v.lean = apr(v.lean, .20, 6, dt); if (v.no && !v.dirigindo) levaNave(v); mostra(v, dt, p, noite); if(v.V.caixa) CAIXAS.quadro(v,d); if(v.alvo&&!v.dirigindo&&d<45) raspaSolo(v,dt,false); }
     if (fc.m) { let viv = 0; for (let i = 0; i < fc.n; i++) { if (fc.T[i * 2 + 1] <= 0) continue; viv = 1; fc.T[i * 2 + 1] -= dt; for (let e = 0; e < 3; e++) fc.P[i * 3 + e] += fc.V[i * 3 + e] * dt; const cl = fc.C[i * 4] > 1.5; fc.V[i * 3 + 1] -= (cl ? 9 : fc.A[i] || fc.C[i * 4 + 2] > .9 ? 6 : -.2) * dt; if (!cl) fc.T[i * 2] += dt * (fc.A[i] ? .02 : .9); fc.C[i * 4 + 3] *= exp(-2.2 * dt); } fc.m.visible = !!viv; if (viv) for (const k of ['position', 'cor', 'tam']) fc.m.geometry.attributes[k].needsUpdate = true; }
     // farol do veículo ligado mais perto de você
     let f = eu && eu.d.luz ? eu : null; if (!f) { let b = 45; for (const v of L.values()) if (v.V && v.d.luz && v.d.lig) { const d = hypot(v.x - px, v.z - pz); if (d < b) { b = d; f = v; } } } if (f && f.M) { const q = f.M.farois[0], cf = f.V?.u.uVip.value.y > .5 ? f.V.u.uFar.value : null; if (cf) F.farC.value.set(cf.r, cf.g, cf.b); else F.farC.value.set(1, .92, .78); F.farP.value.set(f.x + sin(f.yaw) * q[2], f.y + q[1] + .15, f.z + cos(f.yaw) * q[2], (f.cat.classe == 'heli' ? 2.6 : 2.0) * max(.15, noite)); const pi = f.pitch + (f.cat.classe == 'heli' ? .5 : .07); F.farD.value.set(sin(f.yaw) * cos(pi), -sin(pi), cos(f.yaw) * cos(pi), 0); } else F.farP.value.w = 0;
@@ -279,5 +340,5 @@ var VEICULOS = (() => {
     for(let i=0;i<20;i++) solta(a.x,a.y,a.z,Math.random()*4-2,Math.random()*3,Math.random()*4-2,.72,.86,.9,1,.036,.7);
     SOM.toca('vidraca',.7);
   }
-  return { L, estilhacos, ligar(c, cb) { cena = c; onBatida = cb; particulas(); }, poe, tira, quadro, comando, recebe, estado, solta, bate, bateNave, pisoNave, emNave, matNeon, altAgua, dirige(v) { if (eu) eu.dirigindo = false; eu = v; if (v) { v.dirigindo = true; v.alvo = null; v.assenta = 0; } }, get eu() { return eu; }, enfeita, mostra, limpa() { for (const k of [...L.keys()]) tira(k); }, tempo: () => tempo };
+  return { L, contatoAssoalho, raspaSolo, estilhacos, ligar(c, cb) { cena = c; onBatida = cb; particulas(); }, poe, tira, quadro, comando, recebe, estado, solta, bate, bateNave, pisoNave, emNave, matNeon, altAgua, dirige(v) { if (eu) eu.dirigindo = false; eu = v; if (v) { v.dirigindo = true; v.alvo = null; v.assenta = 0; } }, get eu() { return eu; }, enfeita, mostra, limpa() { for (const k of [...L.keys()]) tira(k); }, tempo: () => tempo };
 })();
