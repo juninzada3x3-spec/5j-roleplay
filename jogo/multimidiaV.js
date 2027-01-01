@@ -270,7 +270,7 @@ var MULTIMIDIA = (() => {
   #menu .mix5 .horn{height:17px;width:30px;background:radial-gradient(ellipse,#050608 24%,#4c5260 27%,#181b21 58%,#07080b 66%);border:1px solid currentColor;border-radius:5px}
   #menu .mix5 .horns{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;grid-column:1/-1}
   #menu .mix5 .previa{overflow:hidden;min-height:120px;padding:16px 8px 20px}
-  #menu .mix5 .previa canvas{display:block;width:100%;height:156px;touch-action:pan-y;cursor:grab}
+  #menu .mix5 .previa canvas{display:block;width:100%;height:210px;touch-action:pan-y;cursor:grab}
   #menu .mix5 .previa canvas:active{cursor:grabbing}
   #menu .mix5 .previa{display:flex;align-items:center;justify-content:center;min-height:60px;gap:6px;background:repeating-linear-gradient(45deg,#10131a,#10131a 2px,#151a21 2px,#151a21 4px);border-radius:8px;padding:8px}
   #menu .mix5 .previa i{border:2px solid currentColor;border-radius:100%;background:radial-gradient(circle,#20202a 18%,#06070b 23%,#3c4351 48%,#0a0b10 58%,#222631 68%,black 70%);box-shadow:0 0 9px #000}
@@ -303,6 +303,7 @@ var MULTIMIDIA = (() => {
       </div></details>
       ${p?`<details data-caixa><summary>Caixa de som · ${p.nome}</summary><div class="kit">
         <div class="previa" aria-hidden="true"></div><small data-medida></small>
+        <button class="main" data-trio-bh>Trio BH — 2 graves + 4 cornetas</button>
         ${escolha('pol','Falante',[8,10,12,15,18].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
         ${escolha('qtd','Unidades',[1,2,3,4,5,6,7,8].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
         ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
@@ -489,8 +490,8 @@ var MULTIMIDIA = (() => {
         try {
           if(!preview3){
             const canvas=document.createElement('canvas'), renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(320,156,false);
-            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,320/156,.01,30);
+            renderer.setPixelRatio(Math.min(1.25,window.devicePixelRatio||1));renderer.setSize(360,210,false);
+            const cena=new THREE.Scene(), camera=new THREE.PerspectiveCamera(37,360/210,.01,30);
             preview3={canvas,renderer,cena,camera};
             const render=()=>{ if(!mesh3)return;mesh3.rotation.y=angulo;renderer.render(cena,camera);};
             canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId);};
@@ -507,28 +508,28 @@ var MULTIMIDIA = (() => {
         } catch { s.limpaPrev();previewFalhou=true;return false; }
       }
       function previa() {
-        const g=config(), el=$('.previa'), a=CAIXAS.medidas(v.m,v.cat,v.M,g);
-        el.replaceChildren(); el.style.color=g.led;
-        if(!a) { $('[data-medida]').textContent='Configuração incompatível.';return; }
+        const g=config(),el=$('.previa'),a=CAIXAS.medidas(v.m,v.cat,v.M,g);
+        el.replaceChildren();el.style.color=g.led;
+        if(!a){descarte3();$('[data-medida]').textContent='Não cabe mantendo '+g.pol+' polegadas. Altere a posição, fileiras ou quantidade.';$('[data-instalar]').disabled=true;return;}
         if(!desenha3(el,a,g)){
-        const frente=document.createElement('div');frente.className='cabine';el.append(frente);
-        frente.style.backgroundColor=g.pintura;
-        frente.style.backgroundImage=['none','repeating-linear-gradient(4deg,#0002 0 2px,transparent 3px 7px)','radial-gradient(circle at 25% 20%,#fff2,transparent 70%)','repeating-linear-gradient(45deg,#0003 0 3px,transparent 3px 6px)','repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 4px)'][g.textura];
-        frente.style.gridTemplateColumns='repeat('+a.col+',minmax(0,1fr))';
-        const px=Math.min(58,Math.floor(210/a.col));
-        for(let i=0;i<g.qtd;i++) {
-          const f=document.createElement('i'); f.style.width=f.style.height=Math.round(px*g.pol/18)+'px';frente.append(f);
+          const frente=document.createElement('div'),k=Math.min(280/a.largura,185/a.altura);
+          Object.assign(frente.style,{position:'relative',width:a.largura*k+'px',height:a.altura*k+'px',flexShrink:'0'});el.append(frente);
+          function gabinete(b,cor,list){
+            const caixa=document.createElement('div');caixa.className='cabine';Object.assign(caixa.style,{position:'absolute',display:'block',width:b.w*k+'px',height:b.h*k+'px',left:(a.largura/2+b.x-b.w/2)*k+'px',bottom:b.y*k+'px',backgroundColor:cor,padding:'0',borderRadius:'3px',boxSizing:'border-box'});frente.append(caixa);
+            for(const [o,t] of list){const f=document.createElement(t==='grave'?'i':'span');Object.assign(f.style,{position:'absolute',borderRadius:'50%',boxSizing:'border-box',transform:'translate(-50%,50%)',left:(o.x-b.x+b.w/2)*k+'px',bottom:(o.y-b.y)*k+'px',width:2*o.r*k+'px',height:2*o.r*k+'px'});if(t!=='grave')f.style.background='radial-gradient(circle,#060709 15%,#222326 35%,#68696a 66%,#202124 70%,#999 88%,#333 94%)';caixa.append(f);}
+          }
+          gabinete(a.grave,g.pintura,[...a.falantes.map(o=>[o,'grave']),...a.dutos.map(o=>[o,'duto'])]);
+          if(a.corn)gabinete(a.corn,g.pinturaCorn,[...a.bocas.map(o=>[o,'corneta']),...a.tweeters.map(o=>[o,'tweeter'])]);
         }
-        if(g.cornetas){const h=document.createElement('div');h.className='horns';for(let i=0;i<g.cornetas;i++){const q=document.createElement('span');q.className='horn';h.append(q);}frente.append(h);}
-        }
-        $('[data-medida]').textContent=(a.pick?'Encaixe na carroceria':'Encaixe interno')+' · '+Math.round(a.largura*100)+' × '+Math.round(a.altura*100)+' × '+Math.round(a.fundo*100)+' cm'+(a.slim?' - gabinete slim':'')+(a.escala<.99?' - falantes adaptados: '+Math.round(a.d*100)+' cm':'');
-        $('[data-medida]').textContent+=' · alcance de '+MIDIA5J.alcance(g)+' m';
+        const cm=b=>[b.w,b.h,b.f].map(x=>Math.round(x*100)).join(' × ')+' cm';
+        $('[data-medida]').textContent='Graves: '+g.pol+'″ ('+(a.d*100).toFixed(1)+' cm) • caixa '+cm(a.grave)+(a.corn?' • corneteira '+['','em cima','à esquerda','à direita'][a.pos]+': '+cm(a.corn):'')+' • alcance '+MIDIA5J.alcance(g)+' m';
         $('[data-instalar]').disabled=false;
       }
       function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
-      edita(r.caixa||{pol:Math.min(10,p.max),qtd:2,cor:0,agudos:1});
+      edita(r.caixa||MIDIA5J.padraoCaixa(p));
+      $('[data-trio-bh]').onclick=()=>{const atual=config(),g={...atual,...MIDIA5J.trioBH(p,atual.pol),tweeters:atual.tweeters,modulo:atual.modulo,modoLed:atual.modoLed};edita(g);s.aviso('Trio BH: ajuste a posição da corneteira e confirme em Aplicar.');};
       campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];previa();};b.onchange=previa;});
-      caixa.open=!r.caixa;
+      caixa.open=!r.caixa||!MIDIA5J.aceita(p,r.caixa);
       $('[data-instalar]').onclick=()=>acao('caixa',{g:config()});
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
       $('[data-salvar]').onclick=()=>baixar(new Blob([JSON.stringify(config())],{type:'application/json'}),'5J-caixa.json');
@@ -542,14 +543,14 @@ var MULTIMIDIA = (() => {
         l.push({n:g.qtd+'× '+g.pol+'" '+MIDIA5J.modelos[g.modelo]+' '+n,g}); while(l.length>8) l.shift();
         try { localStorage.setItem(CHAVE,JSON.stringify(l)); mostraProjetos(); s.aviso('Projeto guardado.'); } catch { s.aviso('Este aparelho não deixou guardar o projeto.'); }
       };
-      meus.onchange=()=>{ const x=guardados()[meus.value]; meus.value=''; if(!x) return; if(!MIDIA5J.aceita(p,x.g)) return s.aviso('Esse projeto não cabe neste veículo.'); edita(x.g); s.aviso('Projeto carregado. Toque em Aplicar.'); };
+      meus.onchange=()=>{ const x=guardados()[meus.value]; meus.value=''; if(!x) return; if(!MIDIA5J.validaCampos(p,x.g)) return s.aviso('Este projeto usa componentes incompatíveis com o veículo.'); edita(x.g); s.aviso(MIDIA5J.aceita(p,x.g)?'Projeto carregado. Toque em Aplicar.':'Projeto carregado. Ajuste o encaixe antes de aplicar.'); };
       mostraProjetos();
       projeto.onchange=async()=>{
         const f=projeto.files[0]; projeto.value=''; if(!f) return;
         try {
           if(f.size>2048) throw Error();
-          const g=JSON.parse(await f.text()); if(!MIDIA5J.aceita(p,g)) throw Error();
-          edita(g); s.aviso('Projeto carregado. Confirme a instalação.');
+          const g=JSON.parse(await f.text()); if(!MIDIA5J.validaCampos(p,g)) throw Error();
+          edita(g); s.aviso(MIDIA5J.aceita(p,g)?'Projeto carregado. Confirme a instalação.':'Projeto carregado. Ajuste o encaixe antes de aplicar.');
         } catch { s.aviso('Projeto inválido ou incompatível com o carro.'); }
       };
     }
