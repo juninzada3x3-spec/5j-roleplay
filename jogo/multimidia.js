@@ -1,6 +1,6 @@
 // Mesma mesa para o servidor e o modo solo. Os arquivos nunca entram no mundo salvo.
 var MIDIA5J = (() => {
-  const MB = 1024*1024, LIMITE = 12*MB, MAX = 6;
+  const MB = 1024*1024, LIMITE = 20*MB, MAX = 6;
   const cores = ['#1bdac3','#fb8248','#9d87ff','#f3d474','#e6efff','#16181b'];
   const picapes = ['bravo','amazonas','bope_picape','gov_picape'];
   const altos = ['jacaranda','serrano','estancia','fortaleza','sangria','pm_suv','prf_suv','eb_jipe','gov_suv','combate','samu','tv_furgao'];
@@ -9,13 +9,23 @@ var MIDIA5J = (() => {
     if (picapes.includes(m) || c.cacamba) return {nome:'Paredão de caçamba',tipo:'picape',col:3,max:15};
     if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {nome:'Módulo de cabine',tipo:'pesado',col:2,max:12};
     if (altos.includes(m)) return {nome:'Rack traseiro',tipo:'alto',col:3,max:12};
-    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio'].includes(m))
+    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio','lince','andorinha'].includes(m))
       return {nome:'Caixa slim',tipo:'baixo',col:2,max:10};
     return {nome:'Caixa de porta-malas',tipo:'normal',col:2,max:12};
   }
+  const modelos=['Compacta','Paredão','Horizontal','Rack premium'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado'], falantes=['Woofer','Subwoofer','Médio grave'];
+  const hex=v=>typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
+  const inteiro=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
+  const normaliza=g=>({pol:g.pol,qtd:g.qtd,cor:g.cor,agudos:g.cornetas==null?g.agudos:+(g.cornetas>0),
+    cornetas:g.cornetas??(g.agudos?2:0),modelo:g.modelo??0,textura:g.textura??0,falante:g.falante??0,
+    pintura:g.pintura??'#282a33',led:g.led??cores[g.cor]});
   const aceita = (p,g) => !!p && !!g && [8,10,12,15].includes(g.pol) && g.pol<=p.max &&
-    [1,2,4,6].includes(g.qtd) && g.qtd<=p.col*2 && Number.isInteger(g.cor) && !!cores[g.cor] &&
-    [0,1].includes(g.agudos);
+    [1,2,3,4,5,6].includes(g.qtd) && g.qtd<=p.col*2 && inteiro(g.cor,cores.length) &&
+    [0,1].includes(g.agudos) && (g.cornetas===undefined || inteiro(g.cornetas,7)) &&
+    (g.modelo===undefined || inteiro(g.modelo,modelos.length)) &&
+    (g.textura===undefined || inteiro(g.textura,texturas.length)) &&
+    (g.falante===undefined || inteiro(g.falante,falantes.length)) &&
+    (g.pintura===undefined || hex(g.pintura)) && (g.led===undefined || hex(g.led));
   // Aumentar a área dos cones projeta o som mais longe, sem elevar o volume interno.
   const alcance = g => g ? 16 + g.pol + 5*g.qtd : 0;
   const padrao = () => ({volume:55,grave:0,agudo:0});
@@ -23,6 +33,10 @@ var MIDIA5J = (() => {
     const le = (p,t) => [...t].every((c,i)=>b[p+i]===c.charCodeAt(0));
     if (le(0,'RIFF') && le(8,'WAVE')) return 'audio/wav';
     if (le(0,'OggS') && (le(28,'OpusHead') || le(29,'vorbis'))) return 'audio/ogg';
+    if (le(4,'ftyp')) return 'audio/mp4';
+    if (le(0,'fLaC')) return 'audio/flac';
+    if (b[0]===0x1a && b[1]===0x45 && b[2]===0xdf && b[3]===0xa3) return 'audio/webm';
+    if (b[0]===255 && (b[1]&246)===240) return 'audio/aac';
     if (le(0,'ID3') || b[0]===255 && (b[1]&230)===226) return 'audio/mpeg';
     return '';
   }
@@ -94,14 +108,13 @@ var MIDIA5J = (() => {
         if(a.g===null) { limpar(k); delete v.caixa; }
         else {
           if(!aceita(p,a.g)) return no('Essa combinação não cabe no veículo.');
-          const {pol,qtd,cor,agudos}=a.g;
-          v.caixa={pol,qtd,cor,agudos,ajuste:v.caixa?.ajuste||padrao()};
+          v.caixa={...normaliza(a.g),ajuste:v.caixa?.ajuste||padrao()};
         }
         v.uso=t; mudaV(v);
       } else if(p && !v.caixa) return no('Instale a caixa de som primeiro.');
       else if(a.op==='enviar') {
         if(!Number.isInteger(a.bytes)||a.bytes<32||a.bytes>LIMITE||!Number.isFinite(a.d)||a.d<.5||a.d>900)
-          return no('Use um áudio de até 12 MB e 15 minutos.');
+          return no('Use um áudio de até 20 MB e 15 minutos.');
         if((m?.fila.length||0)>=MAX) return no('A fila já tem seis faixas.');
         J.enviosSom=(J.enviosSom||[]).filter(i=>t-i<30000);
         if(J.enviosSom.length>=12) return no('Aguarde um instante antes do próximo arquivo.');
@@ -110,7 +123,7 @@ var MIDIA5J = (() => {
           if(q.dj===J && !q.dados) return no('Já há um envio em andamento.');
           total+=q.bytes; if(q.dj===J) meu+=q.bytes;
         }
-        if(total+a.bytes>80*MB || meu+a.bytes>32*MB) return no('Limite de áudio atingido. Remova faixas da fila.');
+        if(total+a.bytes>100*MB || meu+a.bytes>48*MB) return no('Limite de áudio atingido. Remova faixas da fila.');
         const token=id();
         J.enviosSom.push(t);
         pendentes.set(token,{k,dj:J,cpf:J.p.cpf,vence:t+90000,bytes:a.bytes,d:a.d,n:txt(a.n,72)||'Áudio'});
@@ -179,7 +192,7 @@ var MIDIA5J = (() => {
           if(d>raio+6) continue;
           const a=m.fila[0];
           l.push({k,x:pos.x,y:pos.y,z:pos.z,raio,sala,id:a.id,d:a.d,s:tempo(m,t),pausa:m.pausa,...ajuste,
-            peso:d/raio,placa:m.v?.placa,pol:m.v?.caixa?.pol,cornetas:m.v?.caixa?.agudos});
+            peso:d/raio,placa:m.v?.placa,pol:m.v?.caixa?.pol,cornetas:m.v?.caixa ? normaliza(m.v.caixa).cornetas : undefined, mala:m.v?.malaAberta?1:0, fechada:!!(m.p&&m.p.tipo!=='picape'&&!m.v.malaAberta)});
         }
         if(!l.length && !ouvindo.has(J)) continue;
         if(l.length) ouvindo.set(J,1); else ouvindo.delete(J);
@@ -193,6 +206,6 @@ var MIDIA5J = (() => {
     }
     return {acao,tique,sai,limpar,reserva,recebe,arquivo:k=>arquivos.get(k)};
   }
-  return {criar,perfil,cores,aceita,tipo,LIMITE,MAX};
+  return {criar,perfil,cores,modelos,texturas,falantes,normaliza,aceita,tipo,LIMITE,MAX};
 })();
 if(typeof module!=='undefined') module.exports=MIDIA5J;

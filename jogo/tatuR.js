@@ -32,7 +32,7 @@ var TATUR = (() => {
     if (r == R.maoD || r == R.maoE) return plano(meio(J['mao' + s], J['med1' + s], .62), v([k, .35, .1]), dir(J['med1' + s], J['mao' + s]), ['mao' + s], .03, .04, .05, .07);
     if (r == R.dedD || r == R.dedE) return plano(meio(J['med1' + s], J['med2' + s], .5), v([k, .35, .1]), dir(J['med2' + s], J['med1' + s]), ['ded' + s], .035, .02, 0, .045);
     if (r == R.ombD || r == R.ombE) return plano(J['bra' + s].clone().add(v([k * .025 * e, -.015, 0])), v([k, .45, 0]), cima, ['bra' + s, 'tronco'], .05, .05, .05, .11);
-    if (r == R.peito) return plano(v([0, J.col3.y - .045, 0]), frente, cima, ['tronco'], .13 * e, .08, .2, .22);
+    if (r == R.peito) return plano(v([0, J.col3.y - .045, 0]), frente, cima, ['tronco'], .13 * e, .08, .2, .26);
     if (r == R.abdome) return plano(v([0, J.col1.y + .03, 0]), frente, cima, ['tronco'], .09 * e, .10, .2, .2);
     if (r == R.costas) return plano(v([0, J.col3.y - .12 * e, 0]), tras, cima, ['tronco', 'pesc', 'braD', 'braE'], .12 * e, .18, .1, .34);
     if (r == R.pescoco) { const o = J.pesc.clone().add(v([0, .052 * e, .012])); return { modo: 1, o, up: cima.clone(), ref: v([1, 0, .25]).normalize(), raio: .056 * e, zonas: ['pesc'], dx: .17, dy: .045 }; }
@@ -44,7 +44,7 @@ var TATUR = (() => {
   }
   // ---------- desenhos da pessoa em uma folha só ----------
   function folha(l) {
-    const n = ceil(sqrt(l.length)), C = 512, c = document.createElement('canvas'); c.width = c.height = n * C; const x = c.getContext('2d'), q = [];
+    const n = ceil(sqrt(l.length)), C = l.some(t => TATUD.ehFoto(t[0])) && n < 4 ? 1024 : 512, c = document.createElement('canvas'); c.width = c.height = n * C; const x = c.getContext('2d'), q = [];
     l.forEach((t, i) => { const d = TATUD.desenho(t[0], C - 8); if (!d) { q.push(null); return; } const px = (i % n) * C + 4, py = ((i / n) | 0) * C + 4; x.drawImage(d, px, py); q.push({ rect: [px / c.width, 1 - (py + d.height) / c.height, d.width / c.width, d.height / c.height], larg: d.width }); });
     const t = new T3.CanvasTexture(c); t.colorSpace = T3.NoColorSpace; t.premultiplyAlpha = false; t.anisotropy = 4; return { t, q };
   }
@@ -80,7 +80,8 @@ var TATUR = (() => {
     return prog = { u, m, mj, cena, cena2, cam, malha };
   }
   // quem tem tatuagem usa a pele com o dobro do lado (a própria pessoa e quem está bem perto), para o traço não borrar
-  const lado = (a, tam) => TATUAGENS.lista(a).length && (globalThis.CENA?.VID?.tex ?? 0) < 2 ? tam * 2 : tam;
+  // realismo pede mais detalhe: quatro vezes o lado, só na própria pessoa, na textura mais alta e com placa que aguente
+  const lado = (a, tam) => { const l = TATUAGENS.lista(a), q = globalThis.CENA?.VID?.tex ?? 0; if (!l.length || q > 1) return tam; const meu = globalThis.TATUV?.est || JSON.stringify(a.tats) == JSON.stringify(globalThis.JOGO?.E?.ap?.tats); return q < 1 && tam >= 1024 && meu && CENA.rend.capabilities.maxTextureSize >= 8192 && l.some(t => TATUD.ehFoto(t[0])) ? tam * 4 : tam * 2; };
   function pinta(R, alvo, a) {
     const l = TATUAGENS.lista(a); if (!l.length) return;
     const P = prepara(), u = P.u, f = folha(l), dens = alvo.width * .36;
