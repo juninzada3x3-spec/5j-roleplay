@@ -55,11 +55,58 @@ var RONCO = (() => {
     function parte(c, faz) { let q = L[c]; if (q) { q.fim = 0; return q; } q = L[c] = { fim: 0, src: [], g: G(0) }; if (eu) q.g.connect(BUS[c].eu); else { q.lp = F('lowpass', 9000, .5); q.pan = X.createStereoPanner?.(); q.g.connect(q.lp); if (q.pan) { q.lp.connect(q.pan); q.pan.connect(BUS[c].outros); } else q.lp.connect(BUS[c].outros); q.pl = P(q.lp.frequency); q.pp = q.pan && P(q.pan.pan); } q.pg = P(q.g.gain); q.solto = q.lp || BUS[c].eu; faz(q); for (const s of q.src) s.start(0, s.buffer ? random() * s.buffer.duration : undefined); return q; }
     function tira(c, ja) { const q = L[c]; if (!q) return; delete L[c]; q.g.gain.setTargetAtTime(0, X.currentTime, .05); setTimeout(() => { for (const s of q.src) try { s.stop(); } catch { } for (const n of [q.g, q.lp, q.pan]) n?.disconnect(); }, ja ? 60 : 350); }
     const chia = () => { const s = X.createBufferSource(); s.buffer = SOM.ruido; s.loop = true; return s; }, osc = (ty, f) => { const o = X.createOscillator(); o.type = ty; o.frequency.value = f; return o; };
-    const fMotor = q => { const s = X.createBufferSource(), a = F('lowpass', Z.f[0]), e = F('bandpass', Z.e*caixa, .9+perfil*.42), ge = G(0); s.buffer = onda(tipo in TIPO ? tipo : 'carro', Z); s.loop = true; s.connect(a); a.connect(q.g); s.connect(e); e.connect(ge); ge.connect(q.g); s.playbackRate.value = .72; q.src.push(s); q.taxa = P(s.playbackRate); q.abre = P(a.frequency); q.cano = P(ge.gain); q.ressonancia=P(e.frequency);
+    // Duas faixas por motor a combustão. Os veículos compartilham os buffers,
+    // mas têm rotações, carga e filtros próprios. Elétricos, barcos e aeronaves
+    // conservam os osciladores e os perfis que já tinham.
+    function camada(q,nome,destino) {
+      const b=globalThis.AMOSTRAS5J?.pega(X,nome);
+      if (!b) return null;
+      const s=X.createBufferSource(), vol=G(0);
+      s.buffer=b; s.loop=true;
+      s.connect(vol); vol.connect(destino);
+      q.src.push(s);
+      return { taxa:P(s.playbackRate), ganho:P(vol.gain) };
+    }
+    const esportivo=tipo==='v12'||tipo==='turbo'||tipo==='v8';
+    const rapido=tipo==='superbike'||tipo==='moto';
+    const fator=({v8:.88,v12:1.17,compacto:1.09,utilitario:.88,pesado:.67,
+      mono:.76,trilha:.89,bicilindro:.76,superbike:1.14})[tipo]||1;
+    const fMotor = q => {
+      const a=F('lowpass',Z.f[0]), e=F('bandpass',Z.e*caixa,.9+perfil*.42), ge=G(0);
+      const rua=!cat.classe || moto || cat.classe==='carro';
+      if (rua && !Z.tom && !Z.pas && tipo!=='barco' && tipo!=='jet') {
+        const lenta=camada(q,moto?'motoBaixa':'lenta',a);
+        const carga=camada(q,moto?'motoAlta':esportivo?'alto':'medio',a);
+        if (lenta && carga) q.mistura=(rpm,gas,doppler)=>{
+          const giro=lim(rpm,0,1), f=doppler*afinacao*fator;
+          const x=lim((giro-.12)*1.35+.23*gas,0,1), mistura=x*x*(3-2*x);
+          lenta.taxa(f*(moto?.38+1.25*giro:.54+1.94*giro),.048);
+          carga.taxa(f*(moto?.24+(rapido?1.19:.89)*giro:esportivo?.23+.96*giro:.41+1.04*giro),.035);
+          lenta.ganho(1.32*sqrt(1-mistura),.056);
+          carga.ganho((1.02+.22*gas)*sqrt(mistura),.052);
+        };
+      }
+      // O ciclo sintético preenche o grave e preserva o pulso de cada família.
+      const s=X.createBufferSource(), base=G(q.mistura?.24:1);
+      s.buffer=onda(tipo in TIPO?tipo:'carro',Z);
+      s.loop=true;
+      s.connect(base); base.connect(a); base.connect(e);
+      a.connect(q.g); e.connect(ge); ge.connect(q.g);
+      s.playbackRate.value=.72;
+      q.src.push(s); q.taxa=P(s.playbackRate); q.abre=P(a.frequency);
+      q.cano=P(ge.gain); q.ressonancia=P(e.frequency);
       if (Z.pas) { const r = chia(), b = F('bandpass', 180, .5), m = G(.5), o = osc('sine', 5), p = G(.5), g = G(0); r.connect(b); b.connect(m); o.connect(p); p.connect(m.gain); m.connect(g); g.connect(q.g); q.src.push(r, o); q.pa = P(g.gain); q.giro = P(o.frequency); } };
-    const fChao = q => { const s = chia(), v = F('bandpass', 700, .5), gv = G(0), p = F('bandpass', 1500, 3), gp = G(0); s.connect(v); v.connect(gv); gv.connect(q.g); s.connect(p); p.connect(gp); gp.connect(q.g); q.src.push(s); q.vento = P(gv.gain); q.tom = P(v.frequency); q.pneu = P(gp.gain); q.banda = P(p.frequency); q.largura = P(p.Q); };
+    const fChao = q => { const s = chia(), v = F('bandpass', 700, .5), gv = G(0), p = F('bandpass', 1500, 3), gp = G(0); s.connect(v); v.connect(gv); gv.connect(q.g); s.connect(p); p.connect(gp); gp.connect(q.g); q.src.push(s); q.vento = P(gv.gain); q.tom = P(v.frequency); q.pneu = P(gp.gain); q.banda = P(p.frequency); q.largura = P(p.Q);
+      if (cat.classe==='carro' || moto) q.borracha=camada(q,'pneu',q.g);
+    };
     const fSirene = q => { const s = osc('triangle', sirene * af), o = osc('sine', .4), p = G(330); o.connect(p); p.connect(s.frequency); s.connect(q.g); q.src.push(s, o); q.uiva = o.frequency; q.tomSirene=P(s.frequency); };
-    const fBuzina = q => { const a = osc('square', 415), b = osc('square', 520); a.connect(q.g); b.connect(q.g); q.src.push(a, b); q.a = a.frequency; q.b = b.frequency; };
+    const fBuzina = q => {
+      q.corneta=camada(q,'buzina',q.g);
+      const corpo=G(q.corneta?.12:.82), a=osc('triangle',415), b=osc('triangle',520);
+      a.connect(corpo); b.connect(corpo); corpo.connect(q.g);
+      q.src.push(a,b); q.a=a.frequency; q.b=b.frequency;
+      q.sintese=P(corpo.gain);
+    };
     // estalinhos do escape e o "tchuf" da troca: chiados curtos e soltos, na saída do motor
     function estala(q, v, n) { let h = X.currentTime + .03; while (n-- > 0) { const s = X.createBufferSource(), b = F('bandpass', al(210, 620), 1.2), k = G(0), d = al(.030, .060); s.buffer = SOM.ruido; k.gain.setValueAtTime(0, h); k.gain.linearRampToValueAtTime(v * al(.5, 1), h + .0025); k.gain.exponentialRampToValueAtTime(.0005, h + d); s.connect(b); b.connect(k); k.connect(q.solto); s.start(h, random()); s.stop(h + d + .02); h += al(.045, .15); } }
     function tchuf(q, v, d) { const h = X.currentTime, s = X.createBufferSource(), b = F('bandpass', 1700, .7), k = G(0); s.buffer = SOM.ruido; b.frequency.setValueAtTime(1700, h); b.frequency.exponentialRampToValueAtTime(520, h + d); k.gain.setValueAtTime(0, h); k.gain.linearRampToValueAtTime(v, h + .012); k.gain.exponentialRampToValueAtTime(.0005, h + d); s.connect(b); b.connect(k); k.connect(q.solto); s.start(h, random()); s.stop(h + d + .02); }
@@ -72,7 +119,8 @@ var RONCO = (() => {
         const o = parte('motores', fMotor), c = lim(q.carga, 0, 1); rs = apr(rs, max(.08, q.rpm), 22, dt); cs = apr(cs, c, c > cs ? 13 : 9, dt); if (c > .6) { tC = 0; cA = 1; } else tC += dt; if (q.troca && !Z.tom) { tT = .15; if (rs > .3) tchuf(o, (Z.sopra ? .11 : .060) * aM * Z.v, Z.sopra ? .24 : .13); if ((Z.est || q.esp) && rs > .66) estala(o, .20 * aM * Z.v, 1); }
         if (cA && c < .15 && tC > .02) { cA = 0; if ((Z.est || q.esp) && rs > .58 && tC < .4) { estala(o, .30 * aM * Z.v, 2 + round(random() * 3)); if (Z.sopra) tchuf(o, .10 * aM, .26); } }
         tT = max(0, tT - dt); const para = lim((.32 - rs) / .15, 0, 1) * (1 - cs), dip = tT > 0 ? 1 : 0, tr = 1 + para * (.011 * sin(t * 5.3) + .008 * sin(t * 12.1 + 1)), R = rs + .05 * cs * (1 - rs) - .05 * dip;
-        o.taxa((1 + 3.4 * R) / 2 * tr * dop * afinacao, dip ? .02 : .035); o.abre((Z.f[0] + rs * Z.f[1] + cs * 900) * (q.cabine?.74:1) * afinacao * (dip ? .65 : 1), .06); o.ressonancia(Z.e*caixa*(.84+rs*.52+cs*.22)*dop,.06); o.cano(Z.x * (.32 + .58 * cs) * (dip ? .5 : 1), .05); const v = (.095 + rs * .095 + cs * .065) * Z.v * (1 + para * .06 * sin(t * 8.7)) * (dip ? .72 : 1); nv.motores = v * aM; o.pg(v * aM, .05); if (o.pa) { o.pa(.5 * rs / max(.02, v), .2); o.giro(4 + rs * 11, .3); } onde(o);
+        o.mistura?.(R,cs,tr*dop);
+        o.taxa((1 + 3.4 * R) / 2 * tr * dop * afinacao, dip ? .02 : .035); o.abre((o.mistura ? 760 + rs * 3800 + cs * 1640 : Z.f[0] + rs * Z.f[1] + cs * 900) * (q.cabine?.74:1) * afinacao * (dip ? .65 : 1), .06); o.ressonancia(Z.e*caixa*(.84+rs*.52+cs*.22)*dop,.06); o.cano(Z.x * (.32 + .58 * cs) * (dip ? .5 : 1), .05); const v = (.095 + rs * .095 + cs * .065) * Z.v * (1 + para * .06 * sin(t * 8.7)) * (dip ? .72 : 1); nv.motores = v * aM; o.pg(v * aM, .05); if (o.pa) { o.pa(.5 * rs / max(.02, v), .2); o.giro(4 + rs * 11, .3); } onde(o);
       } else if (L.motores) { L.motores.pg(0, .08); if ((L.motores.fim += dt) > .7) tira('motores'); if (!q.lig) { rs = .13; cs = 0; } }
       // vento e pneu
       const aC = cai(d, ALC.veiculos), ve = Z.pas ? 0 : min(.20, q.vel * .0035), terra=!!q.terra, chuva=lim(+q.chuva||0,0,1),
@@ -80,11 +128,21 @@ var RONCO = (() => {
         pn = min(.16,(q.pneu||0)*.14 + rola*(terra?.068:.014+chuva*.044) + min(.045,(q.trepida||0)*.05)); nv.veiculos = 0; if ((ve > .008 || pn > .004) && aC > .003) { const o = parte('veiculos', fChao); o.vento(ve, .15); o.tom(400 + q.vel * 18, .2); const derrapa=lim(q.pneu||0,0,1);
         o.banda(((terra?380:790+chuva*1500)+q.vel*10+derrapa*760)*ressonancia*dop,.065);
         o.largura(terra?.65:.72+derrapa*2.4,.09);
-        o.pneu(pn*(terra?1+.18*sin(t*41):1),.05); o.pg(aC, .08); nv.veiculos = hypot(ve, pn) * aC; onde(o); } else if (L.veiculos) { L.veiculos.pg(0, .08); if ((L.veiculos.fim += dt) > .7) tira('veiculos'); }
+        if (o.borracha) {
+          o.borracha.taxa((.77+derrapa*.24+min(55,q.vel)*.0025+perfil*.11)*dop,.06);
+          o.borracha.ganho(terra?0:.28*derrapa*(1-.54*chuva)*lim(q.vel/5+.25,0,1),.065);
+        }
+        o.pneu(pn*(terra?1+.18*sin(t*41):o.borracha?1-.68*derrapa:1),.05); o.pg(aC, .08); nv.veiculos = hypot(ve, pn) * aC; onde(o); } else if (L.veiculos) { L.veiculos.pg(0, .08); if ((L.veiculos.fim += dt) > .7) tira('veiculos'); }
       // sirene
       const aS = q.sirene ? cai(d, ALC.sirenes) : 0; nv.sirenes = .11 * aS; if (aS > .0006) { const o = parte('sirenes', fSirene); o.tomSirene(sirene*af*dop,.07); o.uiva.value = (q.sirene == 2 ? 3.2 : .4) * (1 + (af - 1) * 5); o.pg(.11 * aS, .05); onde(o); } else if (L.sirenes) { L.sirenes.pg(0, .05); if ((L.sirenes.fim += dt) > .5) tira('sirenes'); }
       // buzina: a comum e as do VIP (caminhão, dois tons e uma sequência curta de notas)
-      const bz = q.buzina | 0, aB = bz ? cai(d, ALC.buzinas) : 0; nv.buzinas = (bz == 2 ? .13 : .08) * aB; if (aB > .0006) { const o = parte('buzinas', fBuzina), k = Math.floor(n * (bz == 4 ? 7 : 3)), N4 = [392, 523, 659, 784, 659, 523, 587, 494], f = bz == 2 ? [174, 220] : bz == 3 ? (k % 2 ? [440, 554] : [349, 440]) : bz == 4 ? [N4[k % 8], N4[k % 8] / 2] : buzPadrao; if (o.k != bz * 100 + (bz > 2 ? k % 8 : 0)) { o.k = bz * 100 + (bz > 2 ? k % 8 : 0); o.a.setValueAtTime(f[0]*af*(bz==1?afinacao:1),n); o.b.setValueAtTime(f[1]*af*(bz==1?afinacao:1),n); } o.pg(nv.buzinas, .02); onde(o); } else if (L.buzinas) { L.buzinas.pg(0, .02); if ((L.buzinas.fim += dt) > .5) tira('buzinas'); }
+      const bz = q.buzina | 0, aB = bz ? cai(d, ALC.buzinas) : 0; nv.buzinas = (bz == 2 ? .13 : .08) * aB; if (aB > .0006) { const o = parte('buzinas', fBuzina), k = Math.floor(n * (bz == 4 ? 7 : 3)), N4 = [392, 523, 659, 784, 659, 523, 587, 494], f = bz == 2 ? [174, 220] : bz == 3 ? (k % 2 ? [440, 554] : [349, 440]) : bz == 4 ? [N4[k % 8], N4[k % 8] / 2] : buzPadrao; if (o.k != bz * 100 + (bz > 2 ? k % 8 : 0)) { o.k = bz * 100 + (bz > 2 ? k % 8 : 0); o.a.setValueAtTime(f[0]*af*(bz==1?afinacao:1),n); o.b.setValueAtTime(f[1]*af*(bz==1?afinacao:1),n); } if(o.corneta){
+        const natural=bz===1 || bz===2;
+        o.corneta.taxa(f[0]/385*af*dop*(bz===1?afinacao:1),.025);
+        o.corneta.ganho(natural?2.8:0,.012);
+        o.sintese(natural?.22:.86,.012);
+      }
+      o.pg(nv.buzinas, .02); onde(o); } else if (L.buzinas) { L.buzinas.pg(0, .02); if ((L.buzinas.fim += dt) > .5) tira('buzinas'); }
     }
     return { som, nv, partes: L, fim(ja) { for (const c in L) tira(c, ja); } };
   }
