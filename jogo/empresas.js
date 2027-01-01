@@ -76,11 +76,15 @@ var EMPRESAS = (() => {
       const [a,b] = loc(u,X,Z);
       return Math.abs(a-v.x) < v.largura/2 && Math.abs(b-v.z) < v.fundo/2;
     }
+    // segundo andar e camarim da boate (1.50): dono, administração e quem tem VIP. Os outros voltam para o pé da escada
+    function noAlto(u, X, Y, Z) { if (u.t !== 'boa' || Math.abs(X - u.x) > 20 || Math.abs(Z - u.z) > 20) return false; const h = Y - u.y; if (h < .55 || h > 6) return false; const [a, b] = loc(u, X, Z);
+      if (h > 2.5) return Math.abs(a) < 10.6 && b > u.m.Z0 && b < 8.8; return a < -4.9 && a > -10.6 && b > u.m.Z0 && b < -6.9 && h < 2.4; }
     function saida(u, fora) {
       const [x,z] = mundo(u,0,fora && u.t === 'boa' ? 12.3 : u.m.Z1-1.25);
       return { x, y:u.y+.34, z, ry:u.ry };
     }
     function protegeVip(J,X,Y,Z) {
+      for (const u of LU) if (noAlto(u, X, Y, Z) && !dono(J, ficha(u)) && !adm(J) && !x.ehVip(J.p)) { if (J.lev) x.solta(J); const [sx, sz] = mundo(u, -2.6, 7.9); x.leva(J, { x: sx, y: u.y + .34, z: sz, ry: u.ry }); avisa(J, 'Área VIP da boate: só o dono, a administração e quem tem VIP.', 'mau'); return true; }
       for (const u of LU) if (noVip(u,X,Y,Z) && !dono(J,ficha(u))) {
         if (J.lev) x.solta(J);
         x.leva(J,saida(u,true));
@@ -100,6 +104,7 @@ var EMPRESAS = (() => {
     function tiraDe(J, u) { if (J.lev) x.solta?.(J); const v = J.vei ? veics[J.vei] : null; if (v && v.dir == J.sid) { const q = J.fora && !dentro(u, J.fora[0], J.fora[1], J.fora[2]) ? { x: J.fora[0], y: J.fora[1], z: J.fora[2], yaw: J.fora[3] } : { ...porta(u), yaw: u.ry }; delete q.ry; v.x = q.x; v.y = q.y; v.z = q.z; v.e = null; J.x = q.x; J.y = q.y; J.z = q.z; J.livre = agora() + 4000; env(J, { t: 'tpV', x: q.x, y: q.y, z: q.z, yaw: q.yaw }); } else x.leva(J, porta(u)); if (agora() > (J.tMsg || 0)) { J.tMsg = agora() + 5000; avisa(J, SEM, 'mau'); } }
     // quem salvou lá dentro e volta sem ingresso aparece na porta
     function entrada(p, J) { const s = p.pos; if (!s) return null;
+      for (const u of BO) if (noAlto(u, ...s) && ficha(u).dono !== p.cpf && !x.ehVip(p)) { const [sx, sz] = mundo(u, -2.6, 7.9); return [sx, u.y + .34, sz]; }
       for (const u of LU) if (noVip(u,...s) && ficha(u).dono !== p.cpf) {
         const q = saida(u,true); return [q.x,q.y,q.z];
       }
