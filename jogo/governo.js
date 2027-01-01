@@ -6,7 +6,8 @@ var GOVERNO = (() => {
   if (typeof AJUSTES != 'undefined') AJUSTES.add('gov', 'Governo municipal', [
     { k: 'inicial', n: 'Saldo inicial do cofre da cidade', de: 0, a: 1e8, v: 2000000, un: 'R$', d: 'Base do cofre. Mudar aqui soma ou tira a diferença do saldo de agora.' },
     { k: 'salario', n: 'Salário do prefeito por período', de: 0, a: 1e6, v: 100000, un: 'R$', d: 'Cai no banco a cada 10 minutos jogando com o cargo.' },
-    { k: 'impMax', n: 'Maior imposto que o prefeito pode pôr', de: 0, a: 50, v: 20, un: '%', d: 'Sobre a venda das empresas. Não tira a parte do dono.' },
+    { k: 'impMax', n: 'Maior imposto que o prefeito pode pôr', de: 0, a: 50, v: 20, un: '%', d: 'Sobre a venda das empresas.' },
+    { k: 'impDono', n: 'Imposto sai da conta da empresa', de: 0, a: 1, v: 0, un: '', d: '0: sai do custo da mercadoria, que já some do jogo, e o dono recebe a parte inteira. 1: é descontado da venda dele.' },
     { k: 'livreMax', n: 'Maior limite livre que o prefeito pode dar', de: 0, a: 1e6, v: 50000, un: 'R$', d: 'Até esse valor ele pode dispensar a aprovação.' },
     { k: 'obra', n: 'Duração de uma obra', de: 1, a: 1440, v: 20, un: 'min', d: 'Um telão leva o dobro.' },
     { k: 'segMax', n: 'Tamanho da equipe de segurança', de: 1, a: 60, v: 20, un: '' },
@@ -50,10 +51,10 @@ var GOVERNO = (() => {
       const ds = Object.keys(G.dias); if (ds.length > 95) for (const k of ds.sort().slice(0, ds.length - 95)) delete G.dias[k]; suja(); }
     const credita = (v, cat, obs = '', ref = '') => { v = floor(num(v)); if (!(v > 0)) return false; G.saldo += v; anota('e', v, cat, obs, ref); return true; };
     const debita = (v, cat, obs = '', ref = '') => { v = floor(num(v)); if (!(v > 0) || cofre() < v) return false; if (G.saldo < -le('inicial')) G.saldo = -le('inicial'); G.saldo -= v; anota('s', v, cat, obs, ref); return true; };
-    // parte da cidade em cada venda e, se a cidade investiu na empresa, a devolução combinada. devolve o imposto
+    // parte da cidade em cada venda e, se a cidade investiu na empresa, a devolução combinada. Devolve quanto a empresa tem de descontar da venda dela: nada, a não ser que o ajuste mande
     function imposto(id, v) { v = floor(num(v)); if (!(v > 0)) return 0; const q = fi().get?.(id); if (q?.classe == 'pub') return 0;
       for (const i of G.inv) if (i.i == id && i.f > 0) { const c = (i.r || 0) + v * i.p, parte = min(i.f, floor(c / 100), max(0, floor(num(fi().saldo?.(id))))); i.r = min(c - parte * 100, 1e6); if (parte > 0 && fi().debita(id, parte, 'investimento', 'Devolução para a cidade', '')) { i.f -= parte; credita(parte, 'investimento', 'Volta de ' + id, 'inv:' + i.s); if (!i.f) { const s = G.sol.find(k => k.id == i.s); if (s) { s.st = 'concluida'; s.fim = agora(); } } } }
-      const c = G.resto + v * G.regras.imp, parte = floor(c / 100); G.resto = c - parte * 100; if (parte > 0) { credita(parte, 'imposto', id, 'imp:' + id); G.impE[id] = (G.impE[id] || 0) + parte; } return parte; }
+      const c = G.resto + v * G.regras.imp, parte = floor(c / 100); G.resto = c - parte * 100; if (parte > 0) { credita(parte, 'imposto', id, 'imp:' + id); G.impE[id] = (G.impE[id] || 0) + parte; } return le('impDono') ? parte : 0; }
 
     // ---------- instituições e empresas ----------
     const inst = id => id === PREF ? { id: PREF, tipo: 'prefeitura', tn: 'Prefeitura', classe: 'pub', titulo: 'Prefeito', dono: prefeito() } : typeof id == 'string' && fi().get?.(id) || null;
@@ -235,7 +236,7 @@ var GOVERNO = (() => {
       din: () => ({ cofre: cofre(), dias: dias(30), ent: porCat(30, 'e'), sai: porCat(30, 's'), mov: G.mov.slice(-80).reverse().map(m => [m.t, m.es, m.v, CATS[m.c] || m.c, m.o, m.q || 1]), imp: G.regras.imp }),
       func: () => ({ l: [...(prefeito() ? [[nome(prefeito()), P[prefeito()].num || 0, 'Prefeito', PREF, le('salario'), porCpf(prefeito()) ? 1 : 0]] : []), ...Object.entries(G.seg).map(([c, q]) => [nome(c), P[c]?.num || 0, CARGOS[q.cg], 'Segurança do governo', q.s, porCpf(c) ? emServ(porCpf(c)) ? 2 : 1 : 0]), ...lista().filter(q => q.classe == 'pub' && q.dono).map(q => [nome(q.dono), P[q.dono]?.num || 0, q.titulo || 'Responsável', q.id, null, porCpf(q.dono) ? 1 : 0])], serv: [...on.values()].filter(K => K.p && K.serv && ['policial', 'medico', 'bombeiro', 'lixeiro'].includes(K.serv.emp)).map(K => [K.p.nome, K.p.num || 0, C.EMP[K.serv.emp].n + (K.serv.emp == 'policial' ? ', ' + (C.FORCAS[K.p.forca]?.n || '') : ''), pts.get(K.serv.pt)?.lugar || '']) }),
       com: () => ({ l: G.com.slice(0, 40) }),
-      regras: () => ({ imp: G.regras.imp, impMax: le('impMax'), livre: G.regras.livre, livreMax: le('livreMax'), tipos: Object.entries(TIPOS).map(([k, n]) => ({ k, n, pub: k == 'invest' || k == 'expansao' ? null : regra('pub', k), priv: regra('priv', k), cofre: [cofrePaga(k, 'pub') ? 1 : 0, cofrePaga(k, 'priv') ? 1 : 0] })), salario: le('salario') })
+      regras: () => ({ imp: G.regras.imp, impMax: le('impMax'), impDono: le('impDono') ? 1 : 0, livre: G.regras.livre, livreMax: le('livreMax'), tipos: Object.entries(TIPOS).map(([k, n]) => ({ k, n, pub: k == 'invest' || k == 'expansao' ? null : regra('pub', k), priv: regra('priv', k), cofre: [cofrePaga(k, 'pub') ? 1 : 0, cofrePaga(k, 'priv') ? 1 : 0] })), salario: le('salario') })
     };
     const ceilS = v => Math.ceil(v);
     A.gov = (J, a) => { const r = quem(J); if (!r) return no('Só o prefeito usa este tablet.'); const c = String(a.c || 'geral'); if (Object.hasOwn(OPS, c)) return ok('', OPS[c](J, a)); if (c == 'decide') return decide(J, a); if (c == 'desfaz') return desfaz(J, a);
