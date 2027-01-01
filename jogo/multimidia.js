@@ -3,6 +3,8 @@ var MIDIA5J = (() => {
   const MB = 1024*1024, LIMITE = 20*MB, MAX = 6;
   const cores = ['#1bdac3','#fb8248','#9d87ff','#f3d474','#e6efff','#16181b'];
   const picapes = ['bravo','amazonas','bope_picape','gov_picape'];
+  // Cacamba aberta: limite a partir do piso, inclusive acima do teto da cabine.
+  const ALTURA_PAREDAO=1.42;
   const altos = ['jacaranda','serrano','estancia','fortaleza','sangria','pm_suv','prf_suv','eb_jipe','gov_suv','combate','samu','tv_furgao'];
   // Medidas uteis dos modelos 3D, em metros: largura, altura, profundidade.
   // Geradas de M.bagagem (a partir do mesmo piso e teto usados pelo cliente).
@@ -10,7 +12,7 @@ var MIDIA5J = (() => {
   const dimensoes={pinhal:[1.0384,.83,.1149],faisca:[1.0895,.82,.1149],aurora:[1.1024,.495,.485],jacaranda:[1.1664,.92,.1149],bravo:[1.3776,.94,1.475],zumbi:[1.1792,.4749,.445],relampago:[1.2432,.355,.365],imperador:[1.2047,.4949,.565],combate:[1.1792,.9999,.115],vila:[1.064,.505,.505],cordial:[1.128,.49,.4049],caicara:[1.1152,.865,.1149],nimbo:[1.1152,.8399,.1149],serrano:[1.1792,.94,.115],estancia:[1.2944,.9799,.115],fortaleza:[1.192,1.045,.1149],kitsune:[1.2047,.45,.625],raio:[1.2304,.433,.365],cometa:[1.2367,.405,.385],vendaval:[1.256,.375,.485],impeto:[1.2944,.3249,.825],gaivota:[1.1344,.768,.1149],amazonas:[1.4067,.895,1.385],quimera:[1.2816,.38,.565],sangria:[1.2688,.86,.245],taxi:[1.1024,.495,.485],onibus:[1.5508,.575,.615],caminhao_bau:[1.4887,.575,.6149],caminhao_tanque:[1.4887,.575,.6149],caminhao_fac:[1.4887,.575,.6149],caminhao_lixo:[1.4887,.575,.6149],caminhao_guincho:[1.4887,.575,.6149],caminhao_bomb:[1.4887,.575,.6149],pm_suv:[1.1664,.92,.1149],pc_sedan:[1.1024,.495,.485],prf_suv:[1.1664,.92,.1149],bope_picape:[1.3776,.94,1.475],samu:[1.1792,.9999,.115],eb_jipe:[1.192,1.045,.1149],tv_furgao:[1.1792,.9999,.115],tv_carro:[1.1664,.92,.1149],eb_caminhao:[1.4887,.575,.6149],gov_suv:[1.192,1.045,.1149],gov_seda:[1.2047,.4949,.565],gov_picape:[1.4067,.895,1.385]};
   function perfil(m,c) {
     if (c?.classe !== 'carro' || !Object.hasOwn(dimensoes,m)) return null;
-    const [largura,altura,profundidade]=dimensoes[m], espaco={largura,altura,profundidade};
+    const [largura,altura,profundidade]=dimensoes[m], espaco={largura,altura:picapes.includes(m)?ALTURA_PAREDAO:altura,profundidade};
     if (picapes.includes(m) || c.cacamba) return {espaco,nome:'Paredão de caçamba',tipo:'picape',col:4,max:18};
     if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {espaco,nome:'Módulo de cabine',tipo:'pesado',col:4,max:18};
     if (altos.includes(m)) return {espaco,nome:'Rack traseiro',tipo:'alto',col:3,max:15};
@@ -18,11 +20,11 @@ var MIDIA5J = (() => {
       return {espaco,nome:'Caixa slim',tipo:'baixo',col:2,max:10};
     return {espaco,nome:'Caixa de porta-malas',tipo:'normal',col:2,max:15};
   }
-  const modelos=['Compacta','Paredão','Horizontal','Rack premium','Trio BH'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado','Acrílico'], falantes=['Woofer','Subwoofer','Médio grave'];
+  const modelos=['Compacta','Paredão','Horizontal','Rack premium'], texturas=['Carpete','Madeira','Courvin','Fibra de carbono','Metal escovado','Acrílico'], falantes=['Woofer','Subwoofer','Médio grave'];
   const hex=v=>typeof v==='string' && /^#[0-9a-f]{6}$/i.test(v);
   const inteiro=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
   const normaliza=g=>({pol:g.pol,qtd:g.qtd,cor:g.cor,agudos:g.cornetas==null?g.agudos:+(g.cornetas>0),
-    cornetas:g.cornetas??(g.agudos?2:0),modelo:g.modelo??0,textura:g.textura??0,falante:g.falante??0,
+    cornetas:g.cornetas??(g.agudos?2:0),modelo:g.modelo===4?1:g.modelo??0,textura:g.textura??0,falante:g.falante??0,
     pintura:g.pintura??'#282a33',led:g.led??cores[g.cor],
     tweeters:g.tweeters??0,modulo:g.modulo??0,modoLed:g.modoLed??1,
     posCorn:g.posCorn??0,arranjo:g.arranjo??0,arranjoCorn:g.arranjoCorn??0,largCaixa:g.largCaixa??0,largCorn:g.largCorn??0,
@@ -31,14 +33,14 @@ var MIDIA5J = (() => {
   const validaCampos = (p,g) => !!p && !!g && [8,10,12,15,18].includes(g.pol) && g.pol<=p.max &&
     [1,2,3,4,5,6,7,8].includes(g.qtd) && g.qtd<=p.col*2 && inteiro(g.cor,cores.length) &&
     [0,1].includes(g.agudos) && (g.cornetas===undefined || inteiro(g.cornetas,7)) &&
-    (g.modelo===undefined || inteiro(g.modelo,modelos.length)) &&
+    (g.modelo===undefined || g.modelo===4 || inteiro(g.modelo,modelos.length)) &&
     (g.textura===undefined || inteiro(g.textura,texturas.length)) &&
     (g.falante===undefined || inteiro(g.falante,falantes.length)) &&
     (g.tweeters===undefined || [0,2,4].includes(g.tweeters)) &&
     (g.modulo===undefined || inteiro(g.modulo,modulos.length)) &&
     (g.modoLed===undefined || inteiro(g.modoLed,modosLed.length)) &&
     (g.pintura===undefined || hex(g.pintura)) && (g.led===undefined || hex(g.led)) &&
-    (g.posCorn===undefined || inteiro(g.posCorn,4)) && (g.arranjo===undefined || inteiro(g.arranjo,3)) &&
+    (g.posCorn===undefined || inteiro(g.posCorn,4)) && (g.arranjo===undefined || inteiro(g.arranjo,9)) &&
     (g.arranjoCorn===undefined || inteiro(g.arranjoCorn,3)) && (g.largCaixa===undefined || inteiro(g.largCaixa,3)) &&
     (g.largCorn===undefined || inteiro(g.largCorn,3)) && (g.pinturaCorn===undefined || hex(g.pinturaCorn)) &&
     (g.texturaCorn===undefined || inteiro(g.texturaCorn,texturas.length));
@@ -50,11 +52,13 @@ var MIDIA5J = (() => {
     if(![W,H,F].every(n=>Number.isFinite(n)&&n>0))return null;
     const borda=.026,gap=.018,d=g.pol*.0254,passo=d+.026,px=.212,py=.212,
       rodape=g.modulo?.075:0,tw=g.tweeters?.070:0,temCorn=!!(g.cornetas||g.tweeters);
-    const bh=g.modelo===4,preferida=g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
-    const pick=p.tipo==='picape',f0=pick?(bh||g.modelo===1?.48:.39):bh?.36:g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
+    const pick=p.tipo==='picape';
+    // Na cacamba, completa primeiro a fileira de baixo e empilha o restante.
+    const preferida=pick?Math.min(g.qtd,Math.max(1,Math.floor((W-2*borda)/passo))):g.modelo===2?g.qtd:g.modelo===1?Math.min(2,g.qtd):g.qtd<3?g.qtd:Math.ceil(g.qtd/2);
+    const f0=pick?(g.modelo===1?.48:.39):g.modelo===1?.32:g.modelo===3?.27:g.modelo===2?.20:.24;
     let melhor=null;
     for(let col=1;col<=g.qtd;col++){
-      if(g.arranjo===1&&col!==g.qtd || g.arranjo===2&&g.qtd>1&&col===g.qtd)continue;
+      if(g.arranjo===1&&col!==g.qtd || g.arranjo===2&&g.qtd>1&&col===g.qtd || g.arranjo>=3&&col!==Math.min(g.qtd,g.arranjo-2))continue;
       const lin=Math.ceil(g.qtd/col),bw0=col*passo+2*borda,bh0=lin*passo+2*borda+rodape;
       for(let hc=g.cornetas?1:0;hc<=g.cornetas;hc++){
         if(g.cornetas&&(g.arranjoCorn===1&&hc!==g.cornetas || g.arranjoCorn===2&&g.cornetas>1&&hc===g.cornetas))continue;
@@ -70,7 +74,7 @@ var MIDIA5J = (() => {
     }
     if(!melhor)return null;
     const {col,lin,hc,hr,bw0,bh0,cw0,ch,w0,h0,pos,lado}=melhor;
-    const alvo=W*(bh||g.modelo===1?.97:g.modelo===3?.91:g.modelo===2?.92:g.qtd===1?.70:.86);
+    const alvo=W*(g.modelo===1?.97:g.modelo===3?.91:g.modelo===2?.92:g.qtd===1?.70:.86);
     let bw=bw0,cw=cw0;
     const quer=(op,min,max,auto)=>op===1?min:op===2?max:Math.max(min,Math.min(max,auto));
     if(lado){
@@ -102,11 +106,10 @@ var MIDIA5J = (() => {
       falantes,bocas,tweeters,dutos,agudos:g.cornetas,hornCols:hc,hornRows:hr,slim:fundo<f0-.005};
   }
   const aceita=(p,g)=>!!layout(p,g);
-  function trioBH(p,pol=15){return {pol,qtd:2,cor:5,agudos:1,cornetas:4,modelo:4,textura:0,pintura:'#343438',led:'#16181b',arranjo:0,posCorn:1,arranjoCorn:0};}
   function padraoCaixa(p){
-    for(const pol of [10,8]){const g={pol,qtd:2,cor:0,agudos:1};if(aceita(p,g))return g;}
-    for(const pol of [10,8]){const g={pol,qtd:2,cor:0,agudos:0};if(aceita(p,g))return g;}
-    return {pol:8,qtd:1,cor:0,agudos:0};
+    for(const pol of [10,8]){const g={pol,qtd:2,cor:0,agudos:1,modelo:2};if(aceita(p,g))return g;}
+    for(const pol of [10,8]){const g={pol,qtd:2,cor:0,agudos:0,modelo:2};if(aceita(p,g))return g;}
+    return {pol:8,qtd:1,cor:0,agudos:0,modelo:2};
   }
   // Cones, módulo e tweeters projetam o som mais longe, sem elevar o volume interno. O teto evita incomodar a cidade.
   const alcance = g => g ? Math.min(90, 16 + g.pol + 5*g.qtd + 7*(g.modulo||0) + (g.tweeters||0)) : 0;
@@ -296,6 +299,6 @@ var MIDIA5J = (() => {
     }
     return {acao,tique,sai,limpar,reserva,recebe,arquivo:k=>arquivos.get(k)};
   }
-  return {criar,perfil,cores,modelos,texturas,falantes,modulos,modosLed,alcance,normaliza,aceita,validaCampos,layout,trioBH,padraoCaixa,tipo,LIMITE,MAX};
+  return {criar,perfil,cores,modelos,texturas,falantes,modulos,modosLed,alcance,normaliza,aceita,validaCampos,layout,padraoCaixa,tipo,LIMITE,MAX};
 })();
 if(typeof module!=='undefined') module.exports=MIDIA5J;
