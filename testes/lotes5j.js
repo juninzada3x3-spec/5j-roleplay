@@ -12,4 +12,8 @@ for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) ok(!LO
 // o chão de cada lote e do passeio na altura certa (a caminhada por dentro é conferida no jogo, com as paredes montadas)
 for (const p of L) { const [x, y, z, g] = p.pos, W = (a, b) => [x + a * cos(g) + b * sin(g), z - a * sin(g) + b * cos(g)];
   ok(abs(FISICA.piso(...((q) => [q[0], y + .8, q[1]])(W(0, 0))) - (y + .1)) < .08, `${p.n}: o piso do lote não está na altura`); }
+// as lojas do alto: da frente se entra andando, sem degrau alto demais
+for (const p of L.filter(p => p.topo)) { const [x, y, z, g] = p.pos, W = (a, b) => [x + a * cos(g) + b * sin(g), z - a * sin(g) + b * cos(g)], [ax, az] = W(.9, p.d / 2 + .9), j = { p: [ax, FISICA.piso(ax, y + .6, az), az], vy: 0, chao: true, rampa: 0 }, [bx, bz] = W(.9, p.d / 2 - 1);
+  for (let i = 0; i < 90 && hypot(bx - j.p[0], bz - j.p[2]) > .3; i++) { const d = hypot(bx - j.p[0], bz - j.p[2]); FISICA.mover(j, (bx - j.p[0]) / d * .05, (bz - j.p[2]) / d * .05, 1 / 60); }
+  ok(hypot(bx - j.p[0], bz - j.p[2]) <= .35 && abs(j.p[1] - y - .1) < .1, `${p.nome} (${p.mir}): não se entra pela frente (parou a ${(j.p[1] - y - .1).toFixed(2)} do piso)`); }
 for (const e of ruim.slice(0, 40)) console.log('ERRO ' + e); console.log(`${bom} certos, ${ruim.length} errados`); process.exitCode = ruim.length ? 1 : 0;
