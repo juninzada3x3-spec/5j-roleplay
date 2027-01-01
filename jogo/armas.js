@@ -34,20 +34,21 @@ var ARMAS5J = (() => {
     m4: p('M-22 -6h10l2-3h22v3h10v2h12v2.500H22v3H2l2 13h-8l-3-13h-5l-3 9h-6l2-9h-3z') + p('M-37 -5h15v3h-6l-5 6h-4z') + p('M-6 -14h12v3.500h-12z'), ak: p('M-20 -6h28l2-2h14v3h12v2.500H22v3H4c1 7 4 11 7 14l-7 3c-5-5-8-10-9-17h-5l-3 9h-6l2-9h-4z') + p('M-38 0l18-6v6l-15 6h-3z'),
     m24: p('M-24 -4h26l34 1v2.500l-34 1.500-6 2h-8l-4 7h-6l1-7h-3z') + p('M-38 0l14-4v7l-11 5h-3z') + p('M-14 -11h24v4.500h-24z'), awm: p('M-24 -5h28l28 1v-1h5v4h-5L4 1v6h-8V3h-8l-4 8h-6l1-8h-3z') + p('M-38 -3h14v10h-4v-5h-6v6h-4z') + p('M-16 -13h26v5.500h-26z'), barrett: p('M-26 -7h34v2h18v-2h9v7h-9V-2H8v4H2v9h-9V2h-7l-3 9h-7l2-9h-6z') + p('M-37 -7h11v11h-11z') + p('M-18 -15h22v5h-22z') };
   // som de cada uma: agudo do estalo, corpo, grave e cauda
-  // Pack 5J. Ataque, duração, corpo, grave, cauda, ganho, mecanismo, retorno, timbre.
+  // Camada principal, velocidade, ganho, camada de ataque, ganho do ataque,
+  // grave (Hz), reflexão exterior e tempo de retorno do mecanismo (s).
   const SOM_A = {
-    pistola:         [6430,.122,3050,204,.39,.88,2690,.057,'triangle'],
-    m9:              [7210,.158,3580,179,.48,.95,3370,.082,'sine'],
-    aguia:           [4550,.250,1960,119,.88,1.11,1640,.121,'triangle'],
-    submetralhadora: [7580,.094,3930,226,.28,.69,3110,.042,'triangle'],
-    mini:            [8300,.073,4760,267,.20,.61,4250,.032,'sine'],
-    mp5:             [5870,.115,2930,190,.33,.74,2410,.050,'sine'],
-    fuzil:           [5360,.182,2780,155,.61,.96,2490,.084,'triangle'],
-    m4:              [6260,.155,3170,178,.54,.92,3580,.061,'triangle'],
-    ak:              [4400,.234,2060,124,.78,1.03,1780,.096,'sawtooth'],
-    m24:             [5260,.310,1970,110,1.22,1.12,2460,.480,'sine'],
-    awm:             [3970,.375,1580,93,1.56,1.17,1730,.610,'triangle'],
-    barrett:         [3060,.452,1230,74,1.95,1.24,1150,.183,'triangle']
+    pistola:         ['pistola',1.03,.63,'estalo',.16,169,.080,.064],
+    m9:              ['curta',1.24,.61,'slide',.29,194,.089,.073],
+    aguia:           ['corpo',.81,.76,'pistola',.32,102,.145,.131],
+    submetralhadora: ['curta',1.05,.51,'slide',.22,177,.042,.048],
+    mini:            ['estalo',1.22,.43,'curta',.21,214,.027,.035],
+    mp5:             ['slide',.93,.40,'estalo',.29,152,.044,.052],
+    fuzil:           ['corpo',1.23,.56,'estalo',.36,136,.088,.086],
+    m4:              ['rifle',1.38,.47,'curta',.40,158,.061,.070],
+    ak:              ['corpo',.99,.69,'pistola',.39,118,.116,.098],
+    m24:             ['rifle',1.03,.79,'curta',.32,95,.155,.48],
+    awm:             ['rifle',.84,.85,'estalo',.39,81,.178,.61],
+    barrett:         ['rifle',.70,.89,'corpo',.47,66,.22,.18]
   };
   const VEL = { m9: 720, aguia: 900, mini: 760, mp5: 800, m4: 1300, ak: 1250, m24: 1700, awm: 1800, barrett: 1900 }, COICE = { m9: .07, aguia: .20, mini: .05, mp5: .05, m4: .09, ak: .12, m24: .26, awm: .32, barrett: .42 }, LUNETA = { m24: [18, 9], awm: [15, 7], barrett: [15, 6] };
   function liga() { ATORES.registraItens(M); Object.assign(RASTRO.PONTA, PONTA); }
