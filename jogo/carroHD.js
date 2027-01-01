@@ -23,7 +23,7 @@ var CARROHD = (() => {
   const acha = (t, a, b) => { const i = Math.max(0, Math.min(t.length - 1.001, a)), j = Math.max(0, Math.min(t[0].length - 1.001, b)), i0 = i | 0, j0 = j | 0, u = i - i0, v = j - j0, q = [t[i0][j0], t[i0][j0 + 1], t[i0 + 1][j0], t[i0 + 1][j0 + 1]]; if (q.some(k => k < 0)) return Math.max(...q); return (q[0] * (1 - v) + q[1] * v) * (1 - u) + (q[2] * (1 - v) + q[3] * v) * u; };
   function mede(nome) { const T = D[nome].tab; if (!T) return null; const n = (r, v) => (v - r[0]) / (r[1] - r[0]) * (r[2] - 1); return { T, hw: (y, z) => acha(T.w, n(T.z, z), n(T.y, y)), topoY: (x, z) => acha(T.t, n(T.z, z), Math.abs(x) / T.x * (T.t[0].length - 1)) }; }
   // o que é da farda (faixa, letreiro, giroflex) também entra na versão de longe
-  function soma(L, A, i0) { const B = L.op, m = new Map(); for (let i = i0; i < A.I.length; i++) { const v = A.I[i]; let w = m.get(v); if (w === undefined) { w = B.n++; m.set(v, w); for (const [k, q] of [['P', 3], ['N', 3], ['U', 2], ['C', 3], ['G', 4]]) for (let e = 0; e < q; e++) B[k].push(A[k][v * q + e]); B.D.push(0); } B.I.push(w); } return L; }
+  function soma(L, A, i0, piv) { const B = L.op, m = new Map(); for (let i = i0; i < A.I.length; i++) { const v = A.I[i]; let w = m.get(v); if (w === undefined) { w = B.n++; m.set(v, w); for (const [k, q] of [['P', 3], ['N', 3], ['U', 2], ['C', 3], ['G', 4]]) for (let e = 0; e < q; e++) B[k].push(A[k][v * q + e] + (k === 'P' && piv ? piv[e] : 0)); B.D.push(0); } B.I.push(w); } return L; }
   return { casca, roda, moto, leve, tem, falta, pede, de, mede, soma, LISTA };
 })();
 if (typeof module !== 'undefined') module.exports = CARROHD;
