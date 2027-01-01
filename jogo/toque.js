@@ -40,7 +40,7 @@ body.tq-fora #j #avisos{top:auto;bottom:calc(6px + env(safe-area-inset-bottom));
 #vire5j{display:none;position:fixed;inset:0;z-index:40;background:#0c1119;color:#eef2f7;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:600 18px/1.4 Overpass,"Segoe UI",sans-serif;pointer-events:auto}
 #vire5j svg{width:72px;height:72px;fill:none;stroke:#f5b932;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #vire5j button{min-height:48px;padding:12px 20px;border-radius:12px;border:1px solid #ffffff30;background:transparent;color:inherit;font:600 15px Overpass,"Segoe UI",sans-serif}
-@media (orientation:portrait) and (max-width:600px){#vire5j{display:flex}#vire5j.nao{display:none}}
+@media (orientation:portrait) and (max-width:600px){body.jogo #j #tq{grid-template-columns:repeat(4,50px);gap:6px}body.jogo #j #tq button{width:50px;font-size:10.5px!important}#vire5j{display:flex}#vire5j.nao{display:none}}
 `; document.head.append(css);
   const vire = document.createElement('div'); vire.id = 'vire5j'; vire.setAttribute('role', 'alertdialog');
   vire.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 6a8 8 0 0 1 10 0M17 2.5V6h-3.5"/></svg><b>Vire o celular de lado para jogar</b><button type="button">Continuar em pé</button>';
