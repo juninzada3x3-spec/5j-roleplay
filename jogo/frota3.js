@@ -142,6 +142,8 @@ var FROTA3 = (() => {
   const ex_ = t => t == 'aventura' ? .20 : .165;
   // carros esculpidos: a casca vem de hd_<nome>.js; do desenho antigo ficam só as placas (e a farda, em FROTA.serv)
   for (const k of 'pinhal faisca aurora jacaranda bravo zumbi relampago imperador combate vila cordial caicara nimbo serrano estancia fortaleza kitsune raio cometa vendaval impeto quimera sangria'.split(' ')) if (C[k]) { const velho = C[k].extra; C[k].hd = k; C[k].extra = o => { if (!o.hd) return velho?.(o); const p = o.hd.T.pl; G.placa(0, p[0], p[1], -1); G.placa(0, p[2], p[3], 1, .40, .125); }; }
+  // o táxi é montado antes, em frota.js: veste a lataria nova aqui
+  if (C.aurora && FROTA.taxi) { const T = FROTA.taxi, farda = T.extra; T.hd = 'aurora'; T.extra = o => { if (o.hd) C.aurora.extra(o); farda(o); }; }
   return { moto, viga, chapa, lado, asa, difusor, cano, laminas, redondo, estribo, estepe };
 })();
 if (typeof module !== 'undefined') module.exports = FROTA3;

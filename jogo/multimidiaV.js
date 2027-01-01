@@ -48,7 +48,7 @@ var MULTIMIDIA = (() => {
     const analise=x.createAnalyser(),g=x.createGain(),pan=x.createStereoPanner?.();
     g.gain.value=0; analise.fftSize=512; analise.smoothingTimeConstant=.45;
     const nodes=[x.createMediaElementSource(a),low,high,lp,analise,pan,g].filter(Boolean);
-    nodes.reduce((a,b)=>{a.connect(b); return b;}).connect(SOM.canal('musica'));
+    nodes.reduce((a,b)=>{a.connect(b); return b;}).connect(SOM.canal(q.placa ? 'somauto' : 'festas'));
     const o={q,a,nodes,local,g,low,high,lp,analise,pan,bins:new Uint8Array(16),t:agora(),pulso:0};
     ativos.set(q.k,o);
     a.onloadedmetadata=()=>sincroniza(o);
@@ -60,7 +60,7 @@ var MULTIMIDIA = (() => {
   REDE.quando('multimidia',m=>{
     ultimo=agora();
     for(const o of ativos.values()) if(!m.l.some(q=>q.id===o.q.id)) descarta(o);
-    if(!SOM.ctx || !SOM.vol('musica') || !SOM.volume) return limpar();
+    if(!SOM.ctx || !(SOM.vol('somauto') || SOM.vol('festas')) || !SOM.volume) return limpar();
     for(const q of m.l) {
       const o=ativos.get(q.k)||inicia(q);
       if(!o) continue;
@@ -80,7 +80,7 @@ var MULTIMIDIA = (() => {
   const substitui=n=>ativos.has('s:'+n);
   function quadro(dt,p,cam) {
     if(!ativos.size) return;
-    if(agora()-ultimo>4 || !SOM.vol('musica') || !SOM.volume) return limpar();
+    if(agora()-ultimo>4 || !(SOM.vol('somauto') || SOM.vol('festas')) || !SOM.volume) return limpar();
     if((relogio-=dt)>0) return;
     relogio=.04;
     const t=SOM.ctx.currentTime, dentro=globalThis.SALAS?.dentro?.p?.n;
