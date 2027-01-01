@@ -10,6 +10,18 @@ for (const n of nomes.keys()) ok(!DADOS.bairros.some(b => b.n == n), 'nome igual
 // 3. chão: solta a pessoa de 3 m de altura numa grade e vê onde ela para; 4. atravessa: anda da calçada até o meio e até o outro lado
 const mundo = (q, u, v) => { const c = cos(q.g), s = sin(q.g); return [q.x + u * c + v * s, q.z - u * s + v * c]; }, nivel = (q, u, v) => q.A + q.B * u + q.C * v; let pontos = 0;
 const passo = (p, x, z) => { const j = { p: [...p], vy: 0, chao: true }; FISICA.mover(j, x, z, .1); for (let k = 0; k < 14 && !j.chao; k++) FISICA.mover(j, 0, 0, .05); return j; };
+// Caminho desimpedido entre o GPS e o balcão, inclusive na cidade gerada.
+{
+  const plano=require('../jogo/planta.js'), p=DADOS.praca.pos;
+  const inicio=plano.prefeitura(p,true), fim=plano.prefeitura(p);
+  const servidor=plano.prefeitura(require('../jogo/lugares.js').praca);
+  ok(hypot(fim.x-servidor.x,fim.y-servidor.y,fim.z-servidor.z)<.1,'balcão fora de posição',fim);
+  let pos=[inicio.x,inicio.y,inicio.z];
+  for(let i=0;i<47;i++) pos=passo(pos,-sin(p[3])*.3,-cos(p[3])*.3).p;
+  ok(hypot(pos[0]-fim.x,pos[1]-fim.y,pos[2]-fim.z)<.55,'entrada da prefeitura obstruída',pos);
+  for(let i=0;i<14;i++) pos=passo(pos,-sin(p[3])*.3,-cos(p[3])*.3).p;
+  ok(hypot(pos[0]-fim.x,pos[2]-fim.z)<2,'atravessou o balcão',pos);
+}
 for (const q of CLAREIRAS.lugares) { if (q.t != 'praca' && q.t != 'bosque') continue; const a = q.w / 2 - 1, b = q.d / 2 - 1; const lago = CIDADE.aguas.find(l => hypot(l.x - q.x, l.z - q.z) < 6);
   for (let u = -a; u <= a; u += 2.6) for (let v = -b; v <= b; v += 2.6) { const [x, z] = mundo(q, u, v), y0 = nivel(q, u, v), j = { p: [x, y0 + 3, z], vy: 0, chao: false }; for (let k = 0; k < 40 && !j.chao; k++) FISICA.mover(j, 0, 0, .04); const y = j.p[1] - y0; pontos++; if (lago && hypot(x - lago.x, z - lago.z) < lago.rx * 1.1) continue; ok(j.chao && y > -.75, 'buraco no chão', [q.nome, round(u), round(v), +y.toFixed(2)]); }
   // anda por uma grade larga e vê quanto do lugar alcança a partir da calçada

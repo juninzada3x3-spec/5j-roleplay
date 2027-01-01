@@ -1,0 +1,43 @@
+// node testes/prefeitura.js — nomeação, permanência, serviço e atendimento.
+const assert=require('node:assert/strict'), N=require('../jogo/nucleo.js');
+let t=1.7e12;
+const op={agora:()=>t,civis:0,enviar(){},erro(e){throw e;}};
+const w=N.criar(op);
+const age=(id,k,d={})=>{t+=1000;return w.age(id,k,d);};
+function cria(id,nome) {
+  w.conecta(id);
+  age(id,'registrar',{usuario:'teste'+id,senha:'segredo1'});
+  const r=age(id,'criarPers',{nome,ap:{g:'h'}});
+  assert.ok(age(id,'jogar',{cpf:r.cpf}).ok);
+  return w.on.get(id);
+}
+const dono=cria(1,'Bruno Silva'),p=cria(2,'Julia Souza'),v=cria(3,'Nilo Alves');
+const balcao=w.pts.get('prefeitura'), porta=PLANTA.prefeitura(LUGARES5J.praca,true);
+assert.ok(balcao && Math.hypot(balcao.x-porta.x,balcao.z-porta.z)>12);
+const nomeia=(id,alvo,emp='prefeito')=>age(id,'admin',{c:'emprego',cpf:alvo.p.cpf,emp,cargo:0});
+const serv=id=>age(id,'servico',{pt:balcao.id});
+const chega=q=>Object.assign(q,{x:balcao.x,y:balcao.y,z:balcao.z});
+assert.ok(!age(3,'prefeitura').ok);
+chega(v);
+assert.equal(age(3,'prefeitura').nome,'');
+assert.ok(!age(3,'contratar',{emp:'prefeito'}).ok);
+assert.ok(!nomeia(3,v).ok);
+assert.ok(nomeia(1,p).ok);
+assert.ok(!serv(2).ok);
+chega(p);
+assert.equal(p.p.papel,'jogador');
+assert.equal(w.eu(p).cargo,'Prefeito');
+assert.ok(!nomeia(1,v).ok);
+assert.equal(age(3,'prefeitura').nome,p.p.nome);
+assert.ok(!serv(3).ok);
+assert.ok(serv(2).ok);
+assert.equal(age(3,'prefeitura').atendimento,true);
+assert.ok(!nomeia(2,v).ok);
+const recarregado=N.criar({...op,estado:JSON.parse(JSON.stringify(w.E))});
+assert.equal(recarregado.E.pers[p.p.cpf].emp,'prefeito');
+assert.ok(nomeia(1,p,'').ok);
+assert.ok(!p.serv);
+assert.equal(age(3,'prefeitura').atendimento,false);
+assert.ok(nomeia(1,v).ok);
+assert.equal(w.eu(v).cargo,'Prefeito');
+console.log('Prefeitura, acesso físico, nomeação única, serviço, remoção e persistência OK');
