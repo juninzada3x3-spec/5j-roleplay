@@ -73,3 +73,5 @@ ve('toda região tem desenho', T.REGIOES.every((_, r) => ids.some(i => T.CAT.get
 ve('toda composição é válida', T.PACOTES.every(p => T.pacote(p[0]).itens.every(t => T.valida(t))));
 assert.equal(erros.length, 0, erros.join('\n'));
 console.log(`PASSOU: pessoas, ${n} verificações; ${ids.length} desenhos, ${T.PACOTES.length} composições.`);
+// realismo preto e cinza (1.50.2): toda figura existe e entra nas composições
+{ const fs = require('fs'); for (const d of T.CAT.values()) if (d.est == 'pcz') assert.ok(fs.statSync(__dirname + '/../jogo/tatu_' + d.id.slice(4) + '.jpg').size > 5000, d.id); for (const p of T.PACOTES) for (const t of T.pacote(p[0]).itens) assert.ok(T.valida(t), p[0] + ' ' + t[0]); console.log('realismo e composições OK'); }

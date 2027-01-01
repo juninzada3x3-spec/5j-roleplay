@@ -14,8 +14,8 @@ var TATUAGENS = (() => {
   // [id, nome, preço, onde, largura em metros, altura / largura]. O id nunca muda: é o que fica salvo.
   const L = [
     // realismo preto e cinza (1.51): figura pronta em jogo/tatu_<id>.jpg, feita em ferramentas/tatu3d. Só saem em tinta preta.
-    ['pcz_chefao', 'O Chefão e a roleta', 8500, 'costas', .38, 1.35], ['pcz_atirador', 'Atirador maluco', 7200, 'peito', .34, .686], ['pcz_ceia', 'Santa Ceia', 7800, 'peito', .38, .298], ['pcz_anjos', 'Os três anjos', 7600, 'peito', .28, .93],
-    ['pcz_fe', 'Costas: Santa Ceia e os três anjos', 9800, 'costas', .38, 1.3],
+    ['pcz_chefao', 'O Chefão e a roleta', 8500, 'costas', .30, 1.35], ['pcz_atirador', 'Atirador maluco', 7200, 'peito', .31, .702], ['pcz_ceia', 'Santa Ceia', 7800, 'peito', .38, .298], ['pcz_anjos', 'Os três anjos', 7600, 'peito', .28, .93],
+    ['pcz_fe', 'Costas: Santa Ceia e os três anjos', 9800, 'costas', .33, 1.3],
     ['rea_olho', 'Olho realista', 900, 'm', .11, .62], ['rea_leao', 'Leão realista', 1400, 'g', .16, 1.15], ['rea_pena', 'Pena ao vento', 650, 'm', .09, 1.9], ['rea_bussola', 'Bússola antiga', 950, 'm', .12, 1], ['rea_ampulheta', 'Ampulheta', 800, 'm', .09, 1.5],
     ['bla_mandala', 'Lua cheia pontilhada', 700, 'm', .11, 1], ['bla_floresta', 'Floresta em faixa', 850, 'faixa', .16, .6], ['bla_serpente', 'Serpente negra', 900, 'm', .09, 2.1], ['bla_mao', 'Mão e olho', 750, 'm', .10, 1.4],
     ['tri_ombreira', 'Tribal de ombro', 700, 'm', .14, 1.1], ['tri_faixa', 'Faixa tribal', 550, 'faixa', .22, .36], ['tri_chama', 'Chamas tribais', 600, 'm', .10, 1.7], ['tri_sol', 'Sol tribal', 550, 'm', .11, 1],
