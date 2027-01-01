@@ -1,5 +1,5 @@
 {
- "n": 1798772002815,
+ "n": 1798772884893,
  "nome": "1.48.0",
  "arquivos": {
   "index.html": "2bcad127671db567056030657583ac046175798f297d9bf22a33626336b2d071",
@@ -77,7 +77,7 @@
   "jogo/contato.js": "f527b094852efa7e3f22201cb0b8be58dbab6e7bd2037eed11e9ce873eed7514",
   "jogo/corpo.js": "075b11eb2eabaf678c2b5468fc8886e39eeb369d9825a593ad4acaa67a65c8a1",
   "jogo/corpos.js": "13b953d08054397ce03d3bf51fa486b788235551f19f5dc881dcea0175a07940",
-  "jogo/desenhos.js": "12ecd585ff848099c3fe821dd95b2fe6d03a5cdd9b706ffb4190184d480696b7",
+  "jogo/desenhos.js": "9e274d79cdbe11fdb3c334d0dd64a31ca5df86aecdcae739380e4131f9bca8e9",
   "jogo/direcao.js": "d148ded4d1a578a2652f07c8eac41569fbdc137fd5c441ec89253fef82eb9a3d",
   "jogo/dono.js": "08f3fbbaadd0a3e91c0083d129be93a1303478362d94f96c0207063be76a8a0c",
   "jogo/editor.js": "5e523452fb3e7dbee3d18fea1912358155d1e7b810e67be2341383822c35cfd6",
