@@ -5,7 +5,6 @@ var EMISSORAV = (() => {
   const W = 480, H = 270, FPS = 13, BITS = 300000, CHAVE = 2000, ang = a => Math.atan2(sin(a), cos(a)), lim = (v, a, b) => v < a ? a : v > b ? b : v;
   const esc = t => TELA.esc(t), TV = () => JOGO.E?.tv || {}, po = q => (' ' + (TV().po || '') + ' ').includes(' ' + q + ' '), emServ = () => !!TV().s, pede = async (a, d) => { const r = await REDE.pede(a, d); if (r.msg) TELA.aviso(r.msg, r.ok ? 'bom' : 'mau'); return r; };
   const min2 = ms => { const s = max(0, round(ms / 1000)); return floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, LUGAR = () => { const p = CENA.estado.j.p; try { return MORADA.dentro ? 'Dentro de casa' : String(SALAS.dentro?.n || GPS.rua(p[0], p[2], p[1]) || CENA.ondeEstou()).slice(0, 60); } catch { return ''; } };
-  Object.assign(VEICIMG, { tv_furgao: VEICIMG.combate, tv_carro: VEICIMG.jacaranda, tv_heli: VEICIMG.heli_compacto });
 
   // ==================== FORMATO DO VÍDEO ====================
   // o primeiro formato que este navegador consegue comprimir na hora
