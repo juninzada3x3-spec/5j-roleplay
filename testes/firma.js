@@ -12,6 +12,55 @@ const a = novo(1, 'Ana Souza'), b = novo(2, 'Beto Lima'), c = novo(3, 'Caio Réi
 const regras = v => { const R = W.E.gov?.regras; if (R) { for (const cl of ['pub', 'priv']) for (const k of ['obra', 'veiculo', 'equip', 'salario', 'contrata', 'expansao']) R[cl][k] = v; R.livre = v < 0 ? v : 1000; } return !!R; }; regras(-1);
 const adm = (k, x) => fi(1, 'adm', { k, ...x }), aceita = s => { const q = msg(s, 'proposta'); return f(s, 'responder', { id: q?.id, sim: 1 }); };
 
+sec = 'Banco Master e camarins privativos'; {
+  const original = W, t = T0, seed = sem;
+  W = cria(null); regras(-1);
+  const a = novo(1,'Ana Souza'), b = novo(2,'Beto Lima'), c = novo(3,'Caio Reis'), d = novo(4,'Duda Melo');
+  P(a).papel = 'dono';
+  for (const k of [b,c,d]) { P(k).papel = 'jogador'; rico(k,1e6); }
+  const u = PLANTA.MASTER, banco = ponto(u,'banco');
+  nao('jogador não se nomeia banqueiro',fi(2,'adm',{k:'nomeia',u,q:b}));
+  sim('nomeação de banqueiro',adm('nomeia',{u,q:b,anterior:''}));
+  nao('posse já mudou',adm('nomeia',{u,q:c,anterior:''}));
+  ve('salário-base do banqueiro',FI().salDe(b,u) === 2000);
+  ve('outras agências independentes', PT().filter(p=>p.t==='banco' && p.lugar!==u).every(p=>!FI().cargo(b,p.lugar)));
+  sim('capital para equipe',fi(2,'deposita',{u,v:5000,ch:ch()}));
+  ev = [];
+  sim('contrata pelo número',fi(2,'convida',{u,q:String(P(c).num),cg:'funcionario'}));
+  sim('caixa aceita',aceita(3));
+  ve('padrão de caixa bancário',FI().salDe(c,u) === 650,FI().salDe(c,u));
+  for (const s of [2,3]) { vai(s,banco); sim('entra em serviço '+s,f(s,'negServico',{pt:banco.id})); }
+  const antes = [b,c,d].map(bolso), saldo = FI().saldo(u);
+  passa(605,1);
+  const deltas = [b,c,d].map((k,i)=>bolso(k)-antes[i]);
+  ve('um período de salário, cliente intacto',deltas.join() === '2000,650,0',deltas);
+  ve('folha da empresa',saldo-FI().saldo(u) === 650,saldo-FI().saldo(u));
+  const casas = Object.keys(W.E.emp);
+  ve('dois cassinos e duas boates',casas.length === 4);
+  for (const u of casas) {
+    const vip = ponto(u,'camarim'), painel = ponto(u,'painel'), entrar = s=>f(s,'emp',{op:'camarim',u});
+    sim('nomeação '+u,adm('nomeia',{u,q:b,anterior:''}));
+    nao('acesso remoto '+u,entrar(2));
+    const bil = ponto(u,'bilheteria');
+    if (bil) {
+      vai(3,bil);
+      const v = f(3,'ingresso',{op:'ver',pt:bil.id}).v;
+      sim('ingresso normal',f(3,'ingresso',{op:'compra',pt:bil.id,meio:'banco',v,ch:ch()}));
+    }
+    vai(3,painel); nao('visitante '+u,entrar(3));
+    ve('bloqueia movimento de visitante',W.EM.barra(J(3),vip.x,vip.y,vip.z));
+    ve('reconexão protegida',W.EM.entrada({...P(c),pos:[vip.x,vip.y,vip.z]})?.[1] < vip.y);
+    vai(2,painel); sim('acesso do dono '+u,entrar(2));
+    ve('chegou ao camarim',Math.hypot(J(2).x-vip.x,J(2).y-vip.y,J(2).z-vip.z)<.3);
+    sim('volta ao salão',f(2,'emp',{op:'sairVip',u}));
+    vai(2,painel); sim('retorno do dono',entrar(2));
+    sim('transfere '+u,adm('nomeia',{u,q:d,anterior:b}));
+    ve('antigo dono removido',J(2).y < vip.y-2);
+    vai(2,painel); nao('posse revogada',entrar(2));
+  }
+  W = original; ev = []; T0 = t; sem = seed;
+}
+
 sec = 'todo lugar tem responsável'; { const l = FI().lista(), fora = new Set(['abandono', 'quartel', 'ilha']); const faltam = L.pontos.filter(p => p.pos && !(p.k == 'jogo' && fora.has(p.t)) && !l.some(q => q.id == p.n)); ve('nenhum lugar do mapa ficou de fora', !faltam.length, faltam.map(p => [p.n, p.k, p.t])); ve('mais de 90 lugares', l.length > 90, l.length); ve('facção não entra', !l.some(q => /^QG /.test(q.id)));
   for (const q of l) { const r = adm('nomeia', { u: q.id, q: b }); if (!r.ok || FI().get(q.id).dono != b || FI().cargo(b, q.id) != 'dono') ve(q.id + ' aceita responsável', false, r); else bom++; const v = fi(2, 'ver', { u: q.id }); if (!v.ok || v.m.id != q.id || v.m.saldo !== 0 || !Array.isArray(v.m.dias)) ve(q.id + ' abre o painel', false, v); else bom++; const d = sim(q.id + ': depósito', fi(2, 'deposita', { u: q.id, v: 100, ch: ch() })); void d; ve(q.id + ': conta própria', FI().saldo(q.id) == 100, FI().saldo(q.id)); }
   ve('a mesma pessoa em todos', fi(2, 'lista').l.length == l.length && FI().de(b).length == l.length); ve('o estado dela diz quantos', FI().eu(J(2)).fi == l.length);

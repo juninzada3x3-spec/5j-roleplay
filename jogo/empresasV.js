@@ -35,11 +35,16 @@ var EMPRESASV = (() => {
     ven: m => m.t == 'boa' ? '<h3>Ingressos vendidos</h3>' + histo(m.vendas.map(q => ({ t: q.t, n: q.n, d: 'Pago com ' + q.obs, v: rs(q.v) })), 'Nenhum ingresso vendido ainda.') : '',
     his: m => `<h3>${m.t == 'cas' ? 'Histórico de movimentações' : 'Histórico de retiradas e negócios'}</h3>` + histo(m.hist.map(q => ({ t: q.t, n: q.n + (q.k == 'transf' || q.k == 'venda' ? (q.para ? ' para ' + q.para : '') : q.k == 'compra' ? ' por ' + q.de : ''), d: q.k == 'fecho' ? q.obs : q.k == 'retirada' ? 'Para o banco de ' + q.para : q.obs, v: q.k == 'fecho' ? cor(q.v) : rs(q.v) })), 'Nada aconteceu ainda.') };
   function atual(m) { D = m; if (!raiz) return; for (const k in SECOES) { const e = raiz.querySelector(`[data-s=${k}]`), h = SECOES[k](m); if (e && e._h !== h) { e._h = h; e.innerHTML = h; e.hidden = !h; } } }
-  function pinta(m) { D = m; TELA.menu({ id: 'empresa', larga: 1, t: m.u, sub: m.dono ? 'De ' + m.donoN : 'Sem dono', aoFechar: fechou, itens: [{ html: '<div class="eP">' + Object.keys(SECOES).map(k => `<div data-s="${k}"></div>`).join('') + '</div>', liga: e => { raiz = e; atual(m); } }], pe: m.meu ? [{ html: `<div class="eB"><button class="p" data-b="retirar">Retirar lucros</button><button data-b="turno">${JOGO.E.serv?.u === m.u ? 'Encerrar serviço' : 'Entrar em serviço'}</button><button data-b="tablet">Equipe e contas</button>${m.t == 'boa' ? '<button data-b="preco">Mudar o ingresso</button>' : ''}<button data-b="vender">Vender</button><button data-b="passar">Transferir</button></div>`, liga: e => e.onclick = q => { const b = q.target.closest('[data-b]'); if (!b) return; SOM.toca('clique'); BOT[b.dataset.b](D); } }] : null }); }
+  function pinta(m) { D = m; TELA.menu({ id: 'empresa', larga: 1, t: m.u, sub: m.dono ? 'De ' + m.donoN : 'Sem dono', aoFechar: fechou, itens: [{ html: '<div class="eP">' + Object.keys(SECOES).map(k => `<div data-s="${k}"></div>`).join('') + '</div>', liga: e => { raiz = e; atual(m); } }], pe: m.meu ? [{ html: `<div class="eB"><button class="p" data-b="retirar">Retirar lucros</button><button data-b="turno">${JOGO.E.serv?.u === m.u ? 'Encerrar serviço' : 'Entrar em serviço'}</button><button data-b="vip">Camarim VIP</button><button data-b="tablet">Equipe e contas</button>${m.t == 'boa' ? '<button data-b="preco">Mudar o ingresso</button>' : ''}<button data-b="vender">Vender</button><button data-b="passar">Transferir</button></div>`, liga: e => e.onclick = q => { const b = q.target.closest('[data-b]'); if (!b) return; SOM.toca('clique'); BOT[b.dataset.b](D); } }] : null }); }
   const fechou = () => { raiz = null; pede('fim'); };
   // confirmação que manda uma vez só, mesmo com clique duplo
   function confirma(m, t, txt, bot, op, d, k = 'p') { const n = ch(); let indo = 0; TELA.menu({ id: 'empConf', t, sub: m.u, volta: () => abre(m.u), itens: [...txt.map(p => ({ p })), { n: bot, k, f: async () => { if (indo) return; indo = 1; const r = await pede(op, { u: m.u, ch: n, ...d }); indo = 0; TELA.resp(r); if (r.ok && op == 'retira') SOM.toca('dinheiro'); if (r.ok && op == 'vende') { SOM.toca('dinheiro'); return TELA.menu(); } if (r.ok || op != 'oferta') abre(m.u); } }, { n: 'Cancelar', f: () => abre(m.u) }] }); }
   const BOT = {
+    async vip(m) {
+      const r = await pede('camarim', { u: m.u });
+      if (r.ok) TELA.menu();
+      TELA.resp(r);
+    },
     async turno(m) {
       if (JOGO.E.serv && JOGO.E.serv.u !== m.u) return TELA.aviso('Encerre o expediente anterior primeiro.', 'mau');
       const r = await REDE.pede('negServico', { u: m.u });
@@ -57,27 +62,30 @@ var EMPRESASV = (() => {
   // ---------- celular ----------
   async function minhas() { const r = await pede('minhas'); return r.ok ? r.l.map(q => ({ n: q.u, d: `Você é dono. Conta da empresa: ${rs(q.conta)}`, f: () => abre(q.u) })) : []; }
   // ---------- administração ----------
-  async function nomear(p, volta) {
-    const r = await pede('adm');
+  async function nomear(p, volta, tipo) {
+    const adm = dados => REDE.pede('firma', { op: 'adm', ...dados });
+    const r = await adm({});
     if (!r.ok) return TELA.resp(r);
-    const lista = () => nomear(p, volta);
+    const lista = () => nomear(p, volta, tipo);
+    const locais = r.l.filter(u => (!tipo || u.t === tipo) &&
+      (u.u === PLANTA.MASTER || u.t === 'cassino' || u.t === 'boate'));
     function confirma(u) {
       const retirar = u.dono === p.cpf;
       const aviso = u.dono ? 'O saldo disponível será transferido para o banco de ' + u.donoN + '.' : 'A casa está sem dono.';
       let enviando = false;
-      TELA.menu({ t: u.u, sub: p.nome, volta: lista, itens: [
+      TELA.menu({ t: PLANTA.nomeLocal(u.u), sub: p.nome, volta: lista, itens: [
         { p: aviso }, { n: retirar ? 'Retirar a posse' : 'Nomear ' + p.nome, k: u.dono ? 'm' : 'p', f: async () => {
           if (enviando) return;
           enviando = true;
-          const q = await pede('adm', { k: retirar ? 'livre' : 'posse', cpf: p.cpf, u: u.u, anterior: u.dono });
+          const q = await adm({ k: retirar ? 'tira' : 'nomeia', q: p.cpf, u: u.u, anterior: u.dono });
           TELA.resp(q);
-          if (q.ok) TELA.aviso(retirar ? 'Posse retirada.' : p.nome + ' assumiu ' + u.u + '.', 'bom');
+          if (q.ok) TELA.aviso(retirar ? 'Posse retirada.' : p.nome + ' assumiu ' + PLANTA.nomeLocal(u.u) + '.', 'bom');
           lista();
         } }, { n: 'Cancelar', f: lista }
       ] });
     }
-    TELA.menu({ t: 'Cassinos e boates', sub: p.nome, volta, itens: r.l.map(u => ({
-      n: u.u, d: u.dono ? 'Dono atual • ' + u.donoN : 'Sem dono', v: u.dono === p.cpf ? 'Retirar' : u.dono ? 'Transferir' : 'Nomear', f: () => confirma(u)
+    TELA.menu({ t: 'Empregos • Proprietários', sub: p.nome, volta, itens: locais.map(u => ({
+      n: u.u === PLANTA.MASTER ? 'Banqueiro • Banco Master' : u.u, d: u.dono ? 'Dono atual • ' + u.donoN : 'Sem dono', v: u.dono === p.cpf ? 'Retirar' : u.dono ? 'Transferir' : 'Nomear', f: () => confirma(u)
     })) });
   }
   async function adm(volta) { const r = await pede('adm'); if (!r.ok) return TELA.resp(r); TELA.menu({ id: 'admEmp', larga: 1, t: 'Cassinos e boates', sub: 'Preços, parte do dono e limites ficam em Ajustes', volta, itens: r.l.map(u => ({ n: u.u, d: u.dono ? 'De ' + u.donoN : 'Sem dono', v: u.dono ? rs(u.conta) : '', f: () => TELA.menu({ id: 'admEmp1', t: u.u, sub: u.dono ? 'De ' + u.donoN : 'Sem dono', volta: () => adm(volta), itens: [{ n: 'Ver as contas', k: 'p', f: () => abre(u.u, 1) }, { n: 'Passar a posse', d: 'Pelo CPF', f: async () => { const q = await TELA.pede('Passar a posse', [['cpf', 'CPF do novo dono']], 'Passar', u.u); if (q) TELA.resp(await pede('adm', { k: 'posse', u: u.u, cpf: q.cpf })); adm(volta); } }, u.dono && { n: 'Tirar o dono', k: 'm', d: 'O saldo da conta vai para o banco dele', f: async () => { TELA.resp(await pede('adm', { k: 'livre', u: u.u })); adm(volta); } }, { n: 'Marcar no mapa', f: () => { TELA.menu(); JOGO.marcar(u.x, u.z, u.u); } }].filter(Boolean) }) })) }); }
@@ -85,6 +93,66 @@ var EMPRESASV = (() => {
   function ajustes(l) { estilo(); const uni = q => q.un == 'R$' ? 'R$' : q.un || '', val = (q, v) => q.un == 'R$' ? rs(v) : num(v) + (q.un ? (q.un == '%' ? '' : ' ') + q.un : ''); return l.flatMap(g => [{ h: g.n }, ...g.l.map(q => ({ html: `<label class="aJ"><span><b>${esc(q.n)}</b><small>${q.d ? esc(q.d) + ' ' : ''}De ${val(q, q.de)} a ${val(q, q.a)}. De fábrica: ${val(q, q.v)}.</small></span><span class="cx"><span>${esc(uni(q))}</span><input inputmode="decimal" value="${num(q.at)}" aria-label="${esc(q.n)}"><button type="button" title="Voltar ao valor de fábrica">Fábrica</button></span><span class="es" role="status"></span></label>`, liga: e => { const x = e.querySelector('input'), s = e.querySelector('.es'), b = e.querySelector('button'); let at = q.at; const ve = () => { b.style.visibility = at == q.v ? 'hidden' : ''; }, grava = async v => { if (v === at) { x.value = num(at); return; } const r = await REDE.pede('ajustes', { op: 'muda', g: g.g, k: q.k, v }); s.className = 'es' + (r.ok ? '' : ' mau'); s.textContent = r.ok ? 'Salvo. Já está valendo.' : r.msg || 'Não deu para salvar.'; if (r.ok) at = v; x.value = num(at); ve(); SOM.toca(r.ok ? 'clique' : 'erro'); }; ve(); x.onkeydown = k => { k.stopPropagation(); if (k.key == 'Enter') x.blur(); if (k.key == 'Escape') { x.value = num(at); x.blur(); } }; x.onkeyup = k => k.stopPropagation(); x.onchange = () => { const v = quer(x.value); if (x.value.trim() === '' || !Number.isFinite(v)) { s.className = 'es mau'; s.textContent = 'Digite um número.'; x.value = num(at); return; } grava(v); }; b.onclick = k => { k.preventDefault(); grava(q.v); }; } }))]); }
   // ---------- porta da boate: balcão da bilheteria e cancela que desce para o chão quando a pessoa pode entrar ----------
   function malha(fn) { const K = MODELOS.K, a = new K.Malha(); K.novo(); const o = K.alvo(a); fn(K); K.alvo(o); return VISUAL.geo(a); }
+  // Uma malha estática por camarim, com as mesmas medidas do controle de acesso no servidor.
+  function cobertura(o, tipo, caixa, mat, cs) {
+    const v = PLANTA.camarins[tipo], w = v.largura, d = v.fundo, a = w/2, b = d/2;
+    const P = PREDIOS, { bx, ob } = P.F, ouro = P.cr('#cb9e56',.25,.84);
+    const esc = P.cr('#151620',.34,.3), preto = P.cr('#080b12',.16,.5), luz = P.LED('#ffe4ae');
+    const veludo = P.cr(tipo === 'cassino' ? '#732439' : '#45326f',.85,.02);
+    const geo = malha(({ haste }) => {
+      const bloco = (x,y,z,l,h,f,m) => {
+        bx(x,y,z,l,h,f,m);
+        caixa(v.x+x,v.h-.12+y+h/2,v.z+z,l/2,h/2,f/2);
+      };
+      bloco(0,-.12,0,w,.12,d,P.PISO('#27202a',.24));
+      bloco(0,3.7,0,w+.14,.15,d+.14,esc);
+      for (const s of [-1,1]) {
+        bloco(s*(a-.07),0,0,.14,3.7,d,esc);
+        bloco(0,0,s*(b-.07),w-.28,3.7,.14,esc);
+        bx(s*(a-.21),3.62,0,.055,.055,d-.32,P.LED(cs[0]));
+        bx(0,3.62,s*(b-.21),w-.32,.055,.055,luz);
+        bx(0,3.48,s*(b+.01),w,.04,.035,P.LED(cs[0]));
+        bx(s*(a+.01),3.48,0,.035,.04,d,P.LED(cs[0]));
+        for(let i=-3;i<=3;i++) bx(s*(a-.145),0,i*.88,.035,3.56,.05,ouro);
+      }
+      // Penteadeira, espelho fumê com lâmpadas e duas araras com cabides.
+      bloco(0,0,-b+.55,2.36,.87,.8,preto);
+      bx(0,.87,-b+.55,2.42,.07,.84,ouro);
+      bx(0,1.04,-b+.17,2.38,1.91,.06,ouro);
+      bx(0,1.10,-b+.21,2.24,1.78,.04,P.cr('#77959f',.08,.92));
+      for (const s of [-1,1]) {
+        for (let i=0;i<6;i++) ob(s*1.03,1.19+i*.30,-b+.255,.109,.11,.09,luz,.04);
+        const x = s*(a-.86);
+        bloco(x,0,-b+.56,1.17,.16,.76,preto);
+        for (const i of [-1,1]) bx(x+i*.54,.16,-b+.56,.04,2.18,.04,ouro);
+        bx(x,2.3,-b+.56,1.13,.04,.04,ouro);
+        for(let i=-2;i<=2;i++) {
+          const q=x+i*.18, tecido = P.cr(['#1b3441','#b8a37d','#e5ddd1','#733944','#30303a'][i+2],.8,.05);
+          haste([q,2.31,-b+.56],[q,2.06,-b+.56],.014,ouro,5);
+          ob(q,.67,-b+.56,.155,1.42,.53,tecido,.05);
+        }
+      }
+      P.letra('CAMARIM VIP',0,3.09,-b+.19,.28,'#ffe2a1',{max:2.6});
+      P.letra('VIP',0,1.54,b+.025,.72,cs[0],{max:2.8});
+      // Sofá, mesa lateral e porta do elevador.
+      bloco(-a+.73,0,.28,1,.47,2.89,veludo);
+      ob(-a+.35,.46,.28,.24,.68,2.9,veludo,.07);
+      for (const s of [-1,1]) ob(-a+.73,.45,.28+s*1.35,1,.28,.21,veludo,.06);
+      bloco(a-.79,0,.45,.77,.64,1.54,preto);
+      bx(a-.79,.64,.45,.8,.048,1.57,ouro);
+      bx(0,.006,0,2.6,.018,3.74,veludo);
+      for (const s of [-1,1]) {
+        bx(s*.53,0,b-.175,1.04,2.62,.05,preto);
+        bx(s*1.08,0,b-.21,.047,2.7,.05,P.LED(cs[1]));
+      }
+      bx(0,2.67,b-.21,2.19,.04,.05,ouro);
+      P.letra('SALÃO',0,2.86,b-.19,.2,'#ffd695',{ry:Math.PI});
+    });
+    const sala = new T3.Mesh(geo,mat);
+    sala.position.set(v.x,v.h-.12,v.z);
+    sala.receiveShadow = true;
+    o.add(sala);
+  }
   // Portas duplas de correr. Cada folha ocupa só o trecho ainda fechado do vão na grade de colisão.
   function liga(cena) {
     if (G.length) return;
@@ -132,6 +200,7 @@ var EMPRESASV = (() => {
         o.add(mesh);
         return { mesh, lado, k: caixa(lado*L/2, H/2, Z, L/2, H/2, .071) };
       });
+      cobertura(o,p.k,caixa,mat,cs);
       o.traverse(q => q.layers.set(2));
       cena.add(o);
       o.updateMatrixWorld(true);

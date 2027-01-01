@@ -5,16 +5,17 @@ var ESTAB = (() => {
   const TEM = new Set(['loja', 'roupas', 'barbearia', 'concessionaria', 'imobiliaria', 'bomba', 'oficina', 'emprego', 'hangar', 'marina', 'hospital', 'delegacia', 'banco', 'agencia', 'garagem', 'painel']);
   // o menu normal do lugar ganha uma linha no fim que abre a parte do estabelecimento
   function abriu(p) { alvo = TEM.has(p.t) && p.ilha == null && p.loja != 'clandestino' ? { p, t: '' } : null; }
-  function linha(o) { if (!alvo || o.estab) return null; if (!alvo.t) alvo.t = o.t; if (o.t != alvo.t) return null; const p = alvo.p; return { n: 'Estabelecimento', d: 'Dono, equipe, expediente e chamar funcionário', f: () => menu(p) }; }
+  function linha(o) { if (!alvo || o.estab) return null; if (!alvo.t) alvo.t = o.t; if (o.t != alvo.t) return null; const p = alvo.p; return { n: p.lugar === PLANTA.MASTER ? 'Banco Master • Gerência e empregos' : 'Estabelecimento', d: 'Dono, equipe, expediente e chamar funcionário', f: () => menu(p) }; }
   const fechou = () => { alvo = null; };
   // ---------- gestão ----------
   async function menu(p, u) { const r = await REDE.pede('neg', p ? { pt: p.id } : { u }); if (!r.ok) return TELA.resp(r); pinta(r, p); }
   function pinta(r, p) { const de = () => menu(p, r.u), vai = async (a, d) => { await pede(a, { ...(p ? { pt: p.id } : {}), u: r.u, ...d }); de(); }, X = { p: 0 };
-    TELA.menu({ id: 'estab', estab: 1, larga: 1, t: r.u, sub: r.t + (r.pub ? ', serviço público' + (r.dono ? ', com ' + r.dono : '') : r.dono ? ', de ' + r.dono : ', sem dono'), itens: [
+    TELA.menu({ id: 'estab', estab: 1, larga: 1, t: PLANTA.nomeLocal(r.u), sub: r.t + (r.pub ? ', serviço público' + (r.dono ? ', com ' + r.dono : '') : r.dono ? ', de ' + r.dono : ', sem dono'), itens: [
       r.on.length ? { p: 'De plantão: ' + r.on.join(', ') + '.' } : { p: 'Nenhum funcionário disponível agora.' },
       r.venda && { n: 'Comprar estabelecimento', k: 'p', d: `${r.u}. As vendas passam a entrar na conta da empresa, que é sua`, v: rs(r.venda), f: () => TELA.menu({ estab: 1, t: 'Comprar estabelecimento', sub: r.u, itens: [{ p: `O valor é ${rs(r.venda)}. Em mãos ${rs(E().din)}, no banco ${rs(E().banco)}.` }, { n: 'Confirmar a compra', k: 'p', v: rs(r.venda), f: () => vai('negCompra') }, { n: 'Voltar', f: de }] }) },
       r.nomeia && { p: 'Este lugar só passa por nomeação da administração.' },
-      r.meu && { p: `Você é ${cargoDe(r.meu, r.pub)} aqui.` }, r.meu && { n: 'Tablet da empresa', k: 'p', d: 'Conta, vendas, equipe e cargos, estoque e pedidos à prefeitura', f: () => { TELA.menu(); FIRMAV.abre(r.u); } },
+      r.meu && { p: `Você é ${r.u === PLANTA.MASTER && r.meu === 'dono' ? 'banqueiro' : cargoDe(r.meu, r.pub)} aqui.` }, r.u === PLANTA.MASTER && r.meu === 'dono' && { n: 'Contratar e gerenciar funcionários', k: 'p', d: 'Caixas, gerentes e salários', f: () => { TELA.menu(); FIRMAV.abre(r.u, { aba: 'equipe' }); } },
+      r.meu && { n: 'Tablet da empresa', k: 'p', d: 'Conta, vendas, equipe e cargos, estoque e pedidos à prefeitura', f: () => { TELA.menu(); FIRMAV.abre(r.u); } },
       p && (r.serv || r.pode) && { n: r.serv ? 'Encerrar expediente' : 'Entrar em serviço', k: r.serv ? 'm' : 'p', d: r.emp, f: () => vai('negServico') },
       p && !r.serv && !r.pode && r.vagas && !E().serv && { n: 'Trabalhar aqui', k: 'p', d: r.emp, f: async () => { await pede('contratar', { emp: empDe(r) }); de(); } },
       p && !r.on.length && { n: 'Chamar um funcionário', d: 'Manda um chamado para o celular da equipe', f: () => vai('negChama') },
