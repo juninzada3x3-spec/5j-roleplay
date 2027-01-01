@@ -112,7 +112,7 @@ def monta(nome,E,h):
         a,b=o.cama; g=tira(lambda x,y,z:np.maximum(np.maximum(F0(x,y,z)+.008,np.maximum(a-.02-z,z-b-.02)),o.b+.30-y)); c.pele('corpo','preto',*g,1800)
     zm=(o.z0+o.z1)/2
     for P,_ in o.EN: g=tira(lambda x,y,z:np.maximum(np.maximum(poli(P,z,y,.02)-.004,F0(x,y,z)+.006),W*.4-x)); c.pele('corpo','preto',*g,900)
-    g=tira(lambda x,y,z:F0(x,y,z)+.010); a,b=corta(*g,lambda x,y,z:o.z1-.55-z); a1,a2=corta(*a,lambda x,y,z:np.min([poli(P,x,y,.012)-.02 for P in o.FA],0)); c.pele('corpo','pretob',*a1,2600); c.pele('corpo','preto',*a2,2200); c.pele('corpo','preto',*b,1800)
+    g=tira(lambda x,y,z:F0(x,y,z)+.010); a,b=corta(*g,lambda x,y,z:o.z1-.55-z); a1,a2=corta(*a,lambda x,y,z:np.min([poli(P,x,y,.012)-.02 for P in o.FA],0)); c.pele('corpo','pretob',*a1,2600); c.pele('corpo','preto',*a2,2600,fora=-.004); c.pele('corpo','preto',*b,4200,fora=-.006)
     # lanternas: lente vermelha com desenho aceso dentro
     lt=o.limT
     for i,P in enumerate(o.LA):
@@ -145,7 +145,7 @@ def monta(nome,E,h):
     # para-choques separados da lataria por uma fresta fina, e plástico embaixo
     if E.get('caixas'):
         g=tira(lambda x,y,z:np.maximum(np.minimum(np.minimum(o.arco(y,z,o.zf),o.arco(y,z,o.zr))-(o.Ra+.052),np.maximum(y-(o.b+.150),np.maximum(z-o.zf,o.zr-z))),W*.6-x)); c.pele('corpo','preto',*g,2200); g=tira(lambda x,y,z:np.maximum(y-(o.b+.105),np.minimum(o.z1-.60-z,z-(o.z0+.55)))); c.pele('corpo','preto',*g,1200)
-    else: g=tira(lambda x,y,z:np.maximum(y-(o.b+.048),np.minimum(o.zf+o.R-z,np.maximum(z-(o.zf-o.R),o.zr+o.R-z)))); c.pele('corpo','pretob',*g,900); g=tira(lambda x,y,z:np.maximum(y-(o.b+.050),z-(o.zr-o.R))); c.pele('corpo','pretob',*g,500)
+    else: g=tira(lambda x,y,z:np.maximum(y-(o.b+.048),np.minimum(o.zf+o.R-z,np.maximum(z-(o.zf-o.R),o.zr+o.R-z)))); c.pele('corpo','pretob',*g,1700); g=tira(lambda x,y,z:np.maximum(y-(o.b+.050),z-(o.zr-o.R))); c.pele('corpo','pretob',*g,1600)
     if o.s.get('tetoPreto') or E.get('tetoPreto'): g=tira(lambda x,y,z:np.maximum(np.maximum(o.t-.075-y,cab(x,y,z)-.01),x-o.xt-.05)); c.pele('corpo','pretob',*g,1400)
     c.pele('corpo','pint',*m,10500); detalhes(c,o); return c
 def detalhes(c,o):
