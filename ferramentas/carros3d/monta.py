@@ -53,7 +53,7 @@ def previa(partes,saida,cams,cor=None,tam=(960,540),am=14,piv=None):
     from mathutils import Vector
     ca=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',ca); sc.collection.objects.link(co); sc.camera=co; ims=[]
     for i,(p,a,l) in enumerate(cams):
-        co.location=(p[2],p[0],p[1]); d=Vector((a[2],a[0],a[1]))-co.location; co.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); ca.lens=l; sc.render.filepath=f'/tmp/_pv{i}.png'; sc.render.image_settings.file_format='PNG'; bpy.ops.render.render(write_still=True); ims.append(sc.render.filepath)
+        co.location=(p[2],p[0],p[1]); d=Vector((a[2],a[0],a[1]))-co.location; co.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); ca.lens=l; sc.render.filepath=f'/tmp/_pv{os.getpid()}_{i}.png'; sc.render.image_settings.file_format='PNG'; bpy.ops.render.render(write_still=True); ims.append(sc.render.filepath)
     from PIL import Image; I=[Image.open(q).convert('RGB') for q in ims]; c=2 if len(I)>1 else 1; S=Image.new('RGB',(tam[0]*c,tam[1]*((len(I)+c-1)//c)))
     for i,m in enumerate(I): S.paste(m,((i%c)*tam[0],(i//c)*tam[1]))
     S.save(saida,quality=90)

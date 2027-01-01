@@ -1,6 +1,6 @@
-# Gera jogo/carrosHD.js com os carros esculpidos. uso: python exporta.py [malha em metros]
-import sys,base64,importlib,struct; sys.path.insert(0,'.'); from monta import *
-MAT=['pint','vidro','pretob','preto','cromo','aco','cinza','fresta','farol','lz','lant','lled','seta','re','pneu','liga','freio']; H=float(sys.argv[1]) if len(sys.argv)>1 else .008; CARROS=sys.argv[2].split(',') if len(sys.argv)>2 else ['amazonas','gaivota','sertao']
+# Gera jogo/hd_<carro>.js. uso: python exporta.py [malha em metros] [carro,carro]. Lista e materiais ficam em jogo/carrosHD.js
+import sys,base64,importlib,struct,json,os; sys.path.insert(0,'.'); from monta import *
+MAT=['pint','vidro','pretob','preto','cromo','aco','cinza','fresta','farol','lz','lant','lled','seta','re','pneu','liga','freio']; H=float(sys.argv[1]) if len(sys.argv)>1 else .008; CARROS=sys.argv[2].split(',') if len(sys.argv)>2 else ['amazonas','gaivota','sertao']; import geral; from estilos import EST
 def pedaco(b,v,f,n):
     # posições em décimos de milímetro com sinal, normais em 1 byte, triângulos em 2 bytes
     o=len(b); assert len(v)<65536; p=np.round(v/.0001).astype(np.int32); lo=p.min(0); q=(p-lo); assert q.max()<65536,(q.max()); b+=struct.pack('<3i',*lo.tolist()); b+=q.astype('<u2').tobytes(); m=np.round(n*127).astype(np.int8); b+=m.tobytes(); 
@@ -25,7 +25,9 @@ def leve(c):
     return o
 out=[]
 for nm in CARROS:
-    M=importlib.import_module(nm); c=M.monta(.0055) if nm=='sertao' else M.monta(H); hasattr(M,'rodas') and M.rodas(c); c.partes.pop('rodas',None); b=bytearray(); L=[]; T=0
+    if nm in EST: c=geral.monta(nm,EST[nm],H); geral.rodas(c); tb=geral.tabela(c.d)
+    else: M=importlib.import_module(nm); c=M.monta(.0055) if nm=='sertao' else M.monta(H); hasattr(M,'rodas') and M.rodas(c); tb=None
+    c.partes.pop('rodas',None); b=bytearray(); L=[]; T=0
     for k,l in c.partes.items():
         # junta por material e espelho, para ler rápido
         g={}
@@ -42,5 +44,7 @@ for nm in CARROS:
         for mt,q in g.items(): v,f=junta(*[(a,d) for a,d,_ in q]); n=np.vstack([w for *_,w in q]); L.append([rn,MAT.index(mt),0,*pedaco(b,v,f,n)]); T+=len(f)*(4 if rn=='roda' else 1)
     tl=0
     for v,f,n,mt,e in leve(c): L.append(['leve',MAT.index(mt),e,*pedaco(b,v,f,n)]); tl+=len(f)*(2 if e else 1)
-    print(nm,'triângulos',T,'de longe',tl,'KB',len(b)//1024); out.append(f'"{nm}":{{"l":{str(L).replace(chr(39),chr(34)).replace(" ","")},"b":"{base64.b64encode(bytes(b)).decode()}"}}')
-open('../../jogo/carrosHD.js','w').write('// Carros esculpidos, feitos por ferramentas/carros3d/exporta.py. Não editar.\nvar CARROS_HD = {"mat":'+str(MAT).replace("'",'"').replace(' ','')+',\n'+',\n'.join(out)+'};\nif (typeof module !== "undefined") module.exports = CARROS_HD;\n')
+    print(nm,'triângulos',T,'de longe',tl,'KB',len(b)//1024)
+    # um arquivo por carro: o jogo só baixa quando o carro aparece
+    l=str(L).replace(chr(39),chr(34)).replace(' ',''); t=json.dumps(tb,separators=(',',':')) if tb else 'null'
+    open(f'../../jogo/hd_{nm}.js','w').write('// Carro esculpido, feito por ferramentas/carros3d/exporta.py. Não editar.\n(typeof CARROS_HD !== "undefined" ? CARROS_HD : require("./carrosHD.js")).'+nm+' = {"l":'+l+',"tab":'+t+',"b":"'+base64.b64encode(bytes(b)).decode()+'"};\n')
