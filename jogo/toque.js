@@ -15,12 +15,27 @@ body.jogo #j #toque button{min-height:44px}
 #j #dicas kbd{display:none}
 #j #acao{bottom:calc(112px + env(safe-area-inset-bottom));left:calc(50% - 60px);min-height:48px}
 #j #hudv{--u:5.6px}
-#j #ruaH b,#j #ruaH time,#j #barras b,#j #vozH em{display:none}
+#j #ruaH b,#j #ruaH time,#j #barras b{font-size:11px}
+#j #vozH em{display:none}
 #j #mapaH{pointer-events:auto;cursor:pointer}
 #j #avisos{top:calc(40px + env(safe-area-inset-top));bottom:auto;left:calc(50% - 40px);right:auto;transform:translateX(-50%);width:min(340px,42%);max-height:150px;overflow:hidden;font-size:13px}
 #j #vel{left:50%;right:auto;bottom:calc(168px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.6);transform-origin:center bottom}
 #j #muni{right:calc(270px + env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom))}
 #j #chat{bottom:calc(178px + env(safe-area-inset-bottom));max-width:min(320px,40%)}
+body.tq-fora #tq,body.jogo.tq-fora #joy,body.jogo.tq-fora #j #joy,body.tq-fora #toque,body.tq-fora #j #dicas,body.tq-fora #j #acao{display:none!important}
+#j #fecha5j{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));z-index:12;min-height:44px!important;min-width:130px;border-radius:12px;pointer-events:auto}
+#j #inv button,#j #inv input{min-height:40px!important;min-width:40px;font-size:12.5px!important}
+#j #inv small,#j #inv footer,#j #inv .pn span,#j #inv b,#j #inv em{font-size:max(11px,1em)!important}
+#j #inv header p,#j #inv .orgF{font-size:12px!important}
+#j #inv footer{display:none}
+#j #inv{padding-bottom:calc(52px + env(safe-area-inset-bottom))!important}
+#j #inv input{min-width:0;width:100%}#j #inv header button{padding:4px 8px!important}
+#j #mapaJ .mjB{min-height:44px}
+#j #mapaJ #mjD{top:8px;bottom:auto;left:8px;transform:none;font-size:13px;white-space:normal;max-width:60%;pointer-events:none}
+#j #fone .apps button{min-height:46px}
+#j #mapaJ button{min-height:40px!important}#j #mapaJ .olho,#j #mapaJ button[aria-label]{min-width:40px}
+#j #menu button,#j #menu .cs button,#j #menu.lado .nav button,#j #tabl button,#j #cria button,#j #rad button,#j #con button,#j #cas button{min-height:40px!important;min-width:40px}
+#j #menu input,#j #menu select,#j #tabl input,#j #tabl select{min-height:40px}
 #vire5j{display:none;position:fixed;inset:0;z-index:40;background:#0c1119;color:#eef2f7;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:600 18px/1.4 Overpass,"Segoe UI",sans-serif;pointer-events:auto}
 #vire5j svg{width:72px;height:72px;fill:none;stroke:#f5b932;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #vire5j button{min-height:48px;padding:12px 20px;border-radius:12px;border:1px solid #ffffff30;background:transparent;color:inherit;font:600 15px Overpass,"Segoe UI",sans-serif}
@@ -52,6 +67,8 @@ body.jogo #j #toque button{min-height:44px}
   }
   // o que aparece depende do que a pessoa está fazendo
   function quadro() {
+    const aberto = J()?.modo != 'joga' || !!(globalThis.TELA?.menuOn || TELA?.fone() || globalThis.INV?.on || globalThis.RADIO?.aberto || globalThis.CMD?.on || globalThis.CASSINO?.on || globalThis.CENA?.estado.painel || globalThis.TABLET?.on);
+    document.body.classList.toggle('tq-fora', aberto); fecha.style.display = globalThis.INV?.on ? 'block' : 'none';
     monta(); const m = document.getElementById('mapaH'); if (m && !m.onclick) { m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Abrir o mapa'); m.onclick = () => J()?.ativo && tocar('KeyM'); }
     const tq = document.getElementById('tq'); if (!tq?.dataset.meu) return; const v = vei(), a = armado();
     for (const b of tq.children) { const x = b.dataset.x;
@@ -59,6 +76,7 @@ body.jogo #j #toque button{min-height:44px}
       if (x == 'recarrega') b.style.visibility = v ? 'hidden' : '';
       if (b.dataset.k == 'KeyF') { const n = v ? 'Sair' : 'Entrar'; if (b.textContent != n) b.textContent = n; } }
   }
+  const fecha = document.createElement('button'); fecha.type = 'button'; fecha.id = 'fecha5j'; fecha.textContent = 'Fechar'; fecha.onclick = () => { if (globalThis.INV?.on) INV.fecha(); quadro(); }; (document.getElementById('j') || document.body).append(fecha);
   setInterval(quadro, 200);
   return { quadro, lista, mais };
 })();
