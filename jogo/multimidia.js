@@ -9,7 +9,7 @@ var MIDIA5J = (() => {
     if (picapes.includes(m) || c.cacamba) return {nome:'Paredão de caçamba',tipo:'picape',col:3,max:15};
     if (c.pesado || m==='onibus' || m.startsWith('caminhao_')) return {nome:'Módulo de cabine',tipo:'pesado',col:2,max:12};
     if (altos.includes(m)) return {nome:'Rack traseiro',tipo:'alto',col:3,max:12};
-    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio'].includes(m))
+    if (['quimera','kitsune','relampago','vendaval','impeto','zumbi','cometa','raio','lince','andorinha'].includes(m))
       return {nome:'Caixa slim',tipo:'baixo',col:2,max:10};
     return {nome:'Caixa de porta-malas',tipo:'normal',col:2,max:12};
   }

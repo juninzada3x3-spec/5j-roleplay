@@ -74,7 +74,7 @@ var DIRECAO = (() => {
     // pneu furado: segura menos, puxa para o lado dele e não deixa correr
     const fu = A.fu, seg = fu ? 1 - min(.55, fu.f * .16 + fu.t * .10) : 1, ayP = ayM * seg;
     // o quanto dá para virar nesta velocidade: a roda no fim quando devagar, o limite do pneu quando correndo
-    const geo = s * tan(est * Q.vira) / L, lmt = ayP / max(ab, 1), wT = (abs(geo) > lmt ? sign(geo) * lmt * mis(1, pow(abs(est), .35), .6) : geo) + (fu ? fu.puxa * .085 * sua(2, 12, ab) * sign(s) : 0);
+    /* volante a mais e drift fácil: carros de drift (dir.dft) e o Kit de drift da oficina */ const vira = Q.vira + (A.kit ? .08 : 0), df = (Q.dft || 1) * (A.kit ? 1.15 : 1), geo = s * tan(est * vira) / L, lmt = ayP / max(ab, 1), wT = (abs(geo) > lmt ? sign(geo) * lmt * mis(1, pow(abs(est), .35), .6) : geo) + (fu ? fu.puxa * .085 * sua(2, 12, ab) * sign(s) : 0);
     if (para) a = -sign(s) * min((A.K.pesado ? 16.5 : 21) * mis(1, seg, .7), ab / dt); // espaço: freio forte, reto, sem travar roda
     else if (gas > .02 && s > -.6) {
       a = A.pot ? motor(v, A.pot, A.vm, gas, Q, dt) : 0;
@@ -89,14 +89,14 @@ var DIRECAO = (() => {
     // a traseira recupera a aderência, sem inverter o giro de uma vez.
     const pode = A.K.classe === 'carro' && !A.K.pesado && A.pot > 0 && !para && gas >= -.02 && s >= 0;
     const alvo = pode && c.drift ? 1 : 0;
-    v.drift = pode ? apr(v.drift || 0, alvo, alvo ? 8 : 6, dt) : 0;
+    v.drift = pode ? apr(v.drift || 0, alvo, alvo ? 8 * df : 6, dt) : 0;
     if (v.drift < .001) v.drift = 0;
     const carga = lim(gas,0,1), roda = v.drift * carga;
     const solta = v.drift * sua(2,9,s) * (1 - .54 * sua(28,53,s));
     if (roda > 0) {
       patina = max(patina, roda * min(1,.92 - .50 * sua(4,20,s) + .35 * abs(est)));
       if (a > 0) {
-        a *= 1 - roda * (.33 - .19 * sua(2,12,s));
+        a *= 1 - roda * (.33 - .19 * sua(2,12,s)) / df;
         // Com a traseira de lado, o limite considera a velocidade total.
         a *= 1 - sua(.97,1,Math.hypot(s,v.vl)/A.vm);
       }
@@ -113,7 +113,7 @@ var DIRECAO = (() => {
     if (solta && v.v>0) {
       // Gira o vetor de velocidade sem criar energia. Contraesterço
       // recolhe a traseira mais rápido que simplesmente soltar o volante.
-      const angulo = -est * solta * (.29 + .30*carga + .13*(1-chao)) * seg;
+      const angulo = -est * solta * (.29 + .30*carga + .13*(1-chao)) * seg * df;
       const vel = Math.hypot(v.v,v.vl); // módulo antes da mudança de direção
       const beta = apr(Math.atan2(v.vl,v.v),angulo,v.vl*est>0 ? 6 : 3.8,dt);
       v.v = vel * Math.cos(beta);
@@ -124,7 +124,7 @@ var DIRECAO = (() => {
       const sai = A.K.pesado ? 0 : T.sai * apoio * carga * .22 * (1 - chao) * s;
       v.vl = apr(v.vl, normal - sign(est) * sai, 12, dt);
     }
-    v.est = apr(v.est, ab < 3 ? est * Q.vira : est * mis(Q.vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
+    v.est = apr(v.est, ab < 3 ? est * vira : est * mis(vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = apr(v.ay || 0, v.wy * v.v, 16, dt); v.slip = lim(max(v.perda * sua(3,10,ab), (abs(v.ay) / ayM - .86) * 2.6 * sua(9, 18, ab), patina * .9, para && ab > 5 ? .55 : 0), 0, 1) * (abs(est) > .55 || para || patina ? 1 : .3);
   }
   // velocidade máxima (m/s) com pneu furado: um 72 km/h, dois 50, três ou quatro 32
