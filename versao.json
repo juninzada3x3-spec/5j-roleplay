@@ -1,6 +1,6 @@
 {
- "n": 1798834912825,
- "nome": "1.50.0",
+ "n": 1798838166919,
+ "nome": "1.50.1",
  "arquivos": {
   "index.html": "83e91b97b1cf83b5e4e08e0f11c14e85ac9f64eded4613622f7ed76f24d8f00d",
   "cidade/agua.js": "a809d75ea439a5fe704889bf78d026b82541a2cc06daea9f4c3d1e15dfe0299f",
@@ -18,7 +18,7 @@
   "cidade/guarda.js": "2eeefc59ff1d0ed3dcb8ecc59179c04979ba4afd7d6e3f8c88817671dc706627",
   "cidade/ilhasol.js": "43033014c6317255070353ce8a1048e456aa591d4b68833ed67c4bf52e00100e",
   "cidade/interiores.js": "e2b0ab93b1d5c3c029d9b108b11fb60a4ea639702f523331cd1eab8e7eba5e80",
-  "cidade/lotes5j.js": "c7894cefde5f920b12df6aaa063a5f7463e3bc27cf12880f1605033895781378",
+  "cidade/lotes5j.js": "0b0917745ab2cf6d41bf15dd7f93c64aee0a605838ad717e20b2204ff77565ea",
   "cidade/luz.js": "fe6a9af2d6d4e9821f56c53b7a2d3bd58bc451efcd697a1b6c49c758022ba4cb",
   "cidade/malha.js": "989942ae7554760c91152c42019c668779499535f6989860df1ca93fc5989677",
   "cidade/mansoes.js": "761f49042cc6defde80d8b624c3635272485f1150df692f99aade56ab3209ea0",
@@ -170,8 +170,8 @@
   "jogo/modelos.js": "03d5d6e0430cbf0a2dc4a27484fdd789ed636b3ea527d28987e266b886efd893",
   "jogo/mole.js": "9ae95fe682194f04003a0bcfa852569a1a646db6f02a139947f88ea81889c2fa",
   "jogo/movimentos.js": "1c65ce877dc478cb5351f47e86d723e05033a1378ec0d0f1e2b156b41a5e9993",
-  "jogo/multimidia.js": "9a13cf0eaec02050f2048dce7baa17d22e09ab24f1f2eb6323ee2ff879206f4f",
-  "jogo/multimidiaV.js": "8aaa59f43faf693dd85818cc5284b643f38cc1133f2366920da3a900b33d6ed7",
+  "jogo/multimidia.js": "9c80f44d6c60170a1b17c2f6731fa30dc094f40c65ec6b12a41157b6f7d16c65",
+  "jogo/multimidiaV.js": "b87102cee312255807154b30b7c0508295d6f30571b0e1ffc9a815a176de707e",
   "jogo/mundo.js": "d6af2727dc3b0fe8bb2c0726e8e7208a77090868253e26945c946d358fdcbbc1",
   "jogo/musica.js": "b31b72a4187d0d8ad52ff4ac68338e032abe353461b9cb5fd33f32e5a3e07f22",
   "jogo/negocios.js": "967397f44c19940dc8f4658d9a316cee687f525c084d26cb23d4576051b0461e",

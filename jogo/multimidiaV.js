@@ -106,8 +106,9 @@ var MULTIMIDIA = (() => {
     setTimeout(()=>URL.revokeObjectURL(u),30000);
   }
   async function duracao(file) {
-    if(file.size<32 || file.size>MIDIA5J.LIMITE) throw Error('Escolha um áudio de até 12 MB.');
-    if(!MIDIA5J.tipo(new Uint8Array(await file.slice(0,64).arrayBuffer()))) throw Error('Formato inválido. Use MP3, OGG ou WAV.');
+    if(file.size<32) throw Error('Esse arquivo está vazio.');
+    if(file.size>MIDIA5J.LIMITE) throw Error('Essa música passa de 20 MB. Use uma menor, em MP3 ou M4A.');
+    if(!MIDIA5J.tipo(new Uint8Array(await file.slice(0,64).arrayBuffer()))) throw Error('Esse arquivo não é música. Use MP3, M4A, MP4, WAV, OGG, FLAC ou WEBM.');
     const a=new Audio(), url=URL.createObjectURL(file);
     try {
       return await new Promise((resolve,reject)=>{
@@ -120,22 +121,58 @@ var MULTIMIDIA = (() => {
     } finally { a.removeAttribute('src'); URL.revokeObjectURL(url); }
   }
   const pedir=(k,op,d)=>REDE.pede('multimidia',{k,op,...d});
+  // ---------- Minhas músicas: o pendrive do jogador. Fica neste aparelho e vale em todo som que ele puder mexer ----------
+  const CHEIO=600*1024*1024;
+  let banco=null, minhas=[], lidas=false, toca5=null, enchendo=false;
+  const conta=()=>String(JOGO.E?.cpf||'eu');
+  const abreBanco=()=>banco||(banco=new Promise((ok,erro)=>{
+    const q=indexedDB.open('5j-musicas',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('m',{keyPath:'id',autoIncrement:true});
+    q.onsuccess=()=>ok(q.result); q.onerror=()=>{banco=null;erro(Error('Este aparelho não deixou salvar músicas.'));};
+  }));
+  const faz=async(modo,f)=>{const b=await abreBanco();return new Promise((ok,erro)=>{const t=b.transaction('m',modo),q=f(t.objectStore('m'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>erro(Error('Sem espaço para salvar a música neste aparelho.'));});};
+  async function leMinhas() { const l=await faz('readonly',o=>o.getAll()); minhas=l.filter(m=>m.c===conta()).map(({id,n,d,t})=>({id,n,d,t})); lidas=true; return minhas; }
+  async function salva(file) {
+    const d=await duracao(file);
+    await leMinhas();
+    const ja=minhas.find(m=>m.n===file.name&&m.t===file.size); if(ja) return ja;
+    if(minhas.reduce((a,m)=>a+m.t,0)+file.size>CHEIO) throw Error('Minhas músicas está cheio. Remova alguma.');
+    const dados=await file.arrayBuffer();
+    const id=await faz('readwrite',o=>o.add({c:conta(),n:file.name,d,t:file.size,dados}));
+    navigator.storage?.persist?.().catch(()=>{});
+    await leMinhas(); return minhas.find(m=>m.id===id);
+  }
+  async function arquivoDe(id) { const m=await faz('readonly',o=>o.get(id)); if(!m) throw Error('Essa música não está mais salva.'); return new File([m.dados],m.n); }
+  const apaga=async id=>{ await faz('readwrite',o=>o.delete(id)); if(toca5) toca5.l=toca5.l.filter(x=>x!==id); await leMinhas(); };
+  // tocar todas: a fila do carro tem seis vagas, então vai repondo sozinho, com a tela aberta ou fechada
+  async function enche() {
+    if(!toca5||enchendo) return;
+    enchendo=true; const p=toca5;
+    try {
+      const a=await pedir(p.k,'ver');
+      if(toca5!==p) return;
+      if(!a.ok) { if(++p.erros>4) toca5=null; return; }
+      p.erros=0;
+      if(a.fila.length<2) { if(!p.l.length) { toca5=null; return; } const id=p.l.shift(); p.l.push(id); await importa({k:p.k},await arquivoDe(id)); }
+    } catch(e) { if(++p.erros>4) { toca5=null; TELA.aviso(e.message,'mau'); } }
+    finally { enchendo=false; }
+  }
+  setInterval(enche,5000);
   async function importa(s,file) {
     const d=await duracao(file);
-    if(sessao!==s) return;
     const r=await pedir(s.k,'enviar',{bytes:file.size,n:file.name,d});
     if(!r.ok) throw Error(r.msg);
     let fim;
     if(REDE.modo==='local') fim=REDE.nucleo.midia.recebe(r.token,new Uint8Array(await file.arrayBuffer()));
     else {
-      const resp=await fetch(endereco(r.token),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file,signal:s.cancelar.signal});
-      if(!resp.headers.get('content-type')?.includes('application/json')) throw Error('Envio interrompido. Confirme o tamanho e a conexão.');
+      const resp=await fetch(endereco(r.token),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
+      if(!resp.headers.get('content-type')?.includes('application/json')) throw Error('O envio caiu no meio ('+resp.status+'). Tente de novo.');
       fim=await resp.json();
     }
     if(!fim.ok) throw Error(fim.msg);
     pasta.set(fim.importada,{k:s.k,file});
     while(pasta.size>18) pasta.delete(pasta.keys().next().value);
-    if(sessao===s) s.atualiza(fim);
+    if(sessao?.k===s.k) sessao.atualiza(fim);
   }
   const estilo=`
   #menu .mix5{--ac:#55ebc5;display:grid;gap:12px;color:#f1f6fa;background:#0d111a;border:1px solid #333d4e;border-radius:16px;padding:14px;text-align:left;min-width:0;font:14px system-ui}
@@ -179,9 +216,12 @@ var MULTIMIDIA = (() => {
         <div class="meta"><span data-corrido>0:00</span><span data-duracao>0:00</span></div>
       </div>
       <div class="grade"><button data-cmd="pausa">Pausar</button><button data-cmd="proxima">Próxima</button><button class="vermelho" data-cmd="parar">Limpar fila</button></div>
-      <button class="main" data-importar>＋ Importar áudio</button>
-      <input type="file" accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav" multiple hidden data-arquivos>
+      <button class="main" data-importar>＋ Importar música</button>
+      <input type="file" accept="audio/*,video/mp4,video/webm,.mp3,.m4a,.mp4,.aac,.ogg,.opus,.wav,.flac,.webm" multiple hidden data-arquivos>
       <small data-info role="status"></small>
+      <div class="meta">MINHAS MÚSICAS <span data-salvas></span></div>
+      <div class="grade dois"><button class="main" data-todas>▶ Tocar todas</button><button data-mistura>Aleatório</button></div>
+      <div data-minhas style="max-height:230px;overflow:auto"></div>
       ${sliders.map(([k,n,de,ate])=>'<label><span>'+n+'</span><input type="range" data-som="'+k+'" min="'+de+'" max="'+ate+'"><output></output></label>').join('')}
       ${p?`<details><summary>Caixa de som · ${p.nome}</summary><div class="kit">
         <div class="previa" aria-hidden="true"></div>
@@ -194,7 +234,7 @@ var MULTIMIDIA = (() => {
         <input hidden type="file" accept=".json" data-projeto>
       </div></details>`:''}
       <div class="meta">FILA <span data-total></span></div><div data-fila></div>
-      <small>MP3, WAV ou OGG · 12 MB e 15 min por faixa · 32 MB por jogador. Use apenas áudio que você pode compartilhar. A fila é temporária e termina ao sair ou se afastar. Exporte seus originais antes de limpar.</small>
+      <small>Aceita MP3, M4A, MP4, WAV, OGG, FLAC e WEBM, até 20 MB e 15 min cada. O que você importa fica salvo neste aparelho e aparece em todo carro com som. Use apenas música que você pode compartilhar.</small>
     </section>`;
   }
   const mm=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
@@ -232,7 +272,7 @@ var MULTIMIDIA = (() => {
       tempo.disabled=!f; tempo.max=f?.d||1;
       comandos.forEach(b=>b.disabled=!f);
       comandos[0].textContent=a.pausa?'Retomar':'Pausar';
-      $('[data-importar]').disabled=!liberado||envio||a.fila.length>=MIDIA5J.MAX;
+      $('[data-importar]').disabled=envio;
       for(const b of barras) {
         b.disabled=!f&&!a.caixa;
         if(document.activeElement!==b) b.value=a.ajuste[b.dataset.som];
@@ -256,6 +296,7 @@ var MULTIMIDIA = (() => {
       desenha();
     };
     async function acao(op,d={}) {
+      if(op==='parar') toca5=null;
       if(ocupado || sessao!==s) return;
       ocupado=true;
       try {
@@ -273,21 +314,50 @@ var MULTIMIDIA = (() => {
       b.oninput=mostraValores;
       b.onchange=()=>acao('ajuste',Object.fromEntries(barras.map(x=>[x.dataset.som,+x.value])));
     }
+    const liberado=()=>!p||estado?.caixa;
+    function lista5() {
+      const el=$('[data-minhas]'); el.replaceChildren();
+      $('[data-salvas]').textContent=minhas.length+' · '+Math.round(minhas.reduce((a,m)=>a+m.t,0)/1048576)+' MB';
+      for(const b of todos('[data-todas],[data-mistura]')) b.disabled=!minhas.length;
+      if(!minhas.length) { el.textContent='Nada salvo ainda. Importe uma vez e ela fica aqui.'; return; }
+      for(const m of minhas) {
+        const l=document.createElement('div'),n=document.createElement('span'),t=document.createElement('button'),x=document.createElement('button');
+        l.className='trilha'; n.textContent=m.n; t.textContent='Tocar'; x.textContent='Remover'; x.className='vermelho';
+        t.onclick=()=>tocaJa(m.id); x.onclick=async()=>{ try { await apaga(m.id); } catch(e) { s.aviso(e.message); } lista5(); };
+        l.append(n,mm(m.d),t,x); el.append(l);
+      }
+    }
+    async function manda(file) { if((estado?.fila.length||0)>=MIDIA5J.MAX) throw Error('A fila do carro está cheia.'); await importa(s,file); }
+    async function tocaJa(id) {
+      if(envio) return; if(!liberado()) return s.aviso('Primeiro instale a caixa de som neste carro, aqui embaixo.');
+      SOM.liga(); envio=true; toca5=null; s.aviso('Colocando a música no carro…');
+      try { await manda(await arquivoDe(id)); s.aviso(estado.fila.length>1?'Entrou na fila.':'Tocando.'); } catch(e) { s.aviso(e.message); } finally { envio=false; }
+    }
+    async function todas(mistura) {
+      if(!liberado()) return s.aviso('Primeiro instale a caixa de som neste carro, aqui embaixo.');
+      SOM.liga(); const l=minhas.map(m=>m.id); if(mistura) for(let i=l.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; }
+      toca5={k:s.k,l,erros:0}; s.aviso('Tocando suas músicas em sequência.'); enche();
+    }
+    $('[data-todas]').onclick=()=>todas(false); $('[data-mistura]').onclick=()=>todas(true);
+    lista5(); leMinhas().then(lista5,e=>s.aviso(e.message));
     $('[data-importar]').onclick=()=>{SOM.liga();arq.click();};
     arq.onchange=async()=>{
       const itens=Array.from(arq.files); arq.value='';
       if(!itens.length || envio) return;
-      if(itens.length+estado.fila.length>MIDIA5J.MAX) return s.aviso('A fila comporta até seis faixas.');
       envio=true; $('[data-importar]').disabled=true;
+      const diz=(t,mau)=>{ s.aviso(t); if(sessao!==s) TELA.aviso(t,mau?'mau':'bom'); };
+      let salvas=0; const ruins=[];
       try {
         for(const [i,file] of itens.entries()) {
-          if(sessao!==s) return;
-          s.aviso('Enviando '+(i+1)+' de '+itens.length+' · '+file.name);
-          await importa(s,file);
+          s.aviso('Salvando '+(i+1)+' de '+itens.length+' · '+file.name);
+          try { await salva(file); salvas++; } catch(err) { ruins.push(file.name+': '+(err.message||'falhou')); continue; }
+          if(liberado() && (estado?.fila.length||0)<MIDIA5J.MAX) {
+            s.aviso('Enviando '+(i+1)+' de '+itens.length+' · '+file.name);
+            try { await importa(s,file); } catch(err) { ruins.push(file.name+' ficou salva, mas não tocou: '+(err.message||'falhou')); }
+          }
         }
-        s.aviso('Importação concluída.');
-      } catch(err) { s.aviso(err.message||'Falha ao enviar.'); }
-      finally { envio=false; $('[data-importar]').disabled=estado.fila.length>=MIDIA5J.MAX; }
+        diz(ruins.length?ruins.join(' | '):salvas+(salvas>1?' músicas salvas':' música salva')+' em Minhas músicas.'+(liberado()?'':' Instale a caixa de som para tocar.'),ruins.length>0);
+      } finally { envio=false; $('[data-importar]').disabled=false; lista5(); }
     };
     if(p) {
       const campos=todos('[data-kit]'), projeto=$('[data-projeto]');
