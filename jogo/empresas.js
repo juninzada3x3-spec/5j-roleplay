@@ -77,6 +77,9 @@ var EMPRESAS = (() => {
       return Math.abs(a-v.x) < v.largura/2 && Math.abs(b-v.z) < v.fundo/2;
     }
     // segundo andar e camarim da boate (1.50): dono, administração e quem tem VIP. Os outros voltam para o pé da escada
+    // cassino (1.50): na galeria da direita, a sala privativa é de quem tem VIP; o escritório e a segurança, só do dono e da administração
+    function salaCas(u, X, Y, Z) { if (u.t !== 'cas' || Math.abs(X - u.x) > 30 || Math.abs(Z - u.z) > 30) return 0; const h = Y - u.y; if (h < 3 || h > 6.4) return 0; const [a, b] = loc(u, X, Z); return a > 11.4 && a < 16.75 && b > -12.4 && b < 0 ? b < -7 ? 1 : 2 : 0; }
+    const barrado = (u, X, Y, Z, p, liberado) => { const s = salaCas(u, X, Y, Z); return s && !liberado && !(s == 1 && x.ehVip(p)); };
     function noAlto(u, X, Y, Z) { if (u.t !== 'boa' || Math.abs(X - u.x) > 20 || Math.abs(Z - u.z) > 20) return false; const h = Y - u.y; if (h < .55 || h > 6) return false; const [a, b] = loc(u, X, Z);
       if (h > 2.5) return Math.abs(a) < 10.6 && b > u.m.Z0 && b < 8.8; return a < -4.9 && a > -10.6 && b > u.m.Z0 && b < -6.9 && h < 2.4; }
     function saida(u, fora) {
@@ -85,6 +88,7 @@ var EMPRESAS = (() => {
     }
     function protegeVip(J,X,Y,Z) {
       for (const u of LU) if (noAlto(u, X, Y, Z) && !dono(J, ficha(u)) && !adm(J) && !x.ehVip(J.p)) { if (J.lev) x.solta(J); const [sx, sz] = mundo(u, -2.6, 7.9); x.leva(J, { x: sx, y: u.y + .34, z: sz, ry: u.ry }); avisa(J, 'Área VIP da boate: só o dono, a administração e quem tem VIP.', 'mau'); return true; }
+      for (const u of LU) if (barrado(u, X, Y, Z, J.p, dono(J, ficha(u)) || adm(J))) { if (J.lev) x.solta(J); const [sx, sz] = mundo(u, 17.6, -.8); x.leva(J, { x: sx, y: u.y + 3.62, z: sz, ry: u.ry }); avisa(J, salaCas(u, X, Y, Z) == 1 ? 'Sala privativa: só o dono, a administração e quem tem VIP.' : 'Área reservada ao dono do cassino.', 'mau'); return true; }
       for (const u of LU) if (noVip(u,X,Y,Z) && !dono(J,ficha(u))) {
         if (J.lev) x.solta(J);
         x.leva(J,saida(u,true));
@@ -105,6 +109,7 @@ var EMPRESAS = (() => {
     // quem salvou lá dentro e volta sem ingresso aparece na porta
     function entrada(p, J) { const s = p.pos; if (!s) return null;
       for (const u of BO) if (noAlto(u, ...s) && ficha(u).dono !== p.cpf && !x.ehVip(p)) { const [sx, sz] = mundo(u, -2.6, 7.9); return [sx, u.y + .34, sz]; }
+      for (const u of LU) if (barrado(u, ...s, p, ficha(u).dono === p.cpf)) { const [sx, sz] = mundo(u, 17.6, -.8); return [sx, u.y + 3.62, sz]; }
       for (const u of LU) if (noVip(u,...s) && ficha(u).dono !== p.cpf) {
         const q = saida(u,true); return [q.x,q.y,q.z];
       }
