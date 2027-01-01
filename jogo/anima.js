@@ -82,6 +82,11 @@ var ANIMA = (() => {
     saca: { D: t => { const k = sua(.05, .24, t); return { p: [mis(-.215, -.09, k), mis(.93, 1.18, k), mis(-.03, .30, k)], polo: [-1, -.7, -.4], palma: [.95, -.1, .1], dir: [mis(.05, .10, k), mis(-.75, .15, k), mis(.45, 1, k)], grip: .9 }; } },
     guardaA: { D: t => { const k = sua(.02, .22, t) * (1 - sua(.30, .44, t)); return { p: [mis(-.20, -.215, k), mis(1.02, .92, k), mis(.10, -.04, k)], polo: [-1, -.7, -.5], palma: [.95, -.1, .1], dir: [.05, -.80, .40], grip: .9 }; } },
     apoiaMao: { D: t => { const k = sua(0, .22, t) * (1 - sua(.55, .85, t)); return { p: [mis(-.20, -.10, k), mis(1.0, 1.04, k), mis(.16, .47, k)], polo: [-.5, -1, 0], palma: [.2, -.7, .3], dir: [.1, .1, 1], grip: .75 }; } },
+    // TV 5J: câmera no ombro (A: com a luz vermelha acesa), repórter com o microfone na boca e o braço esticado para quem responde
+    tvcam: { D: t => ({ p: [-.262, 1.500 + .003 * s2(t, .9), .255], polo: [-1, -.9, -.1], palma: [.97, 0, .06], dir: [0, .02, 1], grip: .8 }), E: t => ({ p: [-.085, 1.475 + .003 * s2(t, .9), .395], polo: [.8, -1, 0], palma: [-.35, .90, -.05], dir: [-.80, .10, .50], grip: .55 }), cab: [.05, .04, .06] },
+    tvcamA: { D: t => ({ p: [-.262, 1.500 + .003 * s2(t, .9), .255], polo: [-1, -.9, -.1], palma: [.97, 0, .06], dir: [0, .02, 1], grip: .8 }), E: t => ({ p: [-.085, 1.475 + .003 * s2(t, .9), .395], polo: [.8, -1, 0], palma: [-.35, .90, -.05], dir: [-.80, .10, .50], grip: .55 }), cab: [.05, .04, .06] },
+    tvmic: { D: t => ({ p: [-.085 + .004 * s2(t, .31), 1.385 + .006 * s2(t, .47), .215], polo: [-.9, -1, .1], palma: [.39, -.34, -.83], dir: [.90, .10, .40], grip: .95 }), cab: [0, 0, .05] },
+    tvdar: { D: t => { const k = sua(0, .3, t); return { p: [mis(-.085, -.07, k), mis(1.385, 1.375, k) + .004 * s2(t, .5), mis(.215, .56, k)], polo: [-.9, -1, .1], palma: [mis(.39, -.05, k), mis(-.34, .68, k), mis(-.83, -.70, k)], dir: [.93, .06, mis(.40, -.05, k)], grip: .95 }; } },
   });
   // posturas de corpo inteiro: quadril e pés em relação ao ponto do chão (ou do assento)
   const POSES = {

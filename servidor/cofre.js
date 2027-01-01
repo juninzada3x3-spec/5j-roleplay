@@ -13,4 +13,6 @@ const guarda = txt => new Promise((ok, no) => zlib.gzip(txt, { level: 6 }, (e, b
 const copia = async txt => poe('copia-' + new Date().toISOString().slice(0, 10) + '.json.gz', zlib.gzipSync(txt), 'application/gzip');
 // vigia: avisa que está vivo e percebe quando um servidor mais novo chegou
 function vigia(largar) { let n = 0; const t = setInterval(async () => { const v = await pegaJ('vez.json'); if (v && v.id != eu) { clearInterval(t); await largar(); await poeJ('largou.json', { para: v.id, t: Date.now() }).catch(() => { }); return; } if (++n % 5 == 0) poeJ('vivo.json', { id: eu, t: Date.now() }).catch(() => { }); }, 6000); t.unref?.(); return () => clearInterval(t); }
-module.exports = { ligado, abre, guarda, copia, vigia, morre: () => poeJ('vivo.json', { id: eu, t: 0 }).catch(() => { }) };
+// arquivos soltos (vídeos da TV 5J): cada um com o seu nome, no mesmo cofre
+const tira = async n => { const r = await fala('DELETE', `/object/${B}/${n}`); return r.ok; };
+module.exports = { ligado, poe, pega, tira, abre, guarda, copia, vigia, morre: () => poeJ('vivo.json', { id: eu, t: 0 }).catch(() => { }) };
