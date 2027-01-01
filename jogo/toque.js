@@ -30,7 +30,8 @@ body.tq-fora #tq,body.jogo.tq-fora #joy,body.jogo.tq-fora #j #joy,body.tq-fora #
 #j #inv footer{display:none}
 #j #inv{padding-bottom:calc(52px + env(safe-area-inset-bottom))!important}
 #j #inv input{min-width:0;width:100%}#j #inv header button{padding:4px 8px!important}
-#j #mapaJ .mjB{min-height:44px}
+#j #mapaJ .mjB,#mapaJ .mjB,#mapaJ button{min-height:40px!important}
+body.tq-fora #j #mapaH{pointer-events:none}
 #j #mapaJ #mjD{top:8px;bottom:auto;left:8px;transform:none;font-size:13px;white-space:normal;max-width:60%;pointer-events:none}
 #j #fone .apps button{min-height:46px}
 #j #mapaJ button{min-height:40px!important}#j #mapaJ .olho,#j #mapaJ button[aria-label]{min-width:40px}
