@@ -36,6 +36,18 @@ async function testa() {
   assert(!som(k,'caixa',{g},2).ok);
   assert(!som(k,'caixa',{g:{...g,qtd:6}}).ok);
   sim(som(k,'caixa',{g}));
+  // O layout de picape pode alternar a corneteira sem encolher os graves, e recusa impossiveis sem apagar o anterior.
+  const pic=w.E.veic.BBB={...v,placa:'BBB',m:'bravo',mods:{},oc:{},chaves:[]};
+  const p=M.perfil('bravo',{classe:'carro'}),bh=M.trioBH(p,15),bk='v:BBB';
+  for(const posCorn of [1,2,3]){
+    const cfg={...bh,posCorn,pinturaCorn:'#aa0022',texturaCorn:5,tweeters:2,modulo:2,modoLed:2};
+    const a=M.layout(p,cfg);assert(a&&a.d===.381&&a.pos===posCorn);sim(som(bk,'caixa',{g:cfg}));assert.equal(pic.caixa.posCorn,posCorn);assert.equal(pic.caixa.pinturaCorn,cfg.pinturaCorn);
+  }
+  const salvo=JSON.stringify(pic.caixa);
+  assert(!som(bk,'caixa',{g:{...bh,pol:18,qtd:8,cornetas:6,posCorn:1}}).ok);assert.equal(JSON.stringify(pic.caixa),salvo);
+  assert(!som(bk,'caixa',{g:{...bh,posCorn:4}}).ok);
+  delete w.E.veic.BBB;
+
   assert(!som(k,'enviar',{...info,bytes:M.LIMITE+1}).ok);
   const ruim=sim(som(k,'enviar',info));
   assert.equal((await envia(ruim.token,Buffer.alloc(wav.length))).status,400);
@@ -85,8 +97,8 @@ async function testa() {
   for(const ruimEq of [[9,0,0,0,0],[0,0,0,0],'alto',[0.5,0,0,0,0]]) assert(!som(k,'ajuste',{volume:60,grave:0,agudo:0,eq:ruimEq}).ok);
   assert(!som(k,'ajuste',{volume:60,grave:0,agudo:0,reforco:9}).ok);
   sim(som(k,'ajuste',{volume:72,grave:4,agudo:-2}));
-  sim(som(k,'caixa',{g:{...g,pol:15,qtd:4,modulo:3,tweeters:4,modoLed:2,textura:5}}));ti();
-  assert.equal(ultimo(2)[0].raio,76);assert.equal(ultimo(2)[0].modulo,3);assert.equal(ultimo(2)[0].tweeters,4);
+  sim(som(k,'caixa',{g:{...g,pol:10,qtd:2,modulo:3,tweeters:4,modoLed:2,textura:5}}));ti();
+  assert.equal(ultimo(2)[0].raio,61);assert.equal(ultimo(2)[0].modulo,3);assert.equal(ultimo(2)[0].tweeters,4);
   assert.equal(M.alcance({pol:18,qtd:8,modulo:3,tweeters:4}),90);
   for(const ruimG of [{modulo:4},{tweeters:3},{modoLed:4},{qtd:9},{pol:20}]) assert(!som(k,'caixa',{g:{...g,...ruimG}}).ok);
   sim(som(k,'caixa',{g:{...g,pol:12,qtd:4,agudos:0}}));ti();
