@@ -2,7 +2,7 @@
 var BALAS = (() => {
   const T3 = THREE, { min, max, abs, exp, sin, cos, hypot, random, PI, floor } = Math, MAX = 150, FUROS = 56, VIDA_F = 40, DEMORA = .045, V = () => new T3.Vector3(), a = V(), b = V(), l = V(), d = V(), c = V(), u = V(), w = V();
   let malha, furos, P, C, U, nQ = 0, t = 0, iF = 0; const riscos = [], clar = [], lF = [];
-  function montar(cena) {
+  function montar(cena) { cenaE = cena;
     const g = new T3.BufferGeometry(); P = new Float32Array(MAX * 12); C = new Float32Array(MAX * 16); U = new Float32Array(MAX * 12); const I = []; for (let i = 0; i < MAX; i++) { const q = i * 4; I.push(q, q + 1, q + 2, q, q + 2, q + 3); }
     g.setAttribute('position', new T3.BufferAttribute(P, 3).setUsage(T3.DynamicDrawUsage)); g.setAttribute('aC', new T3.BufferAttribute(C, 4).setUsage(T3.DynamicDrawUsage)); g.setAttribute('aU', new T3.BufferAttribute(U, 3).setUsage(T3.DynamicDrawUsage)); g.setIndex(I);
     // tipo 0: risco; 1: brilho redondo; 2: estrela do clarão
@@ -32,7 +32,32 @@ var BALAS = (() => {
   // de: ponta do cano; ate: onde a bala para; o que: 'gente', 'chao' ou '' (foi para longe); n: direção para fora da superfície
   // a água não segura bala na física: acha onde a linha entra no mar, no lago ou na piscina
   function agua(A, B) { if (MORADA.dentro || A.y <= B.y) return null; const em = y => V().lerpVectors(A, B, (A.y - y) / (A.y - B.y)); if (A.y > .04 && B.y < .04) { const p = em(.04); if (TERRENO.altura(p.x, p.z) < -.10) return p; } for (const l of [ILHAS5J.POCAS, CIDADE.aguas]) for (const q of l) if (A.y > q.y && B.y < q.y) { const p = em(q.y + .01); if (ILHAS5J.poca(p.x, q.y - .05, p.z) == q) return p; } return null; }
-  function tiro(de, ate, oque, n, forte, vel = 720) { const A = de.clone(), B = ate.clone(), x = oque != 'gente' && agua(A, B); if (x) { B.copy(x); oque = 'agua'; n = V().set(0, 1, 0); } const D = A.distanceTo(B); riscos.push({ A, B, D, v: max(vel, D / DEMORA), t0: t, oque, n: n && n.clone(), bateu: 0, forte }); if (riscos.length > 26) riscos.shift(); clar.push({ p: A.clone(), t0: t, g: random() * PI, R: forte ? .34 : .25, dir: B.clone().sub(A).normalize() }); const f = clar[clar.length - 1].dir; for (let i = conta(2); i--;) grao(A.x + f.x * .10, A.y + f.y * .10, A.z + f.z * .10, f.x * 2.2 + r(.4), f.y * 2.2 + .15 + random() * .2, f.z * 2.2 + r(.4), [.42, .42, .43], .16, .05 + random() * .03, .35 + random() * .2, 1, -.5, 3.2, .45); }
+  // ---------- estojo: sai pela direita da arma, cai, quica uma vez e fica um pouco no chão ----------
+  const NE = 32, estojos = []; let cas = null, iE = 0, cenaE = null;
+  function montaEstojos() {
+    const g = new T3.CylinderGeometry(.0052, .0056, .024, 7);
+    cas = new T3.InstancedMesh(g, new T3.ShaderMaterial({ uniforms: { luz: { value: V().set(1, 1, 1) } }, vertexShader: 'varying float k;void main(){vec3 n=normalize(mat3(modelMatrix*instanceMatrix)*normal);k=.35+.5*max(0.,dot(n,normalize(vec3(.4,.8,.3))))+.6*pow(max(0.,n.y),8.);gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 luz;varying float k;void main(){gl_FragColor=vec4(vec3(.86,.62,.24)*k*luz,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }), NE);
+    cas.instanceMatrix.setUsage(T3.DynamicDrawUsage); cas.frustumCulled = false; cas.count = 0; cenaE.add(cas);
+  }
+  function estojo(A, f, forte, atraso) {
+    if (!cenaE || !conta(1)) return; if (!cas) montaEstojos();
+    const h = hypot(f.x, f.z) || 1, dx = -f.z / h, dz = f.x / h, rec = forte ? .30 : .14, p = V().set(A.x - f.x * rec + dx * .03, A.y - f.y * rec + .015, A.z - f.z * rec + dz * .03), v = 1.1 + random() * .8;
+    estojos[iE++ % NE] = { p, v: V().set(dx * v + r(.4) - f.x * .3, 1.2 + random() * .7, dz * v + r(.4) - f.z * .3), a: random() * 6, b: random() * 6, w: 14 + random() * 14, t: -atraso, ch: (MORADA.dentro ? MORADA.fis : FISICA).piso(p.x, p.y, p.z) + .006, e: forte ? 1.35 : 1, q: 0 };
+  }
+  const mE = new T3.Matrix4(), qE = new T3.Quaternion(), eE = new T3.Euler();
+  function caem(dt) {
+    if (!cas) return; let n = 0;
+    for (const q of estojos) {
+      if (!q) continue; q.t += dt; if (q.t < 0 || q.t > 5) continue;
+      if (q.q < 2) { q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); q.a += q.w * dt; q.b += q.w * .4 * dt; if (q.p.y <= q.ch && q.v.y < 0) { q.p.y = q.ch; q.q++; q.v.y *= -.32; q.v.x *= .45; q.v.z *= .45; q.w *= .5; if (q.q == 2) q.a = PI / 2; } }
+      cas.setMatrixAt(n++, mE.compose(q.p, qE.setFromEuler(eE.set(q.a, q.b, 0)), c.set(q.e, q.e, q.e)));
+    }
+    cas.count = n; cas.visible = n > 0; if (n) { cas.instanceMatrix.needsUpdate = true; const k = CENA.uni.noite.value, L = cas.material.uniforms.luz.value; if (MORADA.dentro) L.set(1.05, .97, .84); else L.set(1.5 - 1.2 * k, 1.42 - 1.1 * k, 1.32 - .9 * k); }
+  }
+  function tiro(de, ate, oque, n, forte, vel = 720) { const A = de.clone(), B = ate.clone(), x = oque != 'gente' && agua(A, B); if (x) { B.copy(x); oque = 'agua'; n = V().set(0, 1, 0); } const D = A.distanceTo(B); riscos.push({ A, B, D, v: max(vel, D / DEMORA), t0: t, oque, n: n && n.clone(), bateu: 0, forte }); if (riscos.length > 26) riscos.shift(); clar.push({ p: A.clone(), t0: t, g: random() * PI, R: forte ? .34 : .25, dir: B.clone().sub(A).normalize() }); const f = clar[clar.length - 1].dir; for (let i = conta(2); i--;) grao(A.x + f.x * .10, A.y + f.y * .10, A.z + f.z * .10, f.x * 2.2 + r(.4), f.y * 2.2 + .15 + random() * .2, f.z * 2.2 + r(.4), [.42, .42, .43], .16, .05 + random() * .03, .35 + random() * .2, 1, -.5, 3.2, .45);
+    // um fio de fumaça que fica e sobe devagar, e o estojo (nas de ferrolho ele sai um instante depois)
+    if (conta(1)) grao(A.x + f.x * .04, A.y + .01, A.z + f.z * .04, f.x * .25 + r(.08), .16 + random() * .1, f.z * .25 + r(.08), [.55, .55, .57], .10, .035, .9 + random() * .5, 1, -.12, 1.6, .16);
+    estojo(A, f, forte, vel >= 1700 ? .42 : 0); }
   // cor de cada chão, na mesma ordem de passos.js: 0 asfalto, 1 areia, 2 terra, 3 madeira, 4 metal, 5 água, 6 pedra e reboco
   const CORP = [[.15, .15, .155], [.42, .33, .245], [.030, .042, .023], [.30, .20, .125], [.30, .30, .31], [.62, .72, .76], [.44, .425, .405]], SANG = [.12, .003, .004], MARCA = [0, 1, 2, 3, 4, -1, 0], TAM = [.17, .30, .26, .15, .11];
   // a batida muda com o que a bala acertou: cada chão solta o seu pedaço, com a sua marca e o seu som
@@ -50,7 +75,7 @@ var BALAS = (() => {
     for (let i = riscos.length - 1; i >= 0; i--) { const q = riscos[i], s = t - q.t0, x = s * q.v, chega = q.D / q.v; if (!q.bateu && x >= q.D) { q.bateu = 1; bate(q); } const vida = max(.13, chega + .09); if (s > vida) { riscos.splice(i, 1); continue; }
       // rastro que fica um instante no ar e a cabeça brilhante que corre na frente
       const k = min(1, x / q.D), fim = a.lerpVectors(q.A, q.B, max(k, min(1, 3 / q.D))).clone(), some = 1 - s / vida; fita(q.A, fim, cam, .016, [1.0, .40, .05], .45 * some, 1.0 * some); if (k < 1 || s < .035) { const l0 = lerpD(q, max(0, k * q.D - 18)), l1 = lerpD(q, max(min(q.D, 5), k * q.D)); fita(l0, l1, cam, .034, [1.0, .52, .10], .25, 1.2); placa(1, l1, cam, max(.09, cam.position.distanceTo(l1) * .006), 0, [1, .85, .5], .9); } if (q.brilho && s - chega < .06) placa(1, a.copy(q.B).addScaledVector(l.subVectors(cam.position, q.B).normalize(), q.brilho) /* um pouco à frente, para a lataria não cortar o clarão */, cam, q.brilho, 0, [1, .7, .3], 1 - (s - chega) / .06); }
-    graos(dt); for (let i = fas.length - 1; i >= 0; i--) { const q = fas[i], k = 1 - (q.t += dt) / q.vida; if (k <= 0) { fas.splice(i, 1); continue; } q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); fita(q.p, a.copy(q.p).addScaledVector(q.v, -.022).clone(), cam, .006, q.cr, 1.3 * k, 0); }
+    graos(dt); caem(dt); for (let i = fas.length - 1; i >= 0; i--) { const q = fas[i], k = 1 - (q.t += dt) / q.vida; if (k <= 0) { fas.splice(i, 1); continue; } q.v.y -= 9.8 * dt; q.p.addScaledVector(q.v, dt); fita(q.p, a.copy(q.p).addScaledVector(q.v, -.022).clone(), cam, .006, q.cr, 1.3 * k, 0); }
     for (let i = clar.length - 1; i >= 0; i--) { const q = clar[i], s = t - q.t0, k = 1 - s / .065; if (k <= 0) { clar.splice(i, 1); continue; } b.copy(q.p).addScaledVector(q.dir, q.R * .45); const p = b.clone(); placa(2, p, cam, q.R * (1.15 - k * .25), q.g, [1, .72, .30], k * 1.2); placa(1, p, cam, q.R * 3.2, 0, [1, .55, .20], k * .38); a.copy(q.p).addScaledVector(q.dir, q.R * 2.1); fita(q.p, a.clone(), cam, q.R * .20, [1, .72, .3], k, 0); }
     malha.visible = nQ > 0; if (nQ) { malha.geometry.setDrawRange(0, nQ * 6); for (const k of ['position', 'aC', 'aU']) malha.geometry.attributes[k].needsUpdate = true; }
     if (furos.count) { const o = furos.geometry.attributes.aV; let vivo = 0; for (let i = 0; i < furos.count; i++) { const s = t - lF[i]; o.array[i * 2] = s < 0 ? 0 : min(1, max(0, (VIDA_F - s) / 6)); if (o.array[i * 2] > 0) vivo = 1; } o.needsUpdate = true; furos.visible = !!vivo; if (!vivo) { furos.count = 0; iF = 0; } } }
