@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), G = globalThis;
 G.window = G;
 G.THREE = require('../cidade/three.min.js');
+G.PLANTA = require('../jogo/planta.js');
 G.MODELOS = require('../jogo/modelos.js');
 G.TERRENO = {L:5800, altura:()=>.12, lim:(v,a,b)=>Math.max(a,Math.min(v,b))};
 G.FISICA = require('../cidade/fisica.js').nova(() => .12);
@@ -25,6 +26,13 @@ E.liga(cena);
 E.liga(cena);
 assert.equal(cena.children.length,4);
 for (const g of E.G) {
+  const v = PLANTA.camarins[g.cas?'cassino':'boate'];
+  const p = [g.x+v.x*g.c+v.z*g.s,v.h,g.z-v.x*g.s+v.z*g.c];
+  assert(Math.abs(FISICA.piso(p[0],p[1]+.2,p[2])-v.h)<.01, 'piso do camarim '+g.n);
+  const j = {p:p.slice(),vy:0,chao:true,rampa:0};
+  for (let i=0;i<110;i++) FISICA.mover(j,g.s*.05,g.c*.05,1/60);
+  const passo = (j.p[0]-p[0])*g.s+(j.p[2]-p[2])*g.c;
+  assert(passo>.4 && passo<v.fundo/2, 'parede do camarim '+g.n+' '+passo);
   const pos = z => [g.x+(g.Z+z)*g.s, .12, g.z+(g.Z+z)*g.c];
   const avanca = z => { for (let i=0;i<30;i++) E.quadro(1/60,pos(z)); };
   function atravessa() {
@@ -51,4 +59,13 @@ for (const g of E.G) {
   avanca(7);
   assert(!atravessa() && g.folhas.every(q=>q.mesh.visible));
 }
-console.log('Portas, bilheterias e colisões verificadas nos quatro salões.');
+function altura(n) {
+  const {op} = PREDIOS.faz({n,t:'banco',w:20,d:18});
+  assert(op.n>0 && op.P.every(Number.isFinite));
+  let h = 0;
+  for(let i=1;i<op.n*3;i+=3) h = Math.max(h,op.P[i]);
+  return h;
+}
+assert(altura(PLANTA.MASTER)>90);
+assert(altura('Banco da Serra, Orla')<12);
+console.log('Banco Master, agência comum, portas, bilheterias e colisões dos quatro camarins verificados.');

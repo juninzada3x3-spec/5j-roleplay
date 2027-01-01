@@ -17,12 +17,13 @@ const cv = {parentNode:painel,getContext:()=>ctx,addEventListener(k,f){this[k]=f
 const el = {'p-mapa':{querySelector:()=>({querySelector:()=>cv})},mjE:painel,
   mjL:{querySelector:()=>null},mjR:{querySelector:()=>({})},mjB:{},mjZ:{},mjD:{},mjF:{}};
 let tick;
+const locais = L.pontos.filter(p=>p.t==='banco'||['cassino','boate'].includes(p.k));
 const sandbox = {window:{JOGO:jogo},LUGARES5J:{...L,bases:[]},
-  DADOS:{pontos:[{t:'hospital',pos:[casa[4],0,casa[6]],n:'Hospital'}],comunidades:[],bairros:[]},
+  DADOS:{pontos:[...locais,{t:'hospital',pos:[casa[4],0,casa[6]],n:'Hospital'}],comunidades:[],bairros:[]},
   CIDADE:{urbano:()=>null},CENA:{plantaC:{},estado:{j:{p:[100,3,100]}},LUGARES:[]},
   document:{getElementById:k=>el[k]},devicePixelRatio:2,addEventListener:noop,
   setInterval:f=>{tick=f},clearInterval:noop,requestAnimationFrame:()=>1,
-  PLANTA:{pontos:()=>[],prefeitura:require('../jogo/planta.js').prefeitura},HUD:{icone:k=>k,ruas:noop},REDE:{pede:async()=>({ok:false})},
+  PLANTA:{...require('../jogo/planta.js'),pontos:()=>[]},HUD:{icone:k=>k,ruas:noop},REDE:{pede:async()=>({ok:false})},
   GPS:{metros:v=>Math.round(v)+' m',rede:()=>({A:[]})},ATORES:{EU:{}},
   ACOES:{zonas:()=>[]},ACAO:{vivos:()=>[]},Image:class {complete=true}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../jogo/mapa.js'),'utf8'),sandbox);
@@ -30,13 +31,26 @@ const m = sandbox.MAPA;
 const clicar = dataset => el.mjL.onclick({target:{closest:()=>({dataset})}});
 const desenha = () => {icones.length=0;m.desenha();return icones};
 m.abre();
+const destaques=m.lista().filter(p=>p.destaque);
+assert.equal(destaques.length,6);
+for(const p of destaques) assert(el.mjL.innerHTML.includes(p.n),p.n);
+for(const [termo,n] of [['prefeito','Prefeitura'],['banqueiro','Banco Master'],['camarim','Boate Neblina'],['vip','Cassino Imperial']]){
+  el.mjB.oninput({target:{value:termo}});
+  assert(el.mjL.innerHTML.includes(n),termo);
+  const i=m.lista().findIndex(p=>p.n===n), p=m.lista()[i];
+  clicar({i:String(i)});
+  clicar({rota:'1'});
+  assert.deepEqual(jogo.rota,[p.x,p.z,n,1,p.y]);
+  jogo.desmarcar();
+  m.abre();
+}
 clicar({g:'casas'});
 assert.match(el.mjL.innerHTML,/ainda não comprou/);
 assert.equal(m.proprias().length,0);
 jogo.E.casas.push(imovel(casa),imovel(mansao));
 tick();
 assert.equal(m.proprias().length,2);
-assert.equal(m.lista().length,2); // hospital e prefeitura, sem casas de outros jogadores
+assert.equal(m.lista().length,2+locais.length); // locais públicos, sem casas de outros jogadores
 const palacio=m.lista().find(p=>p.n==='Prefeitura');
 assert.equal(palacio.g,'serv');
 const destino=sandbox.PLANTA.prefeitura(L.praca,true);

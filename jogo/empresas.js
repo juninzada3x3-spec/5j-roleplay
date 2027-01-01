@@ -64,17 +64,46 @@ var EMPRESAS = (() => {
     const loc = (u, X, Z) => { const a = X - u.x, b = Z - u.z; return [a * u.c - b * u.s, a * u.s + b * u.c]; }, mundo = (u, a, b) => [u.x + a * u.c + b * u.s, u.z - a * u.s + b * u.c];
     const dentro = (u, X, Y, Z) => { if (Math.abs(X - u.x) > 30 || Math.abs(Z - u.z) > 30 || Y < u.y - 2 || Y > u.y + u.m.H) return false; const [a, b] = loc(u, X, Z); return Math.abs(a) <= u.m.X && b >= u.m.Z0 && b <= u.m.Z1 || u.t == 'boa' && Math.abs(a) <= 2.2 && b > u.m.Z1 && b <= 10.5; }, gente = u => { let n = 0; for (const J of on.values()) if (J.p && !J.bot && !J.inv && !(u.t == 'boa' && J.p.cpf == ficha(u).dono) && dentro(u, J.x, J.y, J.z)) n++; return n; }; /* na boate o dono não é cliente */
     const perto = (J, u) => { for (const q of x.pts.values()) if (q.lugar == u.n && (q.t == 'painel' || q.t == 'bilheteria') && Math.hypot(J.x - q.x, J.z - q.z) < 4.5 && Math.abs(J.y - q.y) < 4) return q; return null; };
+    // A cobertura é privada mesmo com ingresso ou acesso à área VIP pública do salão.
+    for (const u of LU) {
+      u.vip = PL.camarins[u.t === 'cas' ? 'cassino' : 'boate'];
+      u.destino = x.pts.get(u.i + ':camarim1');
+      u.gerencia = x.pts.get(u.i + ':painel1');
+    }
+    function noVip(u, X, Y, Z) {
+      const v = u.vip, h = Y - u.y - v.h;
+      if (h < -.32 || h > 3.65 || Math.abs(X-u.x)>25 || Math.abs(Z-u.z)>25) return false;
+      const [a,b] = loc(u,X,Z);
+      return Math.abs(a-v.x) < v.largura/2 && Math.abs(b-v.z) < v.fundo/2;
+    }
+    function saida(u, fora) {
+      const [x,z] = mundo(u,0,fora && u.t === 'boa' ? 12.3 : u.m.Z1-1.25);
+      return { x, y:u.y+.34, z, ry:u.ry };
+    }
+    function protegeVip(J,X,Y,Z) {
+      for (const u of LU) if (noVip(u,X,Y,Z) && !dono(J,ficha(u))) {
+        if (J.lev) x.solta(J);
+        x.leva(J,saida(u,true));
+        avisa(J,'Camarim reservado ao proprietário.','mau');
+        return true;
+      }
+      return false;
+    }
     // ---------- boate: ingresso e porta ----------
     const preco = f => min(max(le('boa', 'min'), le('boa', 'max')), max(le('boa', 'min'), f.preco || le('boa', 'ini'))), vale = (f, cpf) => { const q = f.ing[cpf]; return q && q.ate > agora() ? q : null; }, pode = (J, u) => { const f = ficha(u); return dono(J, f) || adm(J) || J.visita == u.n || !!vale(f, J.p.cpf); };
     let vez = 0; const porta = u => { const [a, b] = mundo(u, ((vez = (vez + 1) % 5) - 2) * .65, 12.35); return { x: a, y: u.y + .3, z: b, ry: u.ry }; }, SEM = 'Compre o ingresso na bilheteria para entrar.';
     const conta = (J, u) => { const f = ficha(u), q = vale(f, J.p.cpf), o = pode(J, u) ? 1 : 0, k = u.n + o + (q?.ate || 0) + preco(f); if (J.bt == k) return; J.bt = k; env(J, { t: 'porta', u: u.n, ok: o, seg: q ? round((q.ate - agora()) / 1000) : 0, v: preco(f) }); };
     const saiu = (J, u) => { J.visita = ''; J.bt = ''; if (!pode(J, u)) avisa(J, `Seu ingresso da ${u.n} venceu. Para voltar, compre outro.`); };
     // cada posição que chega: quem não tem ingresso não passa da porta. devolve 1 quando a posição não vale
-    function barra(J, X, Y, Z) { for (const u of BO) { const a = X - u.x, b = Z - u.z; if (a * a + b * b > 900) continue; if (!dentro(u, X, Y, Z)) { if (J.visita == u.n) saiu(J, u); if (J.vei) J.fora = [J.x, J.y, J.z, J.yaw || 0]; continue; } if (pode(J, u)) { J.visita = u.n; return 0; } if (J.bot) return 0; const t = agora(); if (t > (J.tBarra || 0)) { J.tBarra = t + 700; tiraDe(J, u); } return 1; } return 0; }
+    function barra(J, X, Y, Z) { if (protegeVip(J,X,Y,Z)) return 1; for (const u of BO) { const a = X - u.x, b = Z - u.z; if (a * a + b * b > 900) continue; if (!dentro(u, X, Y, Z)) { if (J.visita == u.n) saiu(J, u); if (J.vei) J.fora = [J.x, J.y, J.z, J.yaw || 0]; continue; } if (pode(J, u)) { J.visita = u.n; return 0; } if (J.bot) return 0; const t = agora(); if (t > (J.tBarra || 0)) { J.tBarra = t + 700; tiraDe(J, u); } return 1; } return 0; }
     // leva para fora quem está sem ingresso: a pé, no colo de alguém, de carona ou dirigindo (o veículo vai junto)
     function tiraDe(J, u) { if (J.lev) x.solta?.(J); const v = J.vei ? veics[J.vei] : null; if (v && v.dir == J.sid) { const q = J.fora && !dentro(u, J.fora[0], J.fora[1], J.fora[2]) ? { x: J.fora[0], y: J.fora[1], z: J.fora[2], yaw: J.fora[3] } : { ...porta(u), yaw: u.ry }; delete q.ry; v.x = q.x; v.y = q.y; v.z = q.z; v.e = null; J.x = q.x; J.y = q.y; J.z = q.z; J.livre = agora() + 4000; env(J, { t: 'tpV', x: q.x, y: q.y, z: q.z, yaw: q.yaw }); } else x.leva(J, porta(u)); if (agora() > (J.tMsg || 0)) { J.tMsg = agora() + 5000; avisa(J, SEM, 'mau'); } }
     // quem salvou lá dentro e volta sem ingresso aparece na porta
-    function entrada(p, J) { const s = p.pos; if (!s) return null; for (const u of BO) if (dentro(u, s[0], s[1], s[2])) { const f = ficha(u); if (f.dono == p.cpf || vale(f, p.cpf)) return null; const q = porta(u); return [q.x, q.y, q.z]; } return null; }
+    function entrada(p, J) { const s = p.pos; if (!s) return null;
+      for (const u of LU) if (noVip(u,...s) && ficha(u).dono !== p.cpf) {
+        const q = saida(u,true); return [q.x,q.y,q.z];
+      }
+      for (const u of BO) if (dentro(u, s[0], s[1], s[2])) { const f = ficha(u); if (f.dono == p.cpf || vale(f, p.cpf)) return null; const q = porta(u); return [q.x, q.y, q.z]; } return null; }
     // ---------- painel ----------
     const tot = l => ({ ap: l?.[AP] || 0, pr: l?.[PR] || 0, rake: l?.[RK] || 0, n: l?.[N] || 0, par: l?.[PT] || 0, iq: l?.[IQ] || 0, iv: l?.[IV] || 0, it: l?.[IT] || 0 }), nome = c => E.pers[c] ? nomeN(c) : c == 'cidade' ? 'a cidade' : c ? 'CPF ' + c : '', valor = u => u.t == 'cas' ? le('cas', 'preco') : le('boa', 'preco'), cidade = u => floor(min(valor(u), ficha(u).pago || valor(u)) * le(u.t, 'volta') / 100);
     const HN = { fecho: 'Fechamento do período', retirada: 'Retirada', compra: 'Compra', venda: 'Venda', transf: 'Transferência' }, linhas = (u, tipos, n) => tipos.flatMap(t => LI.lista(t, u.n, n).map(q => ({ k: t, n: HN[t] || '', t: q[1], v: q[3], de: q[4] ? nome(q[4]) : '', para: q[5] ? nome(q[5]) : '', obs: q[6] }))).sort((a, b) => b.t - a.t).slice(0, n);
@@ -95,8 +124,25 @@ var EMPRESAS = (() => {
     const publico = (J, u) => { const f = ficha(u); return { u: u.n, t: u.t, meu: 0, donoN: f.dono ? E.pers[f.dono]?.nome || 'outra pessoa' : '', valor: valor(u), tem: J.p.din + J.p.banco, parte: le('cas', 'parte'), rake: pct(), resMin: le('cas', 'res'), min: le('cas', 'per'), taxa: le('boa', 'taxa') }; }, vePainel = (J, u) => { J.painel = u.n; J.pAt = ficha(u).at; J.pG = gente(u); J.pT = agora(); return painel(u); };
     const VAZ = 'Há partidas abertas com dinheiro da conta. Espere terminarem.';
     // o saldo da conta vai para o banco de quem sai; reserva, prejuízo e ingressos ficam com a casa
-    const passa = (u, f, K, v) => { const c = f.conta; x.NG.tiraServ(K.cpf, x.NG.U.get(u.n)); ganha(K, v + c, 'banco'); f.conta = 0; const J = porCpf(K.cpf); if (J) J.sujo = 1; return c; }, reserva = (u, f) => { f.pago = valor(u); if (u.t != 'cas') return; f.cred = f.pago - cidade(u); const falt = max(0, min(valor(u), le('cas', 'res') - f.res)); f.res = c2(f.res + falt); }, portas = () => { for (const J of on.values()) J.bt = ''; };
+    const passa = (u, f, K, v) => { const c = f.conta, anterior = porCpf(K.cpf);
+      if (anterior && noVip(u,anterior.x,anterior.y,anterior.z)) x.leva(anterior,saida(u,true));
+      x.NG.tiraServ(K.cpf, x.NG.U.get(u.n)); ganha(K, v + c, 'banco'); f.conta = 0; const J = porCpf(K.cpf); if (J) J.sujo = 1; return c; }, reserva = (u, f) => { f.pago = valor(u); if (u.t != 'cas') return; f.cred = f.pago - cidade(u); const falt = max(0, min(valor(u), le('cas', 'res') - f.res)); f.res = c2(f.res + falt); }, portas = () => { for (const J of on.values()) J.bt = ''; };
     const op = {
+      camarim(J,a) {
+        const u = casa(a.u);
+        if (!u?.destino || !dono(J,ficha(u))) return no('Só o proprietário entra no camarim.');
+        if (!livre(J) || J.lev || [...on.values()].some(k=>k.lev === J.sid)) return no('Entre a pé e sem carregar ninguém.');
+        const q = u.gerencia;
+        if (!q || Math.hypot(J.x-q.x,J.z-q.z)>2.5 || Math.abs(J.y-q.y)>1.7) return no('Vá até a gerência dentro de '+u.n+'.');
+        x.leva(J,{...u.destino,y:u.destino.y+.16});
+        return ok('Camarim VIP. Use a interação para trocar de roupa ou voltar.');
+      },
+      sairVip(J,a) {
+        const u = casa(a.u);
+        if (!u || !noVip(u,J.x,J.y,J.z)) return no('Você não está nesse camarim.');
+        x.leva(J,saida(u,!dono(J,ficha(u))));
+        return ok('Você saiu do camarim.');
+      },
       // abre o painel: para o dono e a administração vem tudo; para os outros, só se está à venda
       ver(J, a) { const q = x.pts.get(a.pt), u = casa(a.u) || (q ? casa(q.lugar) : null); if (!u) return no('Esse lugar não tem dono.'); const f = ficha(u); if (dono(J, f)) return ok('', { m: { ...vePainel(J, u), meu: 1 } }); if (a.adm && papel(J) >= 80) return ok('', { m: { ...vePainel(J, u), meu: 0, adm: 1 } }); if (!perto(J, u)) return no('Chegue perto do balcão da gerência.'); return ok('', { m: publico(J, u) }); },
       fim(J) { J.painel = ''; return ok(''); },
@@ -126,7 +172,7 @@ var EMPRESAS = (() => {
     // proposta aceita (responder, no núcleo). J compra ou recebe de K. devolve erro ou nada
     function aceita(J, K, d) { const u = casa(d.u), f = u && ficha(u); if (!u || f.dono != K.p.cpf) return no(`${d.u} não está mais disponível.`); if (preso(u, f)) { avisa(K, VAZ, 'mau'); return no(VAZ); } if (d.v && !pagaQ(J, d.v)) { avisa(K, J.p.nome + ' não tem dinheiro para isso.'); return no('Dinheiro insuficiente. ' + falta(J, d.v)); } const c = passa(u, f, K.p, d.v); f.dono = J.p.cpf; f.desde = agora(); const id = LI.reg(d.k == 'transf' ? 'transf' : 'venda', { u: u.n, v: d.v, de: K.p.cpf, para: J.p.cpf, obs: c ? 'mais ' + rs(c) + ' da conta' : '' }); anota(f, id, 'sai', K.p.cpf, d.v + c, -c); anota(f, id, 'entra', J.p.cpf, -d.v, 0); mudou(f); portas(); log('negocio', `${d.k == 'transf' ? 'passou' : 'vendeu'} ${u.n} para ${J.p.nome}${d.v ? ' por ' + rs(d.v) : ''}`, K); return null; }
     let t1 = 0; function tique() { const t = agora(); if (t - t1 < 1000 && t >= t1) return; t1 = t; for (const u of LU) if (u.t == 'cas') { const f = ficha(u); if (f.per.ini && (t - f.per.ini >= prazo() || f.per.ini > t + 6e4)) fecha(u); }
-      for (const J of on.values()) { if (!J.p || J.bot) continue; for (const u of BO) { const a = J.x - u.x, b = J.z - u.z, d = a * a + b * b; if (d > 6400) continue; if (dentro(u, J.x, J.y, J.z)) { if (pode(J, u)) J.visita = u.n; else tiraDe(J, u); } else if (J.visita == u.n) saiu(J, u); conta(J, u); }
+      for (const J of on.values()) { if (!J.p || J.bot || protegeVip(J,J.x,J.y,J.z)) continue; for (const u of BO) { const a = J.x - u.x, b = J.z - u.z, d = a * a + b * b; if (d > 6400) continue; if (dentro(u, J.x, J.y, J.z)) { if (pode(J, u)) J.visita = u.n; else tiraDe(J, u); } else if (J.visita == u.n) saiu(J, u); conta(J, u); }
         // painel aberto: uma mensagem por segundo no máximo, e só se algo mudou
         if (J.painel) { const u = U.get(J.painel), f = u && ficha(u), meu = f && dono(J, f); if (!u || !meu && papel(J) < 80) { J.painel = ''; env(J, { t: 'emp', fim: 1 }); continue; } const g = gente(u); if (f.at != J.pAt || g != J.pG || t - J.pT > 15000) { J.pAt = f.at; J.pG = g; J.pT = t; env(J, { t: 'emp', m: { ...painel(u), meu: meu ? 1 : 0, adm: meu ? 0 : 1 } }); } } } }
     function sai(J) { J.painel = ''; J.visita = ''; J.bt = ''; }
