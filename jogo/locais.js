@@ -65,9 +65,9 @@ var LOCAIS5J = (() => {
     tela('emi-controle', 'emi', 6.25, 2.05, -10.18, 0, 2.6), tela('emi-controle2', 'emi', 3.5, 2.05, -10.18, 0, 1.7), tela('emi-controle3', 'emi', 9, 2.05, -10.18, 0, 1.7),
     tela('emi-cenario', 'emi', 6.25, 2.3, 8.05, PI, 3.6),
     tela('emi-fachada', 'emi', 6.25, 3.1, 9.62, 0, 6.4, 'telao'),
-    tela('rua-praca', 'rua', 3221.81, 10.92, 3267.98, .1 + MP, 8, 'telao', 'Praça central'),
+    tela('rua-praca', 'rua', 3298.5, 10.92, 3268.5, .1 - MP, 8, 'telao', 'Praça central'),
     tela('rua-orla', 'rua', 3681, 8.4, 4365.5, MP, 7.2, 'telao', 'Orla'),
-    tela('rua-shopping', 'rua', 3456.6, 11.28, 3194.41, .09, 6.4, 'telao', 'Centro comercial')
+    tela('rua-shopping', 'rua', 3466.5, 11.28, 3195.6, .09, 6.4, 'telao', 'Centro comercial')
   ];
   const pts = praca => { const r = [], n = {}; const poe = (o, pre, lugar, l) => { for (const [t, a, b, h = 0, g = 0, e = {}] of l) { const [x, y, z] = noMundo(o, a, h, b); n[pre + t] = (n[pre + t] || 0) + 1; r.push({ ...e, id: pre + ':' + t + n[pre + t], n: -1, k: pre, t, lugar, x, y: y + .12, z, ry: o[3] + g }); } }; poe(palacio(praca), 'pal', 'Prefeitura', PAL); if (EMI.pos) poe(EMI.pos, 'emi', 'TV 5J', EMI.pts); return r; };
   return { noMundo, noLote, palacio, PAL, ZONAS, EMI, TELAS: TELAS_, pts };
