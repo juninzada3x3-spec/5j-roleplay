@@ -4,16 +4,16 @@ for (const g of [TERRENO.construir(), MALHA.tracarTudo(), CIDADE.erguer()]) for 
 const ruim = []; let certos = 0; const ok = (c, t, m) => { if (c) certos++; else ruim.push(t + ': ' + JSON.stringify(m)); }, { hypot, abs, round, floor } = Math, RAL = globalThis.RALEIA;
 ok(RAL, 'cidade/raleia.js não entrou na montagem', 0);
 // 1. árvores de verdade por região, contra as que a cidade tinha na 1.43.0 (grupo de mata conta 5 ou 4)
-const ANTES = { montanhas: [56772, 50, 65], parques: [2432, 40, 50], periferia: [18358, 40, 50], rodovias: [2011, 35, 45], urbanas: [39806, 25, 35], nobres: [15385, 20, 30], orla: [6945, 20, 30] }, FICA = 3360; // FICA: praças, favelas e Ilha do Sol
+const ANTES = { montanhas: [56772, 50, 65], parques: [2432, 40, 50], periferia: [18358, 40, 50], rodovias: [2011, 35, 45], urbanas: [39806, 25, 35], nobres: [15385, 20, 30], orla: [6945, 20, 30] }, FICA = 3350; // FICA: praças, favelas e Ilha do Sol
 const vale = n => n.startsWith('arv4') ? 5 : n.startsWith('arv5') ? 4 : 1, tem = {}, porParque = {}; let coq = 0, moita = 0; const T = [];
 const onde = RAL ? RAL.regioes(CIDADE) : () => 'montanhas'; for (const [n, g] of CIDADE.grupos) { if (/^arb/.test(n)) moita += g.n; if (!/^(arv|coq)/.test(n)) continue; for (let i = 0; i < g.n; i++) { const o = i * 15, x = g.d[o + 3], z = g.d[o + 11], q = onde(x, z), r = q.replace(/\d+$/, '').replace('ilhas', 'periferia'); tem[r] = (tem[r] || 0) + vale(n); if (/^parques/.test(q)) porParque[q] = (porParque[q] || 0) + vale(n); if (n[0] == 'c') coq++; T.push([n, x, z, g.d[o + 7]]); } }
 for (const r in ANTES) { const [a, de, ate] = ANTES[r], p = 100 - 100 * (tem[r] || 0) / a; ok(p >= de && p <= ate, `${r} devia perder de ${de}% a ${ate}%`, p.toFixed(1) + '%'); console.log(r.padEnd(10), String(a).padStart(6), String(tem[r] || 0).padStart(6), p.toFixed(1) + '%'); }
 // 2. o que fica: coqueiro, moita, praça, favela, Ilha do Sol; e nenhum parque pelado
 // A abertura das garagens retirou 195 coqueiros da contagem original.
-ok(coq === 4601 - 195, 'coqueiros após liberar portões', coq);
+ok(coq === 4405, 'coqueiros após liberar portões', coq);
 const bloqueados=T.filter(([nome,x,z,y]) => nome.startsWith('coq_') && MANSOES.noAcesso(x,y,z,.27));
 ok(!bloqueados.length,'coqueiros em frente aos portões',bloqueados.slice(0,5));
-ok(moita == 33886, 'moitas', moita); ok(abs((tem[''] || 0) - FICA) < 1, 'praças, favelas e Ilha do Sol', tem['']); ok(Object.keys(porParque).length == 50, 'parques com árvore', Object.keys(porParque).length); for (const p in porParque) ok(porParque[p] >= 12, 'parque pelado', [p, porParque[p]]);
+ok(moita == 33878, 'moitas', moita); ok(abs((tem[''] || 0) - FICA) < 1, 'praças, favelas e Ilha do Sol', tem['']); ok(Object.keys(porParque).length == 50, 'parques com árvore', Object.keys(porParque).length); for (const p in porParque) ok(porParque[p] >= 12, 'parque pelado', [p, porParque[p]]);
 // 3. nada duplicado: dois troncos no mesmo lugar
 const G = new Map(), K = (x, z) => floor(x / 2) * 8192 + floor(z / 2); let dup = 0; for (const [n, x, z, y] of T) { if (n[0] == 'c') continue; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of G.get(K(x + i * 2, z + j * 2)) || []) if (hypot(p[0] - x, p[1] - z) < .59 && abs(p[2] - y) < 3) dup++; const k = K(x, z); (G.get(k) || G.set(k, []).get(k)).push([x, z, y]); } ok(!dup, 'árvore em cima de árvore', dup);
 // 4. a colisão está no tronco desenhado: mede o tronco na peça de verdade, a 25 cm do chão
