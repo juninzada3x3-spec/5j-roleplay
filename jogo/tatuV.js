@@ -1,7 +1,7 @@
 // Tela do estúdio de tatuagem: catálogo por estilo, prévia no próprio corpo com a câmera em volta, ajustes, confirmação, compra e remoção.
 var TATUV = (() => {
   const { round, min, max, PI } = Math, T = TATUAGENS, esc = t => TELA.esc(t), rs = v => 'R$ ' + v.toLocaleString('pt-BR');
-  const minis = new Map(), mini = id => { let u = minis.get(id); if (!u) { u = TATUD.desenho(id, 112).toDataURL(); minis.set(id, u); } return u; };
+  const minis = new Map(), mini = id => { let u = minis.get(id); if (!u) { const c = TATUD.desenho(id, 168); if (!c) { TATUD.pede([id]).then(r => r[0] && est && est.aba == 'cat' && !est.t && !est.pc && pinta()); return 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; } u = c.toDataURL(); minis.set(id, u); } return u; };
   // região: [osso de cima, osso de baixo, mistura, ângulo da câmera em volta da pessoa, distância]
   const OLHA = [['braD', 'antD', .5, -1.15, .95], ['braE', 'antE', .5, 1.15, .95], ['antD', 'maoD', .5, -.85, .85], ['antE', 'maoE', .5, .85, .85], ['maoD', 'med1D', .6, -1.25, .52], ['maoE', 'med1E', .6, 1.25, .52], ['med1D', 'med2D', .5, -1.25, .42], ['med1E', 'med2E', .5, 1.25, .42],
     ['braD', 'braD', 0, -.9, .85], ['braE', 'braE', 0, .9, .85], ['col3', 'col2', .35, 0, 1.15], ['col1', 'col2', .2, 0, 1.1], ['col3', 'col2', .5, PI, 1.35], ['pesc', 'cab', .45, 1.0, .65], ['cab', 'queixo', .8, .55, .55], ['coxaD', 'pernaD', .5, -.6, 1.25], ['coxaE', 'pernaE', .5, .6, 1.25], ['pernaD', 'peD', .4, PI + .25, 1.1], ['pernaE', 'peE', .4, PI - .25, 1.1],
@@ -17,7 +17,7 @@ var TATUV = (() => {
     return a;
   }
   let X = null, P = null, est = null, tVer = 0;
-  const estado = () => ({ aba: 'cat', estilo: 'rea', t: null, pc: null, giro: 0, zoom: 100, semRoupa: 1, regiao: 10, ocupado: false });
+  const estado = () => ({ aba: 'cat', estilo: 'pcz', t: null, pc: null, giro: 0, zoom: 100, semRoupa: 1, regiao: 10, ocupado: false });
   function foco(e) {
     const r = est.t ? est.t[1] : est.regiao, o = OLHA[r], A = ATORES.EU.A, O = A?.at.O, z = 100 / est.zoom;
     if (!O || est.aba == 'cat' && !est.t && !est.pc) return { P: [e.x, e.y + 1.0, e.z], d: 2.5 * z, h: .08, a: e.yaw + .12 + est.giro };
@@ -51,7 +51,7 @@ var TATUV = (() => {
     return [{ h: d.nome }, { p: 'Escolha o lugar no corpo e ajuste. Nada é cobrado antes de confirmar.' },
       d.regs.length > 1 && { lista: d.regs.map(r => [T.REGIOES[r][0], () => { t[1] = r; est.regiao = r; est.giro = 0; prova(1); pinta(); }, r == t[1] ? 'p' : '']) },
       barra('Tamanho', 40, 160, 5, t[4], muda(4), v => v + '%'), barra('Para os lados', -100, 100, 2, t[2], muda(2)), barra('Para cima e baixo', -100, 100, 2, t[3], muda(3)), barra('Giro do desenho', -180, 180, 5, t[5], muda(5), v => v + '°'), barra('Força da tinta', 30, 100, 5, t[6], muda(6), v => v + '%'),
-      { n: t[7] ? 'Colorida (clique para preto)' : 'Preto (clique para colorida)', d: t[7] ? 'Custa 20% a mais' : '', f: () => { t[7] = t[7] ? 0 : 1; prova(1); pinta(); } },
+      d.est != 'pcz' && { n: t[7] ? 'Colorida (clique para preto)' : 'Preto (clique para colorida)', d: t[7] ? 'Custa 20% a mais' : '', f: () => { t[7] = t[7] ? 0 : 1; prova(1); pinta(); } },
       { h: 'Olhar' }, ...camera(), erro && { p: erro },
       { html: `<button class="l p" data-tot ${erro ? 'disabled' : ''}><span style="flex:1">Comprar</span><em>${rs(T.preco(t))}</em></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); if (!erro) compra(['tatuar', { t: [...t] }], `${d.nome} em ${T.REGIOES[t[1]][0].toLowerCase()}`, T.preco(t)); }; } },
       { n: 'Voltar ao catálogo', f: () => { est.t = null; prova(1); pinta(); } }];
@@ -66,7 +66,7 @@ var TATUV = (() => {
     const l = [...T.CAT.values()].filter(d => d.est == est.estilo);
     return [{ abas: T.ESTILOS.map(([k, n]) => [k, n]), v: est.estilo, f: k => { est.estilo = k; pinta(); } },
       ...(est.estilo == 'com' ? T.PACOTES.map(p => ({ n: p[1], v: rs(p[2]), d: p[3].length + ' peças de uma vez', f: () => { est.pc = p[0]; est.semRoupa = 1; est.giro = 0; prova(1); pinta(); } })) : []),
-      ...l.map(d => ({ html: `<button class="l"><img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px"><span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]; est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } }))];
+      ...l.map(d => ({ html: `<button class="l"><img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px"><span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = d.est == 'pcz' ? d.regs[0] : d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]; est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } }))];
   }
   function minhas() {
     const l = T.lista(JOGO.E.ap);
