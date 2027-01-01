@@ -80,15 +80,130 @@ const MANSOES = (() => {
         if (!some) C.relato.mansoes[b.n] = (C.relato.mansoes[b.n] || 0) + 1; ok = w; break; } s += ok ? ok + 1 : 4; } } }
     // palmeiras-imperiais nas calçadas nobres
     for (const e of C.viasDe(F)) { if (e.camada || e.t == 'ladeira') continue; for (const q of [-1, 1]) for (let s = e.ta + 5; s < e.L - e.tb - 4; s += 15) { const c = C.corte(e, s), b = C.urbano(c.x, c.z); if (!b || b.k != 'nobre' || e.ponte[c.i] || DADOS.comunidades.some(q => q.zona(c.x, c.z))) continue; C.inst('coq_' + (r() * 4 | 0), c.x + c.nx * q * (e.m + .7), c.y, c.z + c.nz * q * (e.m + .7), r() * 6, 1.18 + r() * .16); } } } C.fase(-1); }
+  // Palácio Municipal, ala norte da Praça da Matriz. Origem no eixo do salão.
+  // O piso fica na cota da praça e o corredor entre as colunas permanece livre.
+  function palacio() {
+    const marfim='#fff5d9', ouro='#e6b249', verde='#17615c', escuro='#123341';
+    const bloco=(x,y,z,w,h,d,k)=>bx(x,y,z,w,h,d,K.liso,k,{c:1,fundo:1});
+    const faixa=(x,y,z,w,h,d,k)=>bx(x,y,z,w,h,d,K.liso,k,{fundo:1});
+    // As alas laterais têm três pavimentos e janelas com peitoris de pedra.
+    for (const s of [-1,1]) {
+      const a=s*16.5;
+      vol(a,0,-18.5,17,17,3,4.6,[K.reb,K.finaJan,K.finaJan],cor('#efdaba'),0);
+      PECAS.col(a,0,-18.5,17,13.8,17);
+      for (const y of [0,4.45,9.05,13.55]) faixa(a,y,-18.5,17.36,.30,17.44,marfim);
+      bloco(a,13.85,-18.5,17.64,.52,17.8,verde);
+      faixa(a,14.37,-18.5,17.8,.13,18,ouro);
+      for(let i=0;i<4;i++) {
+        const x=s*(10.3+i*4.12);
+        for(let j=0;j<3;j++) {
+          const h=.85+j*4.6;
+          faixa(x,h,-9.95,2.38,3.05,.18,marfim);
+          faixa(x,h+.16,-9.82,2.03,2.73,.1,escuro);
+          faixa(x,h+.16,-9.75,.08,2.73,.06,ouro);
+          faixa(x,h+2.1,-9.74,2.04,.09,.06,ouro);
+          faixa(x,h-.04,-9.84,2.65,.19,.48,marfim);
+        }
+      }
+      for (const x of [8.25,12.37,16.49,20.61,24.73])
+        faixa(s*x,.24,-9.86,.48,13.29,.38,marfim);
+      // Pavilhões de canto, com cobertura em cobre oxidado.
+      bloco(s*21,14.5,-14,6.2,2.4,6.2,marfim);
+      faixa(s*21,16.9,-14,6.65,.23,6.65,ouro);
+      tubo([[s*21,17.13,-14,3.18],[s*21,18.18,-14,2.72],[s*21,19.26,-14,1.69],[s*21,19.82,-14,.18]],16,K.liso,verde);
+      cil(s*21,19.8,-14,.13,1.05,K.liso,ouro);
+    }
+    bloco(0,0,-26.65,16,6.5,.7,marfim);
+    for(const s of [-1,1]){
+      bloco(s*5.75,0,-10.45,4.5,6.5,.90,marfim);
+      faixa(s*3.51,0,-9.92,.21,6.5,.18,ouro);
+      faixa(s*5.85,1,-9.93,2.5,4.55,.17,verde);
+      for (const x of [2.7,5.8,8.9]) {
+        coluna(s*x,0,-6.22,14.3,.55,12);
+        PECAS.col(s*x,0,-6.22,1.15,14.30,1.15);
+        faixa(s*x,.34,-6.22,1.27,.13,1.27,ouro);
+        faixa(s*x,13.68,-6.22,1.32,.14,1.32,ouro);
+      }
+    }
+    bloco(0,6.5,-18.5,16,7.8,17,marfim);
+    for(const x of [-6,-3,0,3,6]) {
+      faixa(x,7.65,-9.9,2.25,4.7,.24,verde);
+      faixa(x,7.8,-9.76,1.98,4.35,.09,escuro);
+      faixa(x,7.8,-9.68,.12,4.35,.1,ouro);
+      faixa(x,10.7,-9.67,2,.12,.1,ouro);
+    }
+    bloco(0,14.3,-15.94,20,1.82,22.6,marfim);
+    faixa(0,14.46,-4.62,19.9,1.5,.23,verde);
+    faixa(0,16.12,-15.94,20.5,.25,23,ouro);
+    // Letras douradas na fachada, sem textura adicional.
+    const letras={P:[6,5,6,4,4],R:[6,5,6,5,5],E:[7,4,6,4,7],F:[7,4,6,4,4],
+      I:[7,2,2,2,7],T:[7,2,2,2,2],U:[5,5,5,5,7],A:[2,5,7,5,5]};
+    [...'PREFEITURA'].forEach((l,i)=>letras[l].forEach((linha,j)=>{
+      for(let k=0;k<3;k++) if(linha&(4>>k)){
+        const x=(i-4.5)*1.05+(k-1.5)*.24,y=15.58-j*.24,z=-4.495;
+        Q([x,y,z],[x+.24,y,z],[x+.24,y+.24,z],[x,y+.24,z],K.liso,'#ffdb73');
+      }
+    }));
+    // Frontão, frisos e brasão circular.
+    const A=[-10,16.37,-4.72],B=[10,16.37,-4.72],T=[0,20.85,-4.72];
+    Q(A,B,T,T,K.liso,marfim,undefined,0,1,true);
+    Q([-8.65,16.67,-4.69],[8.65,16.67,-4.69],[0,20.48,-4.69],[0,20.48,-4.69],K.liso,verde);
+    for (const s of [-1,1]) {
+      tubo([[10.17*s,16.33,-4.66,.18],[0,20.94,-4.66,.18]],8,K.liso,ouro);
+      Q([10*s,16.37,-4.72],T,[0,16.37,-10],[0,16.37,-10],K.liso,verde,undefined,0,1,true);
+    }
+    tubo([[0,18.28,-4.7,1.24],[0,18.28,-4.45,1.24]],24,K.liso,ouro,{tampa:1});
+    tubo([[0,18.28,-4.44,1.03],[0,18.28,-4.40,1.03]],24,K.liso,escuro,{tampa:1});
+    for(let i=0;i<5;i++){
+      const a=i*2*PI/5, pt=(r,t)=>[Math.sin(t)*r,18.28+Math.cos(t)*r,-4.38];
+      Q(pt(0,0),pt(.38,a+PI/5),pt(.90,a),pt(.38,a-PI/5),K.liso,ouro);
+    }
+    // Tambor, cúpula nervurada e lanterna.
+    cil(0,16.37,-17,7,4.8,K.liso,marfim,{n:32});
+    PECAS.col(0,16.37,-17,10.2,5.1,10.2);
+    for(const y of [16.5,20.89]) cil(0,y,-17,7.3,.32,K.liso,ouro,{n:32});
+    const perfil=[[21.21,7.22],[22.6,7.02],[24.52,6.28],[26.18,4.96],[27.51,3.2],[28.2,1.64]];
+    tubo(perfil.map(([y,r])=>[0,y,-17,r]),32,K.liso,verde);
+    for(let i=0;i<16;i++){
+      const a=i*PI/8;
+      em(0,0,-17,a,()=>{
+        faixa(0,17.15,6.99,1.22,3.06,.10,escuro);
+        tubo(perfil.map(([y,r])=>[0,y,r,.075]),5,K.liso,ouro);
+      });
+    }
+    for(const [y,r,h] of [[21.47,8.6,3.05],[24.52,6.0,2.25],[26.77,3.36,1.43]])
+      PECAS.col(0,y,-17,r,h,r);
+    cil(0,28.2,-17,1.71,2.22,K.liso,marfim,{n:16});
+    cil(0,30.42,-17,1.94,2,K.liso,ouro,{n:16,r2:.22});
+    cil(0,32.42,-17,.09,4.25,K.liso,ouro);
+    Q([0,34.48,-17],[3.85,34.33,-17],[3.85,36.32,-17],[0,36.56,-17],K.liso,verde,undefined,0,1,true);
+    Q([.37,35.50,-16.97],[1.9,34.54,-16.97],[3.5,35.34,-16.97],[1.9,36.26,-16.97],K.liso,ouro);
+    // Salão público, balcão, tapete e luminárias. A porta tem sete metros livres.
+    bx(0,.012,-16.85,4,.022,22.5,K.liso,'#862535');
+    for(const s of [-1,1]) {
+      faixa(1.92*s,.036,-16.85,.07,.012,22.5,ouro);
+      bloco(s*6.45,0,-15.2,1.05,.51,5.3,verde);
+      faixa(s*6.45,.51,-15.2,1.08,.10,5.4,ouro);
+      for(const z of [-13.5,-21.5]){
+        cil(s*4,5.73,z,.07,.77,K.liso,ouro);
+        cil(s*4,5.51,z,.62,.22,K.neon,'#ffdc8e',{n:12});
+      }
+    }
+    bloco(0,0,-19.5,7.4,1.12,1.15,verde);
+    faixa(0,1.12,-19.5,7.65,.12,1.3,ouro);
+    faixa(0,1.2,-26.22,9,4.1,.12,verde);
+    for(const s of [-1,1]) faixa(s*4.5,1.18,-26.10,.13,4.16,.13,ouro);
+  }
   // ---------- praça central ----------
   function praca(C) { const p = DADOS.praca; if (!p) return; const { H, N, P, altura } = TERRENO; let y = 0, n = 0; C.ret(p.x, p.z, p.g, p.w, p.d, (_, X, Z) => { y += altura(X, Z); n++; }); y = y / n + .3; const R = Math.hypot(p.w, p.d) / 2 + 4; for (let j = Math.floor((p.z - R) / P); j <= (p.z + R) / P; j++) for (let i = Math.floor((p.x - R) / P); i <= (p.x + R) / P; i++) { const o = j * N + i; if (MALHA.dVia[o] > .5 && Math.abs(i * P - p.x) < p.w / 2 + 3 && Math.abs(j * P - p.z) < p.d / 2 + 3) H[o] = Math.min(H[o], y - .35); } C.marca(p.x, p.z, p.g, p.w, p.d, 4); p.pos = [p.x, y, p.z, p.g];
-    C.cel(p.x, p.z); em(p.x, y, p.z, p.g, () => { const w = p.w, d = p.d; bx(0, -1.4, 0, w, 1.4, d, K.pedra, PEDRA, { topo: K.calcadao, e: 6 }); PECAS.col(0, -1.4, 0, w, 1.4, d); for (const [a, b] of [[-1, 1], [1, 1], [-1, -1]]) { const x = a * w * .31, z = b * d * .28; bx(x, 0, z, w * .22, .42, d * .24, K.pedra, PEDRA, { topo: K.sebe ?? K.reb, kt: K.sebe ? BR : GR, e: 1.4 }); }
+    C.cel(p.x, p.z); em(p.x, y, p.z, p.g, () => { const w = p.w, d = p.d; bx(0, -1.4, 0, w, 1.4, d, K.pedra, PEDRA, { topo: K.calcadao, e: 6 }); PECAS.col(0, -1.4, 0, w, 1.4, d); for (const [a, b] of [[-1, 1], [1, 1]]) { const x = a * w * .31, z = b * d * .28; bx(x, 0, z, w * .22, .42, d * .24, K.pedra, PEDRA, { topo: K.sebe ?? K.reb, kt: K.sebe ? BR : GR, e: 1.4 }); }
       cil(0, 0, d * .1, 6, .6, K.pedra, PEDRA, { n: 28 }); cil(0, .55, d * .1, 5.5, .07, K.piscina ?? K.azulejo, K.piscina ? BR : '#38b6c4', { n: 28 }); cil(0, .5, d * .1, .7, 1.7, K.liso, '#e9e2d2', { n: 14 }); cil(0, 2.1, d * .1, 2.1, .22, K.liso, '#e9e2d2', { n: 20, r2: 2.4 }); cil(0, 2.2, d * .1, .35, 1.4, K.liso, '#e9e2d2', { n: 10 }); cil(0, 3.5, d * .1, .9, .16, K.liso, '#e9e2d2', { n: 16, r2: 1.1 });
+      em(-14,0,0,0,palacio);
       // igreja matriz ao fundo da praça
       em(w * .27, 0, -d * .22, 0, () => { const k = [250, 244, 230]; vol(0, 0, -2, 13, 20, 1, 9, [K.reb, K.reb, K.rebJan], k, 0); Q([-7.2, 9, 8.6], [7.2, 9, 8.6], [0, 13, 8.6], [0, 13, 8.6], K.reb, k); Q([7.4, 8.9, 8.8], [7.4, 8.9, -12.4], [0, 13.1, -12.4], [0, 13.1, 8.8], K.telha, BR, [0, 0, 7, 3]); Q([-7.4, 8.9, -12.4], [-7.4, 8.9, 8.8], [0, 13.1, 8.8], [0, 13.1, -12.4], K.telha, BR, [0, 0, 7, 3]); for (const s of [-1, 1]) { vol(s * 7, 0, 7, 4.4, 4.4, 4, 3.8, [K.rebJan, K.reb, K.rebJan], k, 0); bx(s * 7, 15.2, 7, 5, .5, 5, K.liso, '#d9a441'); tubo([[s * 7, 15.7, 7, 2.2], [s * 7, 17.6, 7, 1.9], [s * 7, 19.6, 7, .5], [s * 7, 21, 7, .08]], 12, K.telha, '#5a7f8a'); PECAS.col(s * 7, 0, 7, 4.4, 15, 4.4); } bx(0, 0, 8.1, 3, 4.6, .3, K.madeira, [120, 78, 48]); cil(0, 7.4, 8.1, .01, .01, K.liso, '#fff'); for (const [x, z2, a, b] of [[-3.4, 8.12, .3, 9], [3.4, 8.12, .3, 9]]) bx(x, 0, z2, a, b, .3, K.liso, '#d9a441'); bx(0, 13, 8.5, .22, 2, .22, K.liso, '#d9a441'); bx(0, 14, 8.5, 1.1, .22, .22, K.liso, '#d9a441'); PECAS.col(0, 0, -2, 13, 9, 20); for (let i = 0; i < 4; i++) bx(0, -.02 + i * .16, 10.6 - i * .4, 9 - i * .3, .18, .5, K.pedra, PEDRA); });
       // coreto
-      em(-w * .3, 0, -d * .02, 0, () => { cil(0, 0, 0, 3.4, .8, K.pedra, PEDRA, { n: 8 }); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 2 * PI; bx(Math.cos(a) * 2.9, .8, Math.sin(a) * 2.9, .16, 3, .16, K.liso, '#2f6f5a'); } tubo([[0, 3.8, 0, 3.7], [0, 5.2, 0, 1.6], [0, 6, 0, .1]], 8, K.telha, '#8fb0a0'); }); });
-    const loc = (a, b) => [p.x + a * Math.cos(p.g) + b * Math.sin(p.g), p.z - a * Math.sin(p.g) + b * Math.cos(p.g)]; for (const [a, b] of [[-.31, .28], [.31, .28], [-.31, -.28]]) for (const [u, v] of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, 0]]) { const t = loc(a * p.w + u, b * p.d + v); C.inst('arv2_' + ((u + v + 20) % 3 | 0), t[0], y + .35, t[1], u, 1.05 + (v & 1) * .1); } for (let i = 0; i < 8; i++) { const g = i / 8 * 6.283, t = loc(Math.sin(g) * 9.4, p.d * .1 + Math.cos(g) * 9.4); C.inst('banco', t[0], y, t[1], g + PI + p.g); } for (const [a, b] of [[-.46, .46], [.46, .46], [-.46, -.46], [-.1, .46], [.1, .46], [-.46, .1], [.46, .1], [-.24, .22], [.24, .22], [-.24, -.16], [.13, -.02], [-.20, .36], [.3, -.3]]) { const t = loc(a * p.w, b * p.d); C.inst('luzPier', t[0], y, t[1]); } for (const [a, b] of [[-.16, .42], [.16, .42], [-.16, -.1], [.02, -.42]]) { const t = loc(a * p.w, b * p.d); C.inst('coq_1', t[0], y, t[1], a * 9, 1.2); } C.relato.praca = 1; }
+      em(-w * .36, 0, d * .055, 0, () => { cil(0, 0, 0, 3.4, .8, K.pedra, PEDRA, { n: 8 }); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 2 * PI; bx(Math.cos(a) * 2.9, .8, Math.sin(a) * 2.9, .16, 3, .16, K.liso, '#2f6f5a'); } tubo([[0, 3.8, 0, 3.7], [0, 5.2, 0, 1.6], [0, 6, 0, .1]], 8, K.telha, '#8fb0a0'); }); });
+    const loc = (a, b) => [p.x + a * Math.cos(p.g) + b * Math.sin(p.g), p.z - a * Math.sin(p.g) + b * Math.cos(p.g)]; for (const [a, b] of [[-.31, .28], [.31, .28]]) for (const [u, v] of [[-6, -4], [6, -4], [-6, 4], [6, 4], [0, 0]]) { const t = loc(a * p.w + u, b * p.d + v); C.inst('arv2_' + ((u + v + 20) % 3 | 0), t[0], y + .35, t[1], u, 1.05 + (v & 1) * .1); } for (let i = 0; i < 8; i++) { const g = i / 8 * 6.283, t = loc(Math.sin(g) * 9.4, p.d * .1 + Math.cos(g) * 9.4); C.inst('banco', t[0], y, t[1], g + PI + p.g); } for (const [a, b] of [[-.46, .46], [.46, .46], [-.46, -.46], [-.1, .46], [.1, .46], [-.46, .1], [.46, .1], [-.24, .22], [.24, .22], [-.27, -.03], [.13, -.02], [-.20, .36], [.14, -.12]]) { const t = loc(a * p.w, b * p.d); C.inst('luzPier', t[0], y, t[1]); } for (const [a, b] of [[-.16, .42], [.16, .42], [-.31, -.08], [.12, -.04]]) { const t = loc(a * p.w, b * p.d); C.inst('coq_1', t[0], y, t[1], a * 9, 1.2); } C.relato.praca = 1; }
   const copia = () => ({ lista }), volta = o => { lista.length = 0; for (const h of o.lista) lista.push(h); };
   // Faixas de passagem para a calçada e o vão de pedestres.
   // Índice reconstruído também quando a cidade vem do cache.

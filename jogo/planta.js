@@ -76,7 +76,13 @@ var PLANTA = (() => {
     mirante: p => { const e = p.esp || 1; return [['som', e * MIR.som[0], MIR.som[1]], ...MIR.bar.map(q => ['loja', e * q[0], q[1], { loja: 'bar' }]), ...MIR.assentos.map(q => ['assento', e * q[0], q[1], { ry: e * q[2], alt: q[3] }])]; },
     marina: p => [['marina', 0, 0], ['emprego', 3.2, 0, { emprego: 'barqueiro' }], ['emprego', -3.2, 0, { emprego: 'pescador' }], ...p.vagas.map(v => ['ancora', v[0], v[1], { ry: v[2] }])],
   };
-  function pontos(lista) { const r = []; lista.forEach((p, n) => { const tp = p.k == 'jogo' ? p.t : p.k == 'cassino' || p.k == 'boate' || p.k == 'torre' ? p.k : ''; if (!p.pos || !T[tp]) return; const [x, y, z, g] = p.pos, c = Math.cos(g), s = Math.sin(g), k = {}; for (const [t, a, b, o = {}] of T[tp](p)) { k[t] = (k[t] || 0) + 1; r.push({ ...o, id: n + ':' + t + k[t], n, lugar: p.n, k: tp, t, x: x + a * c + b * s, y: y + .12 + (o.sobe || 0), z: z - a * s + b * c, ry: g + (o.ry ?? 0) }); } }); const PA = typeof PATIOS5J !== 'undefined' ? PATIOS5J : typeof require !== 'undefined' ? require('./patios.js') : []; for (const [i, q] of PA.entries()) r.push({ id: 'pt:' + i, n: -1, lugar: q.t == 'frota' ? 'Frota' : 'Garagem', base: q.b, k: 'patio', t: q.t == 'frota' ? 'patio' : 'garagem', org: q.t == 'frota' ? q.o : undefined, pes: q.t == 'frota' ? 0 : 1, x: q.x, y: q.y, z: q.z, ry: 0, vagas: q.v }); return r; }
-  return { T, pontos, CAS, BOA, MIR, PUB, cadeiras, lugares };
+  // Salão do Palácio Municipal em cidade/mansoes.js, 2,4 m diante do balcão.
+  function prefeitura([x,y,z,g], entrada=false) {
+    const u=-14, v=entrada ? -3 : -17.1;
+    return {id:'prefeitura',n:-1,k:'prefeitura',t:'prefeitura',lugar:'Prefeitura',
+      x:x+u*Math.cos(g)+v*Math.sin(g),y:y+.12,z:z-u*Math.sin(g)+v*Math.cos(g),ry:g};
+  }
+  function pontos(lista,praca) { const r = []; lista.forEach((p, n) => { const tp = p.k == 'jogo' ? p.t : p.k == 'cassino' || p.k == 'boate' || p.k == 'torre' ? p.k : ''; if (!p.pos || !T[tp]) return; const [x, y, z, g] = p.pos, c = Math.cos(g), s = Math.sin(g), k = {}; for (const [t, a, b, o = {}] of T[tp](p)) { k[t] = (k[t] || 0) + 1; r.push({ ...o, id: n + ':' + t + k[t], n, lugar: p.n, k: tp, t, x: x + a * c + b * s, y: y + .12 + (o.sobe || 0), z: z - a * s + b * c, ry: g + (o.ry ?? 0) }); } }); const PA = typeof PATIOS5J !== 'undefined' ? PATIOS5J : typeof require !== 'undefined' ? require('./patios.js') : []; for (const [i, q] of PA.entries()) r.push({ id: 'pt:' + i, n: -1, lugar: q.t == 'frota' ? 'Frota' : 'Garagem', base: q.b, k: 'patio', t: q.t == 'frota' ? 'patio' : 'garagem', org: q.t == 'frota' ? q.o : undefined, pes: q.t == 'frota' ? 0 : 1, x: q.x, y: q.y, z: q.z, ry: 0, vagas: q.v }); if(praca) r.push(prefeitura(praca)); return r; }
+  return { T, pontos, prefeitura, CAS, BOA, MIR, PUB, cadeiras, lugares };
 })();
 if (typeof module !== 'undefined') module.exports = PLANTA;
