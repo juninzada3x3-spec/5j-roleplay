@@ -5,7 +5,7 @@ var OFICINALUX = (() => {
   const L = { x: 13.3, z0: -11.2, z1: 6.25, H: 8.5, A: 4.8, borda: -4.8, esc: { x: 12.35, w: 1.7, z0: .9, z1: -4.8, n: 27 }, boxes: [-7.6, 0, 7.6], portao: { x: -.4, w: 21.2, h: 4.2 }, porta: { x: 11.8, w: 1.9 }, salas: [[-13.3, -8, 'dono'], [-8, -3.4, 'adm'], [-3.4, 2.4, 'reuniao'], [2.4, 6.4, 'descanso'], [6.4, 13.3, 'lounge']] };
   if (typeof SALOES === 'undefined') return { L };
   const S = SALOES, { M, em, cx, Q, cil, torno, haste, ob, bx, chao, teto, parede, sofa, poltronaEx, cadeira, mesaG, mesinha, estante, vasinho, planta, computador, monitor, telefone, pasta, quadro, moldTela, caixa, muro, lance, balaustrada } = S, { PI } = Math, MP = PI / 2;
-  const PAR = M.liso('#1b1c21', .6), PAR2 = M.liso('#2a2c33', .5), ACO = M.ACO, PRETO = M.PRETO, VERM = M.liso('#b8141c', .3), LEDB = M.led('#f2f7ff', 2.2), LEDR = M.led('#ff3b1f', 2), LEDA = M.led('#19b7ff', 2), PISO = M.piso('#0c0d11', 0), OURO = M.OURO, VID = M.VID;
+  const PAR = M.liso('#1b1c21', .6), PAR2 = M.liso('#2a2c33', .5), ACO = M.ACO, PRETO = M.PRETO, VERM = M.liso('#b8141c', .3), LEDB = M.led('#f2f7ff', 2.2), LEDR = M.led('#ff3b1f', 2), LEDA = M.led('#19b7ff', 2), PISO = MODELOS.K.mt(30, '#090a0d', .04, 0, 0) /* preto polido liso: a superfície 30 reflete */, OURO = M.OURO, VID = M.VID;
   const { x: X, z0, z1, H, A, borda, esc } = L, PT = L.porta, PG = L.portao;
   // ---------- casca ----------
   const casco = () => { chao(-X, X, z0, z1, PISO, .025); teto(-X, X, z0, z1, M.liso('#101115', .8), H);
@@ -47,7 +47,7 @@ var OFICINALUX = (() => {
     sofa(10.5, -1.6, -MP, 2.6, M.COUROP); mesinha(9.35, -1.6, .6, 1.2); S.solido(10.55, 0, -1.6, .9, .8, 2.6); planta(13.0, 5.6, .9); planta(-13, 5.6, .9); sofa(12.75, 4.1, -MP, 2.2, M.COUROP); S.solido(12.8, 0, 4.1, .85, .8, 2.2);
     moldTela && ob(13.26, 1.9, 4.1, .05, 1.0, 1.75, PRETO, .01); ob(13.22, 1.97, 4.1, .01, .86, 1.6, M.led('#2f6fd0', .7), 0); };
   // ---------- mezanino: escada iluminada, passarela com vidro e as salas ----------
-  const mezanino = () => { const y = A, sala = -6.0; ob(-.85, y - .24, (z0 + borda) / 2, X * 2 - 1.7, .24, borda - z0, M.liso('#14151a', .4), .01); chao(-X, X - 1.7, z0, borda, M.piso('#1a1613', 0), y + .005); ob(X - .85, y - .24, (z0 + borda) / 2, 1.7, .24, borda - z0, M.liso('#14151a', .4), .01); chao(X - 1.7, X, z0, borda, M.piso('#1a1613', 0), y + .005);
+  const mezanino = () => { const y = A, sala = -6.0; ob(-.85, y - .24, (z0 + borda) / 2, X * 2 - 1.7, .24, borda - z0, M.liso('#14151a', .4), .01); chao(-X, X - 1.7, z0, borda, M.MADE, y + .005); ob(X - .85, y - .24, (z0 + borda) / 2, 1.7, .24, borda - z0, M.liso('#14151a', .4), .01); chao(X - 1.7, X, z0, borda, M.MADE, y + .005);
     ob(-.85, y - .2, borda + .02, X * 2 - 1.7, .06, .04, LEDR, 0); for (const x of [-7.6, -3.4, 2.4, 6.4]) { bx(x, 0, borda - .12, .16, y - .24, .16, ACO); S.solido(x, 0, borda - .12, .18, y - .24, .18); }
     const vidro = (a, b, z, h = 1.05) => { ob((a + b) / 2, y + .08, z, b - a, h, .03, VID, 0); ob((a + b) / 2, y + h + .08, z, b - a, .05, .07, M.CROMO, .01); for (let k = 0, n = Math.max(1, Math.round((b - a) / 1.6)); k <= n; k++) bx(a + (b - a) * k / n, y, z, .05, h + .1, .05, M.CROMO); };
     vidro(-X, esc.x - esc.w / 2, borda); 
@@ -74,7 +74,7 @@ var OFICINALUX = (() => {
     const e = esc; lance(e.x, 0, e.z0, A, e.z1, e.w, e.n, { so: 'c', col });
     const c = e.x - e.w / 2, n = 10; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; col.push(caixa(c - .05, Math.max(0, a * A - .2), e.z0 + (e.z1 - e.z0) * b, c + .05, b * A + 1.1, e.z0 + (e.z1 - e.z0) * a)); } };
   const gal = { x0: -X, x1: X, z0, z1, y0: 0, y1: H, kLuz: '#eef4ff', amb: ['#dfe6f2', .5], ref: ['#30333c', '#5a6070', '#14151a'],
-    luz: [[-7.6, 7.6, 1, 30, 1.5], [0, 7.6, 1, 30, 1.5], [7.6, 7.6, 1, 30, 1.5], [-7, 4.2, -8.4, 9, .8], [4, 4.2, -8.4, 9, .8], [0, 8, -8.4, 18, 1.2]], passos: [casco, boxes, fundo, recepcao, mezanino] };
+    luz: [[-5, 7.6, 1, 34, 1.5], [5, 7.6, 1, 34, 1.5], [-6, 4.2, -8.4, 10, .8], [4, 4.2, -8.4, 10, .8], [-8, 7.7, -8.2, 20, 1], [8, 7.7, -8.2, 20, 1]], passos: [casco, boxes, fundo, recepcao, mezanino] };
   const obra = S.obra({ salas: { gal }, estrut, portas: [{ a: 'gal', b: 'fora', e: 'z', p: z1, c: PG.x, w: PG.w, y: 0, h: PG.h, t: 'vao', fora: 1 }, { a: 'gal', b: 'fora', e: 'z', p: z1, c: PT.x, w: PT.w, y: 0, h: 2.5, t: 'vao', fora: 1 }] });
   let w = null;
   const liga = fis => { if (w) return w; const p = DADOS.pontos.find(p => p.luxo && p.t == 'oficina'); if (!p?.pos) return null; const [x, y, z, g] = p.pos; return w = S.poe(obra, [x, y + .11, z, g], fis); };

@@ -29,4 +29,5 @@ for (const x of [-8.9, -7.6, 0, 7.6, 8.8]) ok([9.5, 7.5, 6.25, 5, 3.9].every(z =
 ok(!L.some(q => abs(q[2] - 6.35) < .13 && (q[0] < -11.2 || q[0] > 10.4 && q[0] < 10.8 || q[0] > 12.9)), 'parede da frente fechada');
 ok(!L.some(q => q[2] < -11.4 || abs(q[0]) > 13.5 && q[2] < 6), 'ninguém sai pelos fundos nem pelos lados');
 const lugares = SALOES.tudo(OFICINALUX.obra).usos.length; ok(lugares >= 20, 'lugares de sentar: ' + lugares);
+const T_ = SALOES.tudo(OFICINALUX.obra).tri; console.log('triângulos', JSON.stringify(T_));
 console.log('oficina de luxo:', n, 'verificações ok;', L.length, 'casas andadas;', lugares, 'lugares');
