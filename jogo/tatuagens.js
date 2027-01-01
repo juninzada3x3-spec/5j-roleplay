@@ -1,0 +1,92 @@
+// Tatuagens dos estúdios: catálogo, regiões do corpo, preço e regras do servidor. Os desenhos ficam em tatuD.js, a pintura na pele em tatuR.js, a tela em tatuV.js.
+// Cada tatuagem salva em p.ap.tats: [desenho, região, x, y, tamanho, giro, intensidade, colorida]. Personagem antigo não tem o campo: vale lista vazia.
+var TATUAGENS = (() => {
+  const { round, min, max } = Math;
+  // [nome, largura máxima em metros que a região aceita]
+  const REGIOES = [['Braço direito', .11], ['Braço esquerdo', .11], ['Antebraço direito', .095], ['Antebraço esquerdo', .095], ['Mão direita', .065], ['Mão esquerda', .065], ['Dedos da mão direita', .020], ['Dedos da mão esquerda', .020],
+    ['Ombro direito', .13], ['Ombro esquerdo', .13], ['Peitoral', .26], ['Abdômen', .22], ['Costas', .34], ['Pescoço', .075], ['Rosto', .036], ['Perna direita', .17], ['Perna esquerda', .17], ['Panturrilha direita', .12], ['Panturrilha esquerda', .12],
+    ['Braço direito inteiro', .30], ['Braço esquerdo inteiro', .30], ['Tronco inteiro', 1.0]];
+  const R = { braD: 0, braE: 1, antD: 2, antE: 3, maoD: 4, maoE: 5, dedD: 6, dedE: 7, ombD: 8, ombE: 9, peito: 10, abdome: 11, costas: 12, pescoco: 13, rosto: 14, pernaD: 15, pernaE: 16, pantD: 17, pantE: 18, fechD: 19, fechE: 20, tronco: 21 };
+  // onde cada tipo de desenho pode ir
+  const MEMBRO = [0, 1, 2, 3, 15, 16, 17, 18], MEDIO = [...MEMBRO, 4, 5, 8, 9, 10, 11, 12, 13], GRANDE = [0, 1, 8, 9, 10, 11, 12, 15, 16], PEQ = [...MEDIO, 6, 7, 14];
+  const ONDE = { p: PEQ, m: MEDIO, g: GRANDE, braco: [19, 20], perna: [15, 16, 17, 18, 2, 3], costas: [12], tronco: [21], peito: [10, 12], faixa: [0, 1, 2, 3, 15, 16, 17, 18, 13, 11] };
+  const ESTILOS = [['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
+  // [id, nome, preço, onde, largura em metros, altura / largura]. O id nunca muda: é o que fica salvo.
+  const L = [
+    ['rea_olho', 'Olho realista', 900, 'm', .11, .62], ['rea_leao', 'Leão realista', 1400, 'g', .16, 1.15], ['rea_pena', 'Pena ao vento', 650, 'm', .09, 1.9], ['rea_bussola', 'Bússola antiga', 950, 'm', .12, 1], ['rea_ampulheta', 'Ampulheta', 800, 'm', .09, 1.5],
+    ['bla_mandala', 'Lua cheia pontilhada', 700, 'm', .11, 1], ['bla_floresta', 'Floresta em faixa', 850, 'faixa', .16, .6], ['bla_serpente', 'Serpente negra', 900, 'm', .09, 2.1], ['bla_mao', 'Mão e olho', 750, 'm', .10, 1.4],
+    ['tri_ombreira', 'Tribal de ombro', 700, 'm', .14, 1.1], ['tri_faixa', 'Faixa tribal', 550, 'faixa', .22, .36], ['tri_chama', 'Chamas tribais', 600, 'm', .10, 1.7], ['tri_sol', 'Sol tribal', 550, 'm', .11, 1],
+    ['ori_carpa', 'Carpa', 1200, 'g', .14, 1.5], ['ori_onda', 'Grande onda', 900, 'm', .15, .8], ['ori_cerejeira', 'Cerejeira', 850, 'm', .11, 1.6], ['ori_lotus', 'Flor de lótus', 650, 'm', .11, .75], ['ori_mascara', 'Máscara oriental', 1000, 'm', .11, 1.25],
+    ['rel_cruz', 'Cruz trabalhada', 500, 'p', .08, 1.5], ['rel_maos', 'Mãos em oração', 900, 'm', .10, 1.35], ['rel_terco', 'Terço', 700, 'faixa', .11, 1.6], ['rel_pomba', 'Pomba da paz', 600, 'm', .12, .85], ['rel_coracao', 'Coração sagrado', 850, 'm', .11, 1.3],
+    ['let_fe', 'Fé', 250, 'p', .07, .6], ['let_familia', 'Família', 350, 'p', .13, .42], ['let_liberdade', 'Liberdade', 350, 'p', .15, .36], ['let_mae', 'Amor de mãe', 400, 'p', .13, .55], ['let_gratidao', 'Gratidão', 350, 'p', .14, .38], ['let_forca', 'Força e honra', 450, 'p', .14, .55],
+    ['min_batida', 'Batida do coração', 200, 'p', .11, .35], ['min_onda', 'Ondinha', 150, 'p', .06, .7], ['min_montanha', 'Montanhas', 200, 'p', .08, .55], ['min_aviao', 'Avião de papel', 200, 'p', .07, .8], ['min_lua', 'Lua e estrelas', 220, 'p', .06, 1.1], ['min_infinito', 'Infinito', 180, 'p', .08, .45],
+    ['geo_lobo', 'Lobo geométrico', 1100, 'm', .12, 1.2], ['geo_mandala', 'Mandala', 1000, 'm', .14, 1], ['geo_triangulo', 'Triângulo da serra', 650, 'm', .10, 1], ['geo_hexa', 'Colmeia', 600, 'm', .11, 1.15],
+    ['ani_lobo', 'Lobo uivando', 950, 'm', .11, 1.35], ['ani_aguia', 'Águia', 1100, 'g', .20, .65], ['ani_tigre', 'Tigre', 1200, 'g', .13, 1.1], ['ani_borboleta', 'Borboleta', 450, 'p', .09, .8], ['ani_escorpiao', 'Escorpião', 600, 'm', .09, 1.35], ['ani_coruja', 'Coruja', 850, 'm', .10, 1.25],
+    ['cor_rei', 'Coroa de rei', 450, 'p', .09, .7], ['cor_rainha', 'Coroa de rainha', 450, 'p', .09, .65], ['cor_cinco', 'Coroa de cinco pontas', 300, 'p', .07, .6], ['cor_louros', 'Coroa de louros', 700, 'm', .13, .9],
+    ['ros_unica', 'Rosa aberta', 700, 'm', .10, 1.4], ['ros_trio', 'Três rosas', 1100, 'g', .13, 1.7], ['ros_fina', 'Rosa de traço fino', 400, 'p', .07, 1.8], ['ros_espinho', 'Ramo com espinhos', 550, 'faixa', .16, .45],
+    ['rlg_romano', 'Relógio romano', 1000, 'm', .12, 1], ['rlg_bolso', 'Relógio de bolso', 950, 'm', .10, 1.35], ['rlg_quebrado', 'Tempo partido', 1150, 'm', .12, 1.1], ['rlg_rosa', 'Relógio com rosa', 1400, 'g', .13, 1.6],
+    ['cav_classica', 'Caveira', 700, 'm', .10, 1.2], ['cav_coroa', 'Caveira coroada', 900, 'm', .10, 1.4], ['cav_flor', 'Caveira florida', 1100, 'm', .11, 1.3], ['cav_cartola', 'Caveira de cartola', 850, 'm', .11, 1.45],
+    ['anj_asas', 'Asas abertas', 1600, 'peito', .30, .5], ['anj_guarda', 'Anjo da guarda', 1500, 'g', .16, 1.4], ['anj_querubim', 'Anjinho', 800, 'm', .11, 1.1], ['anj_caido', 'Asa caída', 900, 'm', .09, 1.7],
+    ['dra_oriental', 'Dragão oriental', 2200, 'g', .17, 1.8], ['dra_cabeca', 'Cabeça de dragão', 1300, 'm', .13, 1.1], ['dra_enrolado', 'Dragão em espiral', 1500, 'g', .16, 1], ['dra_tribal', 'Dragão tribal', 1200, 'g', .13, 1.5],
+    ['fbr_oriental', 'Fechamento oriental', 5200, 'braco', .30, 1.8], ['fbr_religioso', 'Fechamento religioso', 4800, 'braco', .30, 1.8], ['fbr_negro', 'Fechamento blackwork', 4200, 'braco', .30, 1.8], ['fbr_natureza', 'Fechamento de rosas e relógio', 5000, 'braco', .30, 1.8], ['fpe_mar', 'Fechamento de perna (mar)', 4600, 'perna', .36, 1.4],
+    ['fco_dragao', 'Costas: dragão', 6500, 'costas', .34, 1.35], ['fco_asas', 'Costas: asas', 6000, 'costas', .36, 1.2], ['fco_leao', 'Costas: leão coroado', 6200, 'costas', .32, 1.4], ['fco_mandala', 'Costas: mandalas', 5500, 'costas', .32, 1.5],
+    ['com_tronco', 'Volta do tronco', 7500, 'tronco', .90, .55],
+  ];
+  // composições de corpo inteiro: várias peças aplicadas de uma vez (cada uma pode ser ajustada ou removida depois)
+  const PACOTES = [
+    ['com_guerreiro', 'Guerreiro oriental', 16000, [['fbr_oriental', 19], ['fbr_oriental', 20], ['fco_dragao', 12], ['ori_carpa', 15], ['ori_onda', 16]]],
+    ['com_fiel', 'Devoção', 14000, [['fbr_religioso', 19], ['fbr_religioso', 20], ['fco_asas', 12], ['rel_cruz', 13], ['let_fe', 10]]],
+    ['com_sombra', 'Noite fechada', 14500, [['fbr_negro', 19], ['fbr_negro', 20], ['fco_mandala', 12], ['fpe_mar', 15], ['fpe_mar', 16]]],
+  ];
+  const CAT = new Map(L.map(([id, nome, preco, onde, w, asp]) => [id, { id, nome, preco, onde, w, asp, est: id.slice(0, 3), regs: ONDE[onde] }]));
+  const LIMITE = 16, POR_REGIAO = 3;
+  const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  // confere um registro vindo de fora: só números inteiros dentro do limite, desenho que existe e região aceita
+  function valida(t) {
+    if (!Array.isArray(t) || t.length != 8 || typeof t[0] != 'string' || !CAT.has(t[0])) return null;
+    const [d, r, x, y, s, g, i, c] = t;
+    if (!inteiro(r, 0, REGIOES.length - 1) || !CAT.get(d).regs.includes(r) || !inteiro(x, -100, 100) || !inteiro(y, -100, 100) || !inteiro(s, 40, 160) || !inteiro(g, -180, 180) || !inteiro(i, 30, 100) || !inteiro(c, 0, 1)) return null;
+    return [d, r, x, y, s, g, i, c];
+  }
+  const lista = ap => Array.isArray(ap?.tats) ? ap.tats.map(valida).filter(Boolean).slice(0, LIMITE) : [];
+  // largura final em metros (o que a região aceita vezes o tamanho escolhido)
+  const largura = t => { const d = CAT.get(t[0]); return min(d.w, REGIOES[t[1]][1]) * t[4] / 100; };
+  const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
+  const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
+  const padrao = (d, r) => [d, r, 0, 0, 100, 0, 90, 0];
+  const pacote = id => { const p = PACOTES.find(q => q[0] == id); return p && { id, nome: p[1], preco: p[2], itens: p[3].map(([d, r]) => padrao(d, r)) }; };
+  // cabe junto com o que a pessoa já tem?
+  function cabe(l, novas) {
+    if (l.length + novas.length > LIMITE) return `Você pode ter no máximo ${LIMITE} tatuagens. Remova alguma.`;
+    for (const n of novas) if (l.filter(q => q[1] == n[1]).length + novas.filter(q => q[1] == n[1]).length > POR_REGIAO) return `${REGIOES[n[1]][0]}: no máximo ${POR_REGIAO} tatuagens no mesmo lugar.`;
+    return '';
+  }
+  // ---------- servidor ----------
+  function monta(X) {
+    const { noPt, ok, no, mostra, pagaQ, falta, log, rs } = X;
+    const porta = (J, a) => { if (!noPt(J, a.pt, 'tatuagem', 10)) return 'Chegue perto da cadeira do estúdio de tatuagem.'; if (J.serv) return 'Saia do serviço antes de fazer tatuagem.'; if (J.caido || J.alg) return 'Você não consegue agora.'; return ''; };
+    const cobra = (J, a, v, nome) => { if (!pagaQ(J, v)) return 'Dinheiro insuficiente. ' + falta(J, v); X.lucro(X.pts.get(a.pt), v, nome, J.p.cpf); return ''; };
+    const grava = (J, l) => { J.p.ap = { ...J.p.ap, tats: l }; J.sujo = 1; mostra(J); };
+    return { acoes: {
+      tatuar(J, a) {
+        const m = porta(J, a); if (m) return no(m);
+        const l = lista(J.p.ap), pc = typeof a.pacote == 'string' ? pacote(a.pacote) : null;
+        let novas, v, nome;
+        if (pc) { novas = pc.itens; v = pc.preco; nome = 'Composição ' + pc.nome; }
+        else { const t = valida(a.t); if (!t) return no('Essa tatuagem não está disponível.'); novas = [t]; v = preco(t); nome = 'Tatuagem ' + CAT.get(t[0]).nome; }
+        const e = cabe(l, novas) || cobra(J, a, v, nome); if (e) return no(e);
+        grava(J, [...l, ...novas]); log('compra', `${nome} por ${rs(v)}`, J);
+        return ok(nome + ' pronta. Ficou bom!');
+      },
+      tirarTatu(J, a) {
+        const m = porta(J, a); if (m) return no(m);
+        const l = lista(J.p.ap); if (!inteiro(a.i, 0, l.length - 1)) return no('Tatuagem não encontrada.');
+        const t = l[a.i], v = precoTirar(t), e = cobra(J, a, v, 'Remoção de tatuagem'); if (e) return no(e);
+        grava(J, l.filter((_, k) => k != a.i)); log('compra', `remoção de ${CAT.get(t[0]).nome} por ${rs(v)}`, J);
+        return ok('Tatuagem removida.');
+      },
+    } };
+  }
+  return { REGIOES, R, ESTILOS, CAT, PACOTES, LIMITE, POR_REGIAO, valida, lista, largura, preco, precoTirar, padrao, pacote, cabe, monta };
+})();
+if (typeof module !== 'undefined') module.exports = TATUAGENS;

@@ -1,6 +1,6 @@
 // Adereços feitos por conta: chapéus novos, mochila, bolsa, pochete, fone, brinco, pulseira, óculos e respirador. Tudo encosta na roupa que a pessoa está usando.
 var ADERECO = (() => {
-  const { sin, cos, max, min, abs, hypot, PI, sqrt, sign, atan2, floor, round } = Math, liso = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, v3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], uni = a => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, vet = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], pt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const { sin, cos, max, min, abs, hypot, PI, sqrt, sign, atan2, floor, round, pow } = Math, liso = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, v3 = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], uni = a => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, vet = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], pt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   // K: cor (0 a 7 na paleta da pessoa, 8 preto, 9 cinza, 10 branco, 11 metal claro, 12 refletivo). M: 0 pano, 1 náilon, 2 couro, 3 metal, 4 plástico
   class Peca {
     constructor(T, osso) { this.T = T; this.osso = osso; this.P = []; this.I = []; this.K = []; this.L = []; this.O = []; this.J = []; this.W = []; this.k = 0; this.m = 0; this.o = 232; this.peso = null; }
@@ -140,5 +140,37 @@ var ADERECO = (() => {
     }
     return Q.fim();
   }
-  return { capuz, costas, chapeu, CHAPEUS, fone, brinco, pulseira, oculos, OCULOS, respirador, casca, laco, Peca };
+  // Capuz abaixado: a mesma peça caída nas costas, com a boca dobrada na nuca e a gola na frente. Só acompanha o tronco.
+  function capuzCaido(a,E,L,PB) {
+    const Q = new Peca(19,E.ix.cab), C = E.C, ec = E.ec, n=[18,14,8][L], m=[12,9,5][L], largo=a.capuzCaido===2;
+    // até onde vão as costas do corpo em cada altura, para o pano assentar por cima
+    const topo=C[1]-.150*ec, passo=.02*ec, costas=Array(20).fill(C[2]-.085*ec);
+    for(let i=0;i<PB.length;i+=3){ if(abs(PB[i]-C[0])>.10*ec) continue; const f=round((topo-PB[i+1])/passo); if(f>=0&&f<20&&PB[i+2]<costas[f]) costas[f]=PB[i+2]; }
+    const atras=y=>{ const t=max(0,min(18.999,(topo-y)/passo)), i=floor(t), f=t-i; return min(costas[i],costas[i+1],costas[i]*(1-f)+costas[i+1]*f); };
+    Q.peso=p=>[[E.ix.col3,255],[E.ix.cab,0]];
+    const W=(largo?.150:.128)*ec, H=(largo?.25:.21)*ec;
+    const ponto=(u,v,fora)=>{
+      const s=u*2-1, ss=s*s, w=W*(1-.72*pow(v,2.2)), y=C[1]-(.166+.046*(1-ss)*(1-v)*(1-v))*ec-H*v*(1-.16*ss)+.012*ec*(1-v)*ss;
+      const bojo=(.014+(largo?.060:.048)*sin(PI*min(1,v*.86+.1))*(1-.78*ss))*ec;
+      const dobra=(.004*sin(9*s+5*v)*sin(PI*v) - .012*pow(max(0,1-abs(s)*5),2)*sin(PI*v))*ec;
+      // em cima, as pontas contornam o pescoço em direção à frente
+      return [C[0]+s*w, y, atras(y)-.016*ec-bojo*fora-dobra+.095*ec*pow(abs(s),3)*pow(1-v,2)];
+    };
+    Q.m=7; Q.k=8;
+    Q.grade(n,m,(u,v)=>ponto(u,v,1),0,0,(_,v)=>210+40*v,1);
+    Q.grade(n,m,(u,v)=>ponto(u,v,.25),0,0,()=>150,1);
+    Q.k=9;
+    Q.tubo(Array.from({length:n+1},(_,i)=>ponto(i/n,0,1)),(largo?.010:.007)*ec,L?4:6,0);
+    Q.k=8;
+    Q.grade([32,22,14][L],4,(u,v)=>{
+      const t=u*2*PI,r=.092+.022*sin(PI*v)+.004*cos(6*t);
+      return [C[0]+r*sin(t)*ec,C[1]+(-.222+.075*v+.012*cos(t))*ec,C[2]+(r*cos(t)-.028)*ec];
+    },1,0,(_,v)=>176+54*v,1);
+    if(L<2 && !largo){
+      Q.k=a.capuzCaido===3 ? 9 : 8;
+      for(const s of [-1,1]) Q.tubo([[.042,-.150,.082],[.048,-.185,.104],[.042,-.235,.100],[.036,-.280,.112]].map(([x,y,z])=>[C[0]+x*s*ec,C[1]+y*ec,C[2]+z*ec]),.003*ec,5);
+    }
+    return Q.fim();
+  }
+  return { capuz, capuzCaido, costas, chapeu, CHAPEUS, fone, brinco, pulseira, oculos, OCULOS, respirador, casca, laco, Peca };
 })();
