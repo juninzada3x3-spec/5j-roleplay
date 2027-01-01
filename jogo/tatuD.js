@@ -219,14 +219,19 @@ var TATUD = (() => {
   function recorta2(p, f) { x.save(); x.beginPath(); p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.clip(); f(); x.restore(); }
   // desenha o desenho `id` num canvas de até `lado` pixels, com fundo transparente
   const guardados = new Map();
+  // realismo: a figura guarda quanta tinta vai em cada ponto (branco = tinta cheia) e vira preto com transparência. Chega pela rede, então pede() espera antes de pintar.
+  const FOTO = new Map(), prontas = new Map(), ehFoto = id => String(id).startsWith('pcz_');
+  const carrega = id => { let q = FOTO.get(id); if (!q) { q = new Promise(ok => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { p[i + 3] = p[i] < 7 ? 0 : p[i]; p[i] = 14; p[i + 1] = 17; p[i + 2] = 21; } g.putImageData(d, 0, 0); prontas.set(id, c); ok(c); }; im.onerror = () => { FOTO.delete(id); ok(null); }; im.src = 'jogo/tatu_' + id.slice(4) + '.jpg'; }); FOTO.set(id, q); } return q; };
+  const pede = l => Promise.all(l.filter(ehFoto).map(carrega));
   function desenho(id, lado = 512) {
     const k = id + '|' + lado; let c = guardados.get(k); if (c) { guardados.delete(k); guardados.set(k, c); return c; }
-    const d = TATUAGENS.CAT.get(id); if (!d || !F[id]) return null;
+    const d = TATUAGENS.CAT.get(id); if (!d || !F[id] && !ehFoto(id)) return null;
     c = document.createElement('canvas'); c.width = Math.round(d.asp > 1 ? lado / d.asp : lado); c.height = Math.round(d.asp > 1 ? lado : lado * d.asp);
+    if (ehFoto(id)) { const q = prontas.get(id); if (!q) { carrega(id); return null; } const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q, 0, 0, c.width, c.height); guardados.set(k, c); return c; }
     x = c.getContext('2d'); sem = 7; for (const ch of id) sem = (sem * 31 + ch.charCodeAt(0)) % 2147483647;
     const e = c.width / 100; x.scale(e, e); x.lineCap = x.lineJoin = 'round'; F[id](100, c.height / e); x = null;
     guardados.set(k, c); if (guardados.size > 40) guardados.delete(guardados.keys().next().value);
     return c;
   }
-  return { desenho, tem: id => !!F[id] };
+  return { desenho, pede, ehFoto, tem: id => !!F[id] || ehFoto(id) };
 })();

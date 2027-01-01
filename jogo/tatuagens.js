@@ -10,9 +10,12 @@ var TATUAGENS = (() => {
   // onde cada tipo de desenho pode ir
   const MEMBRO = [0, 1, 2, 3, 15, 16, 17, 18], MEDIO = [...MEMBRO, 4, 5, 8, 9, 10, 11, 12, 13], GRANDE = [0, 1, 8, 9, 10, 11, 12, 15, 16], PEQ = [...MEDIO, 6, 7, 14];
   const ONDE = { p: PEQ, m: MEDIO, g: GRANDE, braco: [19, 20], perna: [15, 16, 17, 18, 2, 3], costas: [12], tronco: [21], peito: [10, 12], faixa: [0, 1, 2, 3, 15, 16, 17, 18, 13, 11] };
-  const ESTILOS = [['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
+  const ESTILOS = [['pcz', 'Realismo preto e cinza'], ['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
   // [id, nome, preço, onde, largura em metros, altura / largura]. O id nunca muda: é o que fica salvo.
   const L = [
+    // realismo preto e cinza (1.51): figura pronta em jogo/tatu_<id>.jpg, feita em ferramentas/tatu3d. Só saem em tinta preta.
+    ['pcz_chefao', 'O Chefão e a roleta', 8500, 'costas', .30, 1.35], ['pcz_atirador', 'Atirador maluco', 7200, 'peito', .31, .702], ['pcz_ceia', 'Santa Ceia', 7800, 'peito', .38, .298], ['pcz_anjos', 'Os três anjos', 7600, 'peito', .28, .93],
+    ['pcz_fe', 'Costas: Santa Ceia e os três anjos', 9800, 'costas', .33, 1.3],
     ['rea_olho', 'Olho realista', 900, 'm', .11, .62], ['rea_leao', 'Leão realista', 1400, 'g', .16, 1.15], ['rea_pena', 'Pena ao vento', 650, 'm', .09, 1.9], ['rea_bussola', 'Bússola antiga', 950, 'm', .12, 1], ['rea_ampulheta', 'Ampulheta', 800, 'm', .09, 1.5],
     ['bla_mandala', 'Lua cheia pontilhada', 700, 'm', .11, 1], ['bla_floresta', 'Floresta em faixa', 850, 'faixa', .16, .6], ['bla_serpente', 'Serpente negra', 900, 'm', .09, 2.1], ['bla_mao', 'Mão e olho', 750, 'm', .10, 1.4],
     ['tri_ombreira', 'Tribal de ombro', 700, 'm', .14, 1.1], ['tri_faixa', 'Faixa tribal', 550, 'faixa', .22, .36], ['tri_chama', 'Chamas tribais', 600, 'm', .10, 1.7], ['tri_sol', 'Sol tribal', 550, 'm', .11, 1],
@@ -34,6 +37,8 @@ var TATUAGENS = (() => {
   ];
   // composições de corpo inteiro: várias peças aplicadas de uma vez (cada uma pode ser ajustada ou removida depois)
   const PACOTES = [
+    ['com_chefe', 'Chefão fechado', 21000, [['pcz_chefao', 12], ['pcz_atirador', 10], ['fbr_negro', 19], ['fbr_negro', 20]]],
+    ['com_devoto', 'Fé fechada', 20500, [['pcz_fe', 12], ['pcz_ceia', 10], ['fbr_religioso', 19], ['fbr_religioso', 20]]],
     ['com_guerreiro', 'Guerreiro oriental', 16000, [['fbr_oriental', 19], ['fbr_oriental', 20], ['fco_dragao', 12], ['ori_carpa', 15], ['ori_onda', 16]]],
     ['com_fiel', 'Devoção', 14000, [['fbr_religioso', 19], ['fbr_religioso', 20], ['fco_asas', 12], ['rel_cruz', 13], ['let_fe', 10]]],
     ['com_sombra', 'Noite fechada', 14500, [['fbr_negro', 19], ['fbr_negro', 20], ['fco_mandala', 12], ['fpe_mar', 15], ['fpe_mar', 16]]],
@@ -50,7 +55,7 @@ var TATUAGENS = (() => {
   }
   const lista = ap => Array.isArray(ap?.tats) ? ap.tats.map(valida).filter(Boolean).slice(0, LIMITE) : [];
   // largura final em metros (o que a região aceita vezes o tamanho escolhido)
-  const largura = t => { const d = CAT.get(t[0]); return min(d.w, REGIOES[t[1]][1]) * t[4] / 100; };
+  const largura = t => { const d = CAT.get(t[0]); return min(d.w, d.est == 'pcz' ? .38 : REGIOES[t[1]][1]) * t[4] / 100; };
   const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
   const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
   const padrao = (d, r) => [d, r, 0, 0, 100, 0, 90, 0];
