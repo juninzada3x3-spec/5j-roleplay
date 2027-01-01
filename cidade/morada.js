@@ -61,7 +61,7 @@ var MORADA = (() => {
       const folga = () => new Promise(r => pressa || !window.requestIdleCallback ? setTimeout(r, 0) : requestIdleCallback(r, { timeout: 200 }));
       const n = TEXCASA.NOMES.length, S = A.celular ? 256 : 512, buf = new Uint8Array(S * S * 4 * n); for (let i = 0; i < n; i++) { TEXCASA.camada(TEXCASA.NOMES[i], S, buf, i * S * S * 4); await folga(); }
       const t = new T3.DataArrayTexture(buf, S, S, n); t.format = T3.RGBAFormat; t.colorSpace = T3.SRGBColorSpace; t.wrapS = t.wrapT = T3.RepeatWrapping; t.magFilter = T3.LinearFilter; t.minFilter = T3.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = A.celular ? 2 : 8; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = q => { q.image.data = null; }; uI.tC.value = t;
-      const a = new T3.CanvasTexture(ARTECASA.pintar(A.celular ? .5 : 1)); a.colorSpace = T3.SRGBColorSpace; a.anisotropy = 8; uI.tArte.value = a; await folga(); tv = ARTECASA.televisao(); tv.quadro(3); const v = new T3.CanvasTexture(tv.cv); v.colorSpace = T3.SRGBColorSpace; v.generateMipmaps = false; v.minFilter = T3.LinearFilter; uI.tTV.value = v;
+      const a = new T3.CanvasTexture(ARTECASA.pintar(A.celular ? .5 : 1)); a.colorSpace = T3.SRGBColorSpace; a.anisotropy = 8; uI.tArte.value = a; await folga(); const p = document.createElement('canvas'); p.width = p.height = 2; p.getContext('2d').fillRect(0, 0, 2, 2); uI.tTV.value = new T3.CanvasTexture(p); /* apagado; quem liga é jogo/telas.js, com a imagem da TV 5J */
       if (typeof LUZCASA === 'undefined') await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'cidade/luz.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     })().catch(e => { prontoT = null; throw e; });
   }
@@ -112,7 +112,6 @@ var MORADA = (() => {
     if (!A) return; const N = A.uni.noite.value; if (!D) { procura(); return mostra(); }
     lumV += lim(lum - lumV, -dt * 5, dt * 5); uI.uAceso.value = lumV; uI.uLamp.value.set(.95, 1, 1.13).multiplyScalar(lumV * (.80 + .26 * N) * (EXPO[D.h.planta] || 1)); uI.uDia.value.set(11, 8.4, 6.8).lerp(new T3.Vector3(.10, .15, .30), N * N * (3 - 2 * N)); A.uP.expo.value = 1.06 + .16 * N + (1 - lumV) * .5; uI.uSol.value = 1;
     const p = plano(), r = comodo(p); if (r != atual && r >= 0) { atual = r; captura(); }
-    tTV += dt; if (tTV > (A.celular ? .16 : .08)) { tv.quadro(performance.now() / 1000); uI.tTV.value.needsUpdate = true; tTV = 0; }
     giro += dt * 3.4; for (const { m, v } of D.pas) { const T = new T3.Matrix4().makeTranslation(v.x, v.y, v.z), R = new T3.Matrix4().makeRotationY(giro), I = new T3.Matrix4().makeTranslation(-v.x, -v.y, -v.z); m.userData.M.copy(D.M).multiply(T).multiply(R).multiply(I); m.matrixWorld.copy(m.userData.M); }
     if (tampaA != tampaV) { tampaA += lim(tampaV - tampaA, -dt * 3.2, dt * 3.2); poeTampa(); }
     // o que dá para usar aqui perto
@@ -174,5 +173,5 @@ var MORADA = (() => {
     if (!window.SEM_LACO) setTimeout(() => preparar(false).catch(() => { }), 6000);
   }
   const hud = () => D ? [NOME[D.h.planta], (D.o.salas[Math.max(0, atual)]?.n || '') + '\n' + D.h.onde] : null;
-  return { atual: () => D, cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, get alvo() { return alvoAcao; }, matriz: () => uI.uInv.value, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
+  return { atual: () => D, cache: luzes, ligar, entrar, sair, acao, luz, quadro, reflexos, hud, lugar, fechaBau, abreBau, preparar, fis, comodo, olha, get dentro() { return D; }, get ocupado() { return ocupado; }, get perto() { return perto; }, get alvo() { return alvoAcao; }, matriz: () => uI.uInv.value, tela(t) { uI.tTV.value = t; }, uni: () => uI, baus: { ler: id => doBau(id).map(q => ({ item: q[0], qtd: q[1] })), gravar(id, l) { le().baus[id] = l.map(q => [q.item, q.qtd]); return grava(); }, mochila: () => le().mochila.map(q => ({ item: q[0], qtd: q[1] })), itens: ITENS } };
 })();

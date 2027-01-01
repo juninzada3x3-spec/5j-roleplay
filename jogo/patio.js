@@ -1,7 +1,7 @@
 // Garagens na tela: o pontinho no chão das bases, a lista com foto da frota, a aba VIP e a escolha do primeiro veículo.
 var PATIO = (() => {
   const T3 = THREE, { hypot, abs, max, min, PI } = Math, C = CATALOGO, rs = v => TELA.rs(v), esc = t => TELA.esc(t);
-  const foto = m => VEICIMG[m = m == 'caminhao_fac' ? 'caminhao_bau' : m] ? `<img src="data:image/webp;base64,${VEICIMG[m]}" alt="" loading="lazy">` : '';
+  const foto = m => VEICIMG[m = m == 'caminhao_fac' || m == 'caminhao_tanque' && !VEICIMG[m] ? 'caminhao_bau' : m] ? `<img src="data:image/webp;base64,${VEICIMG[m]}" alt="" loading="lazy">` : '';
   // linha com foto, nome, placa e estado
   const linha = (m, placa, d, v, off, f) => ({ html: `<button class="l vF"${off ? ' disabled' : ''}>${foto(m)}<span><b>${esc(C.veiculos[m].nome)}</b><small>${esc([placa, d].filter(Boolean).join('. '))}</small></span><em>${esc(v)}</em></button>`, liga: e => { const b = e.firstChild; if (!off) b.onclick = () => { SOM.toca('clique'); f(); }; } });
   const estado = (comb, dano) => `Combustível ${comb} L. Dano ${dano}%`;
