@@ -60,7 +60,9 @@ var PLANTA = (() => {
   const policia = p => { const q = PUB[p.farda], f = p.farda; return [['delegacia', q.balcao[0], q.balcao[1] + 1.5, { farda: f }], ...q.celas.map(c => ['cela', c[0], c[1]]), ['viaturas', q.viat[0], q.viat[1], { farda: f }], ...q.vagas.map(v => ['vaga', v[0], v[1], { ry: 0 }]), ...[q.heli, q.heli2].filter(Boolean).map(h => ['heliponto', h[0], h[1], { ry: 0, sobe: h[2] }]), ...q.filas.slice(0, 2).flatMap(l => senta(cadeiras(...l)))]; };
   const T = {
     mercadinho: () => [['loja', 3.6, 1.2, { loja: 'mercadinho' }]], farmacia: () => [['loja', 0, -1.5, { loja: 'farmacia' }]], armas: () => [['loja', 0, -1.6, { loja: 'armas' }]],
-    roupas: p => [p.morro ? ['roupas', 1.9, -2.1] : ['roupas', 2.6, -2.6]], barbearia: p => [p.morro ? ['barbearia', -.1, -.9] : ['barbearia', 0, -1.0]], imobiliaria: () => [['imobiliaria', 1.2, -1.9]], empregos: () => [['agencia', 0, -1.9]],
+    roupas: p => [p.morro ? ['roupas', 1.9, -2.1] : ['roupas', 2.6, -2.6]], barbearia: p => [p.morro ? ['barbearia', -.1, -.9] : ['barbearia', 0, -1.0]], imobiliaria: () => [['imobiliaria', 1.2, -1.9]],
+    // estúdio de tatuagem (1.50): o ponto fica ao lado da primeira poltrona; quem espera senta no sofá da frente
+    tatuagem: p => [['tatuagem', -p.w / 2 + 2.9, -1.4], ...lugares(p.w / 2 - .85, .2, -Math.PI / 2, 2.2, { as: .46 })], empregos: () => [['agencia', 0, -1.9]],
     banco: () => [['banco', -1, -1.9], ['banco', 4.6, -1.9], ['caixaE', -5.2, 5.1], ['caixaE', -3.6, 5.1]],
     posto: () => [['bomba', -5.6, 4.6], ['bomba', 5.6, 4.6], ['bomba', -5.6, .4], ['bomba', 5.6, .4], ['loja', 2.4, -6.2, { loja: 'posto' }], ['emprego', 6.5, -4.4, { emprego: 'frentista' }], ['descarga', -9.6, -6.4, { ry: 0 }]],
     concessionaria: p => [['concessionaria', p.w * .28, -p.d * .22 + .5, { vende: p.vende }], ['saida', -p.w * .30, p.d / 2 - 3.2, { ry: Math.PI / 2 }]],

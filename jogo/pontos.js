@@ -54,4 +54,12 @@
     ['Complexo da Alvorada', 'Torre Alvorada', 185, 0, ['#ff7a1a', '#d9dde0']], ['Alto do Ipê', 'Torre do Ipê', 190, 1, ['#ffc21a', '#cfd6cf']], ['Morro do Cruzeiro', 'Torre Cruzeiro', 180, 2, ['#2f7fff', '#e6ebef']], ['Vila Esperança', 'Torre Esperança', 190, 3, ['#ff3f9a', '#e9dfe2']],
     ['Pedra Lisa', 'Torre Pedra Lisa', 175, 0, ['#27d7ff', '#b9bdc0']], ['Morro da Vigia', 'Torre Vigia', 175, 1, ['#ff3b24', '#c9c4bd']], ['Complexo Santa Rita', 'Torre Santa Rita', 180, 2, ['#b14cff', '#ddd6e4']], ['Vila dos Pescadores', 'Torre dos Pescadores', 175, 3, ['#18e0d0', '#dfeae8']],
   ]) P.push({ k: 'torre', n, x: 0, z: 0, w: 26, d: 26, perto, H, est, cor, longe: 1, alto: H + 12 });
+  // ---- 1.50: lugares com lote marcado (cidade/lotes5j.js). Só no FIM: o número do ponto fica guardado ----
+  const lote = (t, n, x, y, z, g, w, d, o = {}) => add(t, n, x, z, w, d, { fixo: 1, lote: 1, pos: [x, y, z, g], alto: 5.5, ...o });
+  // estúdios de tatuagem (o que o ponto abre é de outra parte do jogo). cor: fachada, detalhe e letra
+  lote('tatuagem', 'Traço da Serra Tattoo', 3305.69, 5.55, 3240.75, 1.6708, 9.5, 9, { cor: ['#17161a', '#c9a23a', '#ffe9b0'], nome: 'Traço da Serra' });
+  lote('tatuagem', 'Maré Ink Tattoo', 3876.31, 4.89, 4379.01, -1.6058, 9.5, 9, { cor: ['#0f3440', '#27d7c4', '#d8fff8'], nome: 'Maré Ink' });
+  lote('tatuagem', 'Pele Nobre Tattoo', 2978.71, 6.2, 1743.93, -3.1139, 9.5, 9, { cor: ['#ece8df', '#1b1b1d', '#1b1b1d'], nome: 'Pele Nobre' });
+  lote('tatuagem', 'Risco do Ipê Tattoo', 3484.41, 5.97, 1854, 2.3532, 8, 7.5, { cor: ['#5a2a6e', '#ffc21a', '#ffe9b0'], nome: 'Risco do Ipê' });
+  lote('tatuagem', 'Tinta da Alvorada Tattoo', 1854.88, 80.83, 2068.47, -2.9053, 8, 7.5, { cor: ['#a8341c', '#ffb04a', '#fff1dc'], nome: 'Tinta da Alvorada' });
 }
