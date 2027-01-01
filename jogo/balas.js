@@ -41,7 +41,7 @@ var BALAS = (() => {
   }
   function estojo(A, f, forte, atraso) {
     if (!cenaE || !conta(1)) return; if (!cas) montaEstojos();
-    const h = hypot(f.x, f.z) || 1, dx = -f.z / h, dz = f.x / h, rec = forte ? .30 : .14, p = V().set(A.x - f.x * rec + dx * .03, A.y - f.y * rec + .015, A.z - f.z * rec + dz * .03), v = 1.1 + random() * .8;
+    const h = hypot(f.x, f.z) || 1, dx = -f.z / h, dz = f.x / h, rec = forte ? .30 : .14, p = V().set(A.x - f.x * rec + dx * .03, A.y - f.y * rec + .015, A.z - f.z * rec + dz * .03), v = .6 + random() * .45;
     estojos[iE++ % NE] = { p, v: V().set(dx * v + r(.4) - f.x * .3, 1.2 + random() * .7, dz * v + r(.4) - f.z * .3), a: random() * 6, b: random() * 6, w: 14 + random() * 14, t: -atraso, ch: (MORADA.dentro ? MORADA.fis : FISICA).piso(p.x, p.y, p.z) + .006, e: forte ? 1.35 : 1, q: 0 };
   }
   const mE = new T3.Matrix4(), qE = new T3.Quaternion(), eE = new T3.Euler();
