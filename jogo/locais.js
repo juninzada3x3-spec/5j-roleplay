@@ -47,8 +47,8 @@ var LOCAIS5J = (() => {
     ['tvRedacao', -6.1, -3.8, 0, PI],
     ['tvBancada', 6.25, 5.75, .15, PI],
     ['tvCamera', 2.05, -1.18, 0, .612, { cam: 1 }], ['tvCamera', 6.25, -2.35, 0, 0, { cam: 2 }], ['tvCamera', 10.45, -1.18, 0, -.612, { cam: 3 }],
-    ['tvPatio', .4, 12.2, -.14, 0],
-    ['patioVaga', 5.2, 13.9, -.17, 0, { vg: 1 }], ['patioVaga', 8.4, 13.9, -.19, 0, { vg: 2 }], ['patioVaga', 11.6, 13.9, -.4, 0, { vg: 3 }], ['patioVaga', -11.2, 14.2, -.14, 0, { vg: 4, grande: 1 }],
+    ['tvPatio', .4, 12.2, -.11, 0],
+    ['patioVaga', 5.2, 13.9, -.15, 0, { vg: 1 }], ['patioVaga', 8.4, 13.9, -.17, 0, { vg: 2 }], ['patioVaga', 11.6, 13.9, -.19, 0, { vg: 3 }], ['patioVaga', -11.2, 14.2, -.07, 0, { vg: 4, grande: 1 }],
     ['tvHeli', -1.5, -21.5, .02, PI]
   ] };
   // televisores e telões. x, y, z = meio da imagem (já na frente da moldura); ry = para onde a imagem olha (0 = +z); w × h em metros, sempre 16:9.
@@ -60,7 +60,7 @@ var LOCAIS5J = (() => {
     tela('pal-seguranca', 'pal', -13.2, 2.35, -15.5, 0, 2.4),
     tela('pal-antessala', 'pal', -21.2, 6.7, -23.6, MP, 2),
     tela('pal-reuniao', 'pal', 8.27, 6.75, -15.2, MP, 3.2),
-    tela('emi-recepcao', 'emi', -.1, 2.15, 6.2, -MP, 2.2),
+    tela('emi-recepcao', 'emi', -.1, 2.15, 7, -MP, 2.2),
     tela('emi-redacao1', 'emi', -12.1, 2.35, -6.6, MP, 2), tela('emi-redacao2', 'emi', -12.1, 2.35, -1, MP, 2),
     tela('emi-controle', 'emi', 6.25, 2.05, -10.18, 0, 2.6), tela('emi-controle2', 'emi', 3.5, 2.05, -10.18, 0, 1.7), tela('emi-controle3', 'emi', 9, 2.05, -10.18, 0, 1.7),
     tela('emi-cenario', 'emi', 6.25, 2.3, 8.05, PI, 3.6),
