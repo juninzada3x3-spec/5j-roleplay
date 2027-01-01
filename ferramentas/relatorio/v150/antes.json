@@ -1,0 +1,729 @@
+{
+ "ar_1.48.4": {
+  "abertura": [
+   {
+    "primeiraSeg": 131.6,
+    "guardadaSeg": 19.3,
+    "usouCopia": true,
+    "discoMB": 74.6
+   }
+  ],
+  "pasta": "ag6base",
+  "versao": "0e27c14 Merge pull request #14 from juninzada3x3-spec/cidade/som-automotivo-1484",
+  "maquina": {
+   "processadores": 2,
+   "placa": "desligada (só processador)"
+  },
+  "tela": [
+   {
+    "quedasDaPagina": 1,
+    "arquivos": {
+     "n": 214,
+     "MB": 32.02,
+     "js": 211
+    },
+    "memoriaInicio": {
+     "jsMB": 501.9,
+     "geometrias": 269,
+     "texturas": 29,
+     "videoMB": 785
+    },
+    "vistas": {
+     "centro": {
+      "ms": [
+       86.7,
+       236.1,
+       360.6
+      ],
+      "contaMs": 62.3,
+      "desenhoMs": 20.6,
+      "ordens": 63,
+      "ordensMax": 70,
+      "milTri": 760
+     },
+     "praia": {
+      "ms": [
+       25.4,
+       52.1,
+       55.7
+      ],
+      "contaMs": 1.3,
+      "desenhoMs": 21.1,
+      "ordens": 59,
+      "ordensMax": 59,
+      "milTri": 1407
+     },
+     "alvorada_pe": {
+      "ms": [
+       17.8,
+       29.7,
+       35.8
+      ],
+      "contaMs": 1.4,
+      "desenhoMs": 14.8,
+      "ordens": 47,
+      "ordensMax": 47,
+      "milTri": 860
+     },
+     "alvorada_alto": {
+      "ms": [
+       8.5,
+       15.5,
+       15.9
+      ],
+      "contaMs": 1.5,
+      "desenhoMs": 5.5,
+      "ordens": 77,
+      "ordensMax": 77,
+      "milTri": 1930
+     },
+     "lisa_pe": {
+      "ms": [
+       7.1,
+       12.9,
+       15.2
+      ],
+      "contaMs": 0.8,
+      "desenhoMs": 5.7,
+      "ordens": 58,
+      "ordensMax": 58,
+      "milTri": 1259
+     },
+     "lisa_alto": {
+      "ms": [
+       8.5,
+       17.5,
+       17.8
+      ],
+      "contaMs": 0.9,
+      "desenhoMs": 6.9,
+      "ordens": 57,
+      "ordensMax": 57,
+      "milTri": 1665
+     },
+     "cruzeiro_pe": {
+      "ms": [
+       6.4,
+       12.7,
+       14.3
+      ],
+      "contaMs": 0.7,
+      "desenhoMs": 5.1,
+      "ordens": 57,
+      "ordensMax": 57,
+      "milTri": 1134
+     },
+     "cruzeiro_alto": {
+      "ms": [
+       12.2,
+       36.9,
+       40.4
+      ],
+      "contaMs": 1.4,
+      "desenhoMs": 7.9,
+      "ordens": 67,
+      "ordensMax": 67,
+      "milTri": 1524
+     },
+     "estrada": {
+      "ms": [
+       7.7,
+       14.5,
+       16.3
+      ],
+      "contaMs": 0.8,
+      "desenhoMs": 6.5,
+      "ordens": 50,
+      "ordensMax": 50,
+      "milTri": 1396
+     },
+     "serra": {
+      "ms": [
+       8.2,
+       22,
+       23.9
+      ],
+      "contaMs": 1.1,
+      "desenhoMs": 5.7,
+      "ordens": 73,
+      "ordensMax": 73,
+      "milTri": 1693
+     }
+    },
+    "interiores": {
+     "palacio": {
+      "ms": [
+       11,
+       18.9,
+       19.1
+      ],
+      "contaMs": 1.3,
+      "desenhoMs": 8.2,
+      "ordens": 87,
+      "ordensMax": 87,
+      "milTri": 1323
+     },
+     "cassino": {
+      "ms": [
+       6.9,
+       9.9,
+       10.9
+      ],
+      "contaMs": 1,
+      "desenhoMs": 5.3,
+      "ordens": 67,
+      "ordensMax": 67,
+      "milTri": 1096
+     }
+    },
+    "juntos": {
+     "ms": [
+      8.5,
+      20.5,
+      24.3
+     ],
+     "contaMs": 1,
+     "desenhoMs": 5.5,
+     "ordens": 131,
+     "ordensMax": 131,
+     "milTri": 1316
+    },
+    "dirigindo": {
+     "ms": [
+      7.1,
+      16.9,
+      54.3
+     ],
+     "contaMs": 1.1,
+     "desenhoMs": 5,
+     "ordens": 58,
+     "ordensMax": 62,
+     "milTri": 420,
+     "andou": 62,
+     "entrou": true
+    },
+    "chegada": {
+     "imperador": {
+      "piorQuadroMs": 25.6,
+      "meioMs": 9.5,
+      "piorTarefaMs": 0,
+      "prontoMs": 42
+     },
+     "sangria": {
+      "piorQuadroMs": 219,
+      "meioMs": 9.5,
+      "piorTarefaMs": 219,
+      "prontoMs": 256
+     },
+     "bravo": {
+      "piorQuadroMs": 99.3,
+      "meioMs": 8.1,
+      "piorTarefaMs": 99,
+      "prontoMs": 132
+     },
+     "amazonas": {
+      "piorQuadroMs": 155.4,
+      "meioMs": 9.2,
+      "piorTarefaMs": 161,
+      "prontoMs": 187
+     }
+    },
+    "rapido": {
+     "quadros": 1383,
+     "ms": [
+      8.3,
+      18.5,
+      34.1,
+      194.7
+     ],
+     "acima33": 15,
+     "acima100": 2
+    },
+    "memoriaFim": {
+     "jsMB": 383.6,
+     "geometrias": 623,
+     "texturas": 130,
+     "videoMB": 948
+    },
+    "errosDaPagina": []
+   }
+  ],
+  "rede": {
+   "10": [
+    {
+     "gente": 10,
+     "dirigindo": 2,
+     "KBsTotal": 12.3,
+     "KBsPorPessoa": 1.23,
+     "GBporHora": 0.046,
+     "cpu": 2.7,
+     "memoriaMB": 128,
+     "demoraMs": [
+      0.3,
+      1.7,
+      9.8
+     ],
+     "entreFotosMs": [
+      80,
+      87,
+      161
+     ],
+     "erroM": {
+      "perto": "0.08/0.36",
+      "medio": "0.11/0.36",
+      "longe": "0.04/0.52",
+      "carro": "0.79/1.81"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 10.85 KB/s 120.4 por s 92 bytes cada",
+      "eu 1.19 KB/s 1.0 por s 1215 bytes cada",
+      "resposta 0.22 KB/s 3.9 por s 56 bytes cada",
+      "tempo 0.05 KB/s 1.0 por s 55 bytes cada",
+      "comb 0.04 KB/s 1.0 por s 39 bytes cada"
+     ]
+    }
+   ],
+   "20": [
+    {
+     "gente": 20,
+     "dirigindo": 5,
+     "KBsTotal": 51,
+     "KBsPorPessoa": 2.55,
+     "GBporHora": 0.188,
+     "cpu": 2.9,
+     "memoriaMB": 131,
+     "demoraMs": [
+      0.3,
+      4.6,
+      12.1
+     ],
+     "entreFotosMs": [
+      81,
+      89,
+      101
+     ],
+     "erroM": {
+      "perto": "0.09/0.39",
+      "medio": "0.14/0.43",
+      "longe": "0.14/0.39",
+      "carro": "0.94/1.77"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 48.22 KB/s 245.5 por s 201 bytes cada",
+      "eu 2.37 KB/s 2.0 por s 1212 bytes cada",
+      "resposta 0.22 KB/s 3.9 por s 56 bytes cada",
+      "tempo 0.11 KB/s 2.0 por s 55 bytes cada",
+      "comb 0.09 KB/s 2.4 por s 39 bytes cada"
+     ]
+    }
+   ],
+   "50": [
+    {
+     "gente": 50,
+     "dirigindo": 12,
+     "KBsTotal": 270.1,
+     "KBsPorPessoa": 5.4,
+     "GBporHora": 0.996,
+     "cpu": 5.7,
+     "memoriaMB": 141,
+     "demoraMs": [
+      0.3,
+      11.9,
+      15
+     ],
+     "entreFotosMs": [
+      82,
+      95,
+      101
+     ],
+     "erroM": {
+      "perto": "0.08/0.36",
+      "medio": "0.12/0.41",
+      "longe": "0.11/0.47",
+      "carro": "0.96/1.84"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 264.15 KB/s 607.4 por s 445 bytes cada",
+      "eu 5.26 KB/s 4.4 por s 1210 bytes cada",
+      "tempo 0.25 KB/s 5.0 por s 52 bytes cada",
+      "comb 0.22 KB/s 5.9 por s 39 bytes cada",
+      "resposta 0.22 KB/s 3.9 por s 56 bytes cada"
+     ]
+    }
+   ]
+  }
+ },
+ "base_v150": {
+  "pasta": "ag6v150",
+  "versao": "7c7008b Andamento da versão grande",
+  "maquina": {
+   "processadores": 2,
+   "placa": "desligada (só processador)"
+  },
+  "abertura": [
+   {
+    "primeiraSeg": 93.6,
+    "guardadaSeg": 40.8,
+    "usouCopia": true,
+    "discoMB": 74.6
+   }
+  ],
+  "tela": [
+   {
+    "quedasDaPagina": 0,
+    "arquivos": {
+     "n": 204,
+     "MB": 29.23,
+     "js": 201
+    },
+    "memoriaInicio": {
+     "jsMB": 497,
+     "geometrias": 269,
+     "texturas": 29,
+     "videoMB": 785
+    },
+    "vistas": {
+     "centro": {
+      "ms": [
+       80.6,
+       267.3,
+       613.6
+      ],
+      "contaMs": 66.6,
+      "desenhoMs": 16.9,
+      "ordens": 63,
+      "ordensMax": 70,
+      "milTri": 737
+     },
+     "praia": {
+      "ms": [
+       15.1,
+       44.6,
+       56.5
+      ],
+      "contaMs": 0.7,
+      "desenhoMs": 12.1,
+      "ordens": 59,
+      "ordensMax": 59,
+      "milTri": 1384
+     },
+     "alvorada_pe": {
+      "ms": [
+       16.8,
+       27.1,
+       28.4
+      ],
+      "contaMs": 1.3,
+      "desenhoMs": 9.8,
+      "ordens": 47,
+      "ordensMax": 47,
+      "milTri": 837
+     },
+     "alvorada_alto": {
+      "ms": [
+       9.7,
+       22.5,
+       23.2
+      ],
+      "contaMs": 1.2,
+      "desenhoMs": 8.2,
+      "ordens": 77,
+      "ordensMax": 77,
+      "milTri": 1908
+     },
+     "lisa_pe": {
+      "ms": [
+       5.3,
+       14.5,
+       15.1
+      ],
+      "contaMs": 0.7,
+      "desenhoMs": 3.9,
+      "ordens": 58,
+      "ordensMax": 58,
+      "milTri": 1236
+     },
+     "lisa_alto": {
+      "ms": [
+       9.8,
+       17.7,
+       26.4
+      ],
+      "contaMs": 0.7,
+      "desenhoMs": 7.6,
+      "ordens": 57,
+      "ordensMax": 57,
+      "milTri": 1642
+     },
+     "cruzeiro_pe": {
+      "ms": [
+       5.3,
+       13.5,
+       18.6
+      ],
+      "contaMs": 0.9,
+      "desenhoMs": 3.4,
+      "ordens": 57,
+      "ordensMax": 57,
+      "milTri": 1112
+     },
+     "cruzeiro_alto": {
+      "ms": [
+       11.7,
+       30.6,
+       38.4
+      ],
+      "contaMs": 0.7,
+      "desenhoMs": 9.2,
+      "ordens": 67,
+      "ordensMax": 67,
+      "milTri": 1501
+     },
+     "estrada": {
+      "ms": [
+       6.9,
+       14.8,
+       28.1
+      ],
+      "contaMs": 0.6,
+      "desenhoMs": 5.1,
+      "ordens": 50,
+      "ordensMax": 50,
+      "milTri": 1373
+     },
+     "serra": {
+      "ms": [
+       6.8,
+       11.8,
+       13.3
+      ],
+      "contaMs": 0.8,
+      "desenhoMs": 4.1,
+      "ordens": 73,
+      "ordensMax": 73,
+      "milTri": 1670
+     }
+    },
+    "interiores": {
+     "palacio": {
+      "ms": [
+       7.7,
+       13.9,
+       17.8
+      ],
+      "contaMs": 1.5,
+      "desenhoMs": 5.7,
+      "ordens": 87,
+      "ordensMax": 87,
+      "milTri": 1300
+     },
+     "cassino": {
+      "ms": [
+       11.8,
+       17.1,
+       22.2
+      ],
+      "contaMs": 1.1,
+      "desenhoMs": 7.1,
+      "ordens": 67,
+      "ordensMax": 67,
+      "milTri": 1073
+     }
+    },
+    "juntos": {
+     "ms": [
+      8.3,
+      13.6,
+      15.3
+     ],
+     "contaMs": 0.8,
+     "desenhoMs": 6.1,
+     "ordens": 69,
+     "ordensMax": 69,
+     "milTri": 1120
+    },
+    "dirigindo": {
+     "ms": [
+      8.4,
+      21.6,
+      131.1
+     ],
+     "contaMs": 1.6,
+     "desenhoMs": 5.5,
+     "ordens": 58,
+     "ordensMax": 62,
+     "milTri": 456,
+     "andou": 62,
+     "entrou": true
+    },
+    "chegada": {
+     "imperador": {
+      "piorQuadroMs": 45.8,
+      "meioMs": 14.3,
+      "piorTarefaMs": 53,
+      "prontoMs": 158
+     },
+     "sangria": {
+      "piorQuadroMs": 402.7,
+      "meioMs": 13.1,
+      "piorTarefaMs": 402,
+      "prontoMs": 562
+     },
+     "bravo": {
+      "piorQuadroMs": 248.6,
+      "meioMs": 14.2,
+      "piorTarefaMs": 248,
+      "prontoMs": 491
+     },
+     "amazonas": {
+      "piorQuadroMs": 263.6,
+      "meioMs": 13.8,
+      "piorTarefaMs": 263,
+      "prontoMs": 469
+     }
+    },
+    "rapido": {
+     "quadros": 1383,
+     "ms": [
+      13,
+      29.8,
+      63.9,
+      1119.9
+     ],
+     "acima33": 53,
+     "acima100": 8
+    },
+    "memoriaFim": {
+     "jsMB": 460.7,
+     "geometrias": 557,
+     "texturas": 133,
+     "videoMB": 971
+    },
+    "errosDaPagina": []
+   }
+  ],
+  "rede": {
+   "10": [
+    {
+     "gente": 10,
+     "dirigindo": 2,
+     "KBsTotal": 10.9,
+     "KBsPorPessoa": 1.09,
+     "GBporHora": 0.04,
+     "cpu": 2.5,
+     "memoriaMB": 129,
+     "demoraMs": [
+      0.4,
+      3.5,
+      28.1
+     ],
+     "entreFotosMs": [
+      81,
+      160,
+      186
+     ],
+     "erroM": {
+      "perto": "0.05/0.31",
+      "medio": "0.09/0.34",
+      "longe": "0.13/0.38",
+      "carro": "0.82/1.56"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 9.40 KB/s 114.9 por s 84 bytes cada",
+      "eu 1.19 KB/s 1.0 por s 1215 bytes cada",
+      "resposta 0.22 KB/s 3.9 por s 56 bytes cada",
+      "tempo 0.05 KB/s 1.0 por s 56 bytes cada",
+      "comb 0.04 KB/s 1.0 por s 39 bytes cada",
+      "porta 0.00 KB/s 0.0 por s 58 bytes cada"
+     ]
+    }
+   ],
+   "20": [
+    {
+     "gente": 20,
+     "dirigindo": 5,
+     "KBsTotal": 53.1,
+     "KBsPorPessoa": 2.65,
+     "GBporHora": 0.196,
+     "cpu": 3.1,
+     "memoriaMB": 133,
+     "demoraMs": [
+      0.3,
+      5,
+      37.6
+     ],
+     "entreFotosMs": [
+      81,
+      87,
+      95
+     ],
+     "erroM": {
+      "perto": "0.07/0.33",
+      "medio": "0.1/0.42",
+      "longe": "0.2/0.39",
+      "carro": "0.67/1.21"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 50.30 KB/s 245.5 por s 210 bytes cada",
+      "eu 2.37 KB/s 2.0 por s 1212 bytes cada",
+      "resposta 0.22 KB/s 4.0 por s 56 bytes cada",
+      "tempo 0.11 KB/s 2.0 por s 55 bytes cada",
+      "comb 0.09 KB/s 2.4 por s 39 bytes cada"
+     ]
+    }
+   ],
+   "50": [
+    {
+     "gente": 50,
+     "dirigindo": 12,
+     "KBsTotal": 277.1,
+     "KBsPorPessoa": 5.54,
+     "GBporHora": 1.022,
+     "cpu": 6.3,
+     "memoriaMB": 145,
+     "demoraMs": [
+      0.3,
+      17.9,
+      25.3
+     ],
+     "entreFotosMs": [
+      82,
+      96,
+      104
+     ],
+     "erroM": {
+      "perto": "0.08/0.39",
+      "medio": "0.15/0.48",
+      "longe": "0.12/0.53",
+      "carro": "0.95/1.92"
+     },
+     "semNoticia": 0,
+     "caiu": 0,
+     "erros": 0,
+     "tipos": [
+      "foto 270.51 KB/s 609.8 por s 454 bytes cada",
+      "eu 5.91 KB/s 5.0 por s 1210 bytes cada",
+      "tempo 0.27 KB/s 5.0 por s 56 bytes cada",
+      "comb 0.23 KB/s 6.0 por s 39 bytes cada",
+      "resposta 0.22 KB/s 3.9 por s 56 bytes cada"
+     ]
+    }
+   ]
+  }
+ }
+}

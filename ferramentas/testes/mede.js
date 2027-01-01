@@ -1,4 +1,5 @@
 // MEDIDA DE DESEMPENHO, repetível: abertura, memória, desenhos, triângulos, processador por quadro, rede e servidor.
+//   Vazamento de memória: --partes tela --so vazaRoupa,vazaInterior,vazaVeiculos
 //   node ferramentas/testes/mede.js --antes /caminho/da/versaoA --depois /caminho/da/versaoB [--saida pasta] [--partes abre,tela,rede] [--voltas 2]
 // As duas versões são medidas alternadas (A, B, A, B) para o barulho da máquina não favorecer nenhuma. Sem placa de vídeo o desenho
 // é desligado (só o processador é medido). Sai um JSON por versão (antes.json / depois.json) e o resumo comparado (comparacao.md).
@@ -28,13 +29,13 @@ async function abre(raiz, R) {
   const s = await serve(raiz), url = `http://127.0.0.1:${s.address().port}/`, perfil = fs.mkdtempSync(path.join(os.tmpdir(), '5jp-'));
   let p = await pagina(url, perfil); const a = await p.roda(PRONTO); const arq = await p.roda(eval1("(async()=>{for(let i=0;i<600&&!GUARDA.R.gravou;i++)await esperar(500);return {gravou:GUARDA.R.gravou,discoMB:+(GUARDA.R.disco||0).toFixed(1)}})()")); await p.fecha();
   p = await pagina(url, perfil); const b = await p.roda(PRONTO); await p.fecha(); s.close(); fs.rmSync(perfil, { recursive: true, force: true });
-  (R.abertura ||= []).push({ primeiraSeg: a.seg, guardadaSeg: b.seg, usouCopia: b.guarda.achou, discoMB: arq.discoMB });
+  (R.abertura ||= []).push({ primeiraSeg: a.seg, guardadaSeg: b.seg, usouCopia: b.guarda.achou, discoMB: +(arq.discoMB / 1048576).toFixed(1) });
 }
 // A máquina de teste tem pouca memória: se a página cair, abre outra e repete aquele item (até 3 vezes)
 async function tela(raiz, R) {
   const s = await serve(raiz), T = { quedasDaPagina: 0 }; let p = null;
   const abrePagina = async () => { if (p) await p.fecha(); p = await pagina(`http://127.0.0.1:${s.address().port}/`); await p.roda(PRONTO); const e = await p.roda(eval1(ENTRA)); if (e.erro) throw Error(e.erro); await p.roda(fs.readFileSync(path.join(__dirname, 'mede_pagina.js'), 'utf8') + ';1'); };
-  const itens = [['arquivos', 'MEDE.arquivos()'], ['memoriaInicio', 'MEDE.memoria()'], ['vistas', 'MEDE.vistas()'], ['interiores', 'MEDE.interiores()'], ['juntos', 'MEDE.juntos()'], ['dirigindo', 'MEDE.dirigindo()'], ['chegada', "MEDE.chegada(['imperador','sangria','bravo','amazonas'])"], ['rapido', 'MEDE.rapido()'], ['memoriaFim', 'MEDE.memoria()']].filter(x => !SO.length || SO.includes(x[0]));
+  const itens = [['arquivos', 'MEDE.arquivos()'], ['memoriaInicio', 'MEDE.memoria()'], ['vistas', 'MEDE.vistas()'], ['interiores', 'MEDE.interiores()'], ['juntos', 'MEDE.juntos()'], ['dirigindo', 'MEDE.dirigindo()'], ['chegada', "MEDE.chegada(['imperador','sangria','bravo','amazonas'])"], ['rapido', 'MEDE.rapido()'], ['memoriaFim', 'MEDE.memoria()'], ['vazaRoupa', 'MEDE.vazaRoupa()'], ['vazaInterior', 'MEDE.vazaInterior()'], ['vazaVeiculos', 'MEDE.vazaVeiculos()']].filter(x => SO.length ? SO.includes(x[0]) : !/^vaza/.test(x[0]));
   try {
     for (const [n, js] of itens) for (let k = 0; k < 3; k++) { try { if (!p) await abrePagina(); T[n] = await p.roda(eval1(js)); if (T[n]?.erro) console.log(n, 'falhou:', T[n].erro.slice(0, 300)); break; } catch (x) { T[n] = { erro: x.message.slice(0, 300) }; T.quedasDaPagina++; console.log(n, 'a página caiu:', x.message.slice(0, 160)); if (p) await p.fecha(); p = null; await esp(20000); } }
     if (p) T.errosDaPagina = p.erros();
