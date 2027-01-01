@@ -36,7 +36,8 @@ for(const f of ['cidade/three.min','jogo/veiculos'])vm.runInContext(fs.readFileS
 const VEI=ctx.VEICULOS, cena=new ctx.THREE.Scene();VEI.ligar(cena,()=>{});
 const car={cat:{classe:'carro'},M:{W:1.8,R:.32,alturaChao:.15,eixos:[-1.3,1.3]},d:{mods:{}},v:12,vl:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,inX:0,inZ:0,sus:0,vsus:0,chao:true};
 assert.equal(VEI.contatoAssoalho(car),null); VEI.raspaSolo(car,.01,true);assert.equal(car.v,12);assert.equal(sons,0);
-car.d.mods={sf:-.25,st:-.25};assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
+// no plano o rebaixado ao máximo não encosta; num desnível de 10 cm, sim
+car.d.mods={sf:-.10,st:-.10};assert.equal(VEI.contatoAssoalho(car),null);piso=.1;via=.1;assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
 car.sus=0;car.tAssoalho=0;via=-10;VEI.raspaSolo(car,.01,true);assert.equal(sons,1);
 car.chao=false;const vel=car.v;VEI.raspaSolo(car,.02,true);assert.equal(car.v,vel);
 car.chao=true;car.sus=0;car.d.mods={};piso=.25;via=.25;assert(VEI.contatoAssoalho(car).prof>0);
