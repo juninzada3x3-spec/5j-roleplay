@@ -1,7 +1,9 @@
 // Donos do cassino e da boate, conta da empresa, ingressos e fechamento do lucro. Só regras do servidor.
 var EMPRESAS = (() => {
   const { floor, min, max, round } = Math, AJ = typeof AJUSTES !== 'undefined' ? AJUSTES : require('./ajustes.js'), PL = typeof PLANTA !== 'undefined' ? PLANTA : require('./planta.js');
+  const salarioDono = v => ({ k: 'salDono', n: 'Salário do proprietário', de: 0, a: 20000, v, un: 'R$', d: 'A cada 10 minutos de serviço, pago pelo saldo disponível da casa. Zero desativa.' });
   AJ.add('cas', 'Cassino', [
+    salarioDono(800),
     { k: 'preco', n: 'Preço de compra do cassino', de: 100000, a: 1e8, v: 5e6, un: 'R$', d: 'Quem compra paga isto uma vez. A reserva mínima sai deste preço.' },
     { k: 'volta', n: 'Venda para a cidade', de: 0, a: 90, v: 60, un: '%', d: 'Quanto do preço o dono recebe ao vender para a cidade.' },
     { k: 'parte', n: 'Parte do dono no lucro', de: 0, a: 100, v: 50, un: '%', d: 'O resto do lucro fica na reserva da casa.' },
@@ -9,6 +11,8 @@ var EMPRESAS = (() => {
     { k: 'res', n: 'Reserva mínima', de: 0, a: 1e8, v: 1e6, un: 'R$', d: 'O dono só recebe depois que a reserva chega a este valor.' },
     { k: 'rake', n: 'Comissão das mesas entre jogadores', de: 0, a: 20, v: 5, un: '%', d: 'Sai do pote do pôquer e do vinte e um entre jogadores.' }]);
   AJ.add('boa', 'Boate', [
+    salarioDono(500),
+    { k: 'bar', n: 'Participação nas vendas do bar', de: 0, a: 100, v: 65, un: '%', d: 'Percentual de cada venda que entra na conta da boate antes do imposto da cidade.' },
     { k: 'preco', n: 'Preço de compra da boate', de: 50000, a: 1e8, v: 2e6, un: 'R$', d: 'Quem compra paga isto uma vez.' },
     { k: 'volta', n: 'Venda para a cidade', de: 0, a: 90, v: 60, un: '%', d: 'Quanto do preço o dono recebe ao vender para a cidade.' },
     { k: 'min', n: 'Ingresso: menor valor', de: 1, a: 100000, v: 50, un: 'R$', d: 'O dono não pode cobrar menos que isto.' },
@@ -49,6 +53,10 @@ var EMPRESAS = (() => {
     // o.pct é a porcentagem que a mesa mostrou antes da rodada: se a administração mudou no meio, vale a mostrada (até o limite do ajuste)
     function rake(lugar, o) { const u = U.get(lugar); if (!u || u.t != 'cas' || !o || !valido(o.pote)) return 0; const k = 'r:' + o.id; if (o.id && vistos.has(k)) return vistos.get(k); const v = min(floor(o.pote), round(floor(o.pote) * (Number.isFinite(o.pct) && o.pct >= 0 ? min(o.pct, 20) : pct()) / 100)), f = ficha(u); if (o.id) { visto(k); vistos.set(k, v); } abre(f); f.per.rake = c2(f.per.rake + v); f.per.n++; f.cred = c2(f.cred + v); soma(f, [[RK, v], [N, 1]]); x.FI?.jogo?.(lugar, o.j || 'poquer', 0, 0, v); mudou(f); return v; }
     function fecha(u) { const f = ficha(u), l = liq(f), n = f.per.n, parte = divide(f, l, le('cas', 'res'), le('cas', 'parte'));
+      const J = f.dono && porCpf(f.dono);
+      if (J && n) avisa(J, l < 0
+        ? `${u.n} fechou com prejuízo de ${rs(-l)}. Reserva de ${rs(f.res)}. Sem repasse neste período.`
+        : `${u.n} fechou com resultado de ${rs(l)}. Repasse para a conta da empresa de ${rs(parte)}.`, l < 0 ? 'mau' : 'bom');
       f.per = { ap: 0, pr: 0, rake: 0, n: 0, ini: 0 }; if (parte) { soma(f, [[PT, parte]]); x.FI?.eco?.(u.n, 'parte', parte, '', `Fechamento de ${n} partida${n == 1 ? '' : 's'}`); } LI.reg('fecho', { u: u.n, v: l, para: f.dono, obs: `${n} partida${n == 1 ? '' : 's'}, parte do dono ${rs(parte)}` }); mudou(f); return parte; }
     // dinheiro preso enquanto há partida aberta: o que a casa pode ter de pagar mais o prejuízo do período, menos a reserva
     const risco = u => u.t == 'cas' ? (x.AP?.risco?.(u.n) || 0) + (x.ME?.risco?.(u.n) || 0) : 0, preso = (u, f) => u.t == 'cas' ? min(f.conta, max(0, Math.ceil(risco(u) + max(0, -liq(f)) - f.res))) : 0, disp = (u, f) => max(0, floor(f.conta - preso(u, f)));
@@ -72,11 +80,22 @@ var EMPRESAS = (() => {
     const HN = { fecho: 'Fechamento do período', retirada: 'Retirada', compra: 'Compra', venda: 'Venda', transf: 'Transferência' }, linhas = (u, tipos, n) => tipos.flatMap(t => LI.lista(t, u.n, n).map(q => ({ k: t, n: HN[t] || '', t: q[1], v: q[3], de: q[4] ? nome(q[4]) : '', para: q[5] ? nome(q[5]) : '', obs: q[6] }))).sort((a, b) => b.t - a.t).slice(0, n);
     function painel(u) { const f = ficha(u), k = hoje(), r = { u: u.n, t: u.t, dono: f.dono, donoN: nome(f.dono), conta: f.conta, disp: disp(u, f), preso: preso(u, f), hoje: tot(f.tot.dia[k.dia]), sem: tot(f.tot.sem[k.sem]), mes: tot(f.tot.mes[k.mes]), ger: tot(f.tot.ger), gente: gente(u), valor: valor(u), cidade: cidade(u), volta: le(u.t, 'volta'), agora: agora() };
       if (u.t == 'cas') Object.assign(r, { res: f.res, resMin: le('cas', 'res'), prej: f.prej, parte: le('cas', 'parte'), cred: max(0, floor(f.cred)), rake: pct(), per: { ...f.per, liq: liq(f), min: le('cas', 'per'), falta: f.per.ini ? max(0, round((f.per.ini + prazo() - agora()) / 1000)) : 0 }, hist: linhas(u, ['fecho', 'retirada', 'compra', 'venda', 'transf'], 30) });
-      else Object.assign(r, { preco: preco(f), min: le('boa', 'min'), max: le('boa', 'max'), val: le('boa', 'val'), taxa: le('boa', 'taxa'), ativos: Object.values(f.ing).filter(q => q.ate > agora()).length, vendas: LI.lista('ingresso', u.n, 30).map(q => ({ t: q[1], v: q[3], n: nome(q[4]), obs: q[6] })), hist: linhas(u, ['retirada', 'compra', 'venda', 'transf'], 30) }); return r; }
+      else {
+        // A venda do bar já foi creditada em firma.js. Só lemos os totais para não cobrar duas vezes.
+        r.bar = le('boa', 'bar');
+        for (const [g, q] of [['dia', r.hoje], ['sem', r.sem], ['mes', r.mes], ['ger', r.ger]]) {
+          const rel = x.FI.resumo(u.n, g, k[g]);
+          q.bar = rel.c.venda || 0;
+          q.despesas = rel.desp;
+          q.resultado = rel.liq;
+        }
+      }
+      r.salDono = proLabore(u.n);
+      if (u.t == 'boa') Object.assign(r, { preco: preco(f), min: le('boa', 'min'), max: le('boa', 'max'), val: le('boa', 'val'), taxa: le('boa', 'taxa'), ativos: Object.values(f.ing).filter(q => q.ate > agora()).length, vendas: LI.lista('ingresso', u.n, 30).map(q => ({ t: q[1], v: q[3], n: nome(q[4]), obs: q[6] })), hist: linhas(u, ['retirada', 'compra', 'venda', 'transf'], 30) }); return r; }
     const publico = (J, u) => { const f = ficha(u); return { u: u.n, t: u.t, meu: 0, donoN: f.dono ? E.pers[f.dono]?.nome || 'outra pessoa' : '', valor: valor(u), tem: J.p.din + J.p.banco, parte: le('cas', 'parte'), rake: pct(), resMin: le('cas', 'res'), min: le('cas', 'per'), taxa: le('boa', 'taxa') }; }, vePainel = (J, u) => { J.painel = u.n; J.pAt = ficha(u).at; J.pG = gente(u); J.pT = agora(); return painel(u); };
     const VAZ = 'Há partidas abertas com dinheiro da conta. Espere terminarem.';
     // o saldo da conta vai para o banco de quem sai; reserva, prejuízo e ingressos ficam com a casa
-    const passa = (u, f, K, v) => { const c = f.conta; ganha(K, v + c, 'banco'); f.conta = 0; const J = porCpf(K.cpf); if (J) J.sujo = 1; return c; }, reserva = (u, f) => { f.pago = valor(u); if (u.t != 'cas') return; f.cred = f.pago - cidade(u); const falt = max(0, min(valor(u), le('cas', 'res') - f.res)); f.res = c2(f.res + falt); }, portas = () => { for (const J of on.values()) J.bt = ''; };
+    const passa = (u, f, K, v) => { const c = f.conta; x.NG.tiraServ(K.cpf, x.NG.U.get(u.n)); ganha(K, v + c, 'banco'); f.conta = 0; const J = porCpf(K.cpf); if (J) J.sujo = 1; return c; }, reserva = (u, f) => { f.pago = valor(u); if (u.t != 'cas') return; f.cred = f.pago - cidade(u); const falt = max(0, min(valor(u), le('cas', 'res') - f.res)); f.res = c2(f.res + falt); }, portas = () => { for (const J of on.values()) J.bt = ''; };
     const op = {
       // abre o painel: para o dono e a administração vem tudo; para os outros, só se está à venda
       ver(J, a) { const q = x.pts.get(a.pt), u = casa(a.u) || (q ? casa(q.lugar) : null); if (!u) return no('Esse lugar não tem dono.'); const f = ficha(u); if (dono(J, f)) return ok('', { m: { ...vePainel(J, u), meu: 1 } }); if (a.adm && papel(J) >= 80) return ok('', { m: { ...vePainel(J, u), meu: 0, adm: 1 } }); if (!perto(J, u)) return no('Chegue perto do balcão da gerência.'); return ok('', { m: publico(J, u) }); },
@@ -89,10 +108,15 @@ var EMPRESAS = (() => {
       oferta(J, a) { const u = casa(a.u), f = u && ficha(u); if (!u || !dono(J, f)) return no('Só o dono vende.'); if (J.alg) return no('Você não consegue agora.'); const gratis = a.k == 'transf', v = gratis ? 0 : a.v; if (!gratis && (!inteiro(v) || v < 1 || v > 1e9)) return no('Digite um valor em reais, sem centavos.'); const cpf = acha(a.cpf), K = porCpf(cpf); if (cpf == J.p.cpf) return no('Esse CPF é o seu.'); if (!E.pers[cpf]) return no('CPF não encontrado.'); if (!K) return no(`${E.pers[cpf].nome} precisa estar no jogo para aceitar.`); if (preso(u, f)) return no(VAZ); for (const [i, q] of prop) if (q.tipo == 'emp' && q.dados.u == u.n) prop.delete(i); const id = E.seq++; prop.set(id, { id, de: J.p.cpf, para: cpf, tipo: 'emp', dados: { u: u.n, v, k: gratis ? 'transf' : 'venda' }, fim: agora() + 60000 }); env(K, { t: 'proposta', id, txt: gratis ? `${J.p.nome} quer passar ${u.n} para você, sem cobrar nada. Você vira o dono. Aceita?` : `${J.p.nome} quer te vender ${u.n} por ${rs(v)}. Aceita?` }); return ok(`Pedido enviado para ${K.p.nome}. A pessoa tem 1 minuto para aceitar.`); },
       preco(J, a) { const u = casa(a.u), f = u && ficha(u), lo = le('boa', 'min'), hi = max(lo, le('boa', 'max')); if (!u || u.t != 'boa' || !dono(J, f)) return no('Só o dono muda o valor.'); if (!inteiro(a.v)) return no('Digite um valor em reais, sem centavos.'); if (a.v < lo || a.v > hi) return no(`O ingresso pode custar de ${rs(lo)} a ${rs(hi)}.`); f.preco = a.v; mudou(f); log('negocio', `mudou o ingresso da ${u.n} para ${rs(a.v)}`, J); return ok(`Ingresso agora custa ${rs(a.v)}.`, { m: { ...vePainel(J, u), meu: 1 } }); },
       // administração: lista e posse (o mesmo que já existe para as lojas)
-      adm(J, a) { if (papel(J) < 80) return no('Sem permissão.'); if (a.k == 'posse' || a.k == 'livre') { const u = casa(a.u), f = u && ficha(u); if (!u) return no('Esse lugar não existe.'); const cpf = a.k == 'posse' ? acha(a.cpf) : ''; if (cpf && !E.pers[cpf] || a.k == 'posse' && !cpf) return no('CPF não encontrado.'); const e = posse(u.n, cpf); if (e) return no(e); log('admin', cpf ? `passou ${u.n} para ${E.pers[cpf].nome}` : `tirou o dono de ${u.n}`, J); } return ok('', { l: LU.map(u => { const f = ficha(u); return { u: u.n, t: u.t, dono: f.dono, donoN: nome(f.dono), conta: f.conta, x: u.x, z: u.z, y: u.y }; }) }); } };
+      adm(J, a) { if (papel(J) < 80) return no('Sem permissão.'); if (a.k == 'posse' || a.k == 'livre') { const u = casa(a.u), f = u && ficha(u); if (!u) return no('Esse lugar não existe.'); const cpf = a.k == 'posse' ? acha(a.cpf) : ''; if (a.k == 'posse' && (!cpf || !Object.hasOwn(E.pers, cpf) || E.pers[cpf].bot)) return no('CPF não encontrado.'); if (a.anterior != null && a.anterior !== f.dono) return no('A posse mudou. Confira o dono atual e tente de novo.');
+        const r = x.FI.nomeia(u.n, cpf, J.p.cpf); if (!r.ok) return r; log('admin', cpf ? `passou ${u.n} para ${E.pers[cpf].nome}` : `tirou o dono de ${u.n}`, J); } return ok('', { l: LU.map(u => { const f = ficha(u); return { u: u.n, t: u.t, dono: f.dono, donoN: nome(f.dono), conta: f.conta, x: u.x, z: u.z, y: u.y }; }) }); } };
     // a administração passa (ou tira) a posse, mesmo com a pessoa fora do jogo. devolve o motivo da recusa ou nada
-    function posse(n, cpf) { const u = casa(n), f = u && ficha(u); if (!u) return 'Esse lugar não existe.'; if (cpf == f.dono) return 'Nada mudou.'; if (preso(u, f)) return VAZ; const ex = E.pers[f.dono], c = ex ? f.conta : 0, id = LI.reg('transf', { u: u.n, v: 0, de: f.dono, para: cpf || 'cidade', obs: 'pela administração' }); if (ex) { passa(u, f, ex, 0); anota(f, id, 'sai', ex.cpf, c, -c); const K = porCpf(ex.cpf); if (K) avisa(K, `${u.n} não é mais ${u.t == 'cas' ? 'seu' : 'sua'}.`); } f.dono = cpf; if (cpf) { anota(f, id, 'entra', cpf, 0, 0); f.desde = agora(); f.pago = valor(u); f.cred = max(f.cred, f.pago - cidade(u)); const K = porCpf(cpf); if (K) avisa(K, `A administração passou ${u.n} para você.`, 'bom'); } mudou(f); portas(); return ''; }
+    function posse(n, cpf) { const u = casa(n), f = u && ficha(u); if (!u) return 'Esse lugar não existe.'; if (cpf == f.dono) return 'Nada mudou.'; if (preso(u, f)) return VAZ; const ex = E.pers[f.dono], c = ex ? f.conta : 0, id = LI.reg('transf', { u: u.n, v: 0, de: f.dono, para: cpf || 'cidade', obs: 'pela administração' }); if (ex) { passa(u, f, ex, 0); anota(f, id, 'sai', ex.cpf, c, -c); const K = porCpf(ex.cpf); if (K) avisa(K, `${u.n} não é mais ${u.t == 'cas' ? 'seu' : 'sua'}.`); } f.dono = cpf; if (cpf) { anota(f, id, 'entra', cpf, 0, 0); f.desde = agora();
+        // Uma única dotação inicial, inacessível para saques. Trocar o dono não repõe perdas.
+        if (u.t == 'cas' && !f.pago && !f.prej) f.res = max(f.res, min(valor(u), le('cas', 'res')));
+        f.pago = valor(u); f.cred = max(f.cred, f.pago - cidade(u)); const K = porCpf(cpf); if (K) avisa(K, `A administração passou ${u.n} para você.`, 'bom'); } mudou(f); portas(); return ''; }
     // o que firma.js usa: salário, depósito e despesa na mesma conta. k: 'ret' e 'sal' tiram da conta para o bolso; 'dep' põe; 'mov' não mexe em bolso nenhum
+    const proLabore = n => min(le('firma', 'sal'), le(U.get(n).t, 'salDono'));
     const mexe = (n, id, k, cpf, dP, dC) => { const f = ficha(U.get(n)); f.conta += dC; anota(f, id, k, cpf, dP, dC); mudou(f); }, poeIngresso = (n, v) => { const u = U.get(n), lo = le('boa', 'min'), hi = max(lo, le('boa', 'max')); if (!inteiro(v) || v < lo || v > hi) return `O ingresso pode custar de ${rs(lo)} a ${rs(hi)}.`; ficha(u).preco = v; mudou(ficha(u)); portas(); return ''; };
     const acoes = {
       emp(J, a) { const f = typeof a.op == 'string' && Object.hasOwn(op, a.op) ? op[a.op] : null; return f ? f(J, a) : no('Pedido desconhecido.'); },
@@ -106,7 +130,7 @@ var EMPRESAS = (() => {
         // painel aberto: uma mensagem por segundo no máximo, e só se algo mudou
         if (J.painel) { const u = U.get(J.painel), f = u && ficha(u), meu = f && dono(J, f); if (!u || !meu && papel(J) < 80) { J.painel = ''; env(J, { t: 'emp', fim: 1 }); continue; } const g = gente(u); if (f.at != J.pAt || g != J.pG || t - J.pT > 15000) { J.pAt = f.at; J.pG = g; J.pT = t; env(J, { t: 'emp', m: { ...painel(u), meu: meu ? 1 : 0, adm: meu ? 0 : 1 } }); } } } }
     function sai(J) { J.painel = ''; J.visita = ''; J.bt = ''; }
-    return { acoes, tique, sai, aposta, rake, pct, aceita, barra, entrada, fecha: n => fecha(U.get(n)), painel: n => painel(U.get(n)), pode: (J, n) => pode(J, U.get(n)), U, dono: n => ficha(U.get(n))?.dono || '', saldo: n => ficha(U.get(n)).conta, disp: n => disp(U.get(n), ficha(U.get(n))), mexe, posse, poeIngresso, ingresso: n => ({ v: preco(ficha(U.get(n))), min: le('boa', 'min'), max: max(le('boa', 'min'), le('boa', 'max')) }), totais: (n, g, k) => { const T = ficha(U.get(n)).tot; return tot(g == 'ger' ? T.ger : T[g][k]); } };
+    return { acoes, tique, sai, aposta, rake, pct, aceita, barra, entrada, fecha: n => fecha(U.get(n)), painel: n => painel(U.get(n)), pode: (J, n) => pode(J, U.get(n)), U, dono: n => ficha(U.get(n))?.dono || '', saldo: n => ficha(U.get(n)).conta, disp: n => disp(U.get(n), ficha(U.get(n))), mexe, posse, proLabore, poeIngresso, ingresso: n => ({ v: preco(ficha(U.get(n))), min: le('boa', 'min'), max: max(le('boa', 'min'), le('boa', 'max')) }), totais: (n, g, k) => { const T = ficha(U.get(n)).tot; return tot(g == 'ger' ? T.ger : T[g][k]); } };
   }
   // ---------- duas cópias do mundo ----------
   // de cada empresa vale a ficha com o "at" maior, inteira. quem veio da outra cópia traz o bolso da outra história: as linhas de mv dizem o que só um dos lados viu, e a conta (ou o bolso) é acertada para nenhum real contar duas vezes

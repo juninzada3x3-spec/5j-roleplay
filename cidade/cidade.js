@@ -513,17 +513,53 @@ const CIDADE = (() => {
       for (let i = 0; i < n; i++) { const x = -w / 2 + 2 + (i + .5) * vao; for (const s of [-1, 1]) faixaChao(x + s * (vao / 2 - 1.2), zp, .14, pr - 5, '#e3b134'); } for (let i = 0; i < 7; i++) { bx(-w / 2 + 6 + i * (w - 12) / 6, .1, zt + 9.4, 2.6, .42, .55, K.liso, i % 2 ? '#e0a72e' : '#2f6fa8'); bx(-w / 2 + 6 + i * (w - 12) / 6, .52, zt + 9.15, 2.6, .45, .08, K.liso, i % 2 ? '#e0a72e' : '#2f6fa8'); }
       bx(w / 2 - 5, 9.4, zt, 6, 5.4, 6, K.reb, [240, 232, 214], { topo: K.laje }); em(w / 2 - 5, 12.4, zt + 3.05, 0, () => cil(0, 0, 0, 1.7, .12, K.liso, '#f7f2e2', { n: 24 }), PI / 2); bx(w / 2 - 5, 12.4, zt + 3.2, .12, 1.2, .04, K.liso, '#22282a'); bx(w / 2 - 4.6, 12.35, zt + 3.2, .85, .12, .04, K.liso, '#22282a'); },
     cassino(w, d, r, n) {
-      const f = d / 2 - 9, B = d - 10, zc = f - B / 2, ouro = '#c4a867', vinho = cor('#6c3a42'); bx(0, -3, 0, w, 3.1, d, K.calcada, [226, 208, 190], { e: 2.4 }); oco(w - .6, 9, B, zc, f, 5.6, 4.5, vinho); bx(0, 9, zc, w, .5, B + .6, K.liso, ouro); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (w * .22 + i * w * .16); bx(x, 1, f + .05, w * .1, 5.4, .14, K.vidro, [230, 200, 150], { e: 2.7 }); bx(x, .8, f + .1, w * .115, .2, .2, K.liso, ouro); bx(x, 6.4, f + .1, w * .115, .3, .2, K.liso, ouro); }
+      const f = d / 2 - 9, B = d - 10, zc = f - B / 2, imperial = n.includes('Imperial'), ouro = '#d9b16b', vinho = cor(imperial ? '#381b2a' : '#103535'); bx(0, -3, 0, w, 3.1, d, K.calcada, [226, 208, 190], { e: 2.4 }); oco(w - .6, 9, B, zc, f, 5.6, 4.5, vinho); bx(0, 9, zc, w, .5, B + .6, K.liso, ouro); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (w * .22 + i * w * .16); bx(x, 1, f + .05, w * .1, 5.4, .14, K.vidro, [79, 94, 104], { e: 2.7 }); bx(x, .8, f + .1, w * .115, .2, .2, K.liso, ouro); bx(x, 6.4, f + .1, w * .115, .3, .2, K.liso, ouro); }
       // torre dourada escalonada
-      for (const [a, y, h, p] of [[.62, 9.5, 11, .6], [.44, 20.5, 6.5, .46], [.24, 27, 4, .3]]) { bx(0, y, zc - 1, w * a, h, B * p, K.predC, cor('#cdb68a'), { e: 3.2, topo: K.laje }); bx(0, y + h, zc - 1, w * a + .6, .4, B * p + .6, K.liso, ouro); } tubo([[0, 31, zc - 1, .3], [0, 37, zc - 1, .06]], 7, K.liso, ouro); cil(0, 36.6, zc - 1, .26, .5, K.neon, '#ff7aa0', { n: 8 }); for (let i = -3; i < 4; i++) if (i) { const x = i * w * .29 / 3; bx(x, 9.5, zc - 1 + B * .3 + .1, .16, 11 - 0, .14, K.neon, Math.abs(i) == 3 ? '#ff7a9e' : Math.abs(i) == 2 ? '#ffd27a' : '#8fdcff'); }
+      for (const [a, y, h, p] of [[.62, 9.5, 11, .6], [.44, 20.5, 6.5, .46], [.24, 27, 4, .3]]) { bx(0, y, zc - 1, w * a, h, B * p, K.predC, cor(imperial ? '#a59376' : '#65847f'), { e: 3.2, topo: K.laje }); bx(0, y + h, zc - 1, w * a + .6, .4, B * p + .6, K.liso, ouro); } tubo([[0, 31, zc - 1, .3], [0, 37, zc - 1, .06]], 7, K.liso, ouro); cil(0, 36.6, zc - 1, .26, .5, K.neon, '#ff7aa0', { n: 8 }); for (let i = -3; i < 4; i++) if (i) { const x = i * w * .29 / 3; bx(x, 9.5, zc - 1 + B * .3 + .1, .16, 11 - 0, .14, K.neon, Math.abs(i) == 3 ? '#ff7a9e' : Math.abs(i) == 2 ? '#ffd27a' : '#8fdcff'); }
       // pórtico de chegada com lâmpadas
-      const zp = f + 4.2; bx(0, 5.6, zp, 17, 1.7, 8.6, K.reb, vinho, { fundo: true, topo: K.laje }); bx(0, 5.55, zp, 17.3, .22, 8.9, K.liso, ouro, { fundo: true }); bx(0, 7.2, zp, 17.3, .22, 8.9, K.liso, ouro); for (let i = 0; i < 22; i++) bx(-8.3 + i * .79, 5.84, zp + 4.4, .17, .17, .17, K.neon, '#ffd487', { fundo: true }); for (let i = 0; i < 15; i++) { bx(-6.6 + (i % 5) * 3.3, 5.5, zp - 2.6 + (i / 5 | 0) * 2.6, .5, .06, .5, K.neon, '#ffe6b0', { fundo: true }); } for (const x of [-7.6, 7.6]) for (const z of [zp - 3, zp + 3.4]) { tubo([[x, .1, z, .5], [x, 5.5, z, .4]], 14, K.liso, '#efd9a0'); cil(x, .1, z, .72, .4, K.liso, ouro, { n: 14 }); PECAS.col(x, .1, z, .9, 5.4, .9); } for (const x of [-3, 3]) bx(x, .1, f + .14, .4, 4.4, .3, K.liso, ouro); bx(0, 4.5, f + .14, 6.4, .3, .3, K.liso, ouro); bx(0, .1, f + 5, 3.2, .03, 9.6, K.tecido, '#a81f35'); placa(n.toUpperCase(), 0, 8.55, zp + 4.1, 0, 1.45, '#fff0b8', '#5a1228', 1); for (const x of [-8.2, 8.2]) bx(x, 7.4, zp + 3.9, .2, 2.4, .2, K.liso, ouro);
+      const zp = f + 4.2; bx(0, 5.6, zp, 17, 1.7, 8.6, K.reb, vinho, { fundo: true, topo: K.laje }); bx(0, 5.55, zp, 17.3, .22, 8.9, K.liso, ouro, { fundo: true }); bx(0, 7.2, zp, 17.3, .22, 8.9, K.liso, ouro); for (let i = 0; i < 22; i++) bx(-8.3 + i * .79, 5.84, zp + 4.4, .17, .17, .17, K.neon, '#ffd487', { fundo: true }); for (let i = 0; i < 15; i++) { bx(-6.6 + (i % 5) * 3.3, 5.5, zp - 2.6 + (i / 5 | 0) * 2.6, .5, .06, .5, K.neon, '#ffe6b0', { fundo: true }); } for (const x of [-7.6, 7.6]) for (const z of [zp - 3, zp + 3.4]) { tubo([[x, .1, z, .5], [x, 5.5, z, .4]], 14, K.liso, '#efd9a0'); cil(x, .1, z, .72, .4, K.liso, ouro, { n: 14 }); PECAS.col(x, .1, z, .9, 5.4, .9); } for (const x of [-3, 3]) bx(x, .1, f + .14, .4, 4.4, .3, K.liso, ouro); bx(0, 4.5, f + .14, 6.4, .3, .3, K.liso, ouro); bx(0, .1, f + 5, 3.2, .03, 9.6, K.tecido, '#a81f35'); placa(n.toUpperCase(), 0, 8.55, zp + 4.1, 0, 1.45, '#fff0b8', imperial ? '#42172a' : '#103632', 1); for (const x of [-8.2, 8.2]) bx(x, 7.4, zp + 3.9, .2, 2.4, .2, K.liso, ouro);
+      // Molduras art déco em bronze e luz quente. Os volumes não invadem o vão das portas.
+      for (const lado of [-1, 1]) {
+        for (const q of [.22, .38]) {
+          const x = lado*w*q;
+          for (const j of [-1, 1]) {
+            bx(x+j*w*.051, .9, f+.16, .105, 5.54, .16, K.liso, ouro);
+            bx(x+j*w*.043, 1.04, f+.145, .04, 5.29, .04, K.neon, '#ffdda2');
+            tubo([[x, 1.25, f+.17, .042], [x+j*1.25, 3.68, f+.17, .042], [x, 6.1, f+.17, .042]], 6, K.liso, ouro);
+          }
+        }
+        for (let i=0; i<5; i++) {
+          const h = 5.5 + (2-Math.abs(2-i))*1.04, x = lado*(w*.30 + (i-2)*.29);
+          bx(x, .45, f+.13, .19, h, .27, K.metal, ouro);
+          bx(x, .57, f+.28, .032, h-.23, .04, K.neon, '#ffe0ac');
+        }
+        bx(lado*1.54, .133, f+4.42, .052, .008, 8.72, K.liso, ouro);
+        for (const z of [zp-3, zp+3.4]) for (const y of [.48, 5.18])
+          cil(lado*7.6, y, z, .56, .14, K.neon, '#ffdfa4', { n: 14 });
+        for (let j=0; j<3; j++) bx(lado*(7.67-j*.38), 7.42, zp+4.08, .21, 1.9-j*.45, .15, K.neon, '#ffdda4');
+      }
+      for (const y of [6.84,7.02]) bx(0,y,zp+4.34,16.96,.052,.12,K.liso,ouro);
+      bx(0,8.68,f+.08,w-.62,.065,.18,K.neon,'#ffdca2');
       // chafariz de um lado, canteiro do outro
       const xf = -w / 2 + 5.4, zf = d / 2 - 4.2; cil(xf, .1, zf, 2.9, .65, K.pedra, [226, 214, 196], { n: 20 }); cil(xf, .7, zf, 2.55, .06, K.vidro, [120, 170, 180], { n: 20 }); cil(xf, .7, zf, .4, 1.3, K.pedra, BR, { n: 10 }); cil(xf, 2, zf, 1.1, .2, K.pedra, BR, { n: 14, r2: 1.25 }); for (let i = 0; i < 8; i++) em(xf, 2.2, zf, i * PI / 4, () => { tubo([[0, 0, .1, .05], [0, .9, .5, .05], [0, .7, 1.1, .05], [0, -1.4, 1.7, .04]], 4, K.liso, '#d9eef0', { ref: [1, 0, 0] }); }); PECAS.col(xf, .1, zf, 4.6, .7, 4.6); bx(w / 2 - 5.4, .1, zf, 6.4, .5, 4, K.pedra, [226, 214, 196], { topo: K.liso, kt: cor('#4f7434') }); for (const s of [-1, 1]) { vaso(s * 3.6, f + 1.2, 1.1); } },
     boate(w, d, r, n) {
-      const f = d / 2 - 4, B = d - 5, zc = f - B / 2, esc = cor('#4a4158'); bx(0, -3, 0, w, 3.1, d, K.calcada, [176, 168, 172], { e: 2.4 }); oco(w - .4, 8.4, B, zc, f, 4.4, 3.7, esc);
+      const f = d / 2 - 4, B = d - 5, zc = f - B / 2, cais = n.includes('Cais'), acento = cais ? '#ff7134' : '#f447af', gelo = cais ? '#44d7fc' : '#88aaff', esc = cor('#191823'); bx(0, -3, 0, w, 3.1, d, K.calcada, [176, 168, 172], { e: 2.4 }); oco(w - .4, 8.4, B, zc, f, 4.4, 3.7, esc);
       // fachada em lâminas, volume de entrada e marquise
-      for (let i = 0; i < 26; i++) { const x = -w / 2 + .6 + i * (w - 1.2) / 25, a = Math.abs(x); if (a > 4.2) bx(x, .3, f + .3, .16, 7.2 + 1.3 * Math.sin(i * .7), .6, K.metal, i % 5 == 2 ? '#7a4a9a' : '#4a4356'); } for (const s of [-1, 1]) { bx(s * w * .32, .25, f + .06, w * .3, .12, .08, K.neon, '#7a3ac8'); bx(s * w * .32, 8.3, f + .3, w * .33, .1, .1, K.neon, '#2fb8d8'); } for (const q of [-1, 1]) { bx(q * 3.1, 0, f + .8, 1.8, 9.8, 2, K.reb, cor('#2a2436'), { topo: K.laje }); PECAS.col(q * 3.1, 0, f + .8, 1.8, 9.8, 2); } bx(0, 3.7, f + .8, 4.4, 6.1, 2, K.reb, cor('#2a2436'), { topo: K.laje, fundo: true }); PECAS.col(0, 3.7, f + .8, 4.4, 6.1, 2); for (const s of [-1, 1]) bx(s * 2.1, .1, f + 1.86, .1, 3.6, .1, K.neon, '#ff5aa8'); bx(0, 3.7, f + 1.86, 4.3, .1, .1, K.neon, '#ff5aa8'); bx(0, 4, f + 2.7, 7, .3, 2, K.metal, '#3a3346', { fundo: true }); for (const x of [-2, 0, 2]) bx(x, 3.93, f + 2.8, .9, .08, .4, K.neon, '#ff9ccc', { fundo: true }); placa(n.replace('Boate ', '').toUpperCase(), 0, 7.3, f + 1.86, 0, 1.75, '#ffd6ee', null, 1); placa('BOATE', 0, 5.2, f + 1.86, 0, .75, '#9fe8ff', null, 1); for (const s of [-1, 1]) { bx(s * 3.9, .2, f + 1.86, .08, 9.3, .08, K.neon, '#2fb8d8'); } bx(0, 9.5, f + 1.86, 7.8, .08, .08, K.neon, '#2fb8d8');
+      for (let i = 0; i < 26; i++) { const x = -w / 2 + .6 + i * (w - 1.2) / 25, a = Math.abs(x); if (a > 4.2) bx(x, .3, f + .3, .16, 7.2 + 1.3 * Math.sin(i * .7), .6, K.metal, i % 5 == 2 ? '#856e54' : '#29283d'); } for (const s of [-1, 1]) { bx(s * w * .32, .25, f + .06, w * .3, .12, .08, K.neon, acento); bx(s * w * .32, 8.3, f + .3, w * .33, .1, .1, K.neon, gelo); } for (const q of [-1, 1]) { bx(q * 3.1, 0, f + .8, 1.8, 9.8, 2, K.reb, cor('#151324'), { topo: K.laje }); PECAS.col(q * 3.1, 0, f + .8, 1.8, 9.8, 2); } bx(0, 3.7, f + .8, 4.4, 6.1, 2, K.reb, cor('#151324'), { topo: K.laje, fundo: true }); PECAS.col(0, 3.7, f + .8, 4.4, 6.1, 2); for (const s of [-1, 1]) bx(s * 2.1, .1, f + 1.86, .1, 3.6, .1, K.neon, acento); bx(0, 3.7, f + 1.86, 4.3, .1, .1, K.neon, acento); bx(0, 4, f + 2.7, 7, .3, 2, K.metal, '#3a3346', { fundo: true }); for (const x of [-2, 0, 2]) bx(x, 3.93, f + 2.8, .9, .08, .4, K.neon, '#ff9ccc', { fundo: true }); placa(n.replace('Boate ', '').toUpperCase(), 0, 7.3, f + 1.86, 0, 1.75, '#ffd6ee', null, 1); placa('BOATE', 0, 5.2, f + 1.86, 0, .75, '#9fe8ff', null, 1); for (const s of [-1, 1]) { bx(s * 3.9, .2, f + 1.86, .08, 9.3, .08, K.neon, gelo); } bx(0, 9.5, f + 1.86, 7.8, .08, .08, K.neon, gelo);
+      // Painéis de fumê, perfis champagne e iluminação em leque de cada lado da entrada.
+      for (const lado of [-1, 1]) {
+        const meio = lado*(w/4+2), tam = w/2-4.12;
+        bx(meio, .56, f+.035, tam, 7.5, .055, K.vidro, [44, 45, 64], { e: 3.2 });
+        for (let i=0; i<7; i++) {
+          const x = lado*(4.52+i*(tam-1)/6), h = 6.48-Math.abs(i-3)*1.12;
+          bx(x, 4.24-h/2, f+.65, .105, h, .12, K.liso, '#cca674');
+          bx(x, 4.36-h/2, f+.725, .048, h-.24, .038, K.neon, i%2 ? gelo : acento);
+        }
+        for (const j of [2.36, 3.67]) bx(lado*j,.14,f+1.83,.08,9.43,.09,K.liso,'#e1bf91');
+        bx(lado*1.4,.133,d/2-1.3,.04,.01,2.56,K.liso,'#e1bf91');
+      }
+      bx(0,4.08,f+3.72,7.02,.065,.06,K.neon,acento);
+      bx(0,4.26,f+3.72,7.02,.045,.06,K.liso,'#f1d59d');
       // fila com cordão, tapete e casa de máquinas
       bx(0, .1, d / 2 - 1.3, 3, .03, 2.6, K.tecido, '#7a1f4a'); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = s * (2.2 + i * 1.5); cil(x, .1, d / 2 - 1, .05, .95, K.liso, '#c9a24e', { n: 6 }); cil(x, .1, d / 2 - 1, .2, .05, K.liso, '#c9a24e', { n: 8 }); if (i < 4) tubo([[x, .95, d / 2 - 1, .03], [x + s * .75, .72, d / 2 - 1, .03], [x + s * 1.5, .95, d / 2 - 1, .03]], 4, K.liso, '#8a1f3a'); } for (const [x, z] of [[-w * .28, zc - 3], [w * .25, zc + 1], [0, zc - 6]]) { bx(x, 8.4, z, 3, 1.5, 2.2, K.metal, '#8f9696'); cil(x + 2.4, 8.4, z, .4, 1.5, K.metal, '#8f9696', { n: 9 }); } },
     oficina(w, d, r, n) {
