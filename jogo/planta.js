@@ -52,6 +52,8 @@ var PLANTA = (() => {
     quartel: { dentro: [[-9, -7.6, 9, 3.6, 4.2], [-9, -7.6, 2, 3.6, 8.4]], fab: [[4.0, -5.75], [7.05, -5.75]], bau: [-7.6, -5.9], roupa: [-6.3, -2.0], venda: [-6, 9.3], base: [-.5, 6.2], portao: [5.4, 8.2, 6.2, 4.4] },
     // pátio do Lava Jato: galpão no fundo, manobra na frente e portão de correr na rua
     lavajato: { portao: [0, 16.4, 7, 4.8] },
+    // oficina de luxo (1.50): portão da frente [x, z, largura, altura]
+    oficina: { portao: [-.4, 6.45, 21.2, 4.2] },
     mansao: { dentro: [[-15, -12, 11, 6, 8.4], [13, -18, 21.5, -2, 4.3], [-20.6, 14.4, -14.6, 18.6, 3.6], [-35.5, -16, -24.5, 6, 8.0], [24.5, -18.3, 35.5, 6, 8.0], [-15, -38, 9, -24, 4.7]], fab: [[15.1, -16.1], [18.4, -16.1]], bau: [4.35, -10.3], roupa: [-5.9, -10.2], venda: [-17.6, 20.9], base: [0, 12.6], portao: [0, 19.7, 7.5, 5.8] },
   };
   // ilha com mansão (ilhas.js). z > 26 já é fora do lote: escadaria e píer. H = quanto o píer fica abaixo da casa. sofá e espreguiçadeira: [x, z, giro, andar]
@@ -67,7 +69,7 @@ var PLANTA = (() => {
     posto: () => [['bomba', -5.6, 4.6], ['bomba', 5.6, 4.6], ['bomba', -5.6, .4], ['bomba', 5.6, .4], ['loja', 2.4, -6.2, { loja: 'posto' }], ['emprego', 6.5, -4.4, { emprego: 'frentista' }], ['descarga', -9.6, -6.4, { ry: 0 }]],
     concessionaria: p => [['concessionaria', p.w * .28, -p.d * .22 + .5, { vende: p.vende }], ['saida', -p.w * .30, p.d / 2 - 3.2, { ry: Math.PI / 2 }]],
     garagem: p => [['garagem', p.w / 2 - 3.4, 3.4], ...[-3, -2, -1, 0, 1].map(i => ['vaga', i * 3.4 - 0, -4.6, { ry: 0 }])],
-    oficina: p => [['oficina', -7.6, 1.2, { box: 1 }], ['oficina', 0, 1.2, { box: 2 }], ['oficina', 7.6, 1.2, { box: 3 }], ['emprego', 11.2, 3.4, { emprego: 'mecanico' }], ['vaga', 6.4, p.d / 2 - 2.7, { ry: Math.PI / 2 }]],
+    oficina: p => [['oficina', -7.6, 1.2, { box: 1 }], ['oficina', 0, 1.2, { box: 2 }], ['oficina', 7.6, 1.2, { box: 3 }], ['emprego', 11.2, 3.4, { emprego: 'mecanico' }], ['vaga', 6.4, p.d / 2 - 2.7, { ry: Math.PI / 2 }], ...(p.luxo ? [['portao', ...PUB.oficina.portao.slice(0, 2), { pg: 30 }]] : [])],
     delegacia: policia,
     hospital: () => { const q = PUB.hospital; return [['hospital', q.balcao[0], q.balcao[1] + 1.5], ...q.leitos.map(l => ['leito', l[0], l[1], { ry: l[2] }]), ['viaturas', -22, 11, { farda: 'samu' }], ...q.vagas.map(v => ['vaga', v[0], v[1], { ry: 0 }]), ['heliponto', q.heli[0], q.heli[1], { ry: 0, sobe: q.heli[2] }], ...senta(cadeiras(...q.filas[1])), ...senta(cadeiras(...q.filas[3]))]; },
     samu: () => { const q = PUB.samu; return [['emprego', q.balcao[0], q.balcao[1] + 1.4, { emprego: 'medico' }], ['viaturas', 1.6, 4.6, { farda: 'samu' }], ...q.vagas.map(v => ['vaga', v[0], v[1], { ry: 0 }]), ...senta(cadeiras(...q.filas[0]))]; },
