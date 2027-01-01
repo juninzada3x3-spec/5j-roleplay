@@ -120,7 +120,7 @@ const MANSOES = (() => {
       }
       // telhado. na ala oeste fica o heliponto, com a saída da escada reservada
       // laje de concreto por cima da moldura dourada, que fica só na beirada
-      const laje=(c,d,e,f)=>{ const y=14.518; Q([c,y,f],[d,y,f],[d,y,e],[c,y,e],K.liso,'#a9a59b',[0,0,(d-c)/3,(f-e)/3],0,.95); };
+      const laje=(c,d,e,f)=>{ const y=14.51; Q([c,y,f],[d,y,f],[d,y,e],[c,y,e],K.liso,'#a9a59b',[0,0,(d-c)/3,(f-e)/3],0,.95); };
       if(s>0){ bloco(a,13.85,-18.5,17.64,.52,17.8,verde); faixa(a,14.37,-18.5,17.8,.13,18,ouro); laje(a-8.55,a+8.55,-27.15,-9.85); }
       else {
         const X0=-25.32,X1=-7.68,Z0=-27.4,Z1=-9.6,hx0=-24.7,hx1=-21.5,hz0=-26.7,hz1=-20.2;
