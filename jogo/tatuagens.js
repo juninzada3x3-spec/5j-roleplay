@@ -12,10 +12,22 @@ var TATUAGENS = (() => {
   const ONDE = { largo: [10, 12, 11, 0, 1, 2, 3, 15, 16, 13], barriga: [11, 10, 12], pesc: [13, 4, 5, 2, 3], rosto: [14, 13, 4, 5], p: PEQ, m: MEDIO, g: GRANDE, braco: [19, 20], perna: [15, 16, 17, 18, 2, 3], costas: [12], tronco: [21], peito: [10, 12], faixa: [0, 1, 2, 3, 15, 16, 17, 18, 13, 11] };
   const ESTILOS = [['pcz', 'Realismo preto e cinza'], ['bar', 'Barriga'], ['pes', 'Pescoço'], ['rst', 'Rosto'], ['rea', 'Realistas'], ['bla', 'Blackwork'], ['tri', 'Tribal'], ['ori', 'Orientais'], ['rel', 'Religiosas'], ['let', 'Escritas'], ['min', 'Minimalistas'], ['geo', 'Geométricas'], ['ani', 'Animais'], ['cor', 'Coroas'], ['ros', 'Rosas'], ['rlg', 'Relógios'], ['cav', 'Caveiras'], ['anj', 'Anjos'], ['dra', 'Dragões'], ['fbr', 'Fechamento de braço'], ['fco', 'Fechamento de costas'], ['com', 'Corpo inteiro']];
   // [id, nome, preço, onde, largura em metros, altura / largura]. O id nunca muda: é o que fica salvo.
+  const MEDIAS = [10, 12, 11, 0, 1, 2, 3, 8, 9, 15, 16, 17, 18, 4, 5, 13];
   const L = [
     // realismo preto e cinza (1.51): figura pronta em jogo/tatu_<id>.jpg, feita em ferramentas/tatu3d. Só saem em tinta preta.
     ['pcz_chefao', 'O Chefão e a roleta', 8500, 'costas', .30, 1.35], ['pcz_atirador', 'Atirador maluco', 7200, 'peito', .31, .702], ['pcz_ceia', 'Santa Ceia', 7800, 'peito', .38, .298], ['pcz_anjos', 'Os três anjos', 7600, 'peito', .28, .93],
     ['pcz_freira', 'Freira armada', 7400, 'peito', .27, 1.2], ['pcz_palhaca', 'Palhaça do dinheiro', 7400, 'peito', .27, 1.2], ['pcz_bandido', 'Bandido de touca', 7200, 'peito', .27, 1.2], ['pcz_ninja', 'Menina de touca ninja', 7400, 'peito', .27, 1.2], ['pcz_catrina', 'Catrina das rosas', 7600, 'peito', .27, 1.2], ['pcz_santa', 'Santa em oração', 7800, 'peito', .27, 1.2], ['pcz_caido', 'O anjo caído', 7900, 'peito', .36, .569], ['pcz_olhar', 'Olhar do anjo caído', 3200, 'largo', .20, .5],
+    // realismo por foto, segunda leva: peças médias (a primeira região da lista é a que já vem escolhida)
+    ...[['mudo', 'Anjo: não falo', 6800, .24, 1.12, 0], ['surdo', 'Anjo: não ouço', 6800, .24, 1.12, 0], ['cego', 'Anjo: não vejo', 6800, .24, 1.12, 0], ['medusa', 'Medusa', 7400, .26, 1.1, 10], ['mascaras', 'Ri agora, chora depois', 6800, .24, 1.0, 10], ['chora', 'Anjo chorando', 7200, .26, 1.15, 10],
+      ['olho', 'Olhar', 3200, .20, .64, 10], ['relogio', 'Relógio e rosas', 7400, .22, 1.38, 0], ['rosas', 'Rosas', 5200, .22, 1.0, 0], ['lavagem', 'Lavagem de dinheiro', 7000, .25, 1.28, 12], ['ases', 'Quatro ases', 5800, .22, 1.02, 2], ['pistola', 'Pistola e rosas', 6200, .26, .98, 11],
+      ['cruz', 'Cruz e terço', 5600, .20, 1.3, 2], ['asas', 'Asas e rosa', 4200, .34, .56, 12], ['chefao2', 'Chefão na rajada', 7600, .28, 1.1, 12]].map(([k, n, v, w, a, r]) => ['pcz_' + k, n, v, [r, ...MEDIAS.filter(q => q != r)], w, a]),
+    ['pcz_trio', 'Não vejo, não ouço, não falo', 8200, [2, 3, 0, 1, 15, 16, 17, 18], .16, 2.6],
+    // mão, pescoço (deitado, dando a volta pela frente)
+    ...[['mcatrina', 'Mão: catrina'], ['mmedusa', 'Mão: medusa'], ['mrosa', 'Mão: rosa'], ['mrelogio', 'Mão: relógio'], ['molho', 'Mão: olho']].map(([k, n]) => ['pcz_' + k, n, 2800, [4, 5], .062, 1.2]),
+    ['pcz_pasas', 'Asas no pescoço', 3000, [13], .18, .5], ['pcz_prosas', 'Rosas no pescoço', 3000, [13], .17, .5], ['pcz_polhar', 'Olhar no pescoço', 3000, [13], .16, .5],
+    // fechamentos por foto que dão a volta no membro (emenda atrás): braço, coxa e panturrilha. Largura = a volta inteira.
+    ['pcz_bracofe', 'Braço fechado: fé', 11500, 'braco', .30, 1.8], ['pcz_bracocrime', 'Braço fechado: crime', 11500, 'braco', .30, 1.8], ['pcz_bracoanjos', 'Braço fechado: anjos', 11500, 'braco', .30, 1.8],
+    ['pcz_coxafe', 'Coxa fechada: fé', 9800, [15, 16], .45, .95], ['pcz_coxacrime', 'Coxa fechada: crime', 9800, [15, 16], .45, .95], ['pcz_canelafe', 'Panturrilha fechada: fé', 8400, [17, 18], .33, 1.15], ['pcz_canelacrime', 'Panturrilha fechada: crime', 8400, [17, 18], .33, 1.15],
     // barriga, pescoço e rosto
     ['bar_gotica', 'Barriga: Família acima de tudo', 3800, 'barriga', .30, .42], ['bar_rosas', 'Barriga: rosas e espinhos', 3600, 'barriga', .30, .6], ['bar_asas', 'Barriga: asas e cruz', 3900, 'barriga', .30, .62],
     ['pes_chamas', 'Chamas subindo', 900, 'pesc', .075, .9], ['pes_morcego', 'Morcego', 850, 'pesc', .075, .62], ['pes_aranha', 'Aranha na teia', 900, 'pesc', .07, 1.05], ['pes_rosa', 'Rosa no pescoço', 950, 'pesc', .065, 1.1], ['pes_olho', 'Olho que tudo vê', 880, 'pesc', .07, .8], ['pes_sigilo', 'Sigilo', 820, 'pesc', .07, 1.1],
@@ -41,14 +53,20 @@ var TATUAGENS = (() => {
     ['com_tronco', 'Volta do tronco', 7500, 'tronco', .90, .55],
   ];
   // composições de corpo inteiro: várias peças aplicadas de uma vez (cada uma pode ser ajustada ou removida depois)
+  // item: [desenho, região, tamanho (se não for 100)]
+  const fechado = (rosto, pescoco, peito, barriga, costas, braco, maoD, maoE, coxa, canela) => [[rosto, 14], [pescoco, 13], [peito, 10, 80], [barriga, 11, 75], [costas, 12], [braco, 19], [braco, 20], [maoD, 4], [maoE, 5], [coxa, 15], [coxa, 16], [canela, 17], [canela, 18]];
   const PACOTES = [
+    ['com_fcrime', 'Corpo fechado: crime', 72000, fechado('rst_lagrimas', 'pcz_polhar', 'pcz_chefao2', 'pcz_pistola', 'pcz_chefao', 'pcz_bracocrime', 'pcz_mcatrina', 'pcz_molho', 'pcz_coxacrime', 'pcz_canelacrime')],
+    ['com_ffe', 'Corpo fechado: fé', 72000, fechado('rst_cruz', 'pcz_prosas', 'pcz_santa', 'pcz_cruz', 'pcz_fe', 'pcz_bracofe', 'pcz_mrosa', 'pcz_mrelogio', 'pcz_coxafe', 'pcz_canelafe')],
+    ['com_fanjos', 'Corpo fechado: anjos', 72000, fechado('rst_coracao', 'pcz_pasas', 'pcz_anjos', 'pcz_chora', 'pcz_caido', 'pcz_bracoanjos', 'pcz_mmedusa', 'pcz_mrosa', 'pcz_coxafe', 'pcz_canelafe')],
     ['com_chefe', 'Chefão fechado', 21000, [['pcz_chefao', 12], ['pcz_atirador', 10], ['fbr_negro', 19], ['fbr_negro', 20]]],
     ['com_devoto', 'Fé fechada', 20500, [['pcz_fe', 12], ['pcz_ceia', 10], ['fbr_religioso', 19], ['fbr_religioso', 20]]],
     ['com_guerreiro', 'Guerreiro oriental', 16000, [['fbr_oriental', 19], ['fbr_oriental', 20], ['fco_dragao', 12], ['ori_carpa', 15], ['ori_onda', 16]]],
     ['com_fiel', 'Devoção', 14000, [['fbr_religioso', 19], ['fbr_religioso', 20], ['fco_asas', 12], ['rel_cruz', 13], ['let_fe', 10]]],
     ['com_sombra', 'Noite fechada', 14500, [['fbr_negro', 19], ['fbr_negro', 20], ['fco_mandala', 12], ['fpe_mar', 15], ['fpe_mar', 16]]],
   ];
-  const CAT = new Map(L.map(([id, nome, preco, onde, w, asp]) => [id, { id, nome, preco, onde, w, asp, est: id.slice(0, 3), regs: ONDE[onde] }]));
+  const CAT = new Map(L.map(([id, nome, preco, onde, w, asp]) => [id, { id, nome, preco, onde, w, asp, est: id.slice(0, 3), regs: Array.isArray(onde) ? onde : ONDE[onde],
+    volta: /^pcz_(braco|coxa|canela)/.test(id), frente: /^pcz_p(asas|rosas|olhar)$/.test(id), mao: /^pcz_(mcatrina|mmedusa|mrosa|mrelogio|molho)$/.test(id) }]));
   const LIMITE = 16, POR_REGIAO = 3;
   const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   // confere um registro vindo de fora: só números inteiros dentro do limite, desenho que existe e região aceita
@@ -60,11 +78,11 @@ var TATUAGENS = (() => {
   }
   const lista = ap => Array.isArray(ap?.tats) ? ap.tats.map(valida).filter(Boolean).slice(0, LIMITE) : [];
   // largura final em metros (o que a região aceita vezes o tamanho escolhido)
-  const largura = t => { const d = CAT.get(t[0]); return min(d.w, d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
+  const largura = t => { const d = CAT.get(t[0]); if (d.volta || d.frente) return d.w * t[4] / 100; return min(d.w, d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
   const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
   const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
   const padrao = (d, r) => [d, r, 0, r == 11 && String(d).startsWith('bar') ? 60 : 0, 100, 0, 90, 0];
-  const pacote = id => { const p = PACOTES.find(q => q[0] == id); return p && { id, nome: p[1], preco: p[2], itens: p[3].map(([d, r]) => padrao(d, r)) }; };
+  const pacote = id => { const p = PACOTES.find(q => q[0] == id); return p && { id, nome: p[1], preco: p[2], itens: p[3].map(([d, r, s]) => { const t = padrao(d, r); if (s) t[4] = s; return t; }) }; };
   // cabe junto com o que a pessoa já tem?
   function cabe(l, novas) {
     if (l.length + novas.length > LIMITE) return `Você pode ter no máximo ${LIMITE} tatuagens. Remova alguma.`;

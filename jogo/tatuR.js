@@ -19,7 +19,7 @@ var TATUR = (() => {
   }
   // ---------- onde cada região fica no corpo parado ----------
   const v = a => new T3.Vector3(...a);
-  function quadro(g, r) {
+  function quadro(g, r, d) {
     const J = Object.fromEntries(CORPOS.esqueleto[g].ossos.map(o => [o[0], v(o[2])])), m = g == 'm', e = m ? .93 : 1, R = TATUAGENS.R;
     const meio = (a, b, t = .5) => a.clone().lerp(b, t), dir = (a, b) => b.clone().sub(a).normalize(), perp = (d, u) => d.clone().addScaledVector(u, -d.dot(u)).normalize();
     const s = [R.braE, R.antE, R.maoE, R.dedE, R.ombE, R.pernaE, R.pantE, R.fechE].includes(r) ? 'E' : 'D', k = s == 'E' ? 1 : -1;
@@ -27,19 +27,21 @@ var TATUR = (() => {
     const cil = (a, b, t, ref, raio, zonas, dx, dy) => { const up = dir(b, a); return { modo: 1, o: meio(a, b, t), up, ref: perp(ref, up), raio, zonas, dx, dy }; };
     const plano = (o, n, up, zonas, dx, dy, minimo = .12, alc = .2) => { n = n.clone().normalize(); const u = perp(up, n); return { modo: 0, o, up: u, ref: new T3.Vector3().crossVectors(u, n).normalize(), n, minimo, alc, zonas, dx, dy }; };
     const fora = new T3.Vector3(k, 0, 0), frente = v([0, 0, 1]), tras = v([0, 0, -1]), cima = v([0, 1, 0]);
+    // fechamento por foto: o meio do desenho fica na frente e a emenda atrás do membro
+    if (d?.volta && r >= R.pernaD && r <= R.pantE) { const coxa = r <= R.pernaE, a = J[(coxa ? 'coxa' : 'perna') + s], b = J[(coxa ? 'perna' : 'pe') + s], up = dir(b, a); return { modo: 2, o: meio(a, b, coxa ? .55 : .48), up, ref: perp(frente, up), b: v([0, -9, 0]), up2: up, comp: d.w * d.asp, volta: d.w, zonas: [(coxa ? 'coxa' : 'perna') + s], dx: .5, dy: .18 }; }
     if (r == R.braD || r == R.braE) return cil(J['bra' + s], J['ant' + s], .52, fora, .047 * e, ['bra' + s], .14, .10);
     if (r == R.antD || r == R.antE) return cil(J['ant' + s], J['mao' + s], .45, fora, .036 * e, ['ant' + s], .11, .10);
-    if (r == R.maoD || r == R.maoE) return plano(meio(J['mao' + s], J['med1' + s], .62), v([k, .35, .1]), dir(J['med1' + s], J['mao' + s]), ['mao' + s], .03, .04, .05, .07);
+    if (r == R.maoD || r == R.maoE) return plano(meio(J['mao' + s], J['med1' + s], .62), v([k, .35, .1]), dir(J['med1' + s], J['mao' + s]), d?.mao ? ['mao' + s, 'ded' + s] : ['mao' + s], .03, .04, .05, .07);
     if (r == R.dedD || r == R.dedE) return plano(meio(J['med1' + s], J['med2' + s], .5), v([k, .35, .1]), dir(J['med2' + s], J['med1' + s]), ['ded' + s], .035, .02, 0, .045);
     if (r == R.ombD || r == R.ombE) return plano(J['bra' + s].clone().add(v([k * .025 * e, -.015, 0])), v([k, .45, 0]), cima, ['bra' + s, 'tronco'], .05, .05, .05, .11);
     if (r == R.peito) return plano(v([0, J.col3.y - .045, 0]), frente, cima, ['tronco'], .13 * e, .08, .2, .26);
     if (r == R.abdome) return plano(v([0, J.col1.y + .03, 0]), frente, cima, ['tronco'], .09 * e, .10, .2, .2);
     if (r == R.costas) return plano(v([0, J.col3.y - .12 * e, 0]), tras, cima, ['tronco', 'pesc', 'braD', 'braE'], .12 * e, .18, .1, .34);
-    if (r == R.pescoco) { const o = J.pesc.clone().add(v([0, .052 * e, .012])); return { modo: 1, o, up: cima.clone(), ref: v([1, 0, .25]).normalize(), raio: .056 * e, zonas: ['pesc'], dx: .17, dy: .045 }; }
+    if (r == R.pescoco) { const o = J.pesc.clone().add(v([0, .052 * e, .012])); return { modo: 1, o, up: cima.clone(), ref: d?.frente ? frente.clone() : v([1, 0, .25]).normalize(), raio: .056 * e, zonas: ['pesc'], dx: .17, dy: .045 }; }
     if (r == R.rosto) { const C = GENTE.M.esq[g].C; return plano(v([C[0] + .045 * e, C[1] - .018 * e, C[2] + .06]), v([.35, 0, 1]), cima, ['cab'], .09, .08, .15, .045); }
     if (r == R.pernaD || r == R.pernaE) return cil(J['coxa' + s], J['perna' + s], .68, v([k * .7, 0, .75]), .072 * e, ['coxa' + s], .2, .16);
     if (r == R.pantD || r == R.pantE) return cil(J['perna' + s], J['pe' + s], .36, tras, .052 * e, ['perna' + s], .16, .14);
-    if (r == R.fechD || r == R.fechE) { const a = J['bra' + s], b = J['ant' + s], c = J['mao' + s], up = dir(b, a), L = a.distanceTo(b) + b.distanceTo(c); return { modo: 2, o: meio(a, b, (L / 2) / a.distanceTo(b)), up, ref: perp(fora, up), b, up2: dir(c, b), comp: L * 1.04, zonas: ['bra' + s, 'ant' + s], dx: .5, dy: .18 }; }
+    if (r == R.fechD || r == R.fechE) { const a = J['bra' + s], b = J['ant' + s], c = J['mao' + s], up = dir(b, a), L = a.distanceTo(b) + b.distanceTo(c); return { modo: 2, o: meio(a, b, (L / 2) / a.distanceTo(b)), up, ref: perp(d?.volta ? frente : fora, up), b, up2: dir(c, b), comp: L * 1.04, zonas: ['bra' + s, 'ant' + s], dx: .5, dy: .18 }; }
     const o = v([0, J.col2.y - .02, -.005]); return { modo: 2, o, up: cima.clone(), ref: frente.clone(), b: v([0, -9, 0]), up2: cima.clone(), comp: .52 * e, zonas: ['tronco'], dx: .5, dy: .12 };
   }
   // ---------- desenhos da pessoa em uma folha só ----------
@@ -87,9 +89,9 @@ var TATUR = (() => {
     const P = prepara(), u = P.u, f = folha(l), dens = alvo.width * .36;
     let n = 0;
     l.forEach((t, i) => {
-      const dz = f.q[i]; if (!dz) return; const d = TATUAGENS.CAT.get(t[0]), q = quadro(a.g, t[1]);
+      const dz = f.q[i]; if (!dz) return; const d = TATUAGENS.CAT.get(t[0]), q = quadro(a.g, t[1], d);
       let W, H, du = t[2] / 100 * q.dx, dv = t[3] / 100 * q.dy, ppm;
-      if (q.modo == 2) { const s = t[4] / 100; W = s; H = q.comp * s; ppm = dz.larg / (.28 * s); }
+      if (q.modo == 2) { const s = t[4] / 100; W = d.volta ? min(1, s) : s; H = q.comp * s; ppm = dz.larg / ((q.volta || .28) * s); }
       else { W = TATUAGENS.largura(t); H = W * d.asp; ppm = dz.larg / W; }
       u.uO.value[n].set(q.o.x, q.o.y, q.o.z, q.modo); u.uU.value[n].set(q.up.x, q.up.y, q.up.z, q.raio || 0); u.uR.value[n].set(q.ref.x, q.ref.y, q.ref.z, q.alc || 9);
       if (q.n) u.uN.value[n].set(q.n.x, q.n.y, q.n.z, q.minimo); if (q.b) { u.uB.value[n].set(q.b.x, q.b.y, q.b.z, q.b.clone().sub(q.o).dot(q.up)); u.uU2.value[n].copy(q.up2); }

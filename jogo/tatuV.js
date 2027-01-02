@@ -16,14 +16,20 @@ var TATUV = (() => {
     if (r == 14 || r == 13) { a.mascara = ''; a.capuz = 0; a.oculos = 0; a.fone = ''; if (r == 14) a.chapeu = ''; }
     return a;
   }
+  // abas por lugar do corpo (além das abas por estilo)
+  const LUGARES = [['rosto', 'Rosto', [14]], ['pescoco', 'Pescoço', [13]], ['peito', 'Peito', [10]], ['barriga', 'Barriga', [11]], ['costas', 'Costas', [12]], ['braco', 'Braço', [0, 1, 2, 3, 8, 9]], ['mao', 'Mão', [4, 5, 6, 7]], ['perna', 'Perna', [15, 16, 17, 18]], ['fechado', 'Fechamento completo', [19, 20, 21]]];
+  const FECHA = d => d.volta || ['fbr', 'fco', 'fpe', 'com'].includes(d.id.slice(0, 3));
+  const doLugar = k => { const regs = LUGARES.find(q => q[0] == k)[2], l = [...T.CAT.values()].filter(d => k == 'fechado' ? FECHA(d) : !d.volta && d.regs.some(r => regs.includes(r))); return l.sort((a, b) => (b.est == 'pcz') - (a.est == 'pcz')).concat(k == 'perna' ? [...T.CAT.values()].filter(d => d.volta && d.regs.some(r => regs.includes(r))) : k == 'braco' ? [...T.CAT.values()].filter(d => d.volta && d.regs.includes(19)) : []); };
+  // figura por foto: o próprio arquivo, invertido sobre a cor da pele; o navegador só baixa quando aparece na tela
+  const figura = d => d.est == 'pcz' ? `<span style="width:56px;height:56px;flex:none;background:#d9b49a;border-radius:8px;margin-right:8px;isolation:isolate;display:block"><img src="jogo/tatu_${d.id.slice(4)}.jpg" loading="lazy" decoding="async" alt="" style="width:100%;height:100%;object-fit:contain;filter:invert(1);mix-blend-mode:multiply"></span>` : `<img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px">`;
   let X = null, P = null, est = null, tVer = 0;
-  const estado = () => ({ aba: 'cat', estilo: 'pcz', t: null, pc: null, giro: 0, zoom: 100, semRoupa: 1, regiao: 10, ocupado: false });
+  const estado = () => ({ aba: 'cat', estilo: 'pcz', lugar: '', mais: 24, t: null, pc: null, giro: 0, zoom: 100, semRoupa: 1, regiao: 10, ocupado: false });
   function foco(e) {
     const r = est.t ? est.t[1] : est.regiao, o = OLHA[r], A = ATORES.EU.A, O = A?.at.O, z = 100 / est.zoom;
     if (!O || est.aba == 'cat' && !est.t && !est.pc) return { P: [e.x, e.y + 1.0, e.z], d: 2.5 * z, h: .08, a: e.yaw + .12 + est.giro };
     if (est.pc) return { P: [e.x, e.y + .98, e.z], d: 2.5 * z, h: .08, a: e.yaw + .12 + est.giro };
     const p = new THREE.Vector3(), q = new THREE.Vector3(); O[o[0]].getWorldPosition(p); O[o[1]].getWorldPosition(q); p.lerp(q, o[2]);
-    const d = o[4] * z; return { P: [p.x, p.y, p.z], d, h: d * .06, a: e.yaw + o[3] + est.giro };
+    const d = o[4] * z; return { P: [p.x, p.y, p.z], d, h: d * .06, a: e.yaw + (est.t && T.CAT.get(est.t[0]).frente ? .2 : o[3]) + est.giro };
   }
   // manda a prévia para o corpo (com um respiro, para o controle deslizante não repintar a cada ponto)
   function prova(ja) {
@@ -63,10 +69,14 @@ var TATUV = (() => {
       { n: 'Voltar ao catálogo', f: () => { est.pc = null; prova(1); pinta(); } }];
   }
   function catalogo() {
-    const l = [...T.CAT.values()].filter(d => d.est == est.estilo);
-    return [{ abas: T.ESTILOS.map(([k, n]) => [k, n]), v: est.estilo, f: k => { est.estilo = k; pinta(); } },
-      ...(est.estilo == 'com' ? T.PACOTES.map(p => ({ n: p[1], v: rs(p[2]), d: p[3].length + ' peças de uma vez', f: () => { est.pc = p[0]; est.semRoupa = 1; est.giro = 0; prova(1); pinta(); } })) : []),
-      ...l.map(d => ({ html: `<button class="l"><img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px"><span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = ['pcz', 'bar', 'pes', 'rst'].includes(d.est) ? d.regs[0] : d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]; est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } }))];
+    const onde = est.lugar ? LUGARES.find(q => q[0] == est.lugar)[2] : null;
+    const l = onde ? doLugar(est.lugar) : [...T.CAT.values()].filter(d => d.est == est.estilo);
+    const pacotes = onde ? est.lugar == 'fechado' : est.estilo == 'com';
+    return [{ p: 'Por lugar do corpo' }, { abas: LUGARES.map(([k, n]) => [k, n]), v: est.lugar, f: k => { est.lugar = k; est.mais = 24; pinta(); } },
+      { p: 'Por estilo' }, { abas: T.ESTILOS.map(([k, n]) => [k, n]), v: onde ? '' : est.estilo, f: k => { est.estilo = k; est.lugar = ''; pinta(); } },
+      ...(pacotes ? T.PACOTES.map(p => ({ n: p[1], v: rs(p[2]), d: p[3].length + ' peças de uma vez', f: () => { est.pc = p[0]; est.semRoupa = 1; est.giro = 0; prova(1); pinta(); } })) : []),
+      ...(onde ? l.slice(0, est.mais) : l).map(d => ({ html: `<button class="l">${figura(d)}<span style="flex:1">${esc(d.nome)}<small>a partir de ${rs(T.preco(T.padrao(d.id, d.regs[0])))}</small></span></button>`, liga: el => { el.onclick = () => { SOM.toca('clique'); const r = onde?.find(q => d.regs.includes(q)) ?? (['pcz', 'bar', 'pes', 'rst'].includes(d.est) ? d.regs[0] : d.regs.includes(est.regiao) ? est.regiao : d.regs.includes(1) ? 1 : d.regs[0]); est.t = T.padrao(d.id, r); est.regiao = r; est.giro = 0; est.zoom = 100; est.semRoupa = 1; prova(1); pinta(); }; } })),
+      onde && l.length > est.mais && { n: `Mostrar mais (${l.length - est.mais})`, f: () => { est.mais += 24; pinta(); } }];
   }
   function minhas() {
     const l = T.lista(JOGO.E.ap);
@@ -78,7 +88,7 @@ var TATUV = (() => {
   function fecha() { clearTimeout(tVer); est = null; X.foco(null); X.ver(null); }
   function pinta() {
     if (!est) return;
-    TELA.menu({ id: 'tatu', grupo: [est.aba, est.estilo, est.t?.[0], est.pc].join(), t: P.lugar || 'Estúdio de tatuagem', sub: `Em mãos ${rs(JOGO.E.din)}.`, aoFechar: fecha, itens: [
+    TELA.menu({ id: 'tatu', grupo: [est.aba, est.estilo, est.lugar, est.t?.[0], est.pc].join(), t: P.lugar || 'Estúdio de tatuagem', sub: `Em mãos ${rs(JOGO.E.din)}.`, aoFechar: fecha, itens: [
       !est.t && !est.pc && { abas: [['cat', 'Desenhos'], ['minhas', 'Minhas tatuagens']], v: est.aba, f: k => { est.aba = k; est.sel = -1; prova(1); pinta(); } },
       ...(est.t ? ajuste() : est.pc ? pacote() : est.aba == 'cat' ? catalogo() : minhas())] });
   }
