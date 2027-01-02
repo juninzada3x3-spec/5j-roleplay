@@ -9,11 +9,11 @@ var DIRECAO = (() => {
   // g: força de lado no limite (em gravidades); gira: rapidez para começar e parar de virar; vira: ângulo máximo da roda; vc: velocidade (km/h) em que a curva fechada é feita com o pé no fundo;
   // mola, am, rola, merg: carroceria em cima das molas; troca: tempo de cada marcha
   const J = {
-    base: { g: 3.10, gira: 11, vira: .70, vc: 52, mola: 11, am: .42, rola: .0028, merg: .0050, troca: .16 },
-    Popular: { g: 3.00, gira: 11, vc: 50, rola: .0031, merg: .0060, troca: .18 }, Hatch: { g: 3.20, gira: 12.5, vc: 54, troca: .13 }, 'Sedã': { g: 3.10, gira: 11, vc: 53 }, 'Táxi': { g: 3.10, gira: 11, vc: 53 },
-    SUV: { g: 2.85, gira: 9.5, vc: 50, mola: 8.5, rola: .0041, merg: .0070 }, 'SUV compacto': { g: 3.00, gira: 10.5, vc: 52, mola: 10, rola: .0034, merg: .0060 }, 'SUV de luxo': { g: 2.95, gira: 9.5, vc: 52, mola: 8.5, rola: .0038, merg: .0072, troca: .10 },
-    Caminhonete: { g: 2.75, gira: 9, vc: 48, mola: 8, rola: .0042, merg: .0075 }, Van: { g: 2.60, gira: 8.5, vc: 46, mola: 8, rola: .0046, merg: .0068 },
-    Esportivo: { g: 3.55, gira: 14, vc: 60, mola: 14, am: .5, rola: .0019, merg: .0044, troca: .09 }, Superesportivo: { g: 3.90, gira: 15, vc: 66, mola: 17, am: .55, rola: .0012, merg: .0032, troca: .055 },
+    base: { g: 3.10, gira: 11, vira: .70, vc: 52, mola: 11, zr: .50, zm: .64, rola: .0028, merg: .0050, troca: .16 },
+    Popular: { g: 3.00, gira: 11, vc: 50, mola: 9.5, zr: .44, zm: .60, rola: .0031, merg: .0060, troca: .18 }, Hatch: { g: 3.20, gira: 12.5, vc: 54, troca: .13 }, 'Sedã': { g: 3.10, gira: 11, vc: 53 }, 'Táxi': { g: 3.10, gira: 11, vc: 53 },
+    SUV: { g: 2.85, gira: 9.5, vc: 50, mola: 8.5, zr: .45, zm: .62, rola: .0041, merg: .0070 }, 'SUV compacto': { g: 3.00, gira: 10.5, vc: 52, mola: 10, rola: .0034, merg: .0060 }, 'SUV de luxo': { g: 2.95, gira: 9.5, vc: 52, mola: 8.5, rola: .0038, merg: .0072, troca: .10 },
+    Caminhonete: { g: 2.75, gira: 9, vc: 48, mola: 8, zr: .42, zm: .60, rola: .0042, merg: .0075 }, Van: { g: 2.60, gira: 8.5, vc: 46, mola: 8, zr: .45, zm: .62, rola: .0046, merg: .0068 },
+    Esportivo: { g: 3.55, gira: 14, vc: 60, mola: 14, zr: .60, zm: .72, rola: .0019, merg: .0044, troca: .09 }, Superesportivo: { g: 3.90, gira: 15, vc: 66, mola: 17, zr: .70, zm: .80, rola: .0012, merg: .0032, troca: .055 },
     Luxo: { g: 3.20, gira: 11, vc: 56, mola: 9.5, rola: .0029, merg: .0058, troca: .10 }, Viatura: { g: 3.25, gira: 12, vc: 56, rola: .0028 }, 'Ambulância': { g: 2.70, gira: 9, vc: 48, mola: 8, rola: .0043 },
     pesado: { g: 1.80, gira: 5.5, vira: .78, vc: 32, mola: 6.5, rola: .0085, merg: .0055, troca: .28 }
   };
@@ -70,7 +70,7 @@ var DIRECAO = (() => {
   }
 
   // motor: força do motor em m/s² nesta velocidade, com o buraco de cada troca de marcha
-  const FX = [0, .14, .28, .46, .68, 1.01];
+  const FX = [0, .14, .28, .46, .68, 1.01], FREIO_MOTOR = [1.5, 1.5, 1.05, .8, .62, .5];
   function motor(v, pot, vm, gas, Q, dt) { const s = max(0, v.v), r = s / vm; let g = v.mch || 1; if (g < 5 && r > FX[g] * 1.0 + .004) { g++; v.tTr = Q.troca * (v.troca ?? 1); } else if (g > 1 && r < FX[g - 1] * .86) { g--; v.tTr = Q.troca * .35 * (v.troca ?? 1); } v.mch = g; v.tTr = max(0, (v.tTr || 0) - dt); const corta = v.tTr > 0 && gas > .1 ? .48 : 1; return (pot * max(0, 1 - Math.pow(r, 2.4)) * corta + (.34 + s * .018 + s * s * .0006) * min(1, r * 3)) * gas; } // a segunda parte vence o vento e o atrito: a velocidade máxima do catálogo é alcançada de verdade
 
   /* carro. c: {gas -1..1, est -1..1, mao, drift}; A: { K, ent (distância entre eixos), ade (aderência do carro neste chão), pot, vm, fre, resto (m/s² de ladeira e atrito), chao }
@@ -88,7 +88,9 @@ var DIRECAO = (() => {
       a = A.pot ? motor(v, A.pot, A.vm, gas, Q, dt) : 0;
       if (A.pot > 9 && ab < 7) patina = .5 * gas;
     }
-    else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas; if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
+    else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas;
+    else if (A.pot && s > .5) { // tirou o pé: o motor segura, mais forte nas marchas baixas, e o câmbio vai reduzindo junto
+      let g = 1; while (g < 5 && s / A.vm > FX[g]) g++; v.mch = g; a = -min(1.3, A.pot * .11 * FREIO_MOTOR[g]) * sua(.5, 5, s); } if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
     a = tracao(v, a, A, false);
     const T = TRACAO[tracaoDe(A.K)];
     if (!A.K.pesado && a > 0 && gas > 0) a *= mis(T.larga, 1, sua(4, 22, ab)); // arrancando, cada tração gruda de um jeito
@@ -114,7 +116,9 @@ var DIRECAO = (() => {
     // volante está bem virado. Toques curtos mantêm a direção normal.
     const apoio = sua(.45,.96,abs(est))*sua(10,21,s)*chao*seg;
     const ganho = A.K.pesado ? 0 : apoio * carga * lim(.15 + .025*A.pot,.34,.75) * T.forca;
-    const giro = wT * (1 + ganho + solta * (.12 + .17 * carga));
+    // no limite com o pé embaixo: quem puxa pela frente abre a curva; quem empurra por trás solta a traseira (mais na chuva e na terra)
+    const empurra = tracaoDe(A.K) === 'F' && !A.K.pesado ? apoio * carga * (.045 * lim(2 - A.K.vmax / 56, 0, 1) + .18 * (1 - chao)) : 0;
+    const giro = wT * (1 + ganho + solta * (.12 + .17 * carga)) * (1 - empurra);
     v.wy = apr(v.wy, giro, abs(giro)<abs(v.wy)*.9 || giro*v.wy<0 ? Q.gira*1.35 : Q.gira, dt);
     if (ab < 5) v.wy = apr(v.wy, geo, 26 * (1 - ab / 5), dt);
     const normal = v.wy * L * .5 * (A.K.pesado ? mis(.54,-.1,sua(6,30,ab)) : .8-sua(6,30,ab)*.9);
@@ -129,7 +133,7 @@ var DIRECAO = (() => {
       patina = max(patina,lim(abs(beta)*1.8,0,1));
     } else {
       // traseira acelerando em curva sai um pouco (bem mais na chuva e na terra); as outras seguem a linha
-      const sai = A.K.pesado ? 0 : T.sai * apoio * carga * .22 * (1 - chao) * s;
+      const sai = A.K.pesado ? 0 : T.sai * apoio * carga * (.065 + .22 * (1 - chao)) * s;
       v.vl = apr(v.vl, normal - sign(est) * sai, 12, dt);
     }
     v.est = apr(v.est, ab < 3 ? est * vira : est * mis(vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
@@ -166,15 +170,17 @@ var DIRECAO = (() => {
     v.vl = apr(v.vl, 0, 9, dt); v.est = apr(v.est, est * Q.vira * mis(1, .10, q) - v.wt * .035 * q, 18, dt);
     const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
+  // guia, buraco ou lombada de um lado só: o degrau entre as rodas da esquerda e da direita dá um tranco de rolagem na carroceria
+  function solavanco(v, lados) { const d = lados - (v.lados ?? lados); v.lados = lados; if (v.chao && Math.abs(d) < .25) v.vZ = lim((v.vZ || 0) + d * 3 * sua(.5, 5, Math.abs(v.v)), -.7, .7); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar
   function corpo(v,K,dt) {
-    const Q=jeito(K),w=Q.mola,z=Math.max(.94,Q.am),tz=lim((v.ay||0)*Q.rola*.72,-.085,.085),
-      tx=lim(-(v.ax||0)*Q.merg*.40,-.032,.032);
+    // o peso passa e a carroceria assenta em um ou dois balanços: mergulha na freada, agacha na arrancada (menos) e deita na curva
+    const Q=jeito(K),w=Q.mola,zr=Q.zr,zm=Q.zm,tz=lim((v.ay||0)*Q.rola*.72,-.085,.085),
+      cap=min(.0312,Q.merg*6),ax=v.ax||0,tx=lim(-ax*Q.merg*(ax>0?.55:.40),-cap,cap);
     let x=v.inX||0,y=v.inZ||0,vx=v.vX||0,vy=v.vZ||0;
-    // Amortecimento quase critico, em passos curtos: sem cabecada ou rebote
-    // depois de frear, mesmo num quadro demorado. Mantem a resposta a impactos.
+    // Passos curtos: igual em qualquer quantidade de quadros por segundo.
     for(let t=min(dt,.1);t>0;t-=1/120){const h=min(t,1/120);
-      vx+=(w*w*(tx-x)-2*z*w*vx)*h;vy+=(w*w*(tz-y)-2*z*w*vy)*h;
+      vx+=(w*w*(tx-x)-2*zm*w*vx)*h;vy+=(w*w*(tz-y)-2*zr*w*vy)*h;
       x+=vx*h;y+=vy*h;
     }
     v.inX=lim(x,-.055,.055);v.inZ=lim(y,-.11,.11);
@@ -182,7 +188,7 @@ var DIRECAO = (() => {
   }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
-  return { J, M, TR, TRACAO, tracaoDe, suspensao, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
+  return { J, M, TR, TRACAO, tracaoDe, suspensao, solavanco, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
 
