@@ -7,6 +7,27 @@ FIO=[(.46,.90),(.46,.83),(.70,.80),(1.06,.86),(1.06,.94),(.70,.915)]
 B1=[(-.1,.46),(.56,.46),(.66,.10),(.54,.05),(-.1,.05)]; B2=[(-.1,.42),(.60,.42),(.66,.12),(-.1,.10)]; CANTO=[(.74,.42),(.90,.45),(.93,.14),(.77,.09)]
 COL=('colmeia','preto'); BAR=('barras','preto'); FIN=('finas','cinza'); VER=('vert','cromo')
 FAIXA=[(.42,.95),(.42,.79),(.60,.77),(1.06,.80),(1.06,1.02),(.62,.985)]; VERT=[(.80,1.10),(.80,.70),(.90,.68),(1.05,.72),(1.05,1.16),(.92,1.20)]; FIOT=[(.40,.93),(.40,.83),(1.05,.85),(1.05,.97),(.70,.95)]
+
+# miudezas dos quatro de drift (gancho 'mais' do geral.py): faixas rentes à lataria
+def _alto(o,x,z):
+    # altura da lataria neste ponto: um raio de cima para baixo
+    import numpy as np
+    Y=np.linspace(o.t,o.b,600); v=o.F0(np.full(600,float(x)),Y,np.full(600,float(z))); return float(Y[int(np.argmax(v<0))])
+def _escamoteaveis(c,o,P,sf,zt):
+    # tampas dos faróis escamoteáveis, fechadas no capô: só o risco em volta
+    from monta import fita
+    W=o.W
+    for x0,x1 in ((.40,.74),):
+        za,zb=o.z1-.46,o.z1-.20
+        pts=[(x0*W,za),(x1*W,za),(x1*W,zb),(x0*W,zb),(x0*W,za)]
+        for (a,b),(d,e) in zip(pts,pts[1:]):
+            Q=[(a+(d-a)*k,b+(e-b)*k) for k in (0,.25,.5,.75,1)]
+            P('corpo','fresta',*fita([(x,_alto(o,x,z)+.004,z) for x,z in Q],.012,.006,6,cima=(0,1,0)),lados=1)
+def _reFundo(c,o,P,sf,zt):
+    # luz de ré pequena, embaixo das lanternas redondas
+    from monta import fita
+    y=o.w(.50); x=.56*o.W
+    P('corpo','re',*fita([(x+k,y,zt(x+k,y,-.006)) for k in (0,.04,.08,.12)],.036,.012,6,cima=(0,1,0)),lados=1)
 EST={
  'pinhal':dict(fa=[AMEN],gr=[[(-.1,.80),(.44,.80),(.43,.69),(-.1,.685)]],bo=[B2],la=[VERT],milha=(.80,.27),placaT=.62),
  'faisca':dict(fa=[FINO],drl='baixo+lado',gr=[[(-.1,.80),(.50,.80),(.50,.735),(-.1,.725)]],bo=[B1,CANTO],la=[[(.56,1.00),(.58,.78),(.72,.75),(1.05,.79),(1.05,1.08),(.75,1.06)]],barra=(.90,.94),saiaL=1,placaT=.58,esc=[(.60,.12,.036,'cromo')],espM='pretob',vinco=[(.62,.16)],cava=.018,di=[[(-.1,.34),(.64,.34),(.72,.02),(-.1,-.04)]]),
@@ -31,4 +52,8 @@ EST={
  'impeto':dict(baixo=1,fa=[[(.58,.92),(.64,.72),(.92,.80),(1.04,.92),(1.04,1.04),(.84,1.0)]],drl='baixo',proj=[.32,.52],bo=[[(-.1,.40),(.38,.40),(.44,.12),(-.1,.10)],[(.52,.60),(.94,.68),(.98,.12),(.58,.10)]],boT=[COL,BAR],la=[[(-.1,.92),(-.1,.85),(1.05,.85),(1.05,.93)]],led=.014,re=0,di=[[(-.1,.58),(.74,.58),(.84,.03),(-.1,-.04)]],aletas=[-.56,-.38,-.19,0,.19,.38,.56],placaT=.68,anca=.075,para=.055,paraT=.08,crista=.075,cristaT=.05,saiaL=1,labio=.07,asa=(.28,.30,.028,.08),entra=[([(-.36,.66),(-.36,.28),(-.62,.26),(-.92,.68),(-.80,.74)],.14)],esc=[(.09,.48,.056,'cromo'),(.0,.48,.056,'cromo')],rampa=1.9,rampaT=.6,vinco=[(.42,.20)],semAnt=1,emblema=1.05,cava=.045,macEmb=1,semTampa=1,retroPreto=1),
  'quimera':dict(baixo=1,fa=[[(.56,.92),(.56,.80),(1.03,.90),(1.03,1.06)]],drl='baixo',drlL=.010,proj=[.18,.42,.66],rproj=.034,gr=[[(-.1,.86),(.17,.86),(.24,.60),(.17,.32),(-.1,.32)]],grT=[('colmeia','cinza')],moldura='cromo',bo=[[(.36,.50),(.92,.60),(.95,.12),(.42,.10)]],boT=[COL],la=[[(-.1,.91),(-.1,.84),(1.05,.84),(1.05,.93)]],led=.014,re=0,di=[[(-.1,.56),(.72,.56),(.80,.03),(-.1,-.04)]],aletas=[-.40,-.20,.20,.40],placaT=.66,anca=.055,para=.04,paraT=.06,crista=.05,cristaT=.03,saiaL=1,labio=.04,rabo=.045,entra=[([(-.38,.80),(-.34,.30),(-.52,.28),(-.80,.66),(-.62,.90)],.10)],esc=[(.12,.34,.056,'cromo')],rampa=1.4,vinco=[(.52,.12)],semAnt=1,emblema=1.02,cava=.03,macEmb=1,semTampa=1),
  'sangria':dict(caixas=1,fa=[[(.62,.94),(.64,.82),(.84,.82),(1.04,.94),(1.05,1.06),(.86,1.0)]],drl='baixo+cima',drlL=.008,gr=[],bo=[[(-.1,.52),(.46,.52),(.60,.16),(-.1,.13)],[(.66,.62),(.92,.68),(.95,.20),(.70,.16)]],boT=[COL,BAR],la=[[(.46,.93),(.46,.83),(1.05,.83),(1.05,.98)]],barra=(.86,.89),led=.014,re=0,di=[[(-.1,.40),(.62,.40),(.72,.05),(-.1,-.04)]],aletas=[-.36,-.12,.12,.36],placaT=.58,crista=.045,cristaT=.025,anca=.05,para=.036,paraT=.05,esc=[(.58,.15,.046,'cromo'),(.74,.15,.046,'cromo')],rampa=1.1,vinco=[(.60,.12)],semAnt=1,emblema=.96,cava=.026,espM='pretob',macEmb=1),
+ 'lince':dict(fa=[[(.54,.88),(.62,.73),(.86,.75),(1.04,.96),(1.03,1.20),(.86,1.07),(.68,.96)]],drl='baixo',proj=[.34,.62],gr=[[(-.1,.66),(.40,.66),(.47,.40),(-.1,.38)]],grT=[('colmeia','preto')],bo=[[(.58,.54),(.86,.58),(.92,.14),(.68,.11)]],boT=[BAR],la=[[(.56,1.03),(.72,.80),(1.05,.82),(1.05,1.06),(.74,1.04)]],led=.018,placaT=.50,rampa=1.25,rampaT=1.6,anca=.045,rabo=.032,labio=.032,saiaL=1,di=[[(-.1,.32),(.60,.32),(.68,.04),(-.1,-.03)]],aletas=[-.24,0,.24],esc=[(.56,.11,.052,'cromo')],vinco=[(.60,.12)],semAnt=1,emblema=.94),
+ 'tufao':dict(fa=[[(.50,.93),(.50,.70),(1.06,.72),(1.06,.96),(.78,.955)]],drl='cima',drlL=.008,proj=[.28,.68],gr=[[(-.1,.90),(.44,.90),(.44,.69),(-.1,.69)]],grT=[('barras','cinza')],bo=[[(-.1,.48),(.60,.48),(.66,.10),(-.1,.08)],CANTO],boT=[COL,BAR],la=[circ(.595,.79,.115),circ(.855,.79,.115)],led=.017,re=0,placaT=.50,rampa=.45,rampaT=.30,musculo=.022,crista=.03,cristaT=.02,anca=.035,saiaL=1,labio=.035,asa=(.21,.20,.030,.15),di=[[(-.1,.30),(.62,.30),(.70,.04),(-.1,-.03)]],esc=[(.60,.09,.056,'cromo')],vinco=[(.64,.05)],semAnt=1,emblema=.94,mais=[_reFundo]),
+ 'andorinha':dict(fa=[[(.50,.94),(.50,.80),(1.04,.83),(1.04,.95),(.76,.955)]],drl='lado',proj=[.36,.68],rproj=.024,gr=[[(-.1,.70),(.36,.70),(.40,.56),(-.1,.55)]],grT=[('colmeia','preto')],bo=[[(-.1,.46),(.54,.46),(.62,.14),(-.1,.12)],CANTO],la=[[(.46,.99),(.46,.80),(1.05,.80),(1.05,1.02),(.70,1.00)]],barra=(.90,.94),led=.016,placaT=.48,rampa=1.5,rampaT=.8,rabo=.050,labio=.030,saiaL=1,esc=[(.56,.10,.040,'cromo')],vinco=[(.58,.14)],semAnt=1,emblema=.93,mais=[_escamoteaveis]),
+ 'xogum':dict(fa=[[(.46,.92),(.46,.73),(.70,.70),(1.05,.76),(1.05,.97),(.72,.955)]],drl='baixo+cima',drlL=.009,proj=[.30,.66],gr=[[(-.1,.90),(.38,.90),(.38,.70),(-.1,.70)]],grT=[('colmeia','preto')],bo=[[(-.1,.55),(.60,.55),(.72,.08),(-.1,.06)],[(.77,.50),(.92,.54),(.95,.12),(.81,.09)]],boT=[COL,BAR],la=[[(.50,.99),(.50,.74),(1.05,.74),(1.05,1.01),(.74,1.00)]],barra=(.87,.91),placaT=.54,rampa=.7,rampaT=.6,musculo=.018,anca=.025,rabo=.030,labio=.046,saiaL=1,di=[[(-.1,.34),(.62,.34),(.72,.02),(-.1,-.04)]],aletas=[-.30,0,.30],esc=[(.62,.08,.056,'cromo')],vinco=[(.62,.10)],semAnt=1,emblema=.94),
 }

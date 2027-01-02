@@ -3,7 +3,7 @@
 var PERSONALIZA = (() => {
   const { round } = Math;
   const ABAS = [['cores', 'Pintura'], ['corpo', 'Carroceria'], ['susp', 'Rodas'], ['dentro', 'Interior'], ['motor', 'Desempenho'], ['prot', 'Blindagem']];
-  const G = { cores: ['pint', 'seg', 'fosco', 'acab', 'liga', 'vidro', 'farol', 'lant', 'neon'], corpo: ['pchF', 'pchT', 'saia', 'difusor', 'capo', 'wide', 'aero', 'escape'], susp: ['rodaM', 'perfil', 'pol', 'tala', 'roda', 'sf', 'st', 'cambf', 'cambt', 'ar'], dentro: ['banco', 'volante'], motor: ['motor', 'turbo', 'cambio', 'freio'], prot: ['blind'] };
+  const G = { cores: ['pint', 'seg', 'fosco', 'acab', 'liga', 'vidro', 'farol', 'lant', 'neon'], corpo: ['pchF', 'pchT', 'saia', 'difusor', 'capo', 'wide', 'aero', 'escape'], susp: ['rodaM', 'perfil', 'pol', 'tala', 'roda', 'sf', 'st', 'cambf', 'cambt', 'ar'], dentro: ['banco', 'volante'], motor: ['motor', 'turbo', 'cambio', 'freio', 'kd'], prot: ['blind'] };
   const SO_CARRO = ['sf', 'st', 'cambf', 'cambt', 'vidro', 'neon'];
   // onde a câmera olha enquanto cada peça é escolhida (vistas de olhar.js)
   const VISTA = { pchF: 'farol', capo: 'motor', pchT: 'tras', difusor: 'tras', escape: 'tras', aero: 'tras', lant: 'tras', saia: 'neon', wide: '', rodaM: 'roda', perfil: 'roda', ar: 'roda', banco: 'vidro', volante: 'vidro', cambio: 'motor' };

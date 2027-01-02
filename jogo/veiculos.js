@@ -214,7 +214,7 @@ var VEICULOS = (() => {
     v.foraVia = !naRua;
     // tudo que segura ou empurra sem ser motor nem freio: vento, atrito, mato, ladeira
     const s = v.v, ab = abs(s), ade = K.ader * terra * (1 - .20 * lim(+v.chuva || 0,0,1)) * (ag ? .76 : 1); v.gas = apr(v.gas, c.gas, 9, dt); v.freando = v.gas < -.05 && s > .6 || v.gas > .05 && s < -.6 || c.mao ? 1 : 0; let resto = -(s * .018 + sign(s) * (ab > .1 ? .32 : 0) * (v.chao ? 1 : 0) + s * ab * .0006); if (!naRua && v.chao) resto -= s * (K.terra ? .05 : .16); if (v.chao) resto += 9.8 * sin(v.pitch) * (abs(v.gas) < .05 && ab < .6 ? 0 : v.mole5 > 0 ? .1 : K.pesado && v.gas > .2 && v.pitch < 0 ? .35 : .8); if (ag) resto -= s * 1.1 * lim((ag.y - v.y) * 2.6, 0, 1); if (!v.d.dir && !v.dirigindo) resto -= sign(s) * 3;
-    const A = { K, ent, ade: ade * (ef ? ef.ade : 1), troca: ef ? ef.troca : 1, pot: lig ? pot : 0, vm, fre, resto, chao: v.chao, fu: v.fu }; (moto ? DIRECAO.moto : DIRECAO.carro)(v, c, dt, A);
+    const A = { K, ent, ade: ade * (ef ? ef.ade : 1), troca: ef ? ef.troca : 1, pot: lig ? pot : 0, vm, fre, resto, chao: v.chao, fu: v.fu, kit: q.kd }; (moto ? DIRECAO.moto : DIRECAO.carro)(v, c, dt, A);
     // assoalho no chão: anda devagar, raspando; acima do limite perde velocidade sem tranco
     if (!moto && v.noChao && v.chao) { const vt = Math.hypot(v.v, v.vl || 0), passa = vt - 7; if (passa > 0) { const f = 1 - min(passa, 14 * dt) / vt; v.v *= f; v.vl = (v.vl || 0) * f; } }
     if (abs(v.v) < .12 && abs(v.gas) < .03) v.v = 0; if (sign(v.v) != sign(s) && abs(v.gas) < .03) v.v = 0; if (abs(v.v) < .02 && abs(v.vl) < .05) { v.vl = 0; v.wy = 0; } v.yaw = ang(v.yaw + v.wy * dt);

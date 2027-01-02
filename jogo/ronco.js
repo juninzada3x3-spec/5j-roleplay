@@ -15,6 +15,8 @@ var RONCO = (() => {
     trilha: { b:38, p:[1,.54], h:[0,.23], r:2.08, s:.19, f:[420,2250], e:145, x:1.15, v:.76, est:1 },
     carro: { b: 40, p: [1, .80, .94, .74], r: 2.1, s: .10, f: [260, 1500], e: 118, x: .8, v: .81 },
     turbo: { b: 42, p: [1, .82, .95, .78], r: 2.2, s: .12, f: [280, 1700], e: 125, x: 1, v: .76, est: 1, sopra: 1 },
+    // seis em linha turbo: estouros quase iguais (liso), assobio e o espirro da válvula ao tirar o pé (espirro)
+    seis: { b: 39, p: [1, .90, .96, .88, .98, .92], r: 2.4, s: .09, f: [310, 2050], e: 134, x: 1.05, v: .72, est: 1, sopra: 1, espirro: 1 },
     v8: { b: 30, p: [1, .60, .92, 1.06, .52, .98, .70, .90], h: [0, .05, -.03, 0, .06, 0, -.04, .02], r: 1.7, s: .10, f: [300, 1500], e: 84, x: 1.3, v: .88, est: 1 },
     v12: { b: 50, p: [1, .93, .98, .91, .99, .95], r: 2.7, s: .06, f: [420, 2700], e: 168, x: .9, v: .61, est: 1 },
     superbike: { b: 74, p: [1, .90, .97, .86], r: 2.5, s: .07, f: [420, 2600], e: 230, x: .9, v: .57, est: 1 },
@@ -67,7 +69,7 @@ var RONCO = (() => {
       q.src.push(s);
       return { taxa:P(s.playbackRate), ganho:P(vol.gain) };
     }
-    const esportivo=tipo==='v12'||tipo==='turbo'||tipo==='v8';
+    const esportivo=tipo==='v12'||tipo==='turbo'||tipo==='seis'||tipo==='v8';
     const rapido=tipo==='superbike'||tipo==='moto';
     const fator=({v8:.88,v12:1.17,compacto:1.09,utilitario:.88,pesado:.67,
       mono:.76,trilha:.89,bicilindro:.76,superbike:1.14})[tipo]||1;
@@ -126,7 +128,7 @@ var RONCO = (() => {
       const aM = cai(q.muro ? d * 1.7 + 2 : d, alc('motores')); nv.motores = 0; nv.escapamentos = 0; const partida = ligado === false && q.lig; ligado = !!q.lig; if (q.lig && aM > .0006) {
         const o = parte('motores', fMotor), c = lim(q.carga, 0, 1); rs = apr(rs, max(.08, q.rpm), 22, dt); cs = apr(cs, c, c > cs ? 13 : 9, dt); if (c > .6) { tC = 0; cA = 1; } else tC += dt; if (partida) arranca(o, aM * Z.v);
         if (q.troca && !Z.tom) { tT = .15; /* cada categoria troca de um jeito: moto estala seco, pesado solta ar, carro assopra */ if (moto) tique(o, .09 * aM * Z.v); else if (rs > .3) tchuf(o.esc, (Z.sopra ? .11 : .060) * aM * Z.v * (pesado ? 1.5 : 1), pesado ? .42 : Z.sopra ? .24 : .13); if ((Z.est || q.esp) && rs > .66) estala(o.esc, .20 * aM * Z.v, 1); }
-        if (cA && c < .15 && tC > .02) { cA = 0; if ((Z.est || q.esp) && rs > .58 && tC < .4) { estala(o.esc, .30 * aM * Z.v, 2 + round(random() * 3)); if (Z.sopra) tchuf(o.esc, .10 * aM, .26); } }
+        if (cA && c < .15 && tC > .02) { cA = 0; if (Z.espirro && rs > .34) { /* válvula de alívio: sopro alto que desce, em dois tempos */ tchuf(o.esc, .20 * aM, .22); tchuf(o.esc, .09 * aM, .40); } if ((Z.est || q.esp) && rs > .58 && tC < .4) { estala(o.esc, .30 * aM * Z.v, 2 + round(random() * 3)); if (Z.sopra) tchuf(o.esc, .10 * aM, .26); } }
         tT = max(0, tT - dt); const para = lim((.32 - rs) / .15, 0, 1) * (1 - cs), dip = tT > 0 ? 1 : 0, tr = 1 + para * (.011 * sin(t * 5.3) + .008 * sin(t * 12.1 + 1)), R = rs + .05 * cs * (1 - rs) - .05 * dip;
         o.mistura?.(R,cs,tr*dop);
         o.taxa((1 + 3.4 * R) / 2 * tr * dop * afinacao, dip ? .02 : .035); o.abre((o.mistura ? 760 + rs * 3800 + cs * 1640 : Z.f[0] + rs * Z.f[1] + cs * 900) * (q.cabine?.74:1) * afinacao * (dip ? .65 : 1), .06); o.ressonancia(Z.e*caixa*(.84+rs*.52+cs*.22)*dop,.06); o.cano(Z.x * (.32 + .58 * cs) * (dip ? .5 : 1), .05); const v = (.095 + rs * .095 + cs * .065) * Z.v * (1 + para * .06 * sin(t * 8.7)) * (dip ? .72 : 1); nv.motores = v * aM; nv.escapamentos = v * aM; o.pg(v * aM, .05); o.esc?.pg(v * aM, .05); if (o.pa) { o.pa(.5 * rs / max(.02, v), .2); o.giro(4 + rs * 11, .3); } onde(o); if (o.esc) onde(o.esc);

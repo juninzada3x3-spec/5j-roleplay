@@ -10,7 +10,7 @@ const { max, min, abs, sin, cos, PI } = Math, CEL = .06;
 function grade(partes, k) {
   const i = k ? 0 : 1, G = new Map();
   for (const nm in partes) {
-    if (nm !== 'corpo' && !/^porta/.test(nm)) continue;
+    if (nm !== 'corpo' && nm !== 'tampaMala' && !/^porta/.test(nm)) continue;
     const o = partes[nm].piv || [0, 0, 0];
     for (const A of [partes[nm].op, partes[nm].vi]) if (A) for (let q = 0; q < A.I.length; q += 3) {
       const t = [0, 1, 2].map(j => { const v = A.I[q + j]; return [A.P[v * 3] + o[0], A.P[v * 3 + 1] + o[1], A.P[v * 3 + 2] + o[2]]; });
