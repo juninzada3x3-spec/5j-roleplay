@@ -10,7 +10,7 @@ var BAIXO = (() => {
     if (!partes.corpo || !rodas.length) return null;
     const tri = []; let fundo = Infinity;
     for (const k in partes) {
-      if (k !== 'corpo' && !/^porta/.test(k)) continue;
+      if (k !== 'corpo' && k !== 'tampaMala' && !/^porta/.test(k)) continue; // fechada, a tampa também é lataria
       const o = partes[k].piv || [0, 0, 0];
       // lataria e vidros: por cima da roda de trás de um hatch o que há é vidro
       for (const A of [partes[k].op, partes[k].vi]) {
