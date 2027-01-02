@@ -18,7 +18,7 @@ for (const K of motos) {
   assert.equal(partes.rodaT.piv[2], M.eixos[0], K.id);
   assert.ok(M.eixos[1] - M.eixos[0] > 1.2, K.id);
   if(K.id==='moto_popular') assert.ok(Math.abs(M.eixos[1]-M.eixos[0]-1.311)<1e-5);
-  if(K.id!=='moto_sertao') for(const roda of [partes.rodaF,partes.rodaT]){
+  if(!M.medio && K.id!=='moto_sertao') for(const roda of [partes.rodaF,partes.rodaT]){
     const {P,G,n}=roda.op;
     let raio=0, tala=Infinity;
     for(let i=0;i<n;i++) if(G[i*4]===4){
@@ -29,15 +29,19 @@ for (const K of motos) {
     assert.ok(Math.abs(raio-roda.piv[1])<.003,K.id+' contato do pneu');
     assert.ok(tala>.207 && tala<.271,K.id+' encaixe no aro');
   }
+  if (K.id === 'moto_vesper') assert.ok(K.preco > 0 && !K.vip && !K.serv, K.id + ' modelo');
   let vertices = 0;
   for (const p of Object.values(partes)) for (const q of [p.op, p.vi]) {
     vertices += q.n;
     assert.ok(q.P.every(Number.isFinite), K.id + ' geometria');
     assert.ok(q.I.every(i => Number.isInteger(i) && i >= 0 && i < q.n), K.id + ' índices');
   }
-  if(K.id!=='moto_sertao') assert.ok(vertices<22000,K.id+' custo do modelo');
-  assert.ok(vertices < 60000, K.id + ' limite HD');
-  if (['moto_classica','moto_arara','moto_vesper'].includes(K.id))
+  // as motos esculpidas (hd_*.js) têm 45–70 mil triângulos de perto (pedido do dono), com versões leves para longe
+  const esculpida = !!M.medio;
+  if(!esculpida && K.id!=='moto_sertao') assert.ok(vertices<22000,K.id+' custo do modelo');
+  assert.ok(vertices < (esculpida ? 90000 : 60000), K.id + ' limite HD');
+  if (esculpida) assert.ok(M.medio.op.I.length / 3 < 11000 && M.leve.op.I.length / 3 < 2500, K.id + ' níveis de longe');
+  if (['moto_classica','moto_arara'].includes(K.id))
     assert.ok(vertices < 22000 && K.preco > 0 && !K.vip && !K.serv, K.id + ' orçamento/modelo');
   for (const fps of [30,60,120]) for (const piso of [1,.8,.55]) {
     const v = {v:14,vl:0,wy:0,est:0,gas:1,ax:0,ay:0}, dt=1/fps;

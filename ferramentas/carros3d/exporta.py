@@ -1,6 +1,6 @@
 # Gera jogo/hd_<carro>.js. uso: python exporta.py [malha em metros] [carro,carro]. Lista e materiais ficam em jogo/carrosHD.js
 import sys,base64,importlib,struct,json,os; sys.path.insert(0,'.'); from monta import *
-MAT=['pint','vidro','pretob','preto','cromo','aco','cinza','fresta','farol','lz','lant','lled','seta','re','pneu','liga','freio']; H=float(sys.argv[1]) if len(sys.argv)>1 else .008; CARROS=sys.argv[2].split(',') if len(sys.argv)>2 else ['amazonas','gaivota','sertao']; import geral; from estilos import EST
+MAT=['pint','vidro','pretob','preto','cromo','aco','cinza','fresta','farol','lz','lant','lled','seta','re','pneu','liga','freio','seg','couro','alum','titan','ouro','mot','giroA','giroB']; H=float(sys.argv[1]) if len(sys.argv)>1 else .008; CARROS=sys.argv[2].split(',') if len(sys.argv)>2 else ['amazonas','gaivota','sertao']; import geral; from estilos import EST
 def pedaco(b,v,f,n):
     # posições em décimos de milímetro com sinal, normais em 1 byte, triângulos em 2 bytes
     o=len(b); assert len(v)<65536; p=np.round(v/.0001).astype(np.int32); lo=p.min(0); q=(p-lo); assert q.max()<65536,(q.max()); b+=struct.pack('<3i',*lo.tolist()); b+=q.astype('<u2').tobytes(); m=np.round(n*127).astype(np.int8); b+=m.tobytes(); 
