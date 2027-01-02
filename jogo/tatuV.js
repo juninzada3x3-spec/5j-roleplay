@@ -19,7 +19,7 @@ var TATUV = (() => {
   // abas por lugar do corpo (além das abas por estilo)
   const LUGARES = [['rosto', 'Rosto', [14]], ['pescoco', 'Pescoço', [13]], ['peito', 'Peito', [10]], ['barriga', 'Barriga', [11]], ['costas', 'Costas', [12]], ['braco', 'Braço', [0, 1, 2, 3, 8, 9]], ['mao', 'Mão', [4, 5, 6, 7]], ['perna', 'Perna', [15, 16, 17, 18]], ['fechado', 'Fechamento completo', [19, 20, 21]]];
   const FECHA = d => d.volta || ['fbr', 'fco', 'fpe', 'com'].includes(d.id.slice(0, 3));
-  const doLugar = k => { const regs = LUGARES.find(q => q[0] == k)[2], l = [...T.CAT.values()].filter(d => k == 'fechado' ? FECHA(d) : !d.volta && d.regs.some(r => regs.includes(r))); const peso = d => d.inteira ? 2 : d.est == 'pcz' ? 1 : 0; return l.sort((a, b) => peso(b) - peso(a)).concat(k == 'perna' ? [...T.CAT.values()].filter(d => d.volta && d.regs.some(r => regs.includes(r))) : k == 'braco' ? [...T.CAT.values()].filter(d => d.volta && d.regs.includes(19)) : []); };
+  const doLugar = k => { const regs = LUGARES.find(q => q[0] == k)[2], l = [...T.CAT.values()].filter(d => k == 'fechado' ? FECHA(d) : !d.volta && d.regs.some(r => regs.includes(r))); const peso = d => d.nova ? 3 : d.inteira ? 2 : d.est == 'pcz' ? 1 : 0; return l.sort((a, b) => peso(b) - peso(a)).concat(k == 'perna' ? [...T.CAT.values()].filter(d => d.volta && d.regs.some(r => regs.includes(r))) : k == 'braco' ? [...T.CAT.values()].filter(d => d.volta && d.regs.includes(19)) : []).sort((a, b) => !!b.nova - !!a.nova); };
   // figura por foto: o próprio arquivo, invertido sobre a cor da pele; o navegador só baixa quando aparece na tela
   const figura = d => d.est == 'pcz' ? `<span style="width:56px;height:56px;flex:none;background:#d9b49a;border-radius:8px;margin-right:8px;isolation:isolate;display:block"><img src="jogo/tatu_${d.arq || d.id.slice(4)}.jpg" loading="lazy" decoding="async" alt="" style="width:100%;height:100%;object-fit:contain;filter:invert(1);mix-blend-mode:multiply"></span>` : `<img src="${mini(d.id)}" alt="" style="width:56px;height:56px;object-fit:contain;background:#d9b49a;border-radius:8px;margin-right:8px">`;
   let X = null, P = null, est = null, tVer = 0;
@@ -70,7 +70,7 @@ var TATUV = (() => {
   }
   function catalogo() {
     const onde = est.lugar ? LUGARES.find(q => q[0] == est.lugar)[2] : null;
-    const l = onde ? doLugar(est.lugar) : [...T.CAT.values()].filter(d => d.est == est.estilo).sort((a, b) => !!b.inteira - !!a.inteira);
+    const l = onde ? doLugar(est.lugar) : [...T.CAT.values()].filter(d => d.est == est.estilo).sort((a, b) => !!b.nova - !!a.nova || !!b.inteira - !!a.inteira);
     const pacotes = onde ? est.lugar == 'fechado' : est.estilo == 'com';
     return [{ p: 'Por lugar do corpo' }, { abas: LUGARES.map(([k, n]) => [k, n]), v: est.lugar, f: k => { est.lugar = k; est.mais = 24; pinta(); } },
       { p: 'Por estilo' }, { abas: T.ESTILOS.map(([k, n]) => [k, n]), v: onde ? '' : est.estilo, f: k => { est.estilo = k; est.lugar = ''; pinta(); } },
