@@ -15,7 +15,7 @@ body.jogo #j #toque button{min-height:44px}
 #j #dicas kbd{display:none}
 #j #acao{bottom:calc(112px + env(safe-area-inset-bottom));left:calc(50% - 60px);min-height:48px}
 #j #hudv{--u:5.6px}
-#j #ruaH b,#j #ruaH time,#j #barras b{font-size:11px}
+#j #ruaH b,#j #ruaH time,#j #ruaH span,#j #barras b{font-size:11px}
 #j #vozH em{display:none}
 #j #mapaH{pointer-events:auto;cursor:pointer}
 #j #avisos{top:calc(40px + env(safe-area-inset-top));bottom:auto;left:calc(50% - 40px);right:auto;transform:translateX(-50%);width:min(340px,42%);max-height:150px;overflow:hidden;font-size:13px}
