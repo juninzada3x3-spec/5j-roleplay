@@ -80,4 +80,13 @@ for (const K of motos) for (const kmh of [10, 20, 30, 40, 90, 200]) for (const f
   roda(1, 3, () => {}); const w = v.wy; let troca = null; roda(-1, 2, t => { if (troca === null && v.wy <= -.9 * w) troca = t; });
   assert.ok(troca !== null && troca <= .52, `${K.id} ${kmh} km/h ${fps} q/s: troca de lado em ${troca}`);
 }
+// degrau de 15 cm (guia, entrada de garagem): o chassi sobe e desce sem tranco, sem voar, igual em 30 e 144 quadros
+for (const fps of [30, 60, 144]) for (const sentido of [1, -1]) for (const kmh of [15, 40]) {
+  const vel = kmh / 3.6, dt = 1 / fps, chao = z => (z > 0) === (sentido > 0) ? .15 : 0, v = { v: vel, y: chao(-3), vy: 0, pitch: 0 };
+  let z = -3, y1 = v.y, y2 = v.y, pico = 0, alto = 0;
+  while (z < 4) { z += vel * dt; const e = e0 => D.rodaNoChao(d => chao(z + e0 + d), .3), f = e(.68), t = e(-.68);
+    D.assentaMoto(v, (f + t) / 2, -Math.atan2(f - t, 1.36), (f - t) / 1.36 * vel, dt); pico = Math.max(pico, Math.abs(v.y - 2 * y1 + y2) / dt / dt / 9.8); alto = Math.max(alto, v.y - .15); y2 = y1; y1 = v.y; }
+  assert.ok(pico < 4.5, `degrau ${kmh} km/h ${fps} q/s: pico ${pico.toFixed(1)} g`); assert.ok(alto < .04, 'não voa: ' + alto);
+  assert.ok(Math.abs(v.y - chao(4)) < .02, 'assenta: ' + v.y);
+}
 console.log(motos.length+' motos: geometria válida, assentos, rodas, três pisos e 30/60/120 Hz OK');

@@ -58,6 +58,25 @@ var DIRECAO = (() => {
     v.sus = y;
     v.trepida = apr(v.trepida || 0, min(1,abs(v.vsus)*.9+piso*.19),12,dt);
   }
+  // MOTO NO CHÃO IRREGULAR. A roda é redonda: ela começa a subir a guia antes de o eixo chegar nela.
+  // piso(dx) = altura do chão a dx metros do eixo, no rumo da moto. Nada mais alto que 30 cm conta (é parede, não degrau).
+  function rodaNoChao(piso, R) {
+    const h0 = piso(0); let h = h0;
+    for (const d of [.07, .14, .2, .25, .28]) { const desce = R - Math.sqrt(max(0, R * R - d * d)); for (const s of [d, -d]) { const q = piso(s); if (q - h0 < .30) h = max(h, q - desce); } }
+    return h;
+  }
+  // altura e inclinação do chassi seguem o chão por uma mola sem rebote, sem salto de um quadro para o outro.
+  // sobe: quanto o chão sobe por segundo (na ladeira o chassi não fica para trás)
+  function assentaMoto(v, chao, ang, sobe, dt) {
+    v.sb = apr(v.sb || 0, sobe, 14, dt); v.vp = v.vp || 0; v.vy = v.vy || 0;
+    const w = 15, wp = 13;
+    for (let t = min(dt, .1); t > 1e-9; t -= 1/240) {
+      const h = min(t, 1/240);
+      v.vy += (w * w * (chao - v.y) + 2 * w * (v.sb - v.vy)) * h; v.y += v.vy * h;
+      v.vp += (wp * wp * (ang - v.pitch) - 2 * wp * v.vp) * h; v.pitch += v.vp * h;
+    }
+    if (v.y < chao - .11) { v.y = chao - .11; v.vy = max(v.vy, v.sb); } // o pneu nunca afunda mais que o curso
+  }
   // volante pelo teclado: entra rápido e volta mais rápido ainda; correndo entra com um pouco mais de calma
   function volante(v, alvo, dt, pesado, moto = false) {
     const c0 = v.curva || 0, ab = abs(v.v), solta = abs(alvo) < .01, troca = alvo * c0 < 0;
@@ -200,7 +219,7 @@ var DIRECAO = (() => {
   }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
-  return { J, M, TR, TRACAO, tracaoDe, suspensao, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
+  return { J, M, TR, TRACAO, tracaoDe, suspensao, rodaNoChao, assentaMoto, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
 
