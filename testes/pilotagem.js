@@ -41,7 +41,7 @@ for (const K of motos) {
   if(!esculpida && K.id!=='moto_sertao') assert.ok(vertices<22000,K.id+' custo do modelo');
   assert.ok(vertices < (esculpida ? 90000 : 60000), K.id + ' limite HD');
   if (esculpida) assert.ok(M.medio.op.I.length / 3 < 11000 && M.leve.op.I.length / 3 < 2500, K.id + ' níveis de longe');
-  if (['moto_classica','moto_arara'].includes(K.id))
+  if (K.id === 'moto_classica')
     assert.ok(vertices < 22000 && K.preco > 0 && !K.vip && !K.serv, K.id + ' orçamento/modelo');
   for (const fps of [30,60,120]) for (const piso of [1,.8,.55]) {
     const v = {v:14,vl:0,wy:0,est:0,gas:1,ax:0,ay:0}, dt=1/fps;

@@ -105,7 +105,7 @@ var FROTA3 = (() => {
     trilha250: { R: .347, Rt: .329, Lf: .080, Lt: .100, zr: -.70, zf: .74, yb: .91, gui: [.40, 1.17, .30], est: 'raio', cil: 1, tipo: 'aventura', quadro: 'tubo', garfo: 0, enduro: 1 },
     falcao: { pl: [.705, -1.008], esc: [-.197, .486, -.74], farol: [0, .835, .81], lant: [0, .99, -.99], R: .30, Rt: .305, Lf: .12, Lt: .175, zr: -.70, zf: .70, yb: .83, gui: [.31, .90, .42], est: 'esporte', cil: 4, tipo: 'pista', quadro: 'viga', garfo: 1, pose: 'esporte' },
     classica: { R: .325, Rt: .315, Lf: .105, Lt: .155, zr: -.75, zf: .75, yb: .765, gui: [.40, 1.055, .28], est: 'raio', cil: 2, tipo: 'naked', quadro: 'tubo', garfo: 0, retro: 1 },
-    arara: { R: .354, Rt: .330, Lf: .095, Lt: .135, zr: -.73, zf: .81, yb: .925, gui: [.43, 1.235, .29], est: 'raio', cil: 1, tipo: 'aventura', quadro: 'tubo', garfo: 1, enduro: 1 },
+    arara: { pl: [.70, -.992], esc: [-.197, .486, -.74], farol: [0, 1.0, .71], lant: [0, .89, -.89], R: .354, Rt: .330, Lf: .095, Lt: .135, zr: -.73, zf: .81, yb: .925, gui: [.43, 1.235, .29], est: 'raio', cil: 1, tipo: 'aventura', quadro: 'tubo', garfo: 1, enduro: 1 },
     vesper: { pl: [.705, -1.03], esc: [-.197, .486, -.76], farol: [0, .84, .86], lant: [0, .945, -1.01], R: .315, Rt: .320, Lf: .120, Lt: .195, zr: -.72, zf: .75, yb: .835, gui: [.32, .945, .40], est: 'esporte', cil: 3, tipo: 'pista', quadro: 'viga', garfo: 1, pose: 'esporte', rs: 1 }
   };
   // Estações longitudinais [z, base, topo, meia largura]. A interpolação
