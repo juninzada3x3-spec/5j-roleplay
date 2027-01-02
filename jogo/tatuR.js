@@ -34,6 +34,9 @@ var TATUR = (() => {
     if (r == R.maoD || r == R.maoE) return plano(meio(J['mao' + s], J['med1' + s], .62), v([k, .35, .1]), dir(J['med1' + s], J['mao' + s]), d?.mao ? ['mao' + s, 'ded' + s] : ['mao' + s], .03, .04, .05, .07);
     if (r == R.dedD || r == R.dedE) return plano(meio(J['med1' + s], J['med2' + s], .5), v([k, .35, .1]), dir(J['med2' + s], J['med1' + s]), ['ded' + s], .035, .02, 0, .045);
     if (r == R.ombD || r == R.ombE) return plano(J['bra' + s].clone().add(v([k * .025 * e, -.015, 0])), v([k, .45, 0]), cima, ['bra' + s, 'tronco'], .05, .05, .05, .11);
+    // costas e peito inteiros: vão de ombro a ombro; nas costas o meio sobe um pouco para não sumir na calça
+    if (d?.inteira && r == R.peito) return plano(v([0, J.col3.y - .045, 0]), frente, cima, ['tronco', 'braD', 'braE'], .13 * e, .08, .08, .27);
+    if (d?.inteira && r == R.costas) return plano(v([0, J.col3.y - .09 * e, 0]), tras, cima, ['tronco', 'pesc', 'braD', 'braE'], .12 * e, .18, .08, .36);
     if (r == R.peito) return plano(v([0, J.col3.y - .045, 0]), frente, cima, ['tronco'], .13 * e, .08, .2, .26);
     if (r == R.abdome) return plano(v([0, J.col1.y + .03, 0]), frente, cima, ['tronco'], .09 * e, .10, .2, .2);
     if (r == R.costas) return plano(v([0, J.col3.y - .12 * e, 0]), tras, cima, ['tronco', 'pesc', 'braD', 'braE'], .12 * e, .18, .1, .34);
@@ -92,7 +95,7 @@ var TATUR = (() => {
       const dz = f.q[i]; if (!dz) return; const d = TATUAGENS.CAT.get(t[0]), q = quadro(a.g, t[1], d);
       let W, H, du = t[2] / 100 * q.dx, dv = t[3] / 100 * q.dy, ppm;
       if (q.modo == 2) { const s = t[4] / 100; W = d.volta ? min(1, s) : s; H = q.comp * s; ppm = dz.larg / ((q.volta || .28) * s); }
-      else { W = TATUAGENS.largura(t); H = W * d.asp; ppm = dz.larg / W; }
+      else { W = TATUAGENS.largura(t) * (d.inteira && a.g == 'm' ? .9 : 1); H = W * d.asp; ppm = dz.larg / W; }
       u.uO.value[n].set(q.o.x, q.o.y, q.o.z, q.modo); u.uU.value[n].set(q.up.x, q.up.y, q.up.z, q.raio || 0); u.uR.value[n].set(q.ref.x, q.ref.y, q.ref.z, q.alc || 9);
       if (q.n) u.uN.value[n].set(q.n.x, q.n.y, q.n.z, q.minimo); if (q.b) { u.uB.value[n].set(q.b.x, q.b.y, q.b.z, q.b.clone().sub(q.o).dot(q.up)); u.uU2.value[n].copy(q.up2); }
       u.uS.value[n].set(W, H, t[6] / 100, max(0, min(5, log2(ppm / dens) - .35))); u.uT.value[n].set(du, dv, t[5] * PI / 180, t[7]); u.uA.value[n].set(...dz.rect);
