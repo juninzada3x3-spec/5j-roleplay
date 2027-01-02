@@ -303,14 +303,20 @@ var MULTIMIDIA = (() => {
       </div></details>
       ${p?`<details data-caixa><summary>Caixa de som · ${p.nome}</summary><div class="kit">
         <div class="previa" aria-hidden="true"></div><small data-medida></small>
-        <button class="main" data-trio-bh>Trio BH — 2 graves + 4 cornetas</button>
         ${escolha('pol','Falante',[8,10,12,15,18].filter(n=>n<=p.max).map(n=>[n,n+' polegadas']))}
         ${escolha('qtd','Unidades',[1,2,3,4,5,6,7,8].filter(n=>n<=p.col*2).map(n=>[n,n+' × woofer']))}
         ${escolha('cornetas','Cornetas',Array.from({length:7},(_,i)=>[i,i?i+' × corneta':'Sem cornetas']))}
         ${escolha('tweeters','Tweeters',[[0,'Sem tweeters'],[2,'1 par'],[4,'2 pares']])}
         ${escolha('modulo','Potência',MIDIA5J.modulos.map((s,i)=>[i,s]))}
         ${escolha('modoLed','Luz LED',MIDIA5J.modosLed.map((s,i)=>[i,s]))}
-        ${escolha('modelo','Modelo',MIDIA5J.modelos.map((s,i)=>[i,s]))}
+        ${escolha('modelo','Modelo',[[1,MIDIA5J.modelos[1]],[2,MIDIA5J.modelos[2]]])}
+        ${escolha('arranjo','Fileiras de graves',['Automática','Uma fileira','Empilhados','1 por fileira','2 por fileira','3 por fileira','4 por fileira','5 por fileira','6 por fileira'].map((x,i)=>[i,x]))}
+        ${escolha('posCorn','Posição da corneteira',['Automática','Em cima','Lateral esquerda','Lateral direita'].map((x,i)=>[i,x]))}
+        ${escolha('arranjoCorn','Fileiras de cornetas',['Automática','Uma fileira','Empilhadas'].map((x,i)=>[i,x]))}
+        ${escolha('largCaixa','Largura dos graves',['Automática','Compacta','Máxima disponível'].map((x,i)=>[i,x]))}
+        ${escolha('largCorn','Largura da corneteira',['Automática','Compacta','Máxima disponível'].map((x,i)=>[i,x]))}
+        ${escolha('texturaCorn','Acabamento corneteira',MIDIA5J.texturas.map((x,i)=>[i,x]))}
+        <label><span>Cor da corneteira</span><input type="color" data-kit="pinturaCorn" value="#282a33"></label>
         ${escolha('falante','Tipo',MIDIA5J.falantes.map((s,i)=>[i,s]))}
         ${escolha('textura','Textura',MIDIA5J.texturas.map((s,i)=>[i,s]))}
         ${escolha('cor','LED pronto',['Menta','Laranja','Violeta','Ouro','Gelo','Preto'].map((s,i)=>[i,s]))}
@@ -522,13 +528,14 @@ var MULTIMIDIA = (() => {
           if(a.corn)gabinete(a.corn,g.pinturaCorn,[...a.bocas.map(o=>[o,'corneta']),...a.tweeters.map(o=>[o,'tweeter'])]);
         }
         const cm=b=>[b.w,b.h,b.f].map(x=>Math.round(x*100)).join(' × ')+' cm';
-        $('[data-medida]').textContent='Graves: '+g.pol+'″ ('+(a.d*100).toFixed(1)+' cm) • caixa '+cm(a.grave)+(a.corn?' • corneteira '+['','em cima','à esquerda','à direita'][a.pos]+': '+cm(a.corn):'')+' • alcance '+MIDIA5J.alcance(g)+' m';
+        $('[data-medida]').textContent='Graves: '+g.pol+'″ ('+(a.d*100).toFixed(1)+' cm) • caixa '+cm(a.grave)+' • '+a.col+' por fileira, '+a.lin+' fileira(s)'+(a.corn?' • corneteira '+['','em cima','à esquerda','à direita'][a.pos]+': '+cm(a.corn):'')+' • alcance '+MIDIA5J.alcance(g)+' m';
         $('[data-instalar]').disabled=false;
       }
-      function edita(g) { const n=MIDIA5J.normaliza(g);for(const b of campos) b.value=n[b.dataset.kit];previa(); }
+      function edita(g) { const n=MIDIA5J.normaliza(g);if(n.modelo!==1&&n.modelo!==2)n.modelo=n.modelo===3?1:2;for(const b of campos) b.value=n[b.dataset.kit];previa(); }
       edita(r.caixa||MIDIA5J.padraoCaixa(p));
-      $('[data-trio-bh]').onclick=()=>{const atual=config(),g={...atual,...MIDIA5J.trioBH(p,atual.pol),tweeters:atual.tweeters,modulo:atual.modulo,modoLed:atual.modoLed};edita(g);s.aviso('Trio BH: ajuste a posição da corneteira e confirme em Aplicar.');};
-      campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];previa();};b.onchange=previa;});
+      campos.forEach(b=>{b.oninput=()=>{if(b.dataset.kit==='cor') $('[data-kit=led]').value=MIDIA5J.cores[+b.value];
+        if(b.dataset.kit==='qtd') {const g=config();if(g.arranjo===1&&!MIDIA5J.aceita(p,g)&&MIDIA5J.aceita(p,{...g,arranjo:0})){$('[data-kit=arranjo]').value=0;s.aviso('A caixa foi reorganizada em fileiras para manter os falantes no tamanho escolhido.');}}
+        previa();};b.onchange=previa;});
       caixa.open=!r.caixa||!MIDIA5J.aceita(p,r.caixa);
       $('[data-instalar]').onclick=()=>acao('caixa',{g:config()});
       $('[data-remover]').onclick=()=>acao('caixa',{g:null});
@@ -537,7 +544,7 @@ var MULTIMIDIA = (() => {
       // projetos guardados neste aparelho, por conta: valem em qualquer carro em que couberem
       const CHAVE='5j-caixas-'+conta(), meus=$('[data-projetos]');
       const guardados=()=>{ try { const l=JSON.parse(localStorage.getItem(CHAVE)); return Array.isArray(l)?l:[]; } catch { return []; } };
-      const mostraProjetos=()=>{ const l=guardados(); meus.replaceChildren(new Option(l.length?'Carregar projeto…':'Nenhum projeto guardado',''),...l.map((x,i)=>new Option(x.n,i))); };
+      const mostraProjetos=()=>{ const l=guardados(); meus.replaceChildren(new Option(l.length?'Carregar projeto…':'Nenhum projeto guardado',''),...l.map((x,i)=>new Option(x.g?.modelo===4?x.n.replace(/Trio BH/gi,'Paredão'):x.n,i))); };
       $('[data-guardar]').onclick=()=>{
         const l=guardados(), g=config(), n=(l.length?+(/\d+$/.exec(l.at(-1).n)?.[0]||l.length):0)+1;
         l.push({n:g.qtd+'× '+g.pol+'" '+MIDIA5J.modelos[g.modelo]+' '+n,g}); while(l.length>8) l.shift();

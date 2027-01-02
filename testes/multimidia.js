@@ -29,6 +29,17 @@ wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeU
 const info={bytes:wav.length,n:'teste.wav',d:1};
 const srv=http.createServer((q,r)=>audio(q,r,w.midia));
 async function testa() {
+  // Renderiza o HTML real da multimidia, inclusive controles de montagem no painel.
+  const vm=require('node:vm'),fs=require('node:fs');let menu;
+  const cx=vm.createContext({MIDIA5J:M,REDE:{quando(){},pede:async()=>({ok:true})},window:{addEventListener(){}},SOM:{liga(){}},TELA:{menu(m){menu=m;}},AbortController,setInterval:()=>0,console});
+  vm.runInContext(fs.readFileSync(__dirname+'/../jogo/multimidiaV.js','utf8'),cx);
+  await cx.MULTIMIDIA.abre('v:BBB','Picape',{m:'bravo',cat:{classe:'carro'}});
+  const html=menu.itens[0].html;
+  for(const k of ['arranjo','posCorn','arranjoCorn','largCaixa','largCorn','texturaCorn','pinturaCorn'])assert(html.includes('data-kit="'+k+'"'),k+' ausente no painel');
+  assert(html.includes('<option value="5">3 por fileira</option>'));assert(html.includes('<option value="3">Lateral direita</option>'));
+  const modelos=html.split('<select data-kit="modelo">')[1]?.split('</select>')[0];
+  assert(modelos&&modelos.includes('Paredão')&&modelos.includes('Horizontal')&&!modelos.includes('Compacta')&&!modelos.includes('Rack premium'));
+  assert(!html.includes('Trio BH')&&!html.includes('data-trio-bh'));
   const base='http://127.0.0.1:'+srv.address().port+'/som5j/';
   const envia=(token,body=wav)=>fetch(base+token,{method:'POST',body,headers:{Origin:'app5j://jogo'}});
   const importa=(s,d=1)=>{const {token}=sim(som(s,'enviar',{...info,d})); return sim(w.midia.recebe(token,wav));};
@@ -38,11 +49,16 @@ async function testa() {
   sim(som(k,'caixa',{g}));
   // O layout de picape pode alternar a corneteira sem encolher os graves, e recusa impossiveis sem apagar o anterior.
   const pic=w.E.veic.BBB={...v,placa:'BBB',m:'bravo',mods:{},oc:{},chaves:[]};
-  const p=M.perfil('bravo',{classe:'carro'}),bh=M.trioBH(p,15),bk='v:BBB';
+  const p=M.perfil('bravo',{classe:'carro'}),bh={pol:15,qtd:2,agudos:1,cornetas:4,cor:5,modelo:1,posCorn:1,arranjo:0,arranjoCorn:0},bk='v:BBB';
   for(const posCorn of [1,2,3]){
     const cfg={...bh,posCorn,pinturaCorn:'#aa0022',texturaCorn:5,tweeters:2,modulo:2,modoLed:2};
     const a=M.layout(p,cfg);assert(a&&a.d===.381&&a.pos===posCorn);sim(som(bk,'caixa',{g:cfg}));assert.equal(pic.caixa.posCorn,posCorn);assert.equal(pic.caixa.pinturaCorn,cfg.pinturaCorn);
   }
+  const seis={...bh,qtd:6,posCorn:1,tweeters:4,modulo:3,arranjo:5};
+  const a=M.layout(p,seis);assert(a&&a.col===3&&a.lin===2&&a.d===.381&&a.corn.y>a.grave.h);
+  sim(som(bk,'caixa',{g:seis}));assert.equal(pic.caixa.pol,15);assert.equal(pic.caixa.qtd,6);
+  assert.equal(pic.caixa.arranjo,5);
+  sim(som(bk,'caixa',{g:{...seis,modelo:4}}));assert.equal(pic.caixa.modelo,1);
   const salvo=JSON.stringify(pic.caixa);
   assert(!som(bk,'caixa',{g:{...bh,pol:18,qtd:8,cornetas:6,posCorn:1}}).ok);assert.equal(JSON.stringify(pic.caixa),salvo);
   assert(!som(bk,'caixa',{g:{...bh,posCorn:4}}).ok);

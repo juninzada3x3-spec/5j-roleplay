@@ -7,6 +7,7 @@ g.window=g;
 const hd=fs.readdirSync(__dirname+'/../jogo').filter(f=>/^hd_.*\.js$/.test(f)).map(f=>'jogo/'+f.slice(0,-3));
 for(const f of ['cidade/three.min','cidade/carrosM','jogo/modelos','jogo/frota','jogo/frota2','jogo/carrosHD',...hd,'jogo/carroHD','jogo/frota3','jogo/barcos','jogo/catalogo','jogo/visual','jogo/multimidia','jogo/caixas'])
   vm.runInContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'),g,{filename:f});
+const cfgParedao=(pol=15)=>({pol,qtd:2,agudos:1,cornetas:4,cor:5,modelo:1,posCorn:1,arranjo:0,arranjoCorn:0});
 let n=0,kits=0,recusas=0,maxVertices=0;
 for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
   const p=g.MIDIA5J.perfil(m,cat);
@@ -34,7 +35,7 @@ for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
     assert(a.base>0&&a.z<M.zc&&a.z>=M.zc-M.L/2-.2,m+' local');
     if(M.bagagem){const b=M.bagagem;
       assert(a.z-.052>=b.tras-1e-6&&a.z+a.fundo<=b.frente+1e-6,m+' comprimento');
-      assert(a.base+a.altura<=(b.pick?Math.max(b.teto,M.H-.075):b.teto)+1e-6&&a.largura<=b.larg+1e-6,m+' volume');
+      assert(a.base+a.altura<=(b.pick?Math.max(b.teto,b.piso+p.espaco.altura):b.teto)+1e-6&&a.largura<=b.larg+1e-6,m+' volume');
       if(!b.pick)for(const ass of M.assentos)assert(ass.p[2]>a.z+a.fundo||Math.abs(ass.p[0])>a.largura/2,m+' assento');
     }
     return a;
@@ -46,18 +47,27 @@ for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
     confere({...pre,modelo,posCorn,arranjoCorn,tweeters:2,modulo:2,cornetas:4,agudos:1,largCaixa:1,largCorn:2});
   }
   if(M.bagagem?.pick){
-    const bh=g.MIDIA5J.trioBH(p,15);for(const posCorn of [1,2,3]){const a=confere({...bh,posCorn});assert(a,m+' Trio BH');assert.equal(a.d,.381);assert.equal(a.bocas.length,4);assert.equal(a.falantes.length,2);if(posCorn===1)assert.equal(a.hornCols,4);}
+    const bh=cfgParedao(15);for(const posCorn of [1,2,3]){const a=confere({...bh,posCorn});assert(a,m+' paredao');assert.equal(a.d,.381);assert.equal(a.bocas.length,4);assert.equal(a.falantes.length,2);if(posCorn===1)assert.equal(a.hornCols,4);}
     const maior=confere({...bh,pol:18,qtd:2,cornetas:0,agudos:0});assert(maior&&maior.d===18*.0254);
+    for(const modelo of [1,2])for(const arranjo of [0,5]){
+      const tres=confere({...bh,modelo,arranjo,qtd:3,tweeters:4,modulo:3});assert(tres&&tres.col===3&&tres.lin===1&&tres.d===.381);
+      const seis=confere({...bh,modelo,arranjo,qtd:6,tweeters:4,modulo:3});assert(seis&&seis.col===3&&seis.lin===2&&seis.d===.381&&seis.corn.y>seis.grave.h);
+      assert(seis.base+seis.altura>M.H,m+' paredao deve poder passar do teto');
+      for(const y of [...new Set(seis.falantes.map(o=>o.y))])assert.equal(seis.falantes.filter(o=>o.y===y).length,3);
+    }
+    assert(!confere({...bh,pol:18,qtd:3,arranjo:1}),m+' 18 polegadas nao cabem 3 na mesma fileira');
+    assert(g.MIDIA5J.normaliza({...bh,modelo:4}).modelo===1,m+' preserva projeto legado');
+
   }
   v.d.caixa={...pre,textura:3,falante:1,pintura:'#15a0f1',led:'#ff0000',texturaCorn:5,pinturaCorn:'#ff11aa',modoLed:2};
-  if(M.bagagem?.pick)v.d.caixa={...v.d.caixa,...g.MIDIA5J.trioBH(p,15),posCorn:2,tweeters:2,modulo:2,modoLed:2};
+  if(M.bagagem?.pick)v.d.caixa={...v.d.caixa,...cfgParedao(15),qtd:6,posCorn:1,tweeters:4,modulo:3,modoLed:2};
   g.CAIXAS.veste(v);
   const kit=V.caixa;
   assert(kit && kit.obj.parent===V.corpo && kit.obj.children.length===2,m);
   if(M.bagagem){
     const box=new g.THREE.Box3().setFromObject(kit.obj), b=M.bagagem;
     assert(box.min.z>=b.tras-1e-4 && box.max.z<=b.frente+1e-4,m+' geometria fora em z');
-    assert(box.min.y>=b.piso-1e-4 && box.max.y<=(b.pick?M.H:b.teto)+1e-4,m+' geometria fora em y');
+    assert(box.min.y>=b.piso-1e-4 && box.max.y<=(b.pick?Math.max(b.teto,b.piso+p.espaco.altura):b.teto)+1e-4,m+' geometria fora em y');
     assert(box.max.x<=b.larg/2+1e-4 && box.min.x>=-b.larg/2-1e-4,m+' geometria fora em x');
   }
   maxVertices=Math.max(maxVertices,kit.obj.children.reduce((n,o)=>n+o.geometry.attributes.position.count,0));
@@ -102,7 +112,7 @@ for(const [m,cat] of Object.entries(g.CATALOGO.veiculos)) {
 }
 // Um projeto grande com todos os componentes e um de 18" precisam continuar leves e finitos.
 const p=g.MIDIA5J.perfil('bravo',g.CATALOGO.veiculos.bravo);
-for(const cfg of [{...g.MIDIA5J.trioBH(p,8),qtd:8,tweeters:4,modulo:3,cornetas:6,posCorn:0},{...g.MIDIA5J.trioBH(p,18),qtd:2,tweeters:2,modulo:2,cornetas:4,posCorn:0}]){
+for(const cfg of [{...cfgParedao(8),qtd:8,tweeters:4,modulo:3,cornetas:6,posCorn:0},{...cfgParedao(18),qtd:2,tweeters:2,modulo:2,cornetas:4,posCorn:0}]){
   const a=g.MIDIA5J.layout(p,cfg);if(!a)continue;const kit=g.CAIXAS.fabrica({...a,base:0,z:0},cfg,false);
   assert.equal(kit.obj.children.length,2);for(const o of kit.obj.children)assert(o.geometry.attributes.position.array.every(Number.isFinite));
   maxVertices=Math.max(maxVertices,kit.obj.children.reduce((n,o)=>n+o.geometry.attributes.position.count,0));for(const o of kit.obj.children){o.geometry.dispose();o.material.dispose();}
