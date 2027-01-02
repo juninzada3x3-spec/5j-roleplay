@@ -9,11 +9,11 @@ var DIRECAO = (() => {
   // g: força de lado no limite (em gravidades); gira: rapidez para começar e parar de virar; vira: ângulo máximo da roda; vc: velocidade (km/h) em que a curva fechada é feita com o pé no fundo;
   // mola, am, rola, merg: carroceria em cima das molas; troca: tempo de cada marcha
   const J = {
-    base: { g: 3.10, gira: 11, vira: .70, vc: 52, mola: 11, am: .42, rola: .0028, merg: .0050, troca: .16 },
-    Popular: { g: 3.00, gira: 11, vc: 50, rola: .0031, merg: .0060, troca: .18 }, Hatch: { g: 3.20, gira: 12.5, vc: 54, troca: .13 }, 'Sedã': { g: 3.10, gira: 11, vc: 53 }, 'Táxi': { g: 3.10, gira: 11, vc: 53 },
-    SUV: { g: 2.85, gira: 9.5, vc: 50, mola: 8.5, rola: .0041, merg: .0070 }, 'SUV compacto': { g: 3.00, gira: 10.5, vc: 52, mola: 10, rola: .0034, merg: .0060 }, 'SUV de luxo': { g: 2.95, gira: 9.5, vc: 52, mola: 8.5, rola: .0038, merg: .0072, troca: .10 },
-    Caminhonete: { g: 2.75, gira: 9, vc: 48, mola: 8, rola: .0042, merg: .0075 }, Van: { g: 2.60, gira: 8.5, vc: 46, mola: 8, rola: .0046, merg: .0068 },
-    Esportivo: { g: 3.55, gira: 14, vc: 60, mola: 14, am: .5, rola: .0019, merg: .0044, troca: .09 }, Superesportivo: { g: 3.90, gira: 15, vc: 66, mola: 17, am: .55, rola: .0012, merg: .0032, troca: .055 },
+    base: { g: 3.10, gira: 11, vira: .70, vc: 52, mola: 11, zr: .50, zm: .64, rola: .0028, merg: .0050, troca: .16 },
+    Popular: { g: 3.00, gira: 11, vc: 50, mola: 9.5, zr: .44, zm: .60, rola: .0031, merg: .0060, troca: .18 }, Hatch: { g: 3.20, gira: 12.5, vc: 54, troca: .13 }, 'Sedã': { g: 3.10, gira: 11, vc: 53 }, 'Táxi': { g: 3.10, gira: 11, vc: 53 },
+    SUV: { g: 2.85, gira: 9.5, vc: 50, mola: 8.5, zr: .45, zm: .62, rola: .0041, merg: .0070 }, 'SUV compacto': { g: 3.00, gira: 10.5, vc: 52, mola: 10, rola: .0034, merg: .0060 }, 'SUV de luxo': { g: 2.95, gira: 9.5, vc: 52, mola: 8.5, rola: .0038, merg: .0072, troca: .10 },
+    Caminhonete: { g: 2.75, gira: 9, vc: 48, mola: 8, zr: .42, zm: .60, rola: .0042, merg: .0075 }, Van: { g: 2.60, gira: 8.5, vc: 46, mola: 8, zr: .45, zm: .62, rola: .0046, merg: .0068 },
+    Esportivo: { g: 3.55, gira: 14, vc: 60, mola: 14, zr: .60, zm: .72, rola: .0019, merg: .0044, troca: .09 }, Superesportivo: { g: 3.90, gira: 15, vc: 66, mola: 17, zr: .70, zm: .80, rola: .0012, merg: .0032, troca: .055 },
     Luxo: { g: 3.20, gira: 11, vc: 56, mola: 9.5, rola: .0029, merg: .0058, troca: .10 }, Viatura: { g: 3.25, gira: 12, vc: 56, rola: .0028 }, 'Ambulância': { g: 2.70, gira: 9, vc: 48, mola: 8, rola: .0043 },
     pesado: { g: 1.80, gira: 5.5, vira: .78, vc: 32, mola: 6.5, rola: .0085, merg: .0055, troca: .28 }
   };
@@ -179,13 +179,13 @@ var DIRECAO = (() => {
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar
   function corpo(v,K,dt) {
-    const Q=jeito(K),w=Q.mola,z=Math.max(.94,Q.am),tz=lim((v.ay||0)*Q.rola*.72,-.085,.085),
-      tx=lim(-(v.ax||0)*Q.merg*.40,-.032,.032);
+    // o peso passa e a carroceria assenta em um ou dois balanços: mergulha na freada, agacha na arrancada (menos) e deita na curva
+    const Q=jeito(K),w=Q.mola,zr=Q.zr,zm=Q.zm,tz=lim((v.ay||0)*Q.rola*.72,-.085,.085),
+      cap=min(.0312,Q.merg*6),ax=v.ax||0,tx=lim(-ax*Q.merg*(ax>0?.55:.40),-cap,cap);
     let x=v.inX||0,y=v.inZ||0,vx=v.vX||0,vy=v.vZ||0;
-    // Amortecimento quase critico, em passos curtos: sem cabecada ou rebote
-    // depois de frear, mesmo num quadro demorado. Mantem a resposta a impactos.
+    // Passos curtos: igual em qualquer quantidade de quadros por segundo.
     for(let t=min(dt,.1);t>0;t-=1/120){const h=min(t,1/120);
-      vx+=(w*w*(tx-x)-2*z*w*vx)*h;vy+=(w*w*(tz-y)-2*z*w*vy)*h;
+      vx+=(w*w*(tx-x)-2*zm*w*vx)*h;vy+=(w*w*(tz-y)-2*zr*w*vy)*h;
       x+=vx*h;y+=vy*h;
     }
     v.inX=lim(x,-.055,.055);v.inZ=lim(y,-.11,.11);
