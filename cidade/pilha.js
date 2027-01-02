@@ -63,5 +63,24 @@ var PILHA = (() => {
       const g = this.g = new T3.BufferGeometry(); g.setAttribute('position', solta(new T3.BufferAttribute(P, 3))); g.setAttribute('normal', solta(new T3.BufferAttribute(N, 4, true))); g.setIndex(solta(new T3.BufferAttribute(I, 1))); g.setDrawRange(0, 0); g.boundingSphere = new T3.Sphere(new T3.Vector3(), 1e6); this.p = peds; this.ord = peds.slice(); this.ve = new Ordem(peds.length); this.sombra = 1400; }
     poe(fim = 1e9) { for (const q of this.p) { const f = q.fx[q.n]; q.on = q.d < fim; q.o = f[0]; q.c = f[1]; } this.ord.sort((a, b) => a.d - b.d); }
   }
-  return { ligar, solta: g => { for (const a of [...Object.values(g.attributes), g.index]) if (a && a.usage != T3.DynamicDrawUsage) solta(a); return g; }, Lote, Bloco, Pronto, pedacos, Relevo, noVs, get md() { return !!md; } };
+  // ---------- detalhe miúdo de longe ----------
+  // Reordena os triângulos de uma malha parada, dos pedaços maiores para os menores: de longe basta desenhar o começo da lista.
+  // Um pedaço (caixa, cano, cadeira) só sai quando ocuparia menos de ~2 pontos da tela; o que está dentro do lote (interior), menos de ~5.
+  // A ordem dentro de cada tamanho é a original, então o que foi desenhado por cima continua por cima.
+  const FAIXAS = 40, faixa = t => Math.max(0, Math.min(FAIXAS - 1, Math.floor(4 * Math.log2(t / .01))));
+  function detalha(g, hw, hd) {
+    const P = g.attributes.position.array, I = g.index.array, nv = g.attributes.position.count, pai = new Int32Array(nv), B = new Float32Array(nv * 6), raiz = i => { while (pai[i] !== i) i = pai[i] = pai[pai[i]]; return i; };
+    for (let i = 0; i < nv; i++) { pai[i] = i; B[i * 6] = B[i * 6 + 1] = B[i * 6 + 2] = 1e9; B[i * 6 + 3] = B[i * 6 + 4] = B[i * 6 + 5] = -1e9; }
+    for (let t = 0; t < I.length; t += 3) { const a = raiz(I[t]); pai[raiz(I[t + 1])] = a; pai[raiz(I[t + 2])] = a; }
+    for (let i = 0; i < nv; i++) { const o = raiz(i) * 6; for (let e = 0; e < 3; e++) { const v = P[i * 3 + e]; if (v < B[o + e]) B[o + e] = v; if (v > B[o + 3 + e]) B[o + 3 + e] = v; } }
+    const F = new Uint8Array(I.length / 3), n = new Uint32Array(FAIXAS);
+    for (let t = 0; t < I.length; t += 3) { const o = raiz(I[t]) * 6, d = Math.hypot(B[o + 3] - B[o], B[o + 4] - B[o + 1], B[o + 5] - B[o + 2]), dentro = B[o] > .6 - hw && B[o + 3] < hw - .6 && B[o + 2] > .6 - hd && B[o + 5] < hd - .6, f = faixa(d / (dentro ? 5 : 2)); F[t / 3] = f; n[f] += 3; }
+    const cum = new Uint32Array(FAIXAS), pos = new Uint32Array(FAIXAS); for (let f = FAIXAS - 1, s = 0; f >= 0; f--) { pos[f] = s; s += n[f]; cum[f] = s; }
+    const J = I.slice(); for (let t = 0; t < J.length; t += 3) { let k = pos[F[t / 3]]; I[k] = J[t]; I[k + 1] = J[t + 1]; I[k + 2] = J[t + 2]; pos[F[t / 3]] = k + 3; }
+    g.userData.longe = cum; return g;
+  }
+  // t: tamanho em metros de um ponto da tela na distância em que a malha está
+  const corta = (g, t) => g.setDrawRange(0, t > .01 ? g.userData.longe[faixa(t)] : Infinity);
+
+  return { detalha, corta, ligar, solta: g => { for (const a of [...Object.values(g.attributes), g.index]) if (a && a.usage != T3.DynamicDrawUsage) solta(a); return g; }, Lote, Bloco, Pronto, pedacos, Relevo, noVs, get md() { return !!md; } };
 })();

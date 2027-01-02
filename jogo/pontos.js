@@ -82,3 +82,5 @@
   // a oficina principal da cidade (1.50): mesmo lote e mesmos boxes, prédio de dois andares com portão (predios.js, oficinaLux.js)
   Object.assign(P.find(p => p.n == 'Oficina do Vale'), { luxo: 1, alto: 12 });
 }
+// plantações escondidas na mata da serra (jogo/ilicitos.js). Só no FIM: o número do ponto fica guardado. Lugar já livre de árvore, por isso tem posição fixa
+for (const [n, x, y, z] of [['Plantação do Poente', 1095.6, 92.4, 1917.5], ['Plantação do Norte', 2523.2, 18.55, 1035.7], ['Plantação da Grota', 2730.2, 13.07, 2106.8]]) DADOS.pontos.push({ k: 'jogo', t: 'canteiro', n, x, z, w: 9, d: 9, fixo: 1, oculto: 1, pos: [x, y, z, 0], alto: 2 });

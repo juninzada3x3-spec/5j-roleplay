@@ -33,6 +33,16 @@ var TATUAGENS = (() => {
     ...[['crime', 'Peito: o Chefão no cassino', .70, .39], ['faixas', 'Peito: os enfaixados', .62, .39], ['palhaco', 'Peito: palhaço triste', .68, .39], ['coracao', 'Peito: coração, pomba e mãos', .64, .38], ['familia', 'Peito: Maria, Jesus e o coração', .64, .38]].map(([k, n, a, w]) => ['pcz_peito' + k, n, 8600, [10, 12, 11], w, a]),
     // opções de barriga: usam a mesma figura das peças médias (ARQUIVO), com tamanho e altura de barriga
     ['pcz_blavagem', 'Barriga: lavagem de dinheiro', 7000, [11], .22, 1.28], ['pcz_brosas', 'Barriga: rosas', 5200, [11], .26, 1.0], ['pcz_basas', 'Barriga: asas e rosa', 4200, [11], .32, .56],
+    // pacote gigante (1.57): 50 peças sob medida
+    ...[['bracofaixas', 'Braço: enfaixados'], ['bracomafia', 'Braço: máfia'], ['bracojesus', 'Braço: Jesus e Maria'], ['bracodama', 'Braço: damas'], ['bracoguerra', 'Braço: anjos']].map(([k, n]) => ['pcz_' + k, n, 11500, 'braco', .30, 1.8]),
+    ...[['coxaguerreiro', 'Coxa: guerreiro'], ['coxamafia', 'Coxa: máfia'], ['coxacatrina', 'Coxa: catrina'], ['coxafaixas', 'Coxa: enfaixados'], ['coxapalhaco', 'Coxa: palhaço'], ['coxajesus', 'Coxa: Jesus'], ['coxafreira', 'Coxa: freira']].map(([k, n]) => ['pcz_' + k, n, 9800, [15, 16], .45, .95]),
+    ...[['canelajesus', 'Panturrilha: Jesus'], ['canelafaixas', 'Panturrilha: enfaixados'], ['canelapalhaco', 'Panturrilha: palhaço'], ['canelamedusa', 'Panturrilha: medusa'], ['canelaninja', 'Panturrilha: ninja']].map(([k, n]) => ['pcz_' + k, n, 8400, [17, 18], .33, 1.15]),
+    ...[['costasjesus', 'Costas: Jesus'], ['costascatrina', 'Costas: catrina'], ['costasmedusa', 'Costas: medusa']].map(([k, n]) => ['pcz_' + k, n, 10500, [12], .34, 1.35]),
+    ...[['peitocatrina', 'Peito: catrina'], ['peitomedusa', 'Peito: medusa'], ['peitoninja', 'Peito: ninja']].map(([k, n]) => ['pcz_' + k, n, 8600, [10, 12], .37, .66]),
+    ...[['bcassino', 'Barriga: cassino'], ['bcoracao', 'Barriga: coração'], ['bmedusa', 'Barriga: medusa'], ['bpalhaco', 'Barriga: palhaço']].map(([k, n]) => ['pcz_' + k, n, 7000, [11], .28, 1.0]),
+    ...[['mpalhaco', 'Mão: palhaço'], ['mcoracao', 'Mão: coração'], ['mjesus', 'Mão: Jesus'], ['mshh', 'Mão: silêncio'], ['mroleta', 'Mão: roleta'], ['mpomba', 'Mão: pomba'], ['mdinheiro', 'Mão: dinheiro'], ['mfaixa', 'Mão: faixa'], ['mcoringa', 'Mão: coringa'], ['mguerreiro', 'Mão: guerreiro']].map(([k, n]) => ['pcz_' + k, n, 2800, [4, 5], .062, 1.2]),
+    ...[['pcoracao', 'Pescoço: coração e pombas'], ['pjesus', 'Pescoço: Jesus'], ['pcassino', 'Pescoço: cassino'], ['pmedusa', 'Pescoço: medusa'], ['pfaixas', 'Pescoço: faixas']].map(([k, n]) => ['pcz_' + k, n, 3000, [13], .17, .5]),
+    ...[['frosa', 'Rosto: rosa', .040, 1.0], ['fpomba', 'Rosto: pomba', .036, .9], ['fcoracao', 'Rosto: coração', .036, 1.2], ['fcruz', 'Rosto: cruz', .033, 1.3], ['fpalhaco', 'Rosto: palhaço', .040, 1.15], ['fjesus', 'Rosto: Jesus', .035, 1.1], ['frelogio', 'Rosto: relógio', .035, 1.2], ['fmascaras', 'Rosto: máscaras', .045, 1.0]].map(([k, n, w, a]) => ['pcz_' + k, n, 1200, [14], w, a]),
     // barriga, pescoço e rosto
     ['bar_gotica', 'Barriga: Família acima de tudo', 3800, 'barriga', .30, .42], ['bar_rosas', 'Barriga: rosas e espinhos', 3600, 'barriga', .30, .6], ['bar_asas', 'Barriga: asas e cruz', 3900, 'barriga', .30, .62],
     ['pes_chamas', 'Chamas subindo', 900, 'pesc', .075, .9], ['pes_morcego', 'Morcego', 850, 'pesc', .075, .62], ['pes_aranha', 'Aranha na teia', 900, 'pesc', .07, 1.05], ['pes_rosa', 'Rosa no pescoço', 950, 'pesc', .065, 1.1], ['pes_olho', 'Olho que tudo vê', 880, 'pesc', .07, .8], ['pes_sigilo', 'Sigilo', 820, 'pesc', .07, 1.1],
@@ -64,9 +74,13 @@ var TATUAGENS = (() => {
     ['com_fcrime', 'Corpo fechado: crime', 72000, fechado('rst_lagrimas', 'pcz_polhar', 'pcz_chefao2', 'pcz_pistola', 'pcz_chefao', 'pcz_bracocrime', 'pcz_mcatrina', 'pcz_molho', 'pcz_coxacrime', 'pcz_canelacrime')],
     ['com_ffe', 'Corpo fechado: fé', 72000, fechado('rst_cruz', 'pcz_prosas', 'pcz_santa', 'pcz_cruz', 'pcz_fe', 'pcz_bracofe', 'pcz_mrosa', 'pcz_mrelogio', 'pcz_coxafe', 'pcz_canelafe')],
     ['com_fanjos', 'Corpo fechado: anjos', 72000, fechado('rst_coracao', 'pcz_pasas', 'pcz_anjos', 'pcz_chora', 'pcz_caido', 'pcz_bracoanjos', 'pcz_mmedusa', 'pcz_mrosa', 'pcz_coxafe', 'pcz_canelafe')],
-    ['com_fmafia', 'Corpo fechado: máfia', 78000, [['rst_lagrimas', 14], ['pcz_polhar', 13], ['pcz_peitocrime', 10], ['pcz_blavagem', 11, 70, 20], ['pcz_costascrime', 12], ['pcz_bracocrime', 19], ['pcz_bracocrime', 20], ['pcz_molho', 4], ['pcz_mcatrina', 5], ['pcz_coxacrime', 15], ['pcz_coxacrime', 16], ['pcz_canelacrime', 17], ['pcz_canelacrime', 18]]],
-    ['com_fceu', 'Corpo fechado: céu e inferno', 72000, [['rst_coracao', 14], ['pcz_pasas', 13], ['pcz_peitocoracao', 10], ['pcz_costasanjos', 12], ['pcz_bracoanjos', 19], ['pcz_bracoanjos', 20], ['pcz_mmedusa', 4], ['pcz_mrosa', 5], ['pcz_coxafe', 15], ['pcz_coxafe', 16], ['pcz_canelafe', 17], ['pcz_canelafe', 18]]],
-    ['com_fjesus', 'Corpo fechado: Jesus', 72000, [['rst_cruz', 14], ['pcz_pasas', 13], ['pcz_peitofamilia', 10], ['pcz_guerreiro', 12], ['pcz_bracofe', 19], ['pcz_bracofe', 20], ['pcz_mrelogio', 4], ['pcz_mrosa', 5], ['pcz_coxafe', 15], ['pcz_coxafe', 16], ['pcz_canelafe', 17], ['pcz_canelafe', 18]]],
+    ['com_fmafia', 'Corpo fechado: máfia', 80000, [['pcz_frelogio', 14], ['pcz_polhar', 13], ['pcz_peitocrime', 10], ['pcz_blavagem', 11], ['pcz_costascrime', 12], ['pcz_bracomafia', 19], ['pcz_bracomafia', 20], ['pcz_mcatrina', 4], ['pcz_molho', 5], ['pcz_coxamafia', 15], ['pcz_coxamafia', 16], ['pcz_canelacrime', 17], ['pcz_canelacrime', 18]]],
+    ['com_fceu', 'Corpo fechado: céu e inferno', 80000, [['pcz_fcoracao', 14], ['pcz_pcoracao', 13], ['pcz_peitocoracao', 10], ['pcz_bmedusa', 11], ['pcz_costasanjos', 12], ['pcz_bracoanjos', 19], ['pcz_bracofaixas', 20], ['pcz_mshh', 4], ['pcz_mpomba', 5], ['pcz_coxafaixas', 15], ['pcz_coxafaixas', 16], ['pcz_canelafaixas', 17], ['pcz_canelafaixas', 18]]],
+    ['com_fjesus', 'Corpo fechado: Jesus', 80000, [['pcz_fjesus', 14], ['pcz_pjesus', 13], ['pcz_peitofamilia', 10], ['pcz_brosas', 11], ['pcz_costasjesus', 12], ['pcz_bracojesus', 19], ['pcz_bracojesus', 20], ['pcz_mjesus', 4], ['pcz_mcoracao', 5], ['pcz_coxajesus', 15], ['pcz_coxajesus', 16], ['pcz_canelajesus', 17], ['pcz_canelajesus', 18]]],
+    ['com_fpalhaco', 'Corpo fechado: palhaço', 80000, [['pcz_fpalhaco', 14], ['pcz_pfaixas', 13], ['pcz_peitopalhaco', 10], ['pcz_bpalhaco', 11], ['pcz_costasmedusa', 12], ['pcz_bracocrime', 19], ['pcz_bracocrime', 20], ['pcz_mpalhaco', 4], ['pcz_mcoringa', 5], ['pcz_coxapalhaco', 15], ['pcz_coxapalhaco', 16], ['pcz_canelapalhaco', 17], ['pcz_canelapalhaco', 18]]],
+    ['com_fdamas', 'Corpo fechado: damas', 80000, [['pcz_frosa', 14], ['pcz_prosas', 13], ['pcz_peitocatrina', 10], ['pcz_bcoracao', 11], ['pcz_costascatrina', 12], ['pcz_bracodama', 19], ['pcz_bracodama', 20], ['pcz_mmedusa', 4], ['pcz_mrosa', 5], ['pcz_coxacatrina', 15], ['pcz_coxafreira', 16], ['pcz_canelamedusa', 17], ['pcz_canelamedusa', 18]]],
+    ['com_fguerra', 'Corpo fechado: anjos de guerra', 80000, [['pcz_fpomba', 14], ['pcz_pasas', 13], ['pcz_peitoninja', 10], ['pcz_bmedusa', 11], ['pcz_guerreiro', 12], ['pcz_bracoguerra', 19], ['pcz_bracoguerra', 20], ['pcz_mguerreiro', 4], ['pcz_mfaixa', 5], ['pcz_coxaguerreiro', 15], ['pcz_coxaguerreiro', 16], ['pcz_canelaninja', 17], ['pcz_canelaninja', 18]]],
+    ['com_fcassino', 'Corpo fechado: cassino', 80000, [['pcz_fmascaras', 14], ['pcz_pcassino', 13], ['pcz_peitocrime', 10], ['pcz_bcassino', 11], ['pcz_costascrime', 12], ['pcz_bracomafia', 19], ['pcz_bracocrime', 20], ['pcz_mroleta', 4], ['pcz_mdinheiro', 5], ['pcz_coxacrime', 15], ['pcz_coxacrime', 16], ['pcz_canelacrime', 17], ['pcz_canelacrime', 18]]],
     ['com_chefe', 'Chefão fechado', 21000, [['pcz_chefao', 12], ['pcz_atirador', 10], ['fbr_negro', 19], ['fbr_negro', 20]]],
     ['com_devoto', 'Fé fechada', 20500, [['pcz_fe', 12], ['pcz_ceia', 10], ['fbr_religioso', 19], ['fbr_religioso', 20]]],
     ['com_guerreiro', 'Guerreiro oriental', 16000, [['fbr_oriental', 19], ['fbr_oriental', 20], ['fco_dragao', 12], ['ori_carpa', 15], ['ori_onda', 16]]],
@@ -75,8 +89,12 @@ var TATUAGENS = (() => {
   ];
   // ids que reaproveitam o arquivo de outra figura
   const ARQUIVO = { pcz_blavagem: 'lavagem', pcz_brosas: 'rosas', pcz_basas: 'asas' };
+  const NOVAS = new Set(('bracofaixas bracomafia bracojesus bracodama bracoguerra coxaguerreiro coxamafia coxacatrina coxafaixas coxapalhaco coxajesus coxafreira canelajesus canelafaixas canelapalhaco canelamedusa canelaninja costasjesus costascatrina costasmedusa peitocatrina peitomedusa peitoninja bcassino bcoracao bmedusa bpalhaco '
+    + 'mpalhaco mcoracao mjesus mshh mroleta mpomba mdinheiro mfaixa mcoringa mguerreiro pcoracao pjesus pcassino pmedusa pfaixas frosa fpomba fcoracao fcruz fpalhaco fjesus frelogio fmascaras').split(' ').map(k => 'pcz_' + k));
   const CAT = new Map(L.map(([id, nome, preco, onde, w, asp]) => [id, { id, nome, preco, onde, w, asp, est: id.slice(0, 3), regs: Array.isArray(onde) ? onde : ONDE[onde],
-    volta: /^pcz_(braco|coxa|canela)/.test(id), frente: /^pcz_p(asas|rosas|olhar)$/.test(id), mao: /^pcz_(mcatrina|mmedusa|mrosa|mrelogio|molho)$/.test(id),
+    volta: /^pcz_(braco|coxa|canela)/.test(id), frente: /^pcz_p(asas|rosas|olhar|coracao|jesus|cassino|medusa|faixas)$/.test(id), mao: /^pcz_(mcatrina|mmedusa|mrosa|mrelogio|molho|mpalhaco|mcoracao|mjesus|mshh|mroleta|mpomba|mdinheiro|mfaixa|mcoringa|mguerreiro)$/.test(id),
+    barriga: /^pcz_b(cassino|coracao|medusa|palhaco)$/.test(id), nova: NOVAS.has(id),
+    face: { pcz_frosa: 'bochecha', pcz_fpomba: 'tempora', pcz_fcoracao: 'bochecha', pcz_fcruz: 'bochecha', pcz_fpalhaco: 'bochecha', pcz_fjesus: 'tempora', pcz_frelogio: 'tempora', pcz_fmascaras: 'testa' }[id],
     inteira: /^pcz_(costas|guerreiro|peito)/.test(id), arq: ARQUIVO[id] }]));
   const LIMITE = 16, POR_REGIAO = 3;
   const inteiro = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
@@ -89,7 +107,7 @@ var TATUAGENS = (() => {
   }
   const lista = ap => Array.isArray(ap?.tats) ? ap.tats.map(valida).filter(Boolean).slice(0, LIMITE) : [];
   // largura final em metros (o que a região aceita vezes o tamanho escolhido)
-  const largura = t => { const d = CAT.get(t[0]); if (d.volta || d.frente) return d.w * t[4] / 100; return min(d.w, d.inteira && t[1] == 11 ? .30 : d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
+  const largura = t => { const d = CAT.get(t[0]); if (d.volta || d.frente || d.barriga || d.face) return d.w * t[4] / 100; return min(d.w, d.inteira && t[1] == 11 ? .30 : d.est == 'pcz' && [10, 11, 12].includes(t[1]) ? .38 : d.est == 'bar' && t[1] != 13 ? .32 : REGIOES[t[1]][1]) * t[4] / 100; };
   const preco = t => { const d = CAT.get(t[0]); return round(d.preco * (.6 + .4 * t[4] / 100) * (t[7] ? 1.2 : 1) / 10) * 10; };
   const precoTirar = t => max(150, round(preco(t) * .4 / 10) * 10);
   const padrao = (d, r) => [d, r, 0, r != 11 ? 0 : String(d).startsWith('bar') ? 60 : ARQUIVO[d] ? 40 : 0, 100, 0, 90, 0];

@@ -58,6 +58,25 @@ var DIRECAO = (() => {
     v.sus = y;
     v.trepida = apr(v.trepida || 0, min(1,abs(v.vsus)*.9+piso*.19),12,dt);
   }
+  // MOTO NO CHÃO IRREGULAR. A roda é redonda: ela começa a subir a guia antes de o eixo chegar nela.
+  // piso(dx) = altura do chão a dx metros do eixo, no rumo da moto. Nada mais alto que 30 cm conta (é parede, não degrau).
+  function rodaNoChao(piso, R) {
+    const h0 = piso(0); let h = h0;
+    for (const d of [.07, .14, .2, .25, .28]) { const desce = R - Math.sqrt(max(0, R * R - d * d)); for (const s of [d, -d]) { const q = piso(s); if (q - h0 < .30) h = max(h, q - desce); } }
+    return h;
+  }
+  // altura e inclinação do chassi seguem o chão por uma mola sem rebote, sem salto de um quadro para o outro.
+  // sobe: quanto o chão sobe por segundo (na ladeira o chassi não fica para trás)
+  function assentaMoto(v, chao, ang, sobe, dt) {
+    v.sb = apr(v.sb || 0, sobe, 14, dt); v.vp = v.vp || 0; v.vy = v.vy || 0;
+    const w = 15, wp = 13;
+    for (let t = min(dt, .1); t > 1e-9; t -= 1/240) {
+      const h = min(t, 1/240);
+      v.vy += (w * w * (chao - v.y) + 2 * w * (v.sb - v.vy)) * h; v.y += v.vy * h;
+      v.vp += (wp * wp * (ang - v.pitch) - 2 * wp * v.vp) * h; v.pitch += v.vp * h;
+    }
+    if (v.y < chao - .11) { v.y = chao - .11; v.vy = max(v.vy, v.sb); } // o pneu nunca afunda mais que o curso
+  }
   // volante pelo teclado: entra rápido e volta mais rápido ainda; correndo entra com um pouco mais de calma
   function volante(v, alvo, dt, pesado, moto = false) {
     const c0 = v.curva || 0, ab = abs(v.v), solta = abs(alvo) < .01, troca = alvo * c0 < 0;
@@ -143,32 +162,50 @@ var DIRECAO = (() => {
   const limFuro = n => n <= 1 ? mis(60, 20, n) : n <= 2 ? mis(20, 14, n - 1) : max(9, mis(14, 9, (n - 2) / 2));
   // moto: primeiro deita, depois faz a curva. w: rapidez para deitar; emp: tendência de empinar na arrancada
   const M = { base: { vira: .62, vc: 54, g: 1.92, w: 13.0, z: .96, emp: 0, troca: .10 }, moto_popular: { w: 13.6, g: 1.90 }, moto_trilha: { w: 13.0, vira: .64, emp: .10 }, moto_esportiva: { w: 14.9, g: 1.98, vira: .52, emp: .30, troca: .055 }, moto_alta: { w: 15.5, z: 1.0, g: 1.86, emp: .10 }, moto_policial: { w: 12.4, emp: .08 }, gov_moto: { w: 12.4, emp: .08 }, moto_carioca: { w: 14.3, vira: .60, g: 1.94 }, moto_noturna7: { w: 14.9, emp: .22, troca: .08 }, moto_noturna9: { w: 15.1, emp: .38, troca: .06, g: 1.95 }, moto_centauro: { w: 15.6, g: 2.0, vira: .50, emp: .32, troca: .045 }, moto_sertao: { w: 14.8, vira: .64, emp: .16, g: 1.90 }, moto_classica: { w: 12.8, vira: .66, emp: .06, g: 1.82, troca: .11 }, moto_arara: { w: 15.8, vira: .72, emp: .18, g: 1.91, troca: .08 }, moto_vesper: { w: 16.8, vira: .54, emp: .25, g: 2.02, troca: .055 } };
-  const FORCA = 1.55; // a moto faz mais curva do que a inclinação sozinha faria, para obedecer ao teclado
-  const jeitoM = K => K.jeito_ || (K.jeito_ = { ...M.base, ...M[K.id], ...K.dir });
+  // INCLINAÇÃO que aparece (graus no máximo, por tipo) é separada da força na curva: a moto obedece ao teclado sem deitar no chão.
+  const INC = { moto_popular: 28, moto_carioca: 28, moto_classica: 28, moto_trilha: 28, moto_sertao: 28, moto_arara: 28, moto_esportiva: 38, moto_centauro: 38, moto_vesper: 38 };
+  // teto da inclinação na velocidade v (m/s): cidade até 22°, o máximo do tipo só na estrada
+  const tetoIncl = (Q, v) => v < 13.9 ? mis(.297, .384, sua(5, 13.9, v)) : mis(.384, Q.inc * Math.PI / 180, sua(13.9, 27, v));
+  // teclado da moto: a curva cresce enquanto a tecla está apertada (toque curto corrige pouco) e desfaz depressa ao soltar
+  function guidao(v, alvo, dt) {
+    alvo = lim(alvo, -1, 1); let c = v.curva || 0; const ab = abs(v.v);
+    for (let t = min(dt, .1); t > 1e-9; t -= 1/120) { const h = min(t, 1/120), taxa = abs(alvo) < .01 ? mis(22, 16, sua(11.5, 18, ab)) /* em baixa a volta é bem mais rápida que a ida */ : alvo * c < 0 ? 15 : abs(alvo) < abs(c) ? 16 : mis(7, 4.4, sua(8, 40, ab)); c += lim(alvo - c, -taxa * h, taxa * h); }
+    return v.curva = abs(c) < .001 ? 0 : c;
+  }
+  const jeitoM = K => K.jeito_ || (K.jeito_ = { ...M.base, ...M[K.id], inc: INC[K.id] || 32, ...K.dir });
   function moto(v, c, dt, A) {
-    const Q = jeitoM(A.K), L = A.ent, est = volante(v, c.est, dt, 0, true), s = v.v, ab = abs(s), fuM = A.fu, ayM = A.ade * Q.g * (fuM ? 1 - min(.5, fuM.f * .16 + fuM.t * .09) : 1), hand = c.mao && A.chao ? 1 : 0; v.tomb = v.tomb || 0; v.wt = v.wt || 0;
+    const Q = jeitoM(A.K), L = A.ent, est = guidao(v, c.est, dt), s = v.v, ab = abs(s), fuM = A.fu, ayM = A.ade * Q.g * (fuM ? 1 - min(.5, fuM.f * .16 + fuM.t * .09) : 1), hand = c.mao && A.chao ? 1 : 0; v.tomb = v.tomb || 0; v.wt = v.wt || 0;
     if (!A.chao) { v.v += (A.resto || 0) * dt; v.wy *= exp(-.3 * dt); v.ax = 0; v.slip = 0; v.wt *= exp(-4 * dt); v.tomb = apr(v.tomb, 0, 2.2, dt); v.emp = apr(v.emp || 0, 0, 2, dt); return; }
     const gas = v.gas; let a = 0; if (gas > .02 && s > -.6) a = A.pot ? min(ayM * .95, motor(v, A.pot, A.vm, gas, Q, dt)) : 0; else if (gas < -.02) a = s > .6 ? -min(A.fre * -gas, ayM * .82) : A.pot * .55 * gas * max(0, 1 - ab / 5); else if (gas > .02) a = A.fre * gas; if (!(gas > .02 && s > -.6)) v.tTr = 0; if (hand) a = -sign(s) * min(18, ab / dt); a = tracao(v, a, A, true);
     if (fuM) a -= sign(s) * (max(0, ab - limFuro(min(4, fuM.f * .8 + fuM.t * .6))) * 1.6 + min(ab, 6) * .08 * fuM.n);
     v.v += (a + (A.resto || 0)) * dt; if (hand && (abs(v.v) < .25 || s * v.v <= 0)) v.v = 0; const kFr = 1 - .35 * min(1, abs(min(0, a)) / (ayM * .8)); // freando forte sobra menos pneu para a curva
-    // acelerando com o guidão todo virado o pneu segura mais (como no carro): a curva fecha sem cortar o motor nem frear
-    const apoio = hand ? 0 : sua(.5, .96, abs(est)) * sua(14, 26, ab) * lim(gas, 0, 1), fk = FORCA * (1 + .9 * apoio);
-    const lat = est * min(fk * ayM * kFr, ab * ab * tan(Q.vira) / L);
-    const q = sua(2.2, 7.5, ab), al = atan(lat / (G * fk)) * mis(.25, 1, q);
+    // Força na curva (1.54.1): cresce com a velocidade, sem depender do acelerador, para não dar tranco ao retomar o motor.
+    // Ela decide o raio; a inclinação DESENHADA é separada (o piloto não deita no chão).
+    const fk = 1.32 + 1.00 * sua(11, 29, ab), latM = fk * ayM * kFr;
+    // manobra pela geometria da frente; o giro acompanha a inclinação e para no que o pneu e o guidão permitem
+    const q = sua(2.5, 8.5, ab), ang = est * Q.vira, manobra = tan(ang) / L;
+    const teto = tetoIncl(Q, ab) * mis(.25, 1, q), al = lim(est, -1, 1) * teto * sua(.3, 1.5, ab);
     // Inclinação equilibrada: amortecimento crítico, integração estável mesmo a 30 FPS,
     // menos atraso ao trocar de lado e volta plana em manobras/quando se solta o guidão.
-    const w = Q.w * 1.20 * mis(1, .84, min(1, ab / 50)), Z = max(1, Q.z);
+    const w = Q.w * 1.35 * mis(1, .86, min(1, ab / 50)), Z = max(1, Q.z);
+    const solto = abs(c.est) < .01, devagar = 1 - sua(11.5, 18, ab); // devagar: até uns 40 km/h
+    const wv = solto ? w * (1.25 + .35 * devagar) : al * v.tomb < 0 ? w * 1.7 : w; // soltou ou trocou de lado: a moto levanta mais depressa, ainda sem balançar
     for (let t = min(dt, .1); t > 0; t -= 1/120) {
       const h = min(t, 1/120);
-      v.wt += (w * w * (al - v.tomb) - 2 * Z * w * v.wt) * h;
+      v.wt += (wv * wv * (al - v.tomb) - 2 * Z * wv * v.wt) * h;
       v.tomb += v.wt * h;
     }
-    v.tomb = lim(v.tomb, -1.06, 1.06);
-    const wk = s * tan(est * Q.vira) / L, wb = fk * G * tan(v.tomb) / max(ab, 3) * (s < 0 ? -1 : 1);
-    v.wy = apr(v.wy, mis(wk, wb, q), 23, dt);
-    if (hand && v.v === 0) { v.wy = 0; v.vl = 0; }
-    v.vl = apr(v.vl, 0, 9, dt); v.est = apr(v.est, est * Q.vira * mis(1, .10, q) - v.wt * .035 * q, 18, dt);
-    const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
+    v.tomb = lim(v.tomb, -.70, .70);
+    const wk = s * manobra, wb = lim(v.tomb / teto, -1, 1) * min(latM, ab * ab * tan(Q.vira) / L) / max(ab, 4) * sign(s);
+    const giroM = min(ab * tan(Q.vira) / L, latM / max(ab, 1)), giro = lim(mis(wk, wb, q), -giroM, giroM);
+    // soltou em baixa: o rumo para de girar quase na hora, sem esperar a moto terminar de levantar
+    v.wy = apr(v.wy, solto ? giro * (1 - devagar) : giro, solto ? mis(23, 25, devagar) : 23, dt);
+    if (abs(v.v) < .03 || s * v.v <= 0) { v.wy = 0; v.vl = 0; }
+    v.vl = apr(v.vl, 0, 9, dt);
+    // a roda da frente mostra o arco que a moto está fazendo
+    const guia = atan(L * v.wy / (ab > .5 ? s : 1));
+    v.est = apr(v.est, mis(ang, guia - lim(v.wt * .015, -.06, .06), q), 18, dt);
+    /* no asfalto a frente só alivia (2°), não empina sozinha */ const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .25 ? min(.035, Q.emp) * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
   // guia, buraco ou lombada de um lado só: o degrau entre as rodas da esquerda e da direita dá um tranco de rolagem na carroceria
   function solavanco(v, lados) { const d = lados - (v.lados ?? lados); v.lados = lados; if (v.chao && Math.abs(d) < .25) v.vZ = lim((v.vZ || 0) + d * 3 * sua(.5, 5, Math.abs(v.v)), -.7, .7); }
@@ -188,7 +225,7 @@ var DIRECAO = (() => {
   }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
-  return { J, M, TR, TRACAO, tracaoDe, suspensao, solavanco, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
+  return { J, M, TR, TRACAO, tracaoDe, suspensao, solavanco, rodaNoChao, assentaMoto, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
 
