@@ -34,11 +34,12 @@ Object.assign(j,{x:v.x,y:v.y,z:v.z});assert(age(1,'entrarVeic',{placa,as:1}).ok)
 // O sistema reutiliza o emissor de partículas e a simulação do jogo.
 let sons=0,piso=0,via=0;
 const ctx=vm.createContext({console,CENA:{VID:{kPar:1}},SOM:{onde(){sons++;}},ILHAS5J:{poca(){return null;}},FISICA:{piso(){return piso;},via(){return via;}}});
-for(const f of ['cidade/three.min','jogo/veiculos'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'),ctx,{filename:f});
+for(const f of ['cidade/three.min','jogo/baixo','jogo/veiculos'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f+'.js','utf8'),ctx,{filename:f});
 const VEI=ctx.VEICULOS, cena=new ctx.THREE.Scene();VEI.ligar(cena,()=>{});
 const car={cat:{classe:'carro'},M:{W:1.8,R:.32,alturaChao:.15,eixos:[-1.3,1.3]},d:{mods:{}},v:12,vl:0,x:0,y:0,z:0,yaw:0,pitch:0,roll:0,inX:0,inZ:0,sus:0,vsus:0,chao:true};
 assert.equal(VEI.contatoAssoalho(car),null); VEI.raspaSolo(car,.01,true);assert.equal(car.v,12);assert.equal(sons,0);
-car.d.mods={sf:-.20,st:-.20};assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
+// no rebaixado máximo (20 cm) o assoalho fica no chão, sem passar dele; num desnível de 10 cm ele raspa de verdade
+car.d.mods={sf:-.20,st:-.20};assert(VEI.contatoAssoalho(car).prof>=-.004);piso=.1;via=.1;assert(VEI.contatoAssoalho(car).prof>0);VEI.raspaSolo(car,.01,true);assert(car.v<12);assert(car.sus>0);assert.equal(sons,1);
 car.sus=0;car.tAssoalho=0;via=-10;VEI.raspaSolo(car,.01,true);assert.equal(sons,1);
 car.chao=false;const vel=car.v;VEI.raspaSolo(car,.02,true);assert.equal(car.v,vel);
 car.chao=true;car.sus=0;car.d.mods={};piso=.25;via=.25;assert(VEI.contatoAssoalho(car).prof>0);
