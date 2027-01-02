@@ -64,4 +64,12 @@ for (const K of motos) {
     A.chao=false; roda(1,fps); assert.ok(Math.abs(v.tomb)<.02,K.id+' salto');
   }
 }
+// inclinação desenhada: nunca passa do teto do tipo, na cidade fica até 22°, e o toque curto corrige pouco (em qualquer taxa de quadros)
+for (const K of motos) for (const kmh of [20, 50, 90, 200]) {
+  const vel = Math.min(kmh / 3.6, K.vmax), A = { K, ent: 1.4, ade: K.ader, pot: K.acel, vm: K.vmax, fre: K.freio, resto: 0, chao: true }, giros = [];
+  for (const fps of [30, 144]) { const v = { v: vel, vl: 0, wy: 0, est: 0, gas: 1, ax: 0, ay: 0 }; let yaw = 0, maior = 0;
+    for (let i = 0; i < fps * 2; i++) { D.moto(v, { gas: 1, est: 1, mao: 0 }, 1 / fps, A); v.v = vel; yaw += v.wy / fps; maior = Math.max(maior, Math.abs(v.tomb) * 180 / Math.PI); }
+    assert.ok(maior <= (kmh <= 50 ? 23 : 38.5), `${K.id} ${kmh} km/h inclinou ${maior.toFixed(1)}°`); giros.push(yaw); }
+  assert.ok(Math.abs(giros[0] - giros[1]) < Math.abs(giros[1]) * .03 + .01, K.id + ' igual em 30 e 144 quadros');
+}
 console.log(motos.length+' motos: geometria válida, assentos, rodas, três pisos e 30/60/120 Hz OK');
