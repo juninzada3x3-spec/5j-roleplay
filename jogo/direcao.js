@@ -70,7 +70,7 @@ var DIRECAO = (() => {
   }
 
   // motor: força do motor em m/s² nesta velocidade, com o buraco de cada troca de marcha
-  const FX = [0, .14, .28, .46, .68, 1.01];
+  const FX = [0, .14, .28, .46, .68, 1.01], FREIO_MOTOR = [1.5, 1.5, 1.05, .8, .62, .5];
   function motor(v, pot, vm, gas, Q, dt) { const s = max(0, v.v), r = s / vm; let g = v.mch || 1; if (g < 5 && r > FX[g] * 1.0 + .004) { g++; v.tTr = Q.troca * (v.troca ?? 1); } else if (g > 1 && r < FX[g - 1] * .86) { g--; v.tTr = Q.troca * .35 * (v.troca ?? 1); } v.mch = g; v.tTr = max(0, (v.tTr || 0) - dt); const corta = v.tTr > 0 && gas > .1 ? .48 : 1; return (pot * max(0, 1 - Math.pow(r, 2.4)) * corta + (.34 + s * .018 + s * s * .0006) * min(1, r * 3)) * gas; } // a segunda parte vence o vento e o atrito: a velocidade máxima do catálogo é alcançada de verdade
 
   /* carro. c: {gas -1..1, est -1..1, mao, drift}; A: { K, ent (distância entre eixos), ade (aderência do carro neste chão), pot, vm, fre, resto (m/s² de ladeira e atrito), chao }
@@ -88,7 +88,9 @@ var DIRECAO = (() => {
       a = A.pot ? motor(v, A.pot, A.vm, gas, Q, dt) : 0;
       if (A.pot > 9 && ab < 7) patina = .5 * gas;
     }
-    else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas; if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
+    else if (gas < -.02) a = s > .6 ? A.fre * 1.25 * gas : A.pot * .60 * gas * max(0, 1 - ab / 10); else if (gas > .02) a = A.fre * 1.25 * gas;
+    else if (A.pot && s > .5) { // tirou o pé: o motor segura, mais forte nas marchas baixas, e o câmbio vai reduzindo junto
+      let g = 1; while (g < 5 && s / A.vm > FX[g]) g++; v.mch = g; a = -min(1.3, A.pot * .11 * FREIO_MOTOR[g]) * sua(.5, 5, s); } if (!(gas > .02 && s > -.6) || para) v.tTr = 0;
     a = tracao(v, a, A, false);
     const T = TRACAO[tracaoDe(A.K)];
     if (!A.K.pesado && a > 0 && gas > 0) a *= mis(T.larga, 1, sua(4, 22, ab)); // arrancando, cada tração gruda de um jeito
