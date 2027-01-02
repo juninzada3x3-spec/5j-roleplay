@@ -134,7 +134,7 @@ async function testa() {
     vai(j,p);vai(b,p);
     const local=p.t==='painel', fonte=local?'s:'+p.lugar:'p:'+p.id;
     if(local) {
-      sim(faz(1,'firma',{op:'adm',k:'nomeia',u:p.lugar,q:j.p.cpf}));
+      if(pontos.find(q=>q.lugar===p.lugar&&q.t==='painel')===p) sim(faz(1,'firma',{op:'adm',k:'nomeia',u:p.lugar,q:j.p.cpf})); // a casa pode ter dois painéis, o dono é um só
       assert(!som(fonte,'ver',{},2).ok);
     }
     if(p.ilha!=null) w.E.imov['i'+p.ilha]={dono:j.p.cpf,chaves:[],bau:[]};

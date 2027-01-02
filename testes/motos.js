@@ -11,7 +11,7 @@ for (const [k, v] of Object.entries(C.veiculos)) {
   assert.equal(M.assentos.length, 2, k + ' lugares'); n++;
 }
 assert.ok(n >= 12, 'motos no catálogo: ' + n);
-for (const k of ['esportiva', 'alta', 'policial', 'escolta']) assert.ok(FROTA3.tem(k), k + ' no desenho detalhado');
+const HD = globalThis.CARROHD || require('../jogo/carroHD.js'); for (const k of ['moto_esportiva', 'moto_alta', 'moto_policial', 'gov_moto']) assert.ok(HD.de(k) && HD.tem(HD.de(k)), k + ' no desenho detalhado');
 // quatro portas no Bravo: duas de cada lado, e a de trás com largura de porta de verdade
 const B = FROTA.C.bravo; assert.equal(B.portas.length, 2); assert.ok(B.portas[1][1] - B.portas[1][0] >= .9, 'porta de trás estreita');
 console.log(n + ' motos montadas; Falcão, Trovão, PM e escolta no desenho detalhado.');

@@ -130,7 +130,8 @@ var MIDIA5J = (() => {
     const mesas=new Map(), pendentes=new Map(), arquivos=new Map(), ouvindo=new Map();
     let seq=0, proximo=0;
     const id=()=>chave ? chave() : 'solo'+(++seq);
-    const clubes = new Map([...pts.values()].filter(p=>p.t==='painel' && ['boate','cassino'].includes(p.k)).map(p=>[p.lugar,p]));
+    // cada casa pode ter mais de um painel (pista e camarote): vale o que estiver perto
+    const clubes = new Map(); for(const p of pts.values()) if(p.t==='painel' && ['boate','cassino'].includes(p.k)) clubes.set(p.lugar,[...(clubes.get(p.lugar)||[]),p]);
     const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
     function fonte(J,k) {
       if(!J?.p || J.caido || J.alg || J.p.preso || J.gelo || typeof k!=='string') return;
@@ -141,8 +142,8 @@ var MIDIA5J = (() => {
         return {k,q,pos:q,raio:130};
       }
       if(k.startsWith('s:')) {
-        const q=clubes.get(nome);
-        if(!q || EM.dono(nome)!==J.p.cpf || dist(J,q)>3) return;
+        const q=(clubes.get(nome)||[]).find(q=>dist(J,q)<=3);
+        if(!q || EM.dono(nome)!==J.p.cpf) return;
         const [a,y,z]=x.L.pontos[q.n].pos;
         return {k,q,pos:{x:a,y,z},raio:60,sala:nome};
       }
