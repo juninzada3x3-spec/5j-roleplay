@@ -261,7 +261,20 @@ var VEICULOS = (() => {
       
       const giroRoda = v.rot + (u.frente ? 0 : v.giroExtra || 0);
       IMPACTOS.pneu(o,PNEUS.cai(v,u),v.M.R,giroRoda);
-      /* cambagem negativa deita o alto da roda para dentro */ o.rotation.set(giroRoda, u.frente ? v.est * 1.0 : 0, (cam5 - cb) * PI / 180 * u.lado); }
+      // A roda dianteira da moto acompanha o mesmo arco do garfo em torno
+      // da mesa do guidão (não apenas gira no próprio centro).
+      const esterço = u.frente ? v.est * (cl === 'moto' ? .9 : 1) : 0;
+      if (cl === 'moto') {
+        const gp = V.pt.guidao?.userData.piv;
+        if (u.frente && gp) {
+          const dx = u.piv[0] - gp[0], dz = u.piv[2] - gp[2];
+          o.position.x = gp[0] + cos(esterço) * dx + sin(esterço) * dz;
+          o.position.z = gp[2] - sin(esterço) * dx + cos(esterço) * dz;
+        } else { o.position.x = u.piv[0]; o.position.z = u.piv[2]; }
+      }
+      // A rotação de rolamento é local à roda: não leva o volante/cambagem
+      // junto em cada volta. Evita o pneu bambolear ao acelerar e fazer curva.
+      o.rotation.set(giroRoda, esterço, (cam5 - cb) * PI / 180 * u.lado, 'YZX'); }
     if (V.disco) { const g = v.giraR; V.disco.visible = g > .31; V.pt.pas.visible = V.pt.rotorT.visible = g < .62; } v.ptAb = 0; for (const k in V.pt) { const o = V.pt[k], u = o.userData; if (u.gira) { o.rotation[u.gira] = v.rot * (u.gira == 'x' ? 1.9 : u.gira == 'z' ? .6 : 1); } if (u.guidao) o.rotation.y = v.est * (cl == 'moto' ? .9 : .45); if (k == 'volante') o.rotation.z = -v.est * (cl == 'carro' ? 5.2 : 2.2); if (u.porta) { const a = v.porta[k] || 0, al = v.portaA?.[k] || v.portaF?.[k] > tempo ? 1 : 0; const n = v.porta[k] = al || a > .004 ? apr(a, al, 7, dt) : 0; if (n) v.ptAb = 1; if (u.corre) { o.position.z = u.piv[2] - n * (cl == 'carro' ? .9 : 1.15); o.position.x = u.piv[0] + u.lado * min(1, n * 5) * .07; } else o.rotation.y = -u.lado * n * 1.08; } }
     const mala=V.pt.tampaMala;
     if(mala) { v.malaV=apr(v.malaV||0,v.d.malaAberta?1:0,5.8,dt); mala.rotation.x=mala.userData.angulo*v.malaV; if(v.malaV>.005) v.ptAb=1; }
@@ -364,3 +377,4 @@ var VEICULOS = (() => {
   }
   return { L, contatoAssoalho, raspaSolo, estilhacos, ligar(c, cb) { cena = c; onBatida = cb; particulas(); }, poe, tira, quadro, comando, recebe, estado, solta, bate, bateNave, pisoNave, emNave, matNeon, altAgua, dirige(v) { if (eu) eu.dirigindo = false; eu = v; if (v) { v.dirigindo = true; v.alvo = null; v.assenta = 0; } }, get eu() { return eu; }, enfeita, mostra, limpa() { for (const k of [...L.keys()]) tira(k); }, tempo: () => tempo };
 })();
+

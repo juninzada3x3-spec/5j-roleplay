@@ -1,7 +1,7 @@
 // Garagens na tela: o pontinho no chão das bases, a lista com foto da frota, a aba VIP e a escolha do primeiro veículo.
 var PATIO = (() => {
   const T3 = THREE, { hypot, abs, max, min, PI } = Math, C = CATALOGO, rs = v => TELA.rs(v), esc = t => TELA.esc(t);
-  const foto = m => VEICIMG[m = m == 'caminhao_fac' ? 'caminhao_bau' : m] ? `<img src="data:image/webp;base64,${VEICIMG[m]}" alt="" loading="lazy">` : '';
+  const foto = m => { const img = VEICIMG[m === 'caminhao_fac' ? 'caminhao_bau' : m]; return img ? `<img src="data:image/${img.startsWith('iVBORw0KGgo') ? 'png' : 'webp'};base64,${img}" alt="" loading="lazy">` : ''; };
   // linha com foto, nome, placa e estado
   const linha = (m, placa, d, v, off, f) => ({ html: `<button class="l vF"${off ? ' disabled' : ''}>${foto(m)}<span><b>${esc(C.veiculos[m].nome)}</b><small>${esc([placa, d].filter(Boolean).join('. '))}</small></span><em>${esc(v)}</em></button>`, liga: e => { const b = e.firstChild; if (!off) b.onclick = () => { SOM.toca('clique'); f(); }; } });
   const estado = (comb, dano) => `Combustível ${comb} L. Dano ${dano}%`;
@@ -21,3 +21,4 @@ var PATIO = (() => {
       d.onclick = async e => { const b = e.target.closest('button'); if (!b || manda || performance.now() - tm < 500) return; SOM.liga(); SOM.toca('clique'); const a = b.dataset.a; if (b.dataset.i) { s = +b.dataset.i; fase = 0; return pinta(); } if (a == 'ok') { fase = 1; return muda(); } if (a == 'nao') { fase = 0; return muda(); } if (a == 'sim') { manda = 1; const q = await REDE.pede('pacote', { cpf, k: s }); manda = 0; if (q.ok) { res = q; SOM.toca('mexe'); return muda(); } if (q.pac) return ok(0); d.querySelector('.erro').textContent = q.msg || 'Não deu certo. Tente de novo.'; return; } if (a == 'gps' || a == 'fim') { d.className = ''; ok(a == 'gps' ? 1 : 0); } }; }); }); }
   return { frota, garagem, guardar, linha, estado, foto, pacote };
 })();
+
