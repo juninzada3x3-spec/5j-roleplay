@@ -115,6 +115,8 @@ class Moto:
         s.poe(parte,mat,v+A(c),f,lados=lados,ang=35)
     def fita(s,parte,mat,ps,la,al,n=8,qq=3.,cima=(0,1,0),lados=0,k=5):
         k=(1,2,k)[s.q]; P=suave(ps,k) if len(ps)>2 else A(ps,float); n=s.n(n,6,4)
+        lr=lambda l: np.interp(X(0,1,len(P)),X(0,1,len(l)),l) if hasattr(l,'__len__') else l
+        la,al=lr(la),lr(al)
         s.poe(parte,mat,*fita(P,la,al,n,qq,cima),lados=lados,ang=40)
     def parafuso(s,parte,p,eixo=(1,0,0),r=.007,mat='aco',lados=0):
         # 5 lados bastam nesse tamanho
@@ -226,10 +228,9 @@ def roda_raiada(m,nm,R,L,r0,n=36,perfil=.8,cravo=False):
         if m.q==2: m.cil(nm,'cromo',(s*y*.13,np.cos(a)*r0*.875,np.sin(a)*r0*.875),.0048,.012,'x',6,.001)
     if cravo and m.q==2:
         # gomos do pneu de uso misto
-        for i in range(44):
-            a=2*np.pi*i/44
-            for x0,rr,w in((0,R-.001,.034),(y*.52,R-.010,.028),(-y*.52,R-.010,.028)):
-                aa=a+(.5*2*np.pi/44 if x0 else 0); m.caixa(nm,'pneu',(x0,np.cos(aa)*rr,np.sin(aa)*rr),(w,.012,.024),.003,rot=aa)
+        for i in range(36):
+            a=2*np.pi*i/36; m.caixa(nm,'pneu',(0,np.cos(a)*(R-.001),np.sin(a)*(R-.001)),(.032,.012,.028),0,rot=a)
+            aa=a+np.pi/36; m.caixa(nm,'pneu',(y*.52,np.cos(aa)*(R-.010),np.sin(aa)*(R-.010)),(.028,.012,.028),0,lados=1,rot=aa)
     m.torno(nm,'aco',[(.028,y*.60),(.026,y*.6+.012),(.0004,y*.6+.016)],10,ang=25,lados=1)
 def disco(m,nm,x,r,ri,s=1):
     # disco de freio flutuante: pista furada + centro em estrela + botões
