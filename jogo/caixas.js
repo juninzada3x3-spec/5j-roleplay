@@ -6,7 +6,8 @@ var CAIXAS = (()=>{
     if(!p||!M)return null;
     const pick=!!M.bagagem?.pick,traseira=M.zc-M.L/2;
     const H=M.bagagem||{tras:traseira+.20,frente:traseira+.90,piso:M.R+.20,teto:M.R+.80,larg:M.W*.62};
-    const teto=pick?Math.max(H.teto,(M.H||H.teto)-.075):H.teto;
+    // A cacamba e aberta: o paredao usa a altura de carga definida no perfil, sem atravessar a cabine.
+    const teto=pick?Math.max(H.teto,H.piso+p.espaco.altura+.025):H.teto;
     const espaco={largura:Math.min(p.espaco.largura,H.larg-.024),altura:Math.min(p.espaco.altura,teto-H.piso-.025),profundidade:Math.min(p.espaco.profundidade,H.frente-H.tras-.085)};
     const a=MIDIA5J.layout(p,g,espaco);if(!a)return null;
     return {...a,teto,base:H.piso,z:H.tras+.065,pick};
