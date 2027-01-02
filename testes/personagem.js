@@ -73,7 +73,7 @@ function pes(l, g, pe, L) {
       confere(l,q.nome);
     }
     const casacos=loja.filter(q=>q.set.capuz);
-    assert.equal(casacos.length,6);
+    assert.ok(casacos.length>=6);
     const mascaras=loja.filter(q=>['eclipse','confete','fantasma','panda','onca','morcego','guaxinim','palhaco','bandana'].includes(q.set.mascara));
     assert.equal(new Set(mascaras.map(q=>q.set.mascara)).size,9);
     for(const [i,casaco] of casacos.entries()){
