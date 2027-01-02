@@ -114,7 +114,9 @@ var DIRECAO = (() => {
     // volante está bem virado. Toques curtos mantêm a direção normal.
     const apoio = sua(.45,.96,abs(est))*sua(10,21,s)*chao*seg;
     const ganho = A.K.pesado ? 0 : apoio * carga * lim(.15 + .025*A.pot,.34,.75) * T.forca;
-    const giro = wT * (1 + ganho + solta * (.12 + .17 * carga));
+    // no limite com o pé embaixo: quem puxa pela frente abre a curva; quem empurra por trás solta a traseira (mais na chuva e na terra)
+    const empurra = tracaoDe(A.K) === 'F' && !A.K.pesado ? apoio * carga * (.045 * lim(2 - A.K.vmax / 56, 0, 1) + .18 * (1 - chao)) : 0;
+    const giro = wT * (1 + ganho + solta * (.12 + .17 * carga)) * (1 - empurra);
     v.wy = apr(v.wy, giro, abs(giro)<abs(v.wy)*.9 || giro*v.wy<0 ? Q.gira*1.35 : Q.gira, dt);
     if (ab < 5) v.wy = apr(v.wy, geo, 26 * (1 - ab / 5), dt);
     const normal = v.wy * L * .5 * (A.K.pesado ? mis(.54,-.1,sua(6,30,ab)) : .8-sua(6,30,ab)*.9);
@@ -129,7 +131,7 @@ var DIRECAO = (() => {
       patina = max(patina,lim(abs(beta)*1.8,0,1));
     } else {
       // traseira acelerando em curva sai um pouco (bem mais na chuva e na terra); as outras seguem a linha
-      const sai = A.K.pesado ? 0 : T.sai * apoio * carga * .22 * (1 - chao) * s;
+      const sai = A.K.pesado ? 0 : T.sai * apoio * carga * (.065 + .22 * (1 - chao)) * s;
       v.vl = apr(v.vl, normal - sign(est) * sai, 12, dt);
     }
     v.est = apr(v.est, ab < 3 ? est * vira : est * mis(vira, .16, sua(4, 38, ab)), 22, dt); v.patina = patina;
