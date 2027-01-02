@@ -66,7 +66,7 @@ const parados = async (l, ms = 600) => { for (let t = 0; t < ms; t += 90) { for 
   const som = 'gaivota'; r = await A.pede('admin', { c: 'veiculo', m: som, meu: 1 }); const pSom = r.msg?.match(/Placa (\S+)/)?.[1]; await esp(500); B.limpa(); C.limpa(); r = await A.pede('multimidia', { k: 'v:' + pSom, op: 'caixa', g: { qtd: 2, pol: 10, cor: 1, agudos: 1 } }); ve('A instala a caixa de som no carro', r.ok, r); await esp(500); ve('B e C recebem o som do carro', [B, C].every(K => K.tem('multimidia').length || K.tem('som').length || K.vei.get(pSom)?.caixa), [B.ev.map(m => m.t).slice(-6), som]);
 
   // portão de base: o dono abre, os outros recebem
-  const g = pt('portao'); if (g) { await vai(g); B.limpa(); C.limpa(); await esp(800); r = await A.pede('portao', { pt: g.id }); await esp(900); ve('o portão abre para todo mundo', r.ok && [B, C].every(K => K.ev.some(m => /port/i.test(m.t))), [r, B.ev.map(m => m.t).slice(-6)]); }
+  const g = lojas.pts.find(p => p.t == 'portao' && p.k != 'oficina'); /* o portão da oficina de luxo começa aberto */ ve('há um portão de base', !!g); if (g) { await vai(g); B.limpa(); C.limpa(); await esp(800); r = await A.pede('portao', { pt: g.id }); await esp(900); ve('o portão abre para todo mundo', r.ok && [B, C].every(K => K.ev.some(m => /port/i.test(m.t))), [r, B.ev.map(m => m.t).slice(-6)]); }
 
   // queda e volta da conexão
   await vai(S); await parados(todos, 400); const lugarB = { ...pb }; A.limpa(); B.w.close(); await esp(500); ve('A e C percebem que B caiu', A.tem('jogSai').some(m => m.sid == B.sid) && !C.jog.has(B.sid));
