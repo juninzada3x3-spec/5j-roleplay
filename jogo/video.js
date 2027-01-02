@@ -45,7 +45,7 @@ var VIDEO = (() => {
   const perfil = (nome, d, l, x) => ({ nome, d, x, op: Object.fromEntries(Object.keys(O).map((k, i) => [k, l[i] ?? x[k]])) }); // opção que não está na lista vem no fim, com nome
   //                 tex aniso aa som somD refl esp mar agua vegQ vegD cons veic pess part luz longe geo trans ao bloom raios borr desf nuv nev pos det gra
   const PERFIS = {
-    muitobaixo: perfil('Muito baixo', 'O máximo de quadros e a menor demora no mouse.', [2, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 2, 1, 2, 1, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0], { teto: .85, alvo: 180, molha: 0, contato: 0, ssr: 0, facho: 0, adapta: 0 }),
+    muitobaixo: perfil('Muito baixo', 'O máximo de quadros e a menor demora no mouse.', [2, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 2, 1, 2, 1, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0], { teto: .85, alvo: 180, molha: 0, contato: 2, ssr: 0, facho: 0, adapta: 0 }),
     baixo: perfil('Baixo', 'Para computadores mais simples.', [3, 2, 1, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 0, 0, 0, 0, 0, 2, 4, 4, 2, 2], { teto: .9, alvo: 90, molha: 2, contato: 2, ssr: 0, facho: 0, adapta: 0 }),
     medio: perfil('Médio', 'Equilíbrio entre beleza e quadros.', [4, 4, 3, 4, 3, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 3, 5, 4, 4, 3, 2, 0, 0, 0, 4, 4, 4, 4, 3], { teto: 1, alvo: 90, molha: 4, contato: 4, ssr: 0, facho: 3, adapta: 2 }),
     alto: perfil('Alto', 'Boa qualidade, reflexos e luz melhor.', [4, 4, 4, 5, 5, 4, 4, 5, 5, 5, 4, 5, 5, 5, 4, 5, 5, 5, 6, 4, 3, 4, 0, 3, 4, 4, 4, 4, 4], { teto: 1.5, alvo: 60, molha: 4, contato: 4, ssr: 4, facho: 3, adapta: 2 }),
