@@ -110,9 +110,17 @@ var MAPA = (() => {
       mudouExtras(); if (V.aberto) refaz();
     });
   }
+  // só quem é de facção: as plantações e o ponto de venda dos territórios que ela domina
+  let ilic = [], chaveIlic = '';
+  function ilicitos() {
+    const F = joga()?.E?.fac, T = joga()?.terr || [], chave = F ? F.i + ':' + T.join() : '';
+    if (chave === chaveIlic) return ilic;
+    chaveIlic = chave; pontosMapa = null;
+    return ilic = !F ? [] : PLANTA.pontos(DADOS.pontos).filter(p => p.t == 'canteiro' || p.t == 'boca' && T[p.fac] === F.i).map(p => { const n = p.t == 'boca' ? 'Ponto de venda' : p.lugar, ba = bairroDe(p.x, p.z); return { n, c: 'lugar', ic: 'marcas', cat: 'outros', g: 'serv', t: p.t == 'boca' ? 'Facção' : 'Plantação', ba, x: p.x, y: p.y, z: p.z, q: semAcento(n + ' ' + ba) }; });
+  }
   function pontos() {
-    const minhas = proprias();
-    return pontosMapa ||= lista().concat(minhas, maisPontos());
+    const minhas = proprias(), meus = ilicitos();
+    return pontosMapa ||= lista().concat(minhas, maisPontos(), meus);
   }
   function marcaMinha(x, z, n) {
     if (marcas.length >= 30) return window.TELA?.aviso('Você já tem 30 marcas. Apague uma antes.', 'mau');
