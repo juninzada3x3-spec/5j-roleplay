@@ -218,3 +218,17 @@ def rosa3d(pos,t,m,mf=None,giro=0):
             for v in range(8):
                 for u in range(4):F.append((v*5+u,v*5+u+1,v*5+u+6,v*5+u+5))
             me=bpy.data.meshes.new('f');me.from_pydata(V,[],F);o=bpy.data.objects.new('f',me);bpy.context.collection.objects.link(o);me.materials.append(mf);[setattr(f,'use_smooth',True) for f in me.polygons]
+
+def fura(m,formas):
+    """some com o que fica dentro ('o') ou fora ('O') das formas, com borda lisa"""
+    n=m.node_tree.nodes;l=m.node_tree.links;b=n['Principled BSDF'];at=n.new('ShaderNodeAttribute');at.attribute_name='par';s=n.new('ShaderNodeSeparateXYZ');l.new(at.outputs['Vector'],s.inputs[0]);X,Y,Z=s.outputs
+    def mt(op,a,c):
+        q=n.new('ShaderNodeMath');q.operation=op
+        for i,v in enumerate((a,c)):
+            if isinstance(v,(int,float)):q.inputs[i].default_value=v
+            else:l.new(v,q.inputs[i])
+        return q.outputs[0]
+    A=None
+    for t,cx,cy,rx,ry in formas:
+        dx=mt('DIVIDE',mt('SUBTRACT',X,cx),rx);dy=mt('DIVIDE',mt('SUBTRACT',Y,cy),ry);d=mt('ADD',mt('MULTIPLY',dx,dx),mt('MULTIPLY',dy,dy));f=mt('GREATER_THAN',d,1.0) if t=='o' else mt('LESS_THAN',d,1.0);A=f if A is None else mt('MULTIPLY',A,f)
+    l.new(A,b.inputs['Alpha'])

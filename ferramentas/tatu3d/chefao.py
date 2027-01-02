@@ -14,8 +14,10 @@ c=J('head');h=bl(J('head'));d2=bl(J('finger2-2.R'));d3=bl(J('finger3-2.R'));pt=(
 # charuto entre o indicador e o médio, apontando para cima e para fora
 meio=(d2+d3)/2+np.array([0,-.10,0]);e=np.array([-.35,-.45,.55]);e/=np.linalg.norm(e);fo=mat('folha',.13,.7,ruido=9);ci=mat('cinza',.7,.95,ruido=14);an=mat('anel',.8,.2,metal=1)
 a=meio-e*.35;b=meio+e*.72;tubo(a,b,.088,fo);tubo(b,b+e*.28,.086,ci,.07);tubo(meio-e*.10,meio+e*.08,.094,an)
-roleta((h[0]+.1,3.0,h[2]+.35),3.2,(82,8,-6))
-carta('A','e',(-2.15,-2.2,h[2]-3.55),(72,18,8));carta('K','e',(-1.25,-2.4,h[2]-3.75),(72,2,4));dado((1.05,-2.9,h[2]-3.75),(12,8,34));dado((1.95,-2.6,h[2]-3.55),(100,20,-25))
+SO=os.environ.get('SO')
+if not SO:roleta((h[0]+.1,3.0,h[2]+.35),3.2,(82,8,-6))
+if not SO:
+    carta('A','e',(-2.15,-2.2,h[2]-3.55),(72,18,8));carta('K','e',(-1.25,-2.4,h[2]-3.75),(72,2,4));dado((1.05,-2.9,h[2]-3.75),(12,8,34));dado((1.95,-2.6,h[2]-3.55),(100,20,-25))
 luz('a',(-8,-9,h[2]+6),(0,0,h[2]-.5),900,2.5);luz('b',(8,2.2,h[2]+3),(0,0,h[2]),900,2.5);luz('r',(0,-4,h[2]+9),(0,3,h[2]+1),420,3);luz('f',(4,-14,h[2]-2),(0,0,h[2]-2),170,7)
-camera((.5,-24,h[2]-.6),(0,0,h[2]-.72),96,int(900*R/100),int(1215*R/100),24 if R<80 else 80)
-grava('/tmp/tt/chefao0.png')
+camera((.4,-22,h[2]+.25),(.05,0,h[2]+.12),150,int(900*R/100),int(1000*R/100),30) if SO else camera((.5,-24,h[2]-.6),(0,0,h[2]-.72),96,int(900*R/100),int(1215*R/100),24 if R<80 else 80)
+grava('/tmp/tt/chefeso0.png' if SO else '/tmp/tt/chefao0.png')
