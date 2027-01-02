@@ -72,4 +72,12 @@ for (const K of motos) for (const kmh of [20, 50, 90, 200]) {
     assert.ok(maior <= (kmh <= 50 ? 23 : 38.5), `${K.id} ${kmh} km/h inclinou ${maior.toFixed(1)}°`); giros.push(yaw); }
   assert.ok(Math.abs(giros[0] - giros[1]) < Math.abs(giros[1]) * .03 + .01, K.id + ' igual em 30 e 144 quadros');
 }
+// soltou a tecla até 40 km/h: o rumo gira no máximo 10°; trocar de lado leva até meio segundo
+for (const K of motos) for (const kmh of [10, 20, 30, 40, 90, 200]) for (const fps of [30, 60, 144]) {
+  const vel = Math.min(kmh / 3.6, K.vmax), A = { K, ent: 1.4, ade: K.ader, pot: K.acel, vm: K.vmax, fre: K.freio, resto: 0, chao: true }, v = { v: vel, vl: 0, wy: 0, est: 0, gas: 1, ax: 0, ay: 0 };
+  const roda = (est, T, cada) => { for (let i = 0; i < fps * T; i++) { D.moto(v, { gas: 1, est, mao: 0 }, 1 / fps, A); v.v = vel; cada((i + 1) / fps); } };
+  if (kmh <= 40) { roda(1, 3, () => {}); let gira = 0; roda(0, 2, () => gira += v.wy / fps); assert.ok(Math.abs(gira) * 180 / Math.PI <= 10, `${K.id} ${kmh} km/h ${fps} q/s: girou ${(gira * 180 / Math.PI).toFixed(1)}° depois de soltar`); }
+  roda(1, 3, () => {}); const w = v.wy; let troca = null; roda(-1, 2, t => { if (troca === null && v.wy <= -.9 * w) troca = t; });
+  assert.ok(troca !== null && troca <= .52, `${K.id} ${kmh} km/h ${fps} q/s: troca de lado em ${troca}`);
+}
 console.log(motos.length+' motos: geometria válida, assentos, rodas, três pisos e 30/60/120 Hz OK');

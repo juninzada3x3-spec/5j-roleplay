@@ -146,7 +146,7 @@ var DIRECAO = (() => {
   // teclado da moto: a curva cresce enquanto a tecla está apertada (toque curto corrige pouco) e desfaz depressa ao soltar
   function guidao(v, alvo, dt) {
     alvo = lim(alvo, -1, 1); let c = v.curva || 0; const ab = abs(v.v);
-    for (let t = min(dt, .1); t > 1e-9; t -= 1/120) { const h = min(t, 1/120), taxa = abs(alvo) < .01 ? 16 : alvo * c < 0 ? 15 : abs(alvo) < abs(c) ? 16 : mis(7, 3.6, sua(8, 40, ab)); c += lim(alvo - c, -taxa * h, taxa * h); }
+    for (let t = min(dt, .1); t > 1e-9; t -= 1/120) { const h = min(t, 1/120), taxa = abs(alvo) < .01 ? mis(22, 16, sua(11.5, 18, ab)) /* em baixa a volta é bem mais rápida que a ida */ : alvo * c < 0 ? 15 : abs(alvo) < abs(c) ? 16 : mis(7, 4.4, sua(8, 40, ab)); c += lim(alvo - c, -taxa * h, taxa * h); }
     return v.curva = abs(c) < .001 ? 0 : c;
   }
   const jeitoM = K => K.jeito_ || (K.jeito_ = { ...M.base, ...M[K.id], inc: INC[K.id] || 32, ...K.dir });
@@ -165,7 +165,8 @@ var DIRECAO = (() => {
     // Inclinação equilibrada: amortecimento crítico, integração estável mesmo a 30 FPS,
     // menos atraso ao trocar de lado e volta plana em manobras/quando se solta o guidão.
     const w = Q.w * 1.35 * mis(1, .86, min(1, ab / 50)), Z = max(1, Q.z);
-    const wv = abs(est) < .05 ? w * 1.25 : w; // soltou: endireita mais depressa, ainda sem balançar
+    const solto = abs(c.est) < .01, devagar = 1 - sua(11.5, 18, ab); // devagar: até uns 40 km/h
+    const wv = solto ? w * (1.25 + .35 * devagar) : al * v.tomb < 0 ? w * 1.7 : w; // soltou ou trocou de lado: a moto levanta mais depressa, ainda sem balançar
     for (let t = min(dt, .1); t > 0; t -= 1/120) {
       const h = min(t, 1/120);
       v.wt += (wv * wv * (al - v.tomb) - 2 * Z * wv * v.wt) * h;
@@ -174,7 +175,8 @@ var DIRECAO = (() => {
     v.tomb = lim(v.tomb, -.70, .70);
     const wk = s * manobra, wb = lim(v.tomb / teto, -1, 1) * min(latM, ab * ab * tan(Q.vira) / L) / max(ab, 4) * sign(s);
     const giroM = min(ab * tan(Q.vira) / L, latM / max(ab, 1)), giro = lim(mis(wk, wb, q), -giroM, giroM);
-    v.wy = apr(v.wy, giro, 23, dt);
+    // soltou em baixa: o rumo para de girar quase na hora, sem esperar a moto terminar de levantar
+    v.wy = apr(v.wy, solto ? giro * (1 - devagar) : giro, solto ? mis(23, 25, devagar) : 23, dt);
     if (abs(v.v) < .03 || s * v.v <= 0) { v.wy = 0; v.vl = 0; }
     v.vl = apr(v.vl, 0, 9, dt);
     // a roda da frente mostra o arco que a moto está fazendo
