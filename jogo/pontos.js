@@ -80,3 +80,5 @@
   lote('roupas', 'Moda do Alto, Pescadores', 1470.83, 62.16, 4354.84, 6.545, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Moda do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
   lote('barbearia', 'Barbearia do Alto, Pescadores', 1475.39, 62.16, 4360.94, 10.472, 5.6, 5.2, { topo: 1, mir: 'Vila dos Pescadores', nome: 'Barbearia do Alto', cor: ['#0f5a66','#f4efe2','#ffffff'] });
 }
+// plantações escondidas na mata da serra (jogo/ilicitos.js). Só no FIM: o número do ponto fica guardado. Lugar já livre de árvore, por isso tem posição fixa
+for (const [n, x, y, z] of [['Plantação do Poente', 1095.6, 92.4, 1917.5], ['Plantação do Norte', 2523.2, 18.55, 1035.7], ['Plantação da Grota', 2730.2, 13.07, 2106.8]]) DADOS.pontos.push({ k: 'jogo', t: 'canteiro', n, x, z, w: 9, d: 9, fixo: 1, oculto: 1, pos: [x, y, z, 0], alto: 2 });
