@@ -265,15 +265,21 @@ def frente(m,c):
     # garfo invertido, mesas, guidão alto, protetores de mão, retrovisores, freios e para-lama
     R,zf,gui=c['R'],c['zf'],c['gui']; gx,gy,gz=gui; tx=c['Lf']/2+.048
     base=A((zf,R)); topo=A((gz+.065,gy-.105)); at=lambda k:base+(topo-base)*k; P=lambda k,x=tx,dz=0.:(x,at(k)[1],at(k)[0]+dz); d=unit(A(P(1))-A(P(0)))
-    G='guidao'; m.lados=1
-    m.tubo(G,'cromo',[P(.03),P(.46)],.0215,16)
-    m.tubo(G,'preto',[P(.39),P(.41),P(.44)],[.027,.035,.033],18,tampa=False)
-    m.tubo(G,'ouro' if c['bico'] else 'preto',[P(.435),P(1.06)],.0315,20)
+    G='guidao'; m.lados=1; e=c.get('grosso',1.)   # e<1: garfo fino de moto pequena
+    m.tubo(G,'cromo',[P(.03),P(.46)],.0215*e,16)
+    if c.get('sanfona'):
+        # garfo comum: bainha escura embaixo e sanfona de borracha no meio
+        m.tubo(G,'preto',[P(.05),P(.36)],.028*e,16)
+        for i in range(7): k=.40+i*.027; m.tubo(G,'couro',[P(k),P(k+.013),P(k+.026)],[.026*e,.034*e,.026*e],14,k=1,tampa=False)
+    else: m.tubo(G,'preto',[P(.39),P(.41),P(.44)],[.027,.035,.033],18,tampa=False)
+    m.tubo(G,'ouro' if c['bico'] else 'preto',[P(.435),P(1.06)],.0315*e,20)
     m.cil(G,'preto',P(1.075),.025,.014,'y',14,.003); m.parafuso(G,P(1.09),tuple(d),.012)
     m.solido(G,'alum',[(zf+.032,R-.028),(zf-.012,R-.040),(zf-.070,R+.060),(zf-.062,R+.105),(zf-.040,R+.120),(zf-.004,R+.075),(zf+.028,R+.020)],tx-.022,tx+.022,.009)
     m.parafuso(G,(tx+.022,R,zf),(1,0,0),.015)
+    if c.get('um_disco'): m.lados=0
     pinca(m,G,tx-.027,(zf-.120,R+.085),(zf,R),'preto' if c['bico'] else 'freio',lados=0)
     m.tubo(G,'fresta',[(tx-.008,R+.14,zf-.14),(tx+.024,R+.25,zf-.10),(tx+.014,gy-.20,gz+.11),(.075,gy-.07,gz+.08),(gx-.12,gy+.012,gz-.006)],.0048,6)
+    m.lados=1
     for k,h,mt in((.80,.040,'preto'),(1.005,.030,'alum')):
         cy,cz=at(k)[1],at(k)[0]
         m.lados=0
@@ -296,10 +302,11 @@ def frente(m,c):
     m.cil(G,'alum',(gx-.135,gy+.048,gz+.010),.023,.038,'y',14,.004); m.cil(G,'preto',(gx-.135,gy+.071,gz+.010),.025,.010,'y',14,.002)
     m.caixa(G,'preto',(gx-.125,gy+.015,gz+.008),(.040,.036,.052),.010)
     # protetor de mão
+    maos=c.get('maos',1)
     a=[(gx-.130,gy+.015,gz+.050),(gx-.055,gy+.050,gz+.085),(gx+.035,gy+.040,gz+.075),(gx+.085,gy+.008,gz+.015)]
     b=[(gx-.125,gy-.025,gz+.052),(gx-.050,gy-.045,gz+.082),(gx+.035,gy-.044,gz+.070),(gx+.082,gy-.022,gz+.010)]
-    m.faixa(G,'preto' if not c['malas'] else 'pint',a,b,.022,14,5,fora=(gx-.04,gy,gz-.10))
-    m.tubo(G,'alum',[a[0],a[1],a[2],(gx+.088,gy+.006,gz+.010),(gx+.072,gy-.003,gz-.045)],.0075,8)
+    if maos: m.faixa(G,'preto' if not c['malas'] else 'pint',a,b,.022,14,5,fora=(gx-.04,gy,gz-.10))
+    if maos: m.tubo(G,'alum',[a[0],a[1],a[2],(gx+.088,gy+.006,gz+.010),(gx+.072,gy-.003,gz-.045)],.0075,8)
     # retrovisores
     m.tubo(G,'preto',[(gx-.145,gy+.030,gz+.015),(gx-.110,gy+.120,gz+.022),(gx-.050,gy+.185,gz+.008)],.0065,8)
     def esp(z,s): x=gx-.085; return [(x,gy+.200+.030*s,z),(x+.035,gy+.205+.048*s,z-.004),(x+.105,gy+.212+.038*s,z-.014),(x+.130,gy+.215+.012*s,z-.020)]
