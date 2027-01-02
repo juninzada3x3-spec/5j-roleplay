@@ -139,7 +139,7 @@ var DIRECAO = (() => {
   const limFuro = n => n <= 1 ? mis(60, 20, n) : n <= 2 ? mis(20, 14, n - 1) : max(9, mis(14, 9, (n - 2) / 2));
   // moto: primeiro deita, depois faz a curva. w: rapidez para deitar; emp: tendência de empinar na arrancada
   const M = { base: { vira: .62, vc: 54, g: 1.92, w: 13.0, z: .96, emp: 0, troca: .10 }, moto_popular: { w: 13.6, g: 1.90 }, moto_trilha: { w: 13.0, vira: .64, emp: .10 }, moto_esportiva: { w: 14.9, g: 1.98, vira: .52, emp: .30, troca: .055 }, moto_alta: { w: 15.5, z: 1.0, g: 1.86, emp: .10 }, moto_policial: { w: 12.4, emp: .08 }, gov_moto: { w: 12.4, emp: .08 }, moto_carioca: { w: 14.3, vira: .60, g: 1.94 }, moto_noturna7: { w: 14.9, emp: .22, troca: .08 }, moto_noturna9: { w: 15.1, emp: .38, troca: .06, g: 1.95 }, moto_centauro: { w: 15.6, g: 2.0, vira: .50, emp: .32, troca: .045 }, moto_sertao: { w: 14.8, vira: .64, emp: .16, g: 1.90 }, moto_classica: { w: 12.8, vira: .66, emp: .06, g: 1.82, troca: .11 }, moto_arara: { w: 15.8, vira: .72, emp: .18, g: 1.91, troca: .08 }, moto_vesper: { w: 16.8, vira: .54, emp: .25, g: 2.02, troca: .055 } };
-  const FORCA = 1.55; // a moto faz mais curva do que a inclinação sozinha faria, para obedecer ao teclado
+  // Assistência de curva contínua por velocidade, independente da posição do acelerador.
   const jeitoM = K => K.jeito_ || (K.jeito_ = { ...M.base, ...M[K.id], ...K.dir });
   function moto(v, c, dt, A) {
     const Q = jeitoM(A.K), L = A.ent, est = volante(v, c.est, dt, 0, true), s = v.v, ab = abs(s), fuM = A.fu, ayM = A.ade * Q.g * (fuM ? 1 - min(.5, fuM.f * .16 + fuM.t * .09) : 1), hand = c.mao && A.chao ? 1 : 0; v.tomb = v.tomb || 0; v.wt = v.wt || 0;
@@ -147,10 +147,13 @@ var DIRECAO = (() => {
     const gas = v.gas; let a = 0; if (gas > .02 && s > -.6) a = A.pot ? min(ayM * .95, motor(v, A.pot, A.vm, gas, Q, dt)) : 0; else if (gas < -.02) a = s > .6 ? -min(A.fre * -gas, ayM * .82) : A.pot * .55 * gas * max(0, 1 - ab / 5); else if (gas > .02) a = A.fre * gas; if (!(gas > .02 && s > -.6)) v.tTr = 0; if (hand) a = -sign(s) * min(18, ab / dt); a = tracao(v, a, A, true);
     if (fuM) a -= sign(s) * (max(0, ab - limFuro(min(4, fuM.f * .8 + fuM.t * .6))) * 1.6 + min(ab, 6) * .08 * fuM.n);
     v.v += (a + (A.resto || 0)) * dt; if (hand && (abs(v.v) < .25 || s * v.v <= 0)) v.v = 0; const kFr = 1 - .35 * min(1, abs(min(0, a)) / (ayM * .8)); // freando forte sobra menos pneu para a curva
-    // acelerando com o guidão todo virado o pneu segura mais (como no carro): a curva fecha sem cortar o motor nem frear
-    const apoio = hand ? 0 : sua(.5, .96, abs(est)) * sua(14, 26, ab) * lim(gas, 0, 1), fk = FORCA * (1 + .9 * apoio);
-    const lat = est * min(fk * ayM * kFr, ab * ab * tan(Q.vira) / L);
-    const q = sua(2.2, 7.5, ab), al = atan(lat / (G * fk)) * mis(.25, 1, q);
+    // Manobra pela geometria da frente, curva pela inclinação. A carga de
+    // frenagem limita a curva, sem multiplicar o giro ao retomar o acelerador.
+    const fk = 1.32 + 1.00 * sua(11, 29, ab);
+    const q = sua(2.5, 8.5, ab), ang = est * Q.vira;
+    const manobra = tan(ang) / L, limite = ayM * kFr;
+    const lat = sign(est) * min(abs(manobra) * ab * ab, abs(est) * fk * limite);
+    const escala = .88, al = atan(lat / (G * fk)) * mis(.18, 1, q) * escala;
     // Inclinação equilibrada: amortecimento crítico, integração estável mesmo a 30 FPS,
     // menos atraso ao trocar de lado e volta plana em manobras/quando se solta o guidão.
     const w = Q.w * 1.20 * mis(1, .84, min(1, ab / 50)), Z = max(1, Q.z);
@@ -159,11 +162,19 @@ var DIRECAO = (() => {
       v.wt += (w * w * (al - v.tomb) - 2 * Z * w * v.wt) * h;
       v.tomb += v.wt * h;
     }
-    v.tomb = lim(v.tomb, -1.06, 1.06);
-    const wk = s * tan(est * Q.vira) / L, wb = fk * G * tan(v.tomb) / max(ab, 3) * (s < 0 ? -1 : 1);
-    v.wy = apr(v.wy, mis(wk, wb, q), 23, dt);
-    if (hand && v.v === 0) { v.wy = 0; v.vl = 0; }
-    v.vl = apr(v.vl, 0, 9, dt); v.est = apr(v.est, est * Q.vira * mis(1, .10, q) - v.wt * .035 * q, 18, dt);
+    const maxIncl = .93;
+    v.tomb = lim(v.tomb, -maxIncl, maxIncl);
+    if (abs(v.tomb) >= maxIncl && v.tomb * v.wt > 0) v.wt = 0;
+    const wk = s * manobra;
+    // Evita fechar a curva de uma vez ao frear ou inverter o sentido.
+    const wb = fk * G * tan(v.tomb / escala) / max(ab, 4) * sign(s);
+    const teto = min(ab * tan(Q.vira) / L, fk * limite / max(ab, 1));
+    const giro = lim(mis(wk, wb, q), -teto, teto);
+    v.wy = apr(v.wy, giro, giro * v.wy < 0 ? 23 : 18, dt);
+    if (abs(v.v) < .03 || s * v.v <= 0) { v.wy = 0; v.vl = 0; }
+    v.vl = apr(v.vl, 0, 9, dt);
+    const guia = atan(L * v.wy / (ab > .5 ? s : 1));
+    v.est = apr(v.est, mis(ang, guia - lim(v.wt * .015, -.06, .06), q), 18, dt);
     const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar

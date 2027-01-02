@@ -17,12 +17,25 @@ for (const K of motos) {
   assert.equal(partes.rodaF.piv[2], M.eixos[1], K.id);
   assert.equal(partes.rodaT.piv[2], M.eixos[0], K.id);
   assert.ok(M.eixos[1] - M.eixos[0] > 1.2, K.id);
+  if(K.id==='moto_popular') assert.ok(Math.abs(M.eixos[1]-M.eixos[0]-1.311)<1e-5);
+  if(K.id!=='moto_sertao') for(const roda of [partes.rodaF,partes.rodaT]){
+    const {P,G,n}=roda.op;
+    let raio=0, tala=Infinity;
+    for(let i=0;i<n;i++) if(G[i*4]===4){
+      const r=Math.hypot(P[3*i+1],P[3*i+2]);
+      raio=Math.max(raio,r);
+      tala=Math.min(tala,r);
+    }
+    assert.ok(Math.abs(raio-roda.piv[1])<.003,K.id+' contato do pneu');
+    assert.ok(tala>.207 && tala<.271,K.id+' encaixe no aro');
+  }
   let vertices = 0;
   for (const p of Object.values(partes)) for (const q of [p.op, p.vi]) {
     vertices += q.n;
     assert.ok(q.P.every(Number.isFinite), K.id + ' geometria');
     assert.ok(q.I.every(i => Number.isInteger(i) && i >= 0 && i < q.n), K.id + ' índices');
   }
+  if(K.id!=='moto_sertao') assert.ok(vertices<22000,K.id+' custo do modelo');
   assert.ok(vertices < 60000, K.id + ' limite HD');
   if (['moto_classica','moto_arara','moto_vesper'].includes(K.id))
     assert.ok(vertices < 22000 && K.preco > 0 && !K.vip && !K.serv, K.id + ' orçamento/modelo');
@@ -33,8 +46,17 @@ for (const K of motos) {
       A.resto=-(v.v*.018+Math.sign(v.v)*.32+v.v*Math.abs(v.v)*.0006);
       D.moto(v,{gas:v.gas,est,mao},dt,A);
       assert.ok([v.v,v.wy,v.est,v.tomb,v.wt,v.slip].every(Number.isFinite),K.id);
-      assert.ok(Math.abs(v.tomb)<=1.06,K.id+' inclinacao');
+      assert.ok(Math.abs(v.tomb)<=.93,K.id+' inclinacao');
     }};
+    // Mesmo guidão, mesma velocidade inicial. Retomar o motor não pode
+    // aplicar ganho instantâneo de curva durante a transição.
+    const inicio={...v,v:27,gas:0};
+    for(let i=0;i<fps;i++) D.moto(inicio,{est:1},dt,A);
+    const livre={...inicio,gas:0}, acelerando={...inicio,gas:1};
+    D.moto(livre,{est:1},dt,A);
+    D.moto(acelerando,{est:1},dt,A);
+    assert.ok(Math.abs(livre.wy-acelerando.wy)<.012,K.id+' tranco ao acelerar');
+    assert.ok(acelerando.v>livre.v,K.id+' aceleração em curva');
     roda(1,fps); assert.ok(v.wy>0,K.id);
     roda(-1,fps); assert.ok(v.wy<0,K.id);
     roda(0,fps*2); assert.ok(Math.abs(v.tomb)<.015 && Math.abs(v.wy)<.02,K.id+' centro');

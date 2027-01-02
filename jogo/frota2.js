@@ -4,17 +4,65 @@ var FROTA2 = (() => {
   const G = MODELOS, { m } = G, { em, cx, Q, pano, torno, cil, disco, esfera, tubo, haste, curva } = G.K, { PINT, SEG, VID, PNEU, CROMO, PRETO, PRETOB, FAROL, LANT, SETA, RE, FRESTA, ACO, LIGA, INT, BORR } = G.mats, { mis, sua, lim } = G, { PI, sin, cos, min, max, abs, pow, sign } = Math, TAU = PI * 2;
   const sp = (c, e) => sign(c) * pow(abs(c), 2 / e), C = fn => G.dentro('corpo', fn), V = fn => G.dentro('corpo', fn, 1);
   // corpo arredondado ao longo de z: f(z 0..1) devolve {x,y,w,h,e}
-  const loft = (z0, z1, f, mat, o = {}) => pano(o.nu || 18, o.nz || 14, (u, v) => { const t = v, s = f(t), a = -PI / 2 + u * TAU; return [(s.x || 0) + s.w * sp(cos(a), s.e || 2.4), s.y + s.h * sp(sin(a), s.e || 2.4), mis(z0, z1, t) + (s.z || 0)]; }, mat, { vira: true, dois: o.dois });
+  const loft = (z0, z1, f, mat, o = {}) => pano(o.nu || 18, o.nz || 14, (u, v) => { const t = v, s = f(t), a = -PI / 2 + u * TAU; return [(s.x || 0) + s.w * sp(cos(a), s.e || 2.4), s.y + s.h * sp(sin(a), s.e || 2.4), mis(z0, z1, t) + (s.z || 0)]; }, mat, { vira: !o.externo, dois: o.dois });
   const bola = t => Math.sqrt(max(0, 1 - pow(abs(t * 2 - 1), 2.6)));
   // ================= MOTOS =================
-  const rodaMoto = (R, L, est, frente) => { const r0 = R - L * .95; pano(36, 12, (u, v) => { const a = u * TAU, b = (v - .5) * PI * 1.25, r = R - L * .52 + cos(b) * L * .52, x = sin(b) * L * .5; return [x, sin(a) * r, cos(a) * r]; }, PNEU, { dois: 1 }); for (const s of [-1, 1]) em(0, 0, 0, 0, () => torno(0, 0, 0, [[r0 + .012, L * .30], [r0 - .012, L * .34], [r0 - .020, L * .10]], est == 'raio' ? CROMO : LIGA, 28, { dentro: 1 }), 0, s > 0 ? -PI / 2 : PI / 2); if (est == 'raio') { for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, d = a + (i % 2 ? .5 : -.5), x = i % 4 < 2 ? 1 : -1; haste([x * .035, sin(d) * .045, cos(d) * .045], [0, sin(a) * (r0 - .01), cos(a) * (r0 - .01)], .0022, CROMO, 4); } } else { const n = est == 'esporte' ? 5 : 6; for (let i = 0; i < n; i++) for (const g of [-.12, .12]) { const a = i / n * TAU; haste([0, sin(a) * .04, cos(a) * .04], [0, sin(a + g) * (r0 - .008), cos(a + g) * (r0 - .008)], .0125, LIGA, 6); } } em(0, 0, 0, 0, () => cil(0, -.06, 0, .038, .12, ACO, { n: 14 }), 0, -PI / 2); for (const s of frente ? [-1, 1] : [1]) em(s * (L * .5 + .014), 0, 0, 0, () => { torno(0, 0, 0, [[r0 * .70, -.003], [r0 * .70, .003], [r0 * .44, .003], [r0 * .44, -.003], [r0 * .70, -.003]], ACO, 26); // Suportes do disco presos ao cubo. A roda traseira usa um só disco.
+  // Nas motos a seção corre de trás para frente. A face externa aponta para fora.
+  const loftMoto = (a,b,fn,mat,o) => loft(a,b,fn,mat,{ ...o, externo: true });
+  function rodaMoto(R, L, est, frente, trilha = false) {
+    // Aro em polegadas. A largura do pneu só altera a seção lateral.
+    const aro = trilha && frente ? 21 : est == 'liga' || est == 'raio' ? 18 : 17;
+    const r0 = aro * .0127, rP = R - (trilha ? .012 : 0);
+    const perfil = [[.34,r0-.004],[.455,r0+.012],[.50,mis(r0,rP,.46)],
+      [.475,mis(r0,rP,.68)],[.39,mis(r0,rP,.85)],[.235,mis(r0,rP,.955)],[0,rP]];
+    pano(40,12,(u,v) => {
+      const a = u*TAU, t = 6 - abs(v-.5)*12, i = min(5,Math.floor(t));
+      const x = mis(perfil[i][0],perfil[i+1][0],t-i)*L*sign(.5-v);
+      const r = mis(perfil[i][1],perfil[i+1][1],t-i);
+      return [x,sin(a)*r,cos(a)*r];
+    },PNEU);
+    if (trilha) {
+      // Fileiras intercaladas de cravos com o topo no raio de contato.
+      for (let i=0;i<36;i++) {
+        const a=i*TAU/36;
+        em(0,cos(a)*(rP-.003),sin(a)*(rP-.003),0,()=>{
+          cx((i%2 ? 1 : -1)*L*.135,0,0,L*.53,.015,.034,PNEU,{r:0});
+        },a);
+      }
+    }
+    for (const s of [-1, 1]) em(0,0,0,0,()=>torno(0,0,0,
+      [[r0+.005,L*.38],[r0-.005,L*.39],[r0-.015,L*.32],[r0-.017,0]],
+      est == 'raio' ? CROMO : LIGA,32),0,s>0 ? -PI/2 : PI/2);
+    if (est == 'raio') {
+      for (let i=0;i<32;i++) {
+        const a=i/32*TAU, d=a+(i%2 ? .5 : -.5), x=i%4<2 ? 1 : -1;
+        haste([x*.035,sin(d)*.036,cos(d)*.036],[0,sin(a)*(r0-.015),cos(a)*(r0-.015)],.0022,CROMO,4);
+      }
+    } else {
+      const n=est=='esporte' ? 5 : 6;
+      for (let i=0;i<n;i++) {
+        const a=i/n*TAU;
+        const p=(d,r)=>[0,sin(d)*r,cos(d)*r];
+        haste(p(a,.026),p(a+.073,.098),.017,LIGA,7);
+        for (const g of [-.105,.205]) haste(p(a+.073,.09),p(a+g,r0-.014),.010,LIGA,6);
+      }
+    }
+    em(0,0,0,0,()=>cil(0,-.066,0,.038,.132,ACO,{n:16}),0,-PI/2);
+    const rd=r0*(frente && est=='esporte' ? .72 : .56);
+    for(const s of frente && est=='esporte' ? [-1,1] : [1]) em(s*min(.067,L*.45+.012),0,0,0,()=>{
+      torno(0,0,0,[[rd,-.003],[rd,.003],[rd-.034,.003],[rd-.034,-.003],[rd,-.003]],ACO,32);
+      for(let i=0;i<20;i++){
+        const a=i*TAU/20, r=rd-.012-(i%2)*.008;
+        disco(cos(a)*r,s*.004,sin(a)*r,.0045,FRESTA,5,s);
+      }
       for (let j=0;j<5;j++) {
         const a=j*TAU/5, b=a+.21;
         Q([cos(a)*r0*.26,0,sin(a)*r0*.26],[cos(b)*r0*.26,0,sin(b)*r0*.26],
-          [cos(b+.16)*r0*.51,0,sin(b+.16)*r0*.51],[cos(a+.16)*r0*.51,0,sin(a+.16)*r0*.51],ACO);
-        disco(cos(a)*r0*.57,s*.004,sin(a)*r0*.57,.006,FRESTA,6,s);
+          [cos(b+.16)*(rd-.03),0,sin(b+.16)*(rd-.03)],[cos(a+.16)*(rd-.03),0,sin(a+.16)*(rd-.03)],ACO);
+
       }
-      disco(0, 0, 0, r0 * .30, PRETO, 14, 1); disco(0, 0, 0, r0 * .30, PRETO, 14, -1); }, 0, -PI / 2); };
+      disco(0, 0, 0, r0 * .30, PRETO, 14, 1); disco(0, 0, 0, r0 * .30, PRETO, 14, -1); }, 0, -PI / 2);
+  }
   const MO = {
     popular: { R: .30, Lf: .085, Lt: .10, zr: -.64, zf: .66, banco: .80, tq: [.13, .10, .21], gui: [.35, 1.03, .30], est: 'liga', bag: 1 }, esportiva: { R: .30, Lf: .12, Lt: .18, zr: -.70, zf: .70, banco: .83, tq: [.17, .13, .25], gui: [.31, .90, .42], est: 'esporte', carena: 1, pose: 'esporte' }, trilha: { R: .335, Lf: .09, Lt: .115, zr: -.70, zf: .74, banco: .92, tq: [.11, .10, .20], gui: [.40, 1.17, .30], est: 'raio', alta: 1 }, alta: { R: .315, Lf: .125, Lt: .19, zr: -.76, zf: .80, banco: .80, tq: [.18, .14, .27], gui: [.40, 1.07, .36], est: 'esporte', bolha: 1, malas: 1 }, policial: { R: .315, Lf: .125, Lt: .19, zr: -.76, zf: .80, banco: .80, tq: [.18, .14, .27], gui: [.40, 1.07, .36], est: 'esporte', bolha: 1, malas: 1, pol: 1 }, escolta: { R: .315, Lf: .125, Lt: .19, zr: -.76, zf: .80, banco: .80, tq: [.18, .14, .27], gui: [.40, 1.07, .36], est: 'esporte', bolha: 1, malas: 1, gov: 1 },
   };
@@ -27,20 +75,47 @@ var FROTA2 = (() => {
       const ey = s.alta ? yb - .22 : R + .02; tubo(curva([[.06, R + .24, .14], [.10, R + .10, .24], [.12, R - .08, .10], [.14, R - .06, -.20], [.155, ey - .02, -.42]], 6), .020, CROMO, 8); em(.165, ey, -.42, 0, () => torno(0, 0, 0, [[.022, 0], [.050, .05], [.054, .36], [.042, .42], [.026, .42], [.022, .36]], s.carena || s.alta ? mot : CROMO, 16), -PI / 2 + .16);
       tubo(curva([[-.075, R + .10, zr], [-.085, R + .085, -.35], [-.085, R + .09, -.16]], 4), .006, FRESTA, 5); cx(-.09, R + .015, (zr - .16) / 2, .012, .09, -zr - .16, PRETO, { r: .004 });
       // tanque, banco, rabeta
-      loft(-.13, .36, t => ({ y: yT - .02 + sin(t * PI) * .03 + t * .045, w: tq[0] * pow(bola(mis(.06, .97, t)), .7), h: tq[1] * pow(bola(mis(.06, .97, t)), .7) * (.75 + .35 * t), e: 2.6 }), cor, { nz: 18 }); em(0, yT + tq[1] + .035, .16, 0, () => cil(0, -.02, 0, .032, .025, CROMO, { n: 16 }), .16);
-      loft(-.80, -.02, t => ({ y: yb - .045 + sua(.55, .15, t) * (s.carena ? .10 : .045) - sin(t * PI) * .012, w: mis(.095, .125, sin(t * PI * .8)) * pow(bola(mis(.04, .93, t)), .35), h: .050, e: 3 }), INT('#17181a', .75), { nz: 18 });
-      loft(-.92, -.16, t => ({ y: yb - .115 + (1 - t) * (s.carena || s.alta ? .11 : .035), w: mis(.055, .13, sua(0, .7, t)) * pow(bola(mis(.05, .99, t)), .4), h: .058, e: 2.8 }), cor, {}); for (const x of [-1, 1]) { loft(-.36, .12, t => ({ x: x * .118, y: yb - .15 - t * .02, w: .018 * bola(mis(.05, .95, t)), h: .085 * bola(mis(.05, .95, t)), e: 2.4 }), s.alta ? SEG : cor, { nz: 10, nu: 12 }); if (!s.carena) tubo(curva([[x * .11, yb + .02, -.40], [x * .13, yb + .04, -.62], [x * .07, yb + .05, -.88]], 5), .011, PRETO, 6); }
+      loftMoto(-.13, .36, t => ({ y: yT - .02 + sin(t * PI) * .03 + t * .045, w: tq[0] * pow(bola(mis(.06, .97, t)), .7), h: tq[1] * pow(bola(mis(.06, .97, t)), .7) * (.75 + .35 * t), e: 2.6 }), cor, { nz: 18 }); em(0, yT + tq[1] + .035, .16, 0, () => cil(0, -.02, 0, .032, .025, CROMO, { n: 16 }), .16);
+      loftMoto(-.80, -.02, t => ({ y: yb - .045 + sua(.55, .15, t) * (s.carena ? .10 : .045) - sin(t * PI) * .012, w: mis(.095, .125, sin(t * PI * .8)) * pow(bola(mis(.04, .93, t)), .35), h: .050, e: 3 }), INT('#17181a', .75), { nz: 18 });
+      loftMoto(-.92, -.16, t => ({ y: yb - .115 + (1 - t) * (s.carena || s.alta ? .11 : .035), w: mis(.055, .13, sua(0, .7, t)) * pow(bola(mis(.05, .99, t)), .4), h: .058, e: 2.8 }), cor, {}); for (const x of [-1, 1]) { loftMoto(-.36, .12, t => ({ x: x * .118, y: yb - .15 - t * .02, w: .018 * bola(mis(.05, .95, t)), h: .085 * bola(mis(.05, .95, t)), e: 2.4 }), s.alta ? SEG : cor, { nz: 10, nu: 12 }); if (!s.carena) tubo(curva([[x * .11, yb + .02, -.40], [x * .13, yb + .04, -.62], [x * .07, yb + .05, -.88]], 5), .011, PRETO, 6); }
       const zl = -.93, yl = yb - .06 + (s.carena || s.alta ? .06 : 0); cx(0, yl - .03, zl + .012, .13, .055, .035, LANT, { r: .012, n: 2 }); for (const x of [-1, 1]) { haste([0, yl - .06, zl + .05], [x * .13, yl - .055, zl + .02], .006, PRETO, 5); cx(x * .155, yl - .075, zl + .02, .05, .035, .035, SETA, { r: .012, n: 2 }); } haste([0, yl - .05, zl + .05], [0, yl - .22, zl - .05], .012, PRETO, 6); em(0, 0, 0, 0, () => G.placa(0, yl - .27, zl - .055, -1, .20, .14)); // paralama de trás
       pano(10, 3, (u, v) => { const a = mis(.55, 2.35, u), r = R + .035; return [(v - .5) * (s.Lt + .04), R + sin(a) * r, zr - cos(a) * r]; }, PRETO, { dois: 1 });
       if (s.bag) { for (const x of [-1, 1]) haste([x * .10, yb + .01, -.62], [x * .10, yb + .05, -.98], .010, PRETO, 5); }
-      if (s.carena) { for (const x of [-1, 1]) { pano(12, 6, (u, v) => { const z = mis(-.16, .60, u), top = mis(yT - .05, yT + .02, u), bot = mis(R - .06, R + .30, pow(u, 1.6)), y = mis(bot, top, v); return [x * (.165 + .035 * sin(v * PI) - .05 * pow(u, 3)), y, z]; }, cor, { dois: 1, vira: x < 0 }); pano(8, 3, (u, v) => { const z = mis(-.08, .42, u), y = mis(R + .10, R + .16, v) + u * .10; return [x * (.205 - .03 * pow(u, 3)), y, z]; }, SEG, { dois: 1 }); } loft(.34, .80, t => ({ y: mis(.93, .80, t), w: .185 * pow(1 - pow(t, 2.4), .5), h: .155 * pow(1 - pow(t, 2.4), .5), e: 2.4 }), cor, { nz: 14, dois: 1 }); for (const x of [-1, 1]) { em(x * .085, .815, .705, x * .42, () => cx(0, -.02, 0, .11, .038, .02, FAROL, { r: .012, n: 2 }), .3); haste([x * .15, .98, .46], [x * .29, 1.05, .40], .009, PRETO, 5); cx(x * .33, 1.015, .40, .12, .07, .03, PRETOB, { r: .02, n: 2 }); } }
-      if (s.bolha) { loft(.26, .78, t => ({ y: mis(1.0, .86, t), w: .23 * pow(1 - pow(t, 2.6), .5), h: .19 * pow(1 - pow(t, 2.6), .5), e: 2.5 }), cor, { nz: 14, dois: 1 }); for (const x of [-1, 1]) { em(x * .09, .88, .70, x * .40, () => cx(0, -.03, 0, .12, .055, .02, FAROL, { r: .016, n: 2 }), .3); pano(10, 5, (u, v) => { const z = mis(-.02, .50, u), y = mis(R + .06 + u * .16, yT - .02, v); return [x * (.19 + .03 * sin(v * PI) - .03 * u * u), y, z]; }, s.pol ? SEG : cor, { dois: 1, vira: x < 0 }); } }
-      if (s.malas) { for (const x of [-1, 1]) cx(x * .30, yb - .27, -.70, .22, .30, .48, s.pol ? SEG : cor, { r: .06, n: 3 }); cx(0, yb + .04, -.86, .38, .25, .34, s.pol ? SEG : cor, { r: .07, n: 3 }); if (s.pol) { for (const x of [-1, 1]) { const w = .20; x > 0 ? G.texto([.413, yb - .16, -.70 + w], [.413, yb - .16, -.70 - w], [.413, yb - .06, -.70 - w], [.413, yb - .06, -.70 + w], 1) : G.texto([-.413, yb - .16, -.70 - w], [-.413, yb - .16, -.70 + w], [-.413, yb - .06, -.70 + w], [-.413, yb - .06, -.70 - w], 1); cx(x * .16, 1.02, .62, .05, .05, .05, m(x > 0 ? 'giroA' : 'giroB', x > 0 ? '#d3161e' : '#1a3fd6', .1), { r: .02, n: 2 }); } haste([.12, yb + .28, -1.0], [.12, yb + .62, -1.02], .010, PRETO, 6); cx(.12, yb + .60, -1.02, .07, .08, .07, m('giroA', '#d3161e', .1), { r: .03, n: 2 }); } } /* escolta do governo: luz pequena, sem letreiro */ if (s.gov) { for (const x of [-1, 1]) { const k = m(x > 0 ? 'giroA' : 'giroB', x > 0 ? '#a01018' : '#142f9c', .1); cx(x * .13, 1.00, .635, .10, .028, .035, k, { r: .010, n: 2 }); cx(x * .09, yb + .05, -1.035, .12, .030, .020, k, { r: .008, n: 2 }); } } });
+      if (s.carena) { for (const x of [-1, 1]) { pano(12, 6, (u, v) => { const z = mis(-.16, .60, u), top = mis(yT - .05, yT + .02, u), bot = mis(R - .06, R + .30, pow(u, 1.6)), y = mis(bot, top, v); return [x * (.165 + .035 * sin(v * PI) - .05 * pow(u, 3)), y, z]; }, cor, { dois: 1, vira: x < 0 }); pano(8, 3, (u, v) => { const z = mis(-.08, .42, u), y = mis(R + .10, R + .16, v) + u * .10; return [x * (.205 - .03 * pow(u, 3)), y, z]; }, SEG, { dois: 1 }); } loftMoto(.34, .80, t => ({ y: mis(.93, .80, t), w: .185 * pow(1 - pow(t, 2.4), .5), h: .155 * pow(1 - pow(t, 2.4), .5), e: 2.4 }), cor, { nz: 14, dois: 1 }); for (const x of [-1, 1]) { em(x * .085, .815, .705, x * .42, () => cx(0, -.02, 0, .11, .038, .02, FAROL, { r: .012, n: 2 }), .3); haste([x * .15, .98, .46], [x * .29, 1.05, .40], .009, PRETO, 5); cx(x * .33, 1.015, .40, .12, .07, .03, PRETOB, { r: .02, n: 2 }); } }
+      if (s.bolha) {
+        // Frente de turismo com faróis duplos, defletores e carenagens laterais.
+        loftMoto(.31,.777,t=>({y:1.015-.146*t,w:.219*Math.sqrt(1-t**3),h:.146*Math.sqrt(1-t**2),e:3}),cor,{nz:18});
+        loftMoto(-.452,.29,t=>({y:.603+.103*t,w:.147*bola(t),h:.159*bola(t),e:3}),mot);
+        for (const x of [-1,1]) {
+          const aba=(u,v,d=0)=>[x*(.153+.063*Math.sin(v*PI)+.014*Math.sin(u*PI)+d),
+            .362+.475*v+.131*u,mis(-.065+.163*v,.364+.215*v*v,u)];
+          pano(12,9,aba,s.pol ? SEG : cor,{dois:1,vira:x>0});
+          pano(8,3,(u,v)=>aba(.079+.775*u,.333+.21*u+.19*(1-u)*v,.004),PRETOB,{dois:1,vira:x>0});
+          pano(8,2,(u,v)=>aba(.017+.945*u,.747+.093*u+.044*v,.004),s.pol ? cor : SEG,{dois:1,vira:x>0});
+          em(x*.098,.913,.748,x*.52,()=>{
+            cx(0,-.05,0,.168,.097,.032,PRETOB,{r:.018,n:2});
+            cx(0,-.039,.018,.154,.075,.021,FAROL,{r:.01,n:2});
+          },-.18);
+          tubo(curva([[x*.134,.702,.345],[x*.272,.566,.318],[x*.279,.324,.153],[x*.121,.237,-.081]],5),.015,al,8);
+          haste([x*.137,yb-.073,-.426],[x*.24,yb-.126,-.635],.016,PRETO,8);
+          cx(x*.298,yb-.049,-.7,.232,.024,.483,PRETO,{r:.01,n:2});
+          cx(x*.3,yb-.246,-.938,.142,.043,.015,LANT,{r:.006,n:1});
+          cx(x*.41,yb-.185,-.535,.012,.092,.024,al,{r:.005,n:1});
+          cx(x*.41,yb-.185,-.865,.012,.092,.024,al,{r:.005,n:1});
+        }
+        cx(0,yb+.185,-.86,.387,.022,.345,PRETO,{r:.01,n:2});
+        cx(0,yb+.08,-1.031,.328,.06,.012,LANT,{r:.006,n:1});
+      }
+      if (s.malas) { for (const x of [-1, 1]) cx(x * .30, yb - .27, -.70, .22, .30, .48, s.pol ? SEG : cor, { r: .06, n: 3 }); cx(0, yb + .04, -.86, .38, .25, .34, s.pol ? SEG : cor, { r: .07, n: 3 }); if (s.pol) { for (const x of [-1, 1]) { const w = .20; x > 0 ? G.texto([.413, yb - .16, -.70 + w], [.413, yb - .16, -.70 - w], [.413, yb - .06, -.70 - w], [.413, yb - .06, -.70 + w], 1) : G.texto([-.413, yb - .16, -.70 - w], [-.413, yb - .16, -.70 + w], [-.413, yb - .06, -.70 + w], [-.413, yb - .06, -.70 - w], 1); haste([x*.121,.948,.615],[x*.16,1.006,.659],.016,PRETO,8); cx(x * .16, .994, .659, .05, .05, .05, m(x > 0 ? 'giroA' : 'giroB', x > 0 ? '#d3161e' : '#1a3fd6', .1), { r: .02, n: 2 }); } haste([.12, yb + .28, -1.0], [.12, yb + .62, -1.02], .010, PRETO, 6); cx(.12, yb + .60, -1.02, .07, .08, .07, m('giroA', '#d3161e', .1), { r: .03, n: 2 }); } } /* escolta do governo: luz pequena, sem letreiro */ if (s.gov) { for (const x of [-1, 1]) { const k = m(x > 0 ? 'giroA' : 'giroB', x > 0 ? '#a01018' : '#142f9c', .1); cx(x * .13, .99, .685, .10, .028, .035, k, { r: .010, n: 2 }); cx(x * .09, yb + .05, -1.035, .12, .030, .020, k, { r: .008, n: 2 }); } } });
     if (s.bolha || s.carena) V(() => pano(10, 6, (u, v) => { const x = (u * 2 - 1), h = s.bolha ? .30 : .16, y0 = s.bolha ? 1.05 : .95; return [x * .17 * (1 - v * .35), y0 + v * h - x * x * .05, (s.bolha ? .52 : .60) - v * (s.bolha ? .20 : .24) - x * x * .10]; }, VID, { dois: 1 }));
     // guidão, garfo e farol giram juntos em volta da caixa de direção
-    const inc = -(gui[2] + .07 - zf) / (gui[1] - .10 - R), pv = [0, gui[1] - .12, gui[2] + .05]; G.parte('guidao', pv, { guidao: 1 }); G.dentro('guidao', () => em(-pv[0], -pv[1], -pv[2], 0, () => { const ch = m('cromo', '#c9cdd0', .18, .9); for (const x of [-1, 1]) { const tx = x * (s.Lf / 2 + .035); haste([tx, R, zf], [tx, gui[1] - .10, gui[2] + .055], .021, s.carena || s.alta ? m('cromo', '#c9a23a', .25, .8) : ch, 10); haste([tx, R - .02, zf + .004], [tx, R + .20, mis(zf, gui[2] + .055, .20 / (gui[1] - R))], .029, PRETO, 10); tubo(curva(s.carena ? [[x * .06, gui[1] - .02, gui[2] + .05], [x * .18, gui[1] + .0, gui[2] + .02], [x * (gui[0] + .03), gui[1] - .01, gui[2] - .05]] : [[0, gui[1] - .05, gui[2] + .05], [x * .10, gui[1] - .03, gui[2] + .04], [x * .20, gui[1] + .015, gui[2] + .01], [x * (gui[0] + .04), gui[1], gui[2] - .05]], 6), .012, PRETO, 8); haste([x * (gui[0] - .07), gui[1] + .004, gui[2] - .032], [x * (gui[0] + .055), gui[1] - .001, gui[2] - .053], .0175, INT('#101112', .9), 10); haste([x * (gui[0] - .08), gui[1] + .004, gui[2] + .03], [x * (gui[0] + .05), gui[1] - .006, gui[2] + .02], .006, ACO, 6); if (!s.carena) { haste([x * (gui[0] - .10), gui[1], gui[2]], [x * (gui[0] - .04), gui[1] + .20, gui[2] + .02], .006, PRETO, 6); em(x * (gui[0] - .01), gui[1] + .25, gui[2] + .02, 0, () => { loft(-.012, .02, t => ({ y: 0, w: .062 * bola(mis(.2, .95, t)), h: .044 * bola(mis(.2, .95, t)), e: 2.6 }), PRETO, { nz: 6 }); pano(8, 1, (u, v) => { const a = -u * TAU; return [cos(a) * .054 * v, sin(a) * .038 * v, -.013]; }, CROMO, { dois: 1 }); }); } }
-      cx(0, gui[1] - .13, gui[2] + .05, .20, .03, .08, PRETO, { r: .01, n: 2 }); em(0, gui[1] - .01, gui[2] + .09, PI, () => { cx(0, -.045, -.02, .21, .10, .03, PRETO, { r: .02, n: 2 }); Q([-.09, -.03, .0], [.09, -.03, .0], [.09, .045, .0], [-.09, .045, .0], m('painel'), [[1, 1], [0, 1], [0, 0], [1, 0]].map(u => [1 - u[0], u[1]])); }, .55); if (!s.carena && !s.bolha) { em(0, gui[1] - .13, gui[2] + .15, 0, () => { loft(-.09, .05, t => ({ y: 0, w: .085 * pow(t, .4), h: .080 * pow(t, .4), e: s.alta ? 3.4 : 2 }), cor, { nz: 8 }); pano(20, 3, (u, v) => { const a = u * TAU, r = v; return [cos(a) * .078 * r, sin(a) * .073 * r, .062 - r * r * .012]; }, FAROL, { dois: 1 }); if (s.alta) cx(0, .07, .02, .15, .10, .03, cor, { r: .02, n: 2 }); }); for (const x of [-1, 1]) { haste([0, gui[1] - .15, gui[2] + .10], [x * .15, gui[1] - .15, gui[2] + .12], .006, PRETO, 5); cx(x * .17, gui[1] - .17, gui[2] + .12, .05, .035, .04, SETA, { r: .012, n: 2 }); } }
-      const ry = s.alta ? .17 : .035; pano(12, 4, (u, v) => { const a = mis(s.alta ? .85 : .35, s.alta ? 1.95 : 2.3, u), r = R + ry; const x = v * 2 - 1; return [x * (s.Lf / 2 + .025), R + sin(a) * r - x * x * .018, zf + cos(a) * r ]; }, cor, { dois: 1 }); if (!s.alta) for (const x of [-1, 1]) haste([x * (s.Lf / 2 + .025), R + .02, zf], [x * (s.Lf / 2 + .02), R * 2 + .015, zf - .03], .007, PRETO, 5); }));
+    const inc = -(gui[2] + .07 - zf) / (gui[1] - .10 - R), pv = [0, gui[1] - .12, gui[2] + .05]; G.parte('guidao', pv, { guidao: 1 }); G.dentro('guidao', () => em(-pv[0], -pv[1], -pv[2], 0, () => { const ch = m('cromo', '#c9cdd0', .18, .9); for (const x of [-1, 1]) { const tx = x * (s.Lf / 2 + .035); haste([tx, R, zf], [tx, gui[1] - .10, gui[2] + .055], .021, s.carena || s.alta ? m('cromo', '#c9a23a', .25, .8) : ch, 10); haste([tx, R - .02, zf + .004], [tx, R + .20, mis(zf, gui[2] + .055, .20 / (gui[1] - R))], .029, PRETO, 10); tubo(curva(s.carena ? [[x * .06, gui[1] - .02, gui[2] + .05], [x * .18, gui[1] + .0, gui[2] + .02], [x * (gui[0] + .03), gui[1] - .01, gui[2] - .05]] : [[0, gui[1] - .05, gui[2] + .05], [x * .10, gui[1] - .03, gui[2] + .04], [x * .20, gui[1] + .015, gui[2] + .01], [x * (gui[0] + .04), gui[1], gui[2] - .05]], 6), .012, PRETO, 8); haste([x * (gui[0] - .07), gui[1] + .004, gui[2] - .032], [x * (gui[0] + .055), gui[1] - .001, gui[2] - .053], .0175, INT('#101112', .9), 10); haste([x * (gui[0] - .08), gui[1] + .004, gui[2] + .03], [x * (gui[0] + .05), gui[1] - .006, gui[2] + .02], .006, ACO, 6); if (!s.carena) { haste([x * (gui[0] - .10), gui[1], gui[2]], [x * (gui[0] - .04), gui[1] + .20, gui[2] + .02], .006, PRETO, 6); em(x * (gui[0] - .01), gui[1] + .25, gui[2] + .02, 0, () => { loftMoto(-.012, .02, t => ({ y: 0, w: .062 * bola(mis(.2, .95, t)), h: .044 * bola(mis(.2, .95, t)), e: 2.6 }), PRETO, { nz: 6 }); pano(8, 1, (u, v) => { const a = -u * TAU; return [cos(a) * .054 * v, sin(a) * .038 * v, -.013]; }, CROMO, { dois: 1 }); }); } }
+      cx(0, gui[1] - .13, gui[2] + .05, .20, .03, .08, PRETO, { r: .01, n: 2 }); em(0, gui[1] - .01, gui[2] + .09, PI, () => { cx(0, -.045, -.02, .21, .10, .03, PRETO, { r: .02, n: 2 }); Q([-.09, -.03, .0], [.09, -.03, .0], [.09, .045, .0], [-.09, .045, .0], m('painel'), [[1, 1], [0, 1], [0, 0], [1, 0]].map(u => [1 - u[0], u[1]])); }, .55); if (!s.carena && !s.bolha) { em(0, gui[1] - .13, gui[2] + .15, 0, () => { loftMoto(-.09, .05, t => ({ y: 0, w: .085 * pow(t, .4), h: .080 * pow(t, .4), e: s.alta ? 3.4 : 2 }), cor, { nz: 8 }); pano(20, 3, (u, v) => { const a = u * TAU, r = v; return [cos(a) * .078 * r, sin(a) * .073 * r, .062 - r * r * .012]; }, FAROL, { dois: 1 }); if (s.alta) cx(0, .07, .02, .15, .10, .03, cor, { r: .02, n: 2 }); }); for (const x of [-1, 1]) { haste([0, gui[1] - .15, gui[2] + .10], [x * .15, gui[1] - .15, gui[2] + .12], .006, PRETO, 5); cx(x * .17, gui[1] - .17, gui[2] + .12, .05, .035, .04, SETA, { r: .012, n: 2 }); } }
+      if(s.bolha) for(const x of [-1,1]){
+        haste([x*.1,R+.114,zf-.075],[x*.067,R+.064,zf-.112],.017,ACO,8);
+        cx(x*.069,R+.019,zf-.116,.038,.103,.062,PRETO,{r:.012,n:2});
+      }
+      const ry = s.alta ? .17 : .035; pano(12, 4, (u, v) => { const a = mis(s.alta ? .85 : .35, s.alta ? 1.95 : 2.3, u), r = R + ry; const x = v * 2 - 1; return [x * (s.Lf / 2 + .025), R + sin(a) * r - x * x * .018, zf + cos(a) * r ]; }, cor, { dois: 1, vira:1 }); if (!s.alta) for (const x of [-1, 1]) haste([x * (s.Lf / 2 + .025), R + .02, zf], [x * (s.Lf / 2 + .02), R * 2 + .015, zf - .03], .007, PRETO, 5); }));
     for (const [q, z, L] of [['T', zr, s.Lt], ['F', zf, s.Lf]]) { const nm = 'roda' + q; G.parte(nm, [0, R, z], { roda: 1, frente: q == 'F', lado: 1 }); G.dentro(nm, () => rodaMoto(R, L, s.est, q == 'F')); }
     const ps = s.pose || 'moto'; return G.fecho({ classe: 'moto', L: zf - zr + 2 * R, zc: 0, W: .78, H: 1.15, R, eixos: [zr, zf], guidao: { p: [gui[0], gui[1], gui[2] - .04], piv: pv }, assentos: [{ p: [0, yb + .01, -.12], pose: ps, ry: 0 }, { p: [0, yb + (s.carena ? .09 : .045), -.46], pose: 'garupa', ry: 0 }], pes: [[.17, R - .03, -.10], [.17, R + .08, -.46]], farois: [[0, .88, .70]], tras: [[0, yb - .06, -.95]], olho: [0, yb + .66, .08], esc: [[.17, R + .05, -.86]], giro: s.pol }); }
   // ================= BARCOS =================
@@ -84,6 +159,6 @@ var FROTA2 = (() => {
     const zr = zb + L * .36, yr = y + h + .74; G.parte('rotor', [0, yr, zr], { gira: 'y' }); G.dentro('rotor', () => { cil(0, -.08, 0, .13, .16, ACO, { n: 14 }); for (let i = 0; i < s.pas; i++) em(0, 0, 0, i / s.pas * TAU, () => haste([.1, 0, 0], [.62, .01, 0], .035, ACO, 8)); }); /* as pás ficam numa peça só delas: girando rápido somem e entra o disco borrado (veiculos.js) */ G.parte('pas', [0, yr, zr], { gira: 'y', n: s.pas, r: Rr }); G.dentro('pas', () => { for (let i = 0; i < s.pas; i++) em(0, 0, 0, i / s.pas * TAU, () => { pano(12, 3, (u, v) => { const x = mis(.6, Rr, u); return [x, .03 - pow(u, 2) * .16 + sin(v * PI) * .018, mis(-.14, .14, v)]; }, m('plast', '#2a2c2f', .5), { dois: 1 }); cx(Rr - .16, -.145, 0, .30, .022, .28, m('plast', '#e8c21c', .5), { r: 0 }); }); });
     const rt = b == 'compacto' ? .58 : b == 'medio' ? .85 : 1.1, yc = y + h * .30; G.parte('rotorT', [.14, yc + .80, -cauda - .42], { gira: 'x', n: 2 + (b != 'compacto'), r: rt }); G.dentro('rotorT', () => { em(0, 0, 0, 0, () => cil(0, -.08, 0, .05, .16, ACO, { n: 10 }), 0, -PI / 2); for (let i = 0; i < 2 + (b != 'compacto'); i++) em(.05, 0, 0, 0, () => pano(1, 4, (u, v) => [mis(-.01, .01, u), v * rt, mis(-.06, .06, u)], m('plast', '#2a2c2f', .5), { dois: 1 }), i / (2 + (b != 'compacto')) * TAU); });
     const yp = y - h * .80, ass = []; s.filas.forEach((z, i) => { for (const x of i && b != 'compacto' ? (b == 'grande' ? [.72, -.72, .24, -.24] : [.52, -.52, 0]) : [w * .46, -w * .46]) ass.push({ p: [x, yp + .42, z + .03], pose: 'alto', porta: min(i ? 1 : 0, ps.length - 1), lado: x >= 0 ? 1 : -1 }); }); return G.fecho({ classe: 'heli', L: zn + cauda, zc: (zn - cauda) / 2, W: s.esqui * 2.7, H: yr + .2, R: .3, eixos: [zb, zn], Rr, assentos: ass, cabine: [zb, zn], maos: { E: [w * .46 - .22, yp + .42, s.filas[0] + .10], D: [w * .46 + .02, yp + .70, s.filas[0] + .42] }, farois: [[0, y - h, zn * .62]], tras: [], olho: [w * .46, yp + 1.08, min(s.filas[0] + .34, zv - .16)], esc: [], giro: o.giro }); }
-  return { pecas: { sp, loft, bola, rodaMoto, casco, popaMotor, leme, helice, defensa, fim, C, V }, MO, moto, BARCOS, HE, heli };
+  return { pecas: { sp, loft, loftMoto, bola, rodaMoto, casco, popaMotor, leme, helice, defensa, fim, C, V }, MO, moto, BARCOS, HE, heli };
 })();
 if (typeof module !== 'undefined') module.exports = FROTA2;
