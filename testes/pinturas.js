@@ -1,0 +1,21 @@
+// node testes/pinturas.js — pinturas de arma: compra só na loja de armas, cobra uma vez, aparece na aparência dos outros e não muda o resto
+const N = require('../jogo/nucleo.js'), P = require('../jogo/pinturas.js');
+const assert = require('assert/strict');
+let T0 = 1700000000000, n = 0, sem = 7; const ev = [];
+const W = N.criar({ civis: 0, agora: () => T0, sorte: () => (sem = (sem * 16807) % 2147483647) / 2147483647, enviar: (sid, m) => ev.push([sid, m]), erro: e => { throw e; } });
+const f = (a, x) => { T0 += 500; return W.age(1, a, x); }, ve = (nome, c) => { n++; assert.ok(c, nome); };
+W.conecta(1); f('registrar', { usuario: 'pintor', senha: 'segredo1' }); const r = f('criarPers', { nome: 'Ana Souza', ap: { g: 'm' } }); ve('cria', r.ok); ve('joga', f('jogar', { cpf: r.cpf }).ok);
+const j = W.on.get(1), p = j.p, loja = [...W.pts.values()].find(q => q.t === 'loja' && q.loja === 'armas');
+ve('toda arma tem três ou mais', Object.keys(P.CAT).length === 12 && Object.values(P.CAT).every(l => l.length >= 3 && l.every(q => P.ESTILOS[q[0]] && q[2] > 0)));
+p.din = 100000; p.banco = 0;
+ve('longe da loja não vende', !f('pintura', { a: 'ak', k: 1, pt: loja.id }).ok && p.din === 100000);
+Object.assign(j, { x: loja.x, y: loja.y, z: loja.z });
+for (const x of [{ a: 'ak', k: 9 }, { a: 'ak', k: 1.5 }, { a: 'ak', k: '1' }, { a: '__proto__', k: 1 }, { a: 'faca', k: 1 }, { a: 'ak', k: -1 }]) ve('recusa ' + JSON.stringify(x), !f('pintura', { ...x, pt: loja.id }).ok);
+const inv = JSON.stringify(p.inv);
+ve('compra', f('pintura', { a: 'ak', k: 1, pt: loja.id }).ok); const pago = 100000 - p.din; ve('cobrou', pago > 0); ve('está na arma', p.ap.pint.ak === 1 && p.pinturas.length === 1); ve('não dá arma', JSON.stringify(p.inv) === inv);
+ve('tira', f('pintura', { a: 'ak', k: 0 }).ok && !p.ap.pint.ak);
+j.x += 500; ve('usa a que já tem em qualquer lugar, sem pagar', f('pintura', { a: 'ak', k: 1 }).ok && p.din === 100000 - pago);
+p.din = 0; Object.assign(j, { x: loja.x }); ve('sem dinheiro não leva', !f('pintura', { a: 'ak', k: 2, pt: loja.id }).ok && p.pinturas.length === 1);
+ve('a tela recebe a lista', W.eu(j).pinturas.length === 1 && W.eu(j).ap.pint.ak === 1);
+p.ed = 0; ve('refazer a aparência', f('retoque', { ap: { pele: 5, pint: { ak: 3 } } }).ok); ve('mantém a pintura e ignora a que veio de fora', p.ap.pint.ak === 1 && p.ap.pele === 5);
+console.log(`PASSOU: pinturas, ${n} verificações.`);

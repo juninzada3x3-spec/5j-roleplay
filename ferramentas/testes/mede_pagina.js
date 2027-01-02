@@ -33,7 +33,7 @@ window.MEDE = (() => {
     for (let k = 0; k < modelos.length; k++) { const m = modelos[k]; await esperar(100); longas.length = 0; const Q = []; const pl = await carroNovo(m, 3480 + k * 4, 3180); olha(3480 + k * 4, 3180, 3480 + k * 4, 3300); let pronto = -1; const t0 = performance.now();
       for (let i = 0; i < 90; i++) { const [p, d] = quadro(); Q.push(p + d); await esperar(15); const v = VEICULOS.L.get(pl); if (pronto < 0 && v?.V && window.CARROHD?.pronto?.(m) !== false) pronto = Math.round(performance.now() - t0); }
       r[m] = { piorQuadroMs: q(Q, 1), meioMs: q(Q, .5), piorTarefaMs: Math.round(Math.max(0, ...longas)), prontoMs: pronto }; }
-    obs?.disconnect(); return r; }
+    obs?.disconnect(); if (window.FORJA) r.ajudante = FORJA.R; return r; }
   async function juntos() { const M = ['faisca', 'serrano', 'cordial', 'gaivota', 'aurora', 'fortaleza', 'vila', 'nimbo', 'kitsune', 'raio']; for (let k = 0; k < M.length; k++) { await carroNovo(M[k], 3300 + (k % 5) * 5, 3196 + (k / 5 | 0) * 8); await assenta(); } poe(3310, 3225); olha(3310, 3225, 3310, 3200, -.15); await assenta(); await assenta(); olha(3310, 3225, 3310, 3200, -.15); return corre(40); }
   // dirige de verdade na avenida mais comprida: o carro nasce no meio da pista, apontado para o fim dela
   async function dirigindo() { const e = MALHA.arestas.filter(e => e.t == 'av' && !e.camada).sort((a, b) => b.L - a.L)[0], k = CIDADE.corte(e, e.ta + 12), yaw = Math.atan2(k.nz, -k.nx), J = yaw - Math.PI / 2, x = k.x - Math.sin(J) * 3.6, z = k.z - Math.cos(J) * 3.6;

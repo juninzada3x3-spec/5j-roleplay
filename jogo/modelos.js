@@ -3,7 +3,7 @@ var MODELOS = (() => {
   if (typeof MOVEIS === 'undefined') globalThis.MOVEIS = require('../cidade/moveis.js');
   const K = MOVEIS, { mt, em, cx, bl, Q, pano, torno, cil, disco, esfera, tubo, haste, curva, Malha } = K, { PI, sin, cos, min, max, abs, hypot, sqrt, pow, atan2 } = Math, TAU = PI * 2, lim = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mis = (a, b, t) => a + (b - a) * t, sua = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const ID = { pint: 1, seg: 2, vidro: 3, pneu: 4, cromo: 5, plast: 6, farol: 7, lant: 8, seta: 9, int: 10, painel: 11, placa: 12, liga: 13, giroA: 14, giroB: 15, texto: 16, madeira: 17, preto: 18, re: 19, luz: 20, tela: 21 };
-  const m = (id, k = '#ffffff', r = .5, mm = 0, e = 0) => mt(ID[id], k, r, mm, e), PINT = m('pint', '#ffffff', .28, .1), SEG = m('seg', '#ffffff', .30, .1), VID = m('vidro', '#ffffff', .04), PNEU = m('pneu', '#17181a', .85), CROMO = m('cromo', '#d6d8da', .12, 1), PRETO = m('plast', '#141517', .55), PRETOB = m('plast', '#0c0d0f', .12), FAROL = m('farol', '#ffffff', .05), LANT = m('lant', '#c2151c', .10), SETA = m('seta', '#f08a1a', .10), RE = m('re', '#e8e8e6', .1), FRESTA = m('preto', '#050506', .9), ACO = m('cromo', '#8c9196', .35, 1), LIGA = m('liga', '#ffffff', .25, .8), INT = (k, r = .8) => m('int', k, r), BORR = m('plast', '#0e0f10', .9);
+  const m = (id, k = '#ffffff', r = .5, mm = 0, e = 0) => mt(ID[id], k, r, mm, e), PINT = m('pint', '#ffffff', .28, .1), SEG = m('seg', '#ffffff', .30, .1), VID = m('vidro', '#ffffff', .04), PNEU = m('pneu', '#17181a', .85), CROMO = m('cromo', '#d6d8da', .12, 1), PRETO = m('plast', '#141517', .55), PRETOB = m('plast', '#0c0d0f', .12), FAROL = m('farol', '#ffffff', .05), LANT = m('lant', '#c2151c', .10), SETA = m('seta', '#f08a1a', .10), RE = m('re', '#6f747a', .12) /* apagada é lente cinza; acesa quem clareia é o shader */, FRESTA = m('preto', '#050506', .9), ACO = m('cromo', '#8c9196', .35, 1), LIGA = m('liga', '#ffffff', .25, .8), INT = (k, r = .8) => m('int', k, r), BORR = m('plast', '#0e0f10', .9);
   let P; // partes da vez
   const parte = (n, piv = [0, 0, 0], o = {}) => P[n] || (P[n] = { op: new Malha(), vi: new Malha(), piv, ...o }), dentro = (n, fn, vi) => { const p = parte(n), a = K.alvo(vi ? p.vi : p.op); fn(); K.alvo(a); };
   let API = null; const pecas = () => API.tune && globalThis.TUNING; // modificações da oficina (tuning.js)
@@ -184,11 +184,13 @@ var MODELOS = (() => {
     // Sedas e esportivos com traseira curta nao levantam o vidro traseiro.
     const hatch=!caçamba && (s.hd?TAMPA_ALTA.has(s.hd):v3-z0<.50 || t>1.60&&v3-z0<.95), traseira=caçamba?(s.cama?.[0]??z0+.10):z0+.13;
     const fimCarga=caçamba?(s.cama?.[1]??v3-.12):min(v3+.10,...s.assentos.map(a=>a[2]-.38));
+    // sedan/liftback: o carro diz o tipo da tampa; a cintura de trás é a da lataria esculpida (c + cunha)
+    const cintaT=s.sedan||s.liftback?s.c+(s.cunha||0):cinta(v3);
     const pisoCarga=caçamba?(s.hd==='amazonas'?.75:.75):max(b+.12,min(s.tr-.25,R+.10));
     const topoCarga=caçamba?s.tr-.045:hatch?min(t-.18,s.c+.32):min(s.tr-.035,cinta(v3)-.035);
     const bagagem={pick:!!caçamba,hatch,tras:traseira,frente:max(traseira+.20,fimCarga),piso:pisoCarga,
       teto:max(pisoCarga+.18,topoCarga),larg:s.w*(caçamba?.73:.64)};
-    const yT=caçamba?pisoCarga-.035:hatch?t-.075:cinta(v3)+.012;
+    const yT=caçamba?pisoCarga-.035:hatch?t-.075:cintaT+.012;
     const eixoMalaZ=caçamba?z0+.12:hatch?v2+.025:v3-.005;
     const tm=parte('tampaMala',[0,yT,eixoMalaZ],{mala:1,angulo:caçamba?-1.46:1.28});
     const limiteX=W*(caçamba?.82:hatch?.77:.78);
