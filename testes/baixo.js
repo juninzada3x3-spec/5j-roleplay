@@ -38,11 +38,11 @@ function medir(M, cima, lado, q, su = 0) {
   const P = B.pose(M, q, q.arN ?? 0), r = { topo: 0, lado: 0, chao: 0, fundo: 0, k: P.k, off: P.off, dentro: max(...P.dentro), encosta: P.chao };
   for (const nm of ['rodaTE', 'rodaFE', 'rodaTD', 'rodaFD']) {
     const p = M.partes[nm]; if (!p || p.piv[0] < 0) continue;
-    const i = /F/.test(nm[4]) ? 1 : 0, A = p.op, k = P.k, th = P.cam[i] * PI / 180;
+    const i = /F/.test(nm[4]) ? 1 : 0, A = p.op, k = P.ke[i], tl = P.tl[i], th = P.cam[i] * PI / 180;
     const R = M.R * k, sobe = min(su, P.curso[i]);
-    const cx = p.piv[0] - P.dentro[i], cy = p.piv[1] * k + sobe + sin(th) * M.W * .06 * P.tala;
+    const cx = p.piv[0] - P.dentro[i], cy = p.piv[1] * k + sobe + sin(th) * M.W * .06 * tl;
     for (let v = 0; v < A.n; v++) {
-      const x0 = A.P[v * 3] * k * P.tala, y0 = A.P[v * 3 + 1] * k, z0 = A.P[v * 3 + 2] * k;
+      const x0 = A.P[v * 3] * k * tl, y0 = A.P[v * 3 + 1] * k, z0 = A.P[v * 3 + 2] * k;
       const x = cx + x0 * cos(th) - y0 * sin(th), y = cy + x0 * sin(th) + y0 * cos(th), z = p.piv[2] + z0, yb = y - P.off[i];
       r.chao = max(r.chao, sobe - y);                                   // abaixo do asfalto
       const t = cima(x, z); if (t > p.piv[1] + R * .4 && yb > p.piv[1] + R * .3 && yb - t > r.topo) { r.topo = yb - t; r.onde = [x, yb, z, t].map(n => +n.toFixed(2)); }      // furou capô ou para-lama
@@ -73,19 +73,19 @@ for (const cat of carros) {
       const rc = fabrica[su], q = { pol, tala, ...h }, m = medir(M, cima, lado, q, su); casos++;
       for (const k of ['topo', 'lado', 'chao', 'fundo']) { const v = m[k] - (k === 'lado' ? rc.lado : k === 'topo' ? rc.topo : 0); if (v > pior[k][0]) pior[k] = [v, cat.id, pol, tala, nome, su]; }
       if (m.topo > rc.topo + .03 || m.lado > rc.lado + .03 || m.chao > .02 || m.fundo > .002) fora.push(`${cat.id} aro${pol} tala${tala} ${nome} su${su}: topo ${(m.topo * 100).toFixed(1)} lado ${(m.lado * 100).toFixed(1)} chão ${(m.chao * 100).toFixed(1)} fundo ${(m.fundo * 100).toFixed(1)} cm`);
-      if (nome === 'min' && !su) { baixos++; if (m.encosta) noChao++; else limitados.push(`${cat.id} aro${pol} tala${tala}: fica a ${((M.baixo.fundo + min(...m.off)) * 100).toFixed(1)} cm (roda ${m.k.toFixed(2)})`); }
+      if (nome === 'min' && !su) { baixos++; if (max(...m.off) <= -M.baixo.fundo + .012) noChao++; else limitados.push(`${cat.id} aro${pol} tala${tala}: fica a ${((M.baixo.fundo + max(...m.off)) * 100).toFixed(1)} cm (roda ${m.k.toFixed(2)})`); }
     }
   }
 }
 const cm = p => `${(p[0] * 100).toFixed(1)} cm (${p.slice(1, 6).join(' ')})`;
 console.log(`${carros.length} carros, ${casos} combinações`);
 console.log(`pior além do carro de fábrica: por cima ${cm(pior.topo)}, pelo lado ${cm(pior.lado)}; no asfalto ${cm(pior.chao)}; assoalho abaixo do chão ${cm(pior.fundo)}`);
-console.log(`assoalho no chão no mínimo: ${noChao} de ${baixos}`);
+console.log(`as duas pontas encostam no chão no mínimo: ${noChao} de ${baixos}`);
 for (const l of limitados.slice(0, 60)) console.log('  ' + l);
 console.log(`fora da tolerância (3 cm na lataria, 2 no asfalto): ${fora.length}`);
 for (const l of fora.slice(0, 50)) console.log('  ' + l);
 assert.equal(fora.length, 0);
-assert.ok(noChao >= baixos * .85, 'a maioria chega ao chão');
+assert.equal(noChao, baixos, 'as duas pontas encostam em todos');
 // a pose não depende do passo do quadro: é conta pura da peça e da altura
 const F = C.veiculos.faisca.faz(); assert.deepEqual(B.pose(F, { sf: -.2, st: -.2, pol: 24 }), B.pose(F, { sf: -.2, st: -.2, pol: 24 }));
 console.log('Carro baixo OK');

@@ -240,7 +240,7 @@ var VEICULOS = (() => {
   // ---------- desenho ----------
   function mostra(v, dt, perto, noite) { const g = v.g, q = v.modsV || v.d.mods || {}, V = v.V, cl = v.cat.classe; g.position.set(v.x, v.y, v.z); const emp = cl == 'moto' ? v.emp || 0 : 0; g.rotation.set(v.pitch - emp, v.yaw, v.roll + v.lean); if (emp) g.position.y += sin(emp) * abs(emp > 0 ? v.M.eixos[0] : v.M.eixos[1]) * (emp > 0 ? 1 : -1); /* empina em cima da roda de trás */ const Bx = baixo(), e0 = v.M.eixos[0], ent = v.M.eixos[v.M.eixos.length - 1] - e0; let P5 = null;
     if (cl == 'carro' && !v.cat.pesado) { v.arN5 = apr(v.arN5 ?? (q.arN || 0), q.ar ? q.arN || 0 : 0, 2.6, dt); P5 = Bx.pose(v.M, q, v.arN5); v.noChao = P5.chao; }
-    const rd = v.M.R * ((P5 ? P5.k : q.roda || 1) - 1);
+    const rd = v.M.R * ((P5 ? (P5.ke[0] + P5.ke[1]) / 2 : q.roda || 1) - 1);
     // altura da carroceria em cada eixo: a suspensão trabalha sem passar do chão nem do para-lama
     let oT = 0, oF = 0, firme = 1;
     if (P5) { [oT, oF] = P5.off.map((o, i) => max(P5.min[i], o + v.sus)); firme = lim((min(oT, oF) - P5.piso) / .08, .12, 1); V.corpo.position.y = oT + (oF - oT) * lim(-e0 / ent, 0, 1); V.corpo.rotation.set(v.inX * firme - atan2(oF - oT, ent), 0, v.inZ * firme); }
@@ -252,11 +252,11 @@ var VEICULOS = (() => {
         const alvo=livre ? 0 : h==null ? 0 : !v.chao ? -curso*.9 : lim(h-pl,-curso,curso*1.2);
         o.su=apr(o.su||0,alvo,moto?28:22,dt); } o.position.y = u.piv[1] + (o.su || 0) + rd * (cl == 'moto' ? 0 : 1) - PNEUS.cai(v, u);
       let cam5 = 0;
-      if (P5 && !V.dz) { const i = u.frente ? 1 : 0, k = P5.k; cam5 = P5.cam[i];
+      if (P5 && !V.dz) { const i = u.frente ? 1 : 0, k = P5.ke[i], tl = P5.tl[i]; cam5 = P5.cam[i];
         // a roda não passa do para-lama; recolhida e inclinada, a borda de baixo continua em cima do asfalto
         o.su = min(o.su || 0, P5.curso[i]);
-        o.position.y = u.piv[1] * k + o.su + Math.sin(cam5 * PI / 180) * v.M.W * .06 * P5.tala - PNEUS.cai(v, u);
-        o.position.x = u.piv[0] - u.lado * P5.dentro[i]; o.scale.set(k * P5.tala, k, k); }
+        o.position.y = u.piv[1] * k + o.su + Math.sin(cam5 * PI / 180) * v.M.W * .06 * tl - PNEUS.cai(v, u);
+        o.position.x = u.piv[0] - u.lado * P5.dentro[i]; o.scale.set(k * tl, k, k); }
       else if (!V.dz) o.scale.setScalar(q.roda || 1);
       
       const giroRoda = v.rot + (u.frente ? 0 : v.giroExtra || 0);
