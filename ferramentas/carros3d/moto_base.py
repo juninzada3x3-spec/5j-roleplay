@@ -12,7 +12,7 @@ def X(a,b,n): return np.linspace(a,b,n)
 
 class Moto:
     def __init__(s,q=2,warp=None):
-        s.q=q; s.partes={}; s.roda={'rodaF':[],'rodaT':[]}; s.warp=warp; s.lados=0
+        s.q=q; s.pneus={}; s.partes={}; s.roda={'rodaF':[],'rodaT':[]}; s.warp=warp; s.lados=0
         # s.lados=1: tudo o que for feito agora ganha a cópia espelhada (o arquivo guarda uma vez só)
     def n(s,a,b=None,c=None):
         # quantos segmentos usar em cada nível de qualidade
@@ -191,7 +191,7 @@ def tabela(est):
 # ---------- rodas ----------
 def pneu(m,nm,R,L,r0,perfil=1.):
     # r0: raio do aro. perfil redondo de moto: o meio da banda é o ponto mais alto. perfil: quanto o ombro cai (1 = rua)
-    y=L/2; alt=R-r0; queda=min(alt*.92,y*.62*perfil)
+    y=L/2; alt=R-r0; queda=min(alt*.92,y*.62*perfil); m.pneus[nm]=(R,y,r0,alt,queda)
     # só o lado de fora (x>0); o outro é o espelho
     per=[]
     for a in X(0.,1.,(2,4,8)[m.q]): per.append((R-queda*(1-np.cos(a*np.pi/2)**.75 if a<.999 else 1.),a*y*.975))

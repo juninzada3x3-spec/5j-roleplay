@@ -144,8 +144,31 @@ var VISUAL = (() => {
       }
     }
     g.setAttribute('position', new T3.BufferAttribute(new Float32Array(q.P), 3)); g.setAttribute('normal', new T3.BufferAttribute(N, 4, true)); g.setAttribute('aU', new T3.BufferAttribute(new Float32Array(q.U), 2)); g.setAttribute('aC', new T3.BufferAttribute(C, 4, true)); g.setAttribute('aG', new T3.BufferAttribute(G, 4, true)); g.setIndex(new T3.BufferAttribute(new Uint32Array(q.I), 1)); g.computeBoundingSphere(); if (!roda) { const p = polido(q); if (p) g.userData.polido = p; } return g; };
-  function esquece(nome) { for (const M of [juntos, leves, medios]) { const q = M.get(nome); if (q) for (const g of Object.values(q)) g?.dispose?.(); M.delete(nome); } const m = geos.get(nome); if (m) { for (const p of Object.values(m.partes)) { p.op?.dispose(); p.vi?.dispose(); } geos.delete(nome); } }
+  function esquece(nome) { falhou.delete(nome); for (const M of [juntos, leves, medios]) { const q = M.get(nome); if (q) for (const g of Object.values(q)) g?.dispose?.(); M.delete(nome); } const m = geos.get(nome); if (m) { for (const p of Object.values(m.partes)) { p.op?.dispose(); p.vi?.dispose(); } geos.delete(nome); } }
   function modelo(nome) { if (!geos.has(nome)) { const r = nome.includes('~') ? TUNING.faz(nome) : CATALOGO.veiculos[nome].faz(); const p = {}; for (const k in r.partes) { const q = r.partes[k]; p[k] = { ...q, op: q.op.n ? geo(q.op, !!q.roda) : null, vi: q.vi.n ? geo(q.vi) : null }; } geos.set(nome, { ...r, partes: p }); } return geos.get(nome); }
+  // Prepara um modelo sem travar o jogo: cada pedaço da montagem roda num quadro, com uns 6 ms por vez.
+  // As versões de longe saem primeiro (já vêm prontas no arquivo) e o resultado só entra no cache no fim, inteiro.
+  const fila = new Map(), falhou = new Set(); let antes = Promise.resolve();
+  const proximoQuadro = () => new Promise(f => { let foi = 0; const vai = () => { if (!foi) { foi = 1; setTimeout(f, 0); } }; requestAnimationFrame(vai); setTimeout(vai, 40); });
+  const pronto = nome => geos.has(nome) || falhou.has(nome);
+  function prepara(nome) {
+    if (pronto(nome)) return Promise.resolve();
+    if (!fila.has(nome)) { const p = antes.then(() => monta(nome)).catch(e => { console.warn('preparo', nome, e); falhou.add(nome); }).finally(() => fila.delete(nome)); fila.set(nome, p); antes = p; }
+    return fila.get(nome);
+  }
+  async function monta(nome) {
+    let t0 = performance.now(); const vez = async () => { if (performance.now() - t0 > 6) { await proximoQuadro(); t0 = performance.now(); } };
+    const toca = async g => { let q; do { await vez(); q = g.next(); } while (!q.done); return q.value; };
+    const n = CARROHD.de(nome); if (n) await toca(CARROHD.decodificaG(n));
+    await proximoQuadro(); t0 = performance.now(); if (geos.has(nome)) return;
+    let r; MODELOS.aosPoucos = true; try { r = CATALOGO.veiculos[nome].faz(); } finally { MODELOS.aosPoucos = false; }
+    if (typeof r.next === 'function') r = await toca(r);
+    const feitas = [], longe = {}, g = async (m, roda) => { await vez(); const x = geo(m, roda); feitas.push(x); return x; };
+    for (const k of ['leve', 'medio']) if (r[k]) longe[k] = { op: await g(r[k].op), vi: r[k].vi.n ? await g(r[k].vi) : null };
+    const p = {}; for (const k in r.partes) { const q = r.partes[k]; p[k] = { ...q, op: q.op.n ? await g(q.op, !!q.roda) : null, vi: q.vi.n ? await g(q.vi) : null }; }
+    if (geos.has(nome)) { for (const x of feitas) x.dispose(); return; } // alguém montou de uma vez no meio do caminho
+    geos.set(nome, { ...r, partes: p }); if (longe.leve) leves.set(nome, longe.leve); if (longe.medio) medios.set(nome, longe.medio);
+  }
   // versão de longe automática: junta os pontos que caem na mesma célula, na mesma peça e virados para o mesmo lado, e joga fora o triângulo que virou linha
   function rala(geo, cel) { if (!geo) return null; const A = geo.attributes, P = A.position.array, N = A.normal.array, U = A.aU.array, C = A.aC.array, G = A.aG.array, I = geo.index.array, n = A.position.count, de = new Int32Array(n), map = new Map(), pos = [], nor = [], cnt = [], fon = [], cl = new Map(), cid = []; for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 4], b = N[i * 4 + 1], c = N[i * 4 + 2], X = Math.abs(a), Y = Math.abs(b), Z = Math.abs(c), q = X > Y && X > Z ? (a > 0 ? 0 : 1) : Y > Z ? (b > 0 ? 2 : 3) : c > 0 ? 4 : 5, ce = (Math.round(x / cel) + 512) * 1048576 + (Math.round(y / cel) + 512) * 1024 + Math.round(z / cel) + 512, k = (ce * 256 + G[i * 4]) * 6 + q; let j = map.get(k); if (j === undefined) { j = cnt.length; map.set(k, j); pos.push(0, 0, 0); nor.push(0, 0, 0); cnt.push(0); fon.push(i); let e = cl.get(ce); if (e === undefined) cl.set(ce, e = cl.size); cid.push(e); } cnt[j]++; pos[j * 3] += x; pos[j * 3 + 1] += y; pos[j * 3 + 2] += z; nor[j * 3] += a; nor[j * 3 + 1] += b; nor[j * 3 + 2] += c; de[i] = j; }
     const T = [], ja = new Set(), m = cnt.length; for (let t = 0; t < I.length; t += 3) { const a = de[I[t]], b = de[I[t + 1]], c = de[I[t + 2]]; if (cid[a] == cid[b] || cid[b] == cid[c] || cid[a] == cid[c]) continue; const l = Math.min(a, b, c), h = Math.max(a, b, c), k = (l * m + (a + b + c - l - h)) * m + h; if (ja.has(k)) continue; ja.add(k); T.push(a, b, c); }
@@ -173,5 +196,5 @@ var VISUAL = (() => {
   const letras = new Map(); let cLet, lx = 0, ly = 0; // letreiros: 96 linhas numa imagem só, um texto ao lado do outro, um byte por ponto. Com 64 não cabiam todos: a folha dava a volta e escrevia por cima dos primeiros (a placa do Lava Jato virava SÓ LAZER)
   function letreiro(t) { if (!cLet) { cLet = document.createElement('canvas'); cLet.width = 2048; cLet.height = 6144; const f = cLet.getContext('2d', { alpha: false }); f.fillStyle = '#000'; f.fillRect(0, 0, 2048, 6144); tLet = new T3.CanvasTexture(cLet); tLet.format = T3.RedFormat; tLet.flipY = false; tLet.anisotropy = 8; } if (!letras.has(t)) { const x = cLet.getContext('2d'); x.font = '900 54px "Arial Black",Overpass,Arial,sans-serif'; const w = Math.min(1008, x.measureText(t).width), L = Math.ceil(w) + 26; if (lx + L > 2048) { lx = 0; ly = (ly + 1) % 96; x.fillStyle = '#000'; x.fillRect(0, ly * 64, 2048, 64); } x.save(); x.beginPath(); x.rect(lx, ly * 64, L, 64); x.clip(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(t, lx + 8, ly * 64 + 34, 1008); x.restore(); letras.set(t, { u0: (lx + 4) / 2048, u1: (lx + w + 14) / 2048, v0: ly / 96 + .0003, v1: (ly + 1) / 96 - .0003, prop: (w + 10) / 62 }); lx += L; tLet.needsUpdate = true; } return letras.get(t); }
   function uniforme(o = {}) { return { uCarro: { value: 0 }, uPint: { value: new T3.Color('#fff') }, uSeg: { value: new T3.Color('#fff') }, uLiga: { value: new T3.Color('#fff') }, uLz: { value: new T3.Vector4(0, 0, 0, 0) }, uPn: { value: new T3.Vector4(0, 0, 0, 0) }, uEst: { value: new T3.Vector4(.12, 0, 0, 0) }, uTcor: { value: new T3.Color('#111') }, uTxt: { value: tTxt }, uLet: { value: tLet }, uPlaca: { value: null }, ...vipU(), ...o }; }
-  return { mapaLuz, letras, ligar(ctx) { A = ctx; tTxt = ctx.tTxt; letreiro('5J ROLEPLAY'); }, esquece, criar, modelo, placa, geo, mat, letreiro, uniforme };
+  return { mapaLuz, letras, ligar(ctx) { A = ctx; tTxt = ctx.tTxt; letreiro('5J ROLEPLAY'); }, prepara, pronto, esquece, criar, modelo, placa, geo, mat, letreiro, uniforme };
 })();
