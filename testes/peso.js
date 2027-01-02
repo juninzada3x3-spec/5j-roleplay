@@ -33,6 +33,9 @@ function confere() {
   assert.ok(esp.fundo.beta > 2.5 && esp.fundo.beta < 9, 'tração traseira solta um pouco a traseira com o pé embaixo');
   assert.ok(pop.fundo.beta < 1.5, 'tração dianteira não roda');
   assert.ok(pop.solta > .9 && pop.solta < 2, 'freio motor');
+  { // meio-fio de 12 cm só do lado esquerdo, a 30 km/h
+    const o = { v: 8, chao: true, ax: 0, ay: 0 }; let pico = 0; D.solavanco(o, 0); for (let i = 0; i < 120; i++) { D.solavanco(o, .12); D.corpo(o, V.pinhal, 1 / 120); pico = max(pico, o.inZ || 0); }
+    assert.ok(pico * g > .4 && pico * g < 3 && abs(o.inZ) < .01, 'solavanco de um lado: ' + (pico * g).toFixed(2)); }
   console.log('Peso do carro OK');
 }
 if (require.main === module && !process.argv.includes('--tabela')) confere();

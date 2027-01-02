@@ -181,6 +181,8 @@ var DIRECAO = (() => {
     v.est = apr(v.est, mis(ang, guia - lim(v.wt * .015, -.06, .06), q), 18, dt);
     const e = Q.emp && gas > .85 && ab > 1.2 && abs(v.tomb) < .45 ? Q.emp * lim((a / G - .55) * 1.6, 0, 1) * max(0, 1 - ab / 27) : a < -8 && ab > 6 ? -.05 : 0; v.emp = apr(v.emp || 0, e, e > (v.emp || 0) ? 4.2 : 7, dt);
     v.ax = apr(v.ax || 0, a, 14, dt); v.ay = v.wy * v.v; v.slip = max(hand && ab > 5 ? .5 : 0, v.perda * sua(3,10,ab)); }
+  // guia, buraco ou lombada de um lado só: o degrau entre as rodas da esquerda e da direita dá um tranco de rolagem na carroceria
+  function solavanco(v, lados) { const d = lados - (v.lados ?? lados); v.lados = lados; if (v.chao && Math.abs(d) < .25) v.vZ = lim((v.vZ || 0) + d * 3 * sua(.5, 5, Math.abs(v.v)), -.7, .7); }
   // carroceria em cima das molas: deita, mergulha e balança um pouco antes de parar
   function corpo(v,K,dt) {
     // o peso passa e a carroceria assenta em um ou dois balanços: mergulha na freada, agacha na arrancada (menos) e deita na curva
@@ -197,7 +199,7 @@ var DIRECAO = (() => {
   }
   // conta-giros: sobe dentro de cada marcha e cai na troca
   function giros(v, vm, lig, dt) { const r = abs(v.v) / vm, g = v.v < -.3 ? 0 : v.mch || 1, alvo = !lig ? 0 : g ? lim(.18 + .82 * r / FX[g], .16, 1) : lim(.2 + abs(v.v) / 11, .2, .9); v.marcha = g; v.rpm = apr(v.rpm, lig ? max(alvo, abs(v.v) < 1.5 && v.gas > .1 ? .30 + .28 * v.gas : .13, (v.patina || 0) * .9) : 0, v.tTr > 0 ? 16 : 9, dt); }
-  return { J, M, TR, TRACAO, tracaoDe, suspensao, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
+  return { J, M, TR, TRACAO, tracaoDe, suspensao, solavanco, tracao, limFuro, jeito, jeitoM, carro, moto, corpo, giros, volante, motor, sua, apr, lim, mis };
 })();
 if (typeof module !== 'undefined') module.exports = DIRECAO;
 
